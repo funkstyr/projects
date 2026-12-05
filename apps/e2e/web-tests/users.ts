@@ -34,8 +34,9 @@ export function accountMenu(page: Page, user: Pick<TestUser, "name">) {
   return page.getByRole("button", { name: `Account menu for ${user.name}` });
 }
 
-export async function signUp(page: Page, user: TestUser): Promise<void> {
-  await open(page, "/login");
+// `base` for a page without the project's baseURL (a @pr-media flow's recorded phone).
+export async function signUp(page: Page, user: TestUser, base = ""): Promise<void> {
+  await open(page, `${base}/login`);
   await page.getByRole("button", { name: "Need an account? Sign Up" }).click();
 
   await page.getByLabel("Name", { exact: true }).fill(user.name);
