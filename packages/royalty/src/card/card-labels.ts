@@ -16,6 +16,11 @@ const HAND_TYPE_LABEL: Record<HandType, string> = {
   "doubles-straight": "Doubles run",
 };
 
+// A Hand type's name, the one source for Quick select, the play log and the Play button.
+export function handTypeLabel(type: HandType): string {
+  return HAND_TYPE_LABEL[type];
+}
+
 export function cardKey(c: Card): string {
   return `${c.rank}${c.suit}`;
 }

@@ -14,6 +14,7 @@ src/
 ├── choice-control.tsx    # ChoiceControl<T>: a SegmentedControl over typed options
 ├── game-header.tsx       # GameHeader, GameAction, GameToggle, SiteNavProvider: a game page's header and its Game actions (⋯)
 ├── card.tsx, skeleton.tsx, confetti.tsx, theme-provider.tsx  # presentational / theming
+├── theme-color.ts        # syncThemeColor: one theme-color tag on the active --background, following the app's theme (run by ThemeProvider)
 ├── button-variants.ts, input-variants.ts  # shared class strings (also for link-styled buttons)
 ├── ui-agent.ts           # ui-sdk agent bridge: startUiAgent(), createAgent
 ├── use-is-client.ts, use-media-query.ts, utils.ts

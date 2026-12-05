@@ -327,12 +327,15 @@ jobs:
       - name: Check chromium
         run: bunx playwright install chromium
 
-      # All three Playwright projects: `chromium` and `rooms` against the static
-      # site (`rooms` with a local rooms-worker), and `web`
-      # against apps/server + apps/web on a throwaway SQLite file the config
-      # creates and migrates (no secrets or remote database needed).
-      # Three workers on the 4-core runner, which also hosts the static site,
-      # the rooms-worker, the server and the web dev server.
+      # This job's group of the four Playwright projects (E2E_PROJECTS):
+      # `pages` runs `chromium` and `phone` against the static site, `rooms`
+      # runs against a local rooms-worker and its site, and `web` against
+      # apps/server + apps/web on a throwaway SQLite file the config creates
+      # and migrates (no secrets or remote database needed). The runner hosts
+      # only its group's servers: the static site always, the rooms stack for
+      # `pages` and `rooms`, the server and web dev server for `pages` and
+      # `web` (some `chromium` and `phone` specs use those sites). Three
+      # workers on the 4-core runner.
       - name: Run e2e tests
         env:
           E2E_PROJECTS: ${{ matrix.projects }}
