@@ -1,6 +1,8 @@
 import cloudflare from "@cloudflare/oxlint-config";
 import { defineConfig } from "oxlint";
 
+import { SERVER_SAFE_MODULES } from "./scripts/server-safe-modules.ts";
+
 // Package boundaries (no-restricted-imports). An override replaces the rule's
 // options for the files it matches, so each later, narrower override repeats
 // the restrictions of the broader ones it sits inside.
@@ -161,24 +163,13 @@ export default defineConfig({
       rules: { "no-restricted-imports": restrict(noApps, noGameShell) },
     },
     {
-      // The Room kinds: registered by apps/server and bundled into the
-      // rooms-worker, with everything they import (packages/royalty/CLAUDE.md).
-      files: [
-        "packages/royalty/src/room-kind/**",
-        "packages/royalty/src/room.ts",
-        "packages/royalty/src/room-signals.ts",
-        "packages/royalty/src/game-archive.ts",
-        "packages/royalty/src/engine.ts",
-        "packages/royalty/src/bot.ts",
-        "packages/royalty/src/seat-occupancy.ts",
-        "packages/tic-tac-toe/src/room-kind/**",
-        "packages/tic-tac-toe/src/room.ts",
-        "packages/tic-tac-toe/src/engine.ts",
-      ],
+      // Bundled into the rooms-worker, with everything they import. The list
+      // is checked to hold every module its modules import (server-safe-modules.ts).
+      files: [...SERVER_SAFE_MODULES.worker],
       rules: { "no-restricted-imports": restrict(noApps, noGameShell, noUiInWorker) },
     },
     {
-      files: ["packages/idle-rpg/src/engine/**", "packages/workout-timer/src/engine.ts"],
+      files: [...SERVER_SAFE_MODULES.engine],
       rules: { "no-restricted-imports": restrict(noApps, noGameShell, noUiInEngine) },
     },
     {
