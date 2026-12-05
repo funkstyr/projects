@@ -15,7 +15,8 @@ function runMigrate(databaseUrl: string | undefined) {
     env["DATABASE_URL"] = databaseUrl;
   }
 
-  return spawnSync("bun", [migrateEntry], { env, encoding: "utf8" });
+  // --no-env-file: Bun would otherwise load a local apps/server/.env and set DATABASE_URL again.
+  return spawnSync("bun", ["--no-env-file", migrateEntry], { env, encoding: "utf8" });
 }
 
 async function query(url: string, sql: string): Promise<Array<unknown>> {
