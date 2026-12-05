@@ -6,6 +6,7 @@ Interval timer: pure engine + React UI + audio cues + persistence + wake-lock. C
 
 ```
 src/
+├── tsconfig.json   # src/ with its tests, for the linter, editors and check-types' second pass (@projects/config/tsconfig.src.json)
 ├── engine.ts, engine.test.ts         # Pure timer engine
 ├── cascade.ts, cascade.test.ts       # Round/set cascade logic
 ├── schemas.ts                        # arktype schemas (timer config)
@@ -41,12 +42,12 @@ src/
 
 ## Commands
 
-| Command                                            | Purpose        |
-| -------------------------------------------------- | -------------- |
-| `bun --filter @projects/workout-timer dev`         | tsdown --watch |
-| `bun --filter @projects/workout-timer build`       | tsdown         |
-| `bun --filter @projects/workout-timer test`        | vitest run     |
-| `bun --filter @projects/workout-timer check-types` | tsc --build    |
+| Command                                            | Purpose                            |
+| -------------------------------------------------- | ---------------------------------- |
+| `bun --filter @projects/workout-timer dev`         | tsdown --watch                     |
+| `bun --filter @projects/workout-timer build`       | tsdown                             |
+| `bun --filter @projects/workout-timer test`        | vitest run                         |
+| `bun --filter @projects/workout-timer check-types` | tsc --build && tsc --noEmit -p src |
 
 ## Conventions
 

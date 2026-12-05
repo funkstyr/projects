@@ -73,7 +73,8 @@ describe("royaltySignals", () => {
     expect(kinds.slice(-2)).toEqual(["game_finished", "royalty.game_archived"]);
 
     const mine = table.signals.find(
-      (signal) => signal.kind === "royalty.seat_result" && signal.seat === 0,
+      (signal) =>
+        isRoyaltySignal(signal) && signal.kind === "royalty.seat_result" && signal.seat === 0,
     );
 
     const myMoves = table.signals.filter((signal) => signal.kind === "royalty.move");
@@ -103,7 +104,8 @@ describe("royaltySignals", () => {
     table.playOut();
 
     const mine = table.signals.find(
-      (signal) => signal.kind === "royalty.seat_result" && signal.seat === 0,
+      (signal) =>
+        isRoyaltySignal(signal) && signal.kind === "royalty.seat_result" && signal.seat === 0,
     );
 
     expect(mine).toMatchObject({ occupant: "human", finishedBy: "bot", moves: 1 });

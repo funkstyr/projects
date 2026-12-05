@@ -6,6 +6,7 @@ Tic-tac-toe: pure engine + React UI + bot + persistence. Consumed by `apps/web` 
 
 ```
 src/
+├── tsconfig.json   # src/ with its tests, for the linter, editors and check-types' second pass (@projects/config/tsconfig.src.json)
 ├── engine.ts, engine.test.ts        # Pure game engine
 ├── use-game.ts, use-game.test.ts    # React hook bridging engine ↔ UI
 ├── storage.ts, storage.test.ts      # Persistence: TanStack DB collections (scores per Difficulty, last side) via @projects/local-store
@@ -31,12 +32,12 @@ src/
 
 ## Commands
 
-| Command                                          | Purpose        |
-| ------------------------------------------------ | -------------- |
-| `bun --filter @projects/tic-tac-toe dev`         | tsdown --watch |
-| `bun --filter @projects/tic-tac-toe build`       | tsdown         |
-| `bun --filter @projects/tic-tac-toe test`        | vitest run     |
-| `bun --filter @projects/tic-tac-toe check-types` | tsc --build    |
+| Command                                          | Purpose                            |
+| ------------------------------------------------ | ---------------------------------- |
+| `bun --filter @projects/tic-tac-toe dev`         | tsdown --watch                     |
+| `bun --filter @projects/tic-tac-toe build`       | tsdown                             |
+| `bun --filter @projects/tic-tac-toe test`        | vitest run                         |
+| `bun --filter @projects/tic-tac-toe check-types` | tsc --build && tsc --noEmit -p src |
 
 ## Conventions
 

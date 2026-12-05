@@ -31,17 +31,10 @@ afterEach(() => {
   document.documentElement.className = "";
 });
 
-// Each theme-color tag's content, in a loop: the type-aware linter loses the element type of a
-// `.map` callback over DOM nodes.
-function themeColors(): Array<string | null> {
-  const found: Array<string | null> = [];
-
-  for (const meta of document.head.querySelectorAll('meta[name="theme-color"]')) {
-    found.push(meta.getAttribute("content"));
-  }
-
-  return found;
-}
+const themeColors = () =>
+  Array.from(document.head.querySelectorAll('meta[name="theme-color"]'), (meta) =>
+    meta.getAttribute("content"),
+  );
 
 test("renders its children and puts the browser chrome on the saved theme's background", async () => {
   localStorage.setItem("theme", "dark");

@@ -7,6 +7,7 @@
     "./tsconfig.base.json": "./tsconfig.base.json",
     "./tsconfig.lib.json": "./tsconfig.lib.json",
     "./tsconfig.react-lib.json": "./tsconfig.react-lib.json",
+    "./tsconfig.src.json": "./tsconfig.src.json",
     "./tsconfig.vite-app.json": "./tsconfig.vite-app.json",
     "./tsdown": "./tsdown.js",
     "./vitest": "./vitest.js",

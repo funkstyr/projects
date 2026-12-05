@@ -49,7 +49,7 @@ test("an agent picks the difficulty and its side", async () => {
   });
 
   expect(result.error?.message).toBeUndefined();
-  expect([entry("Difficulty")?.value, entry("Side")?.value]).toEqual(["hard", "O"]);
+  expect([entry("Difficulty")?.["value"], entry("Side")?.["value"]]).toEqual(["hard", "O"]);
 });
 
 test("an agent reads the board from the cells and plays a move", async () => {

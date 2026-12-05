@@ -8,6 +8,7 @@ Domain terms and locked-in rules are defined in `apps/server/CONTEXT.md`. Protoc
 
 ```
 src/
+├── tsconfig.json   # src/ with its tests, for the linter, editors and check-types' second pass (@projects/config/tsconfig.src.json)
 ├── room-actor.ts              # RoomActor: attach/detach, intent → reducer → event broadcast, caps, spectators
 ├── room-actor-persistence.ts  # Event log write, log + members load on first attach
 ├── room-step.ts               # Pure, shared with the rooms-worker: one reducer step (stepRoom), view/rejection/server envelopes, replayLog, the per-kind log cap (prunedPositions)
@@ -43,12 +44,12 @@ Actor tests are split by behaviour: `room-actor.<behaviour>.test.ts`. The game-k
 
 ## Commands
 
-| Command                                          | Purpose        |
-| ------------------------------------------------ | -------------- |
-| `bun --filter @projects/room-server dev`         | tsdown --watch |
-| `bun --filter @projects/room-server build`       | tsdown         |
-| `bun --filter @projects/room-server test`        | vitest run     |
-| `bun --filter @projects/room-server check-types` | tsc --build    |
+| Command                                          | Purpose                            |
+| ------------------------------------------------ | ---------------------------------- |
+| `bun --filter @projects/room-server dev`         | tsdown --watch                     |
+| `bun --filter @projects/room-server build`       | tsdown                             |
+| `bun --filter @projects/room-server test`        | vitest run                         |
+| `bun --filter @projects/room-server check-types` | tsc --build && tsc --noEmit -p src |
 
 ## Conventions
 

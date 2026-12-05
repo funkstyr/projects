@@ -6,6 +6,7 @@ The browser's side of a Room: where its socket goes, the PartySocket lifecycle, 
 
 ```
 src/
+├── tsconfig.json   # src/ with its tests, for the linter, editors and check-types' second pass (@projects/config/tsconfig.src.json)
 ├── room-endpoint.ts       # roomSocketOptions (Bun server or rooms-worker guest), storedGuestSecret, newGuestRoomSlug
 ├── use-room-socket.ts     # useRoomSocket: socket lifecycle, decoded events, latest snapshot, rejection toasts, send(); `unavailable` after UNAVAILABLE_AFTER (3) failed tries in a row
 ├── connection-badge.tsx   # <ConnectionBadge>: "Connecting…" / "Live" / "Reconnecting…" / "Unavailable"
@@ -26,12 +27,12 @@ src/
 
 ## Commands
 
-| Command                                          | Purpose        |
-| ------------------------------------------------ | -------------- |
-| `bun --filter @projects/room-client dev`         | tsdown --watch |
-| `bun --filter @projects/room-client build`       | tsdown         |
-| `bun --filter @projects/room-client test`        | vitest run     |
-| `bun --filter @projects/room-client check-types` | tsc --build    |
+| Command                                          | Purpose                            |
+| ------------------------------------------------ | ---------------------------------- |
+| `bun --filter @projects/room-client dev`         | tsdown --watch                     |
+| `bun --filter @projects/room-client build`       | tsdown                             |
+| `bun --filter @projects/room-client test`        | vitest run                         |
+| `bun --filter @projects/room-client check-types` | tsc --build && tsc --noEmit -p src |
 
 ## Conventions
 

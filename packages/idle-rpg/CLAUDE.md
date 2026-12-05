@@ -6,6 +6,7 @@ Idle RPG: a local-first idle skilling game. Pure engine + TanStack DB save store
 
 ```
 src/
+├── tsconfig.json   # src/ with its tests, for the linter, editors and check-types' second pass (@projects/config/tsconfig.src.json)
 ├── content/                 # Skills, Items, Actions (one file per Skill), Tools + Best Tool, catalog lookups
 ├── progression/xp-curve.ts  # XP Curve (Levels 1–100): levelForXp, xpForLevel, levelProgress
 ├── progression/pacing.test.ts # Balance guard: hours to Level 2 / 50 / 100 at the best Actions
@@ -31,12 +32,12 @@ src/
 
 ## Commands
 
-| Command                                       | Purpose        |
-| --------------------------------------------- | -------------- |
-| `bun --filter @projects/idle-rpg dev`         | tsdown --watch |
-| `bun --filter @projects/idle-rpg build`       | tsdown         |
-| `bun --filter @projects/idle-rpg test`        | vitest run     |
-| `bun --filter @projects/idle-rpg check-types` | tsc --build    |
+| Command                                       | Purpose                            |
+| --------------------------------------------- | ---------------------------------- |
+| `bun --filter @projects/idle-rpg dev`         | tsdown --watch                     |
+| `bun --filter @projects/idle-rpg build`       | tsdown                             |
+| `bun --filter @projects/idle-rpg test`        | vitest run                         |
+| `bun --filter @projects/idle-rpg check-types` | tsc --build && tsc --noEmit -p src |
 
 ## Conventions
 

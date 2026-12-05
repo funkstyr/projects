@@ -6,6 +6,7 @@ The game pages and app chrome `apps/web` and `apps/static` share, so neither kee
 
 ```
 src/
+├── tsconfig.json   # src/ with its tests, for the linter, editors and check-types' second pass (@projects/config/tsconfig.src.json)
 ├── room-backend.ts           # RoomBackend seam: guestRoomBackend (rooms-worker + Lobby), serverRoomBackend (Bun server, no Lobby)
 ├── room-search.ts            # validateRoomSearch: `?visibility=public` on Room pages
 ├── tic-tac-toe-search.ts     # validateTicTacToeSearch: `?difficulty`
@@ -37,12 +38,12 @@ src/
 
 ## Commands
 
-| Command                                         | Purpose        |
-| ----------------------------------------------- | -------------- |
-| `bun --filter @projects/game-shell dev`         | tsdown --watch |
-| `bun --filter @projects/game-shell build`       | tsdown         |
-| `bun --filter @projects/game-shell test`        | vitest run     |
-| `bun --filter @projects/game-shell check-types` | tsc --build    |
+| Command                                         | Purpose                            |
+| ----------------------------------------------- | ---------------------------------- |
+| `bun --filter @projects/game-shell dev`         | tsdown --watch                     |
+| `bun --filter @projects/game-shell build`       | tsdown                             |
+| `bun --filter @projects/game-shell test`        | vitest run                         |
+| `bun --filter @projects/game-shell check-types` | tsc --build && tsc --noEmit -p src |
 
 ## Conventions
 

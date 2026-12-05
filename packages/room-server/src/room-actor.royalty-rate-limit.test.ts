@@ -111,7 +111,7 @@ describe("RoomActor — Royalty send budgets", () => {
       { length: ROYALTY_TRIBUTE_RATE_LIMIT_COUNT + 1 },
       (_, i) => ({
         kind: "royalty.tribute_ask",
-        payload: { card: { rank: 2, suit: "H" } },
+        payload: { card: { rank: "2", suit: "H" } },
         intentId: `ask-${i}`,
       }),
     );

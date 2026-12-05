@@ -6,6 +6,7 @@ Browser saves on TanStack DB localStorage collections, shared by every package t
 
 ```
 src/
+├── tsconfig.json   # src/ with its tests, for the linter, editors and check-types' second pass (@projects/config/tsconfig.src.json)
 ├── row-collection.ts   # createRowCollection (localStorage collection of rows keyed by `id`, arktype check on load), upsert/remove/replaceRows
 ├── browser-storage.ts  # browserStorage() (localStorage, or an in-memory stand-in on the server / blocked storage), perStorage(create), memoryStorage()
 └── legacy-key.ts       # migrateLegacyKey: move a pre-collections blob in once, then remove its key
@@ -19,12 +20,12 @@ Tests: `row-collection.test.ts`, and `legacy-key.test.ts` (which also covers `br
 
 ## Commands
 
-| Command                                          | Purpose        |
-| ------------------------------------------------ | -------------- |
-| `bun --filter @projects/local-store dev`         | tsdown --watch |
-| `bun --filter @projects/local-store build`       | tsdown         |
-| `bun --filter @projects/local-store test`        | vitest run     |
-| `bun --filter @projects/local-store check-types` | tsc --build    |
+| Command                                          | Purpose                            |
+| ------------------------------------------------ | ---------------------------------- |
+| `bun --filter @projects/local-store dev`         | tsdown --watch                     |
+| `bun --filter @projects/local-store build`       | tsdown                             |
+| `bun --filter @projects/local-store test`        | vitest run                         |
+| `bun --filter @projects/local-store check-types` | tsc --build && tsc --noEmit -p src |
 
 ## Conventions
 
