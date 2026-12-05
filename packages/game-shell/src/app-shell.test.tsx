@@ -14,9 +14,7 @@ const LINKS = [
 
 const HOME = { to: "/", label: "Projects" } as const;
 
-const EXTERNAL = [{ href: "https://funkstyr.me/", label: "funkstyr.me" }] as const;
-
-const NAV = { home: HOME, links: LINKS, external: EXTERNAL };
+const NAV = { home: HOME, links: LINKS };
 
 const SIGNED_IN = <span>Signed in</span>;
 
@@ -49,27 +47,6 @@ describe("NavHeader", () => {
     expect(
       within(menu).getByRole("menuitem", { name: "Workouts" }).getAttribute("aria-current"),
     ).toBeNull();
-  });
-
-  it("links off the site, beside the theme toggle", async () => {
-    await renderInRouter(() => <NavHeader home={HOME} links={LINKS} external={EXTERNAL} />);
-
-    expect(screen.getByRole("link", { name: "funkstyr.me" }).getAttribute("href")).toBe(
-      "https://funkstyr.me/",
-    );
-  });
-
-  it("lists off-site links last in the menu", async () => {
-    await renderInRouter(() => <NavHeader home={HOME} links={LINKS} external={EXTERNAL} />);
-
-    fireEvent.click(screen.getByRole("button", { name: "Sections" }));
-
-    const menu = await screen.findByRole("menu");
-
-    expect(menu.textContent).toBe("WorkoutsRoyaltyfunkstyr.me");
-    expect(within(menu).getByRole("menuitem", { name: "funkstyr.me" }).getAttribute("href")).toBe(
-      "https://funkstyr.me/",
-    );
   });
 
   it("shows the app's own controls at the end", async () => {
@@ -120,7 +97,7 @@ describe("AppShell", () => {
 
     const menu = await screen.findByRole("menu");
 
-    expect(menu.textContent).toBe("ProjectsWorkoutsRoyaltyfunkstyr.me");
+    expect(menu.textContent).toBe("ProjectsWorkoutsRoyalty");
     expect(
       within(menu).getByRole("menuitem", { name: "Projects" }).getAttribute("aria-current"),
     ).toBeNull();
