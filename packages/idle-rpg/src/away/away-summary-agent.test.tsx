@@ -113,7 +113,12 @@ test("coming back to a hidden tab after a minute shows the Away Summary", async 
 
   setVisibility("hidden");
 
-  await advance(2 * 60_000);
+  // A browser throttles a hidden tab: a background timer settles the first 10 seconds, then the
+  // tab sleeps until it's shown. (Running every timer for 2 minutes re-renders the app at each of
+  // 40 Completions, which is slow enough to time out a loaded CI runner.)
+  await advance(10_000);
+
+  vi.setSystemTime(Date.now() + 2 * 60_000 - 10_000);
 
   setVisibility("visible");
 
