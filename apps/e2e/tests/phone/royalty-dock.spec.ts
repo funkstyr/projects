@@ -14,9 +14,11 @@ import {
 // The bottom of a phone's screen a thumb reaches without moving the grip.
 const THUMB_ZONE_PX = 160;
 
+// At 360px a full 13-card hand no longer fits one fan row and takes two; from 375px it takes one.
 const PHONES = [
-  { width: 375, height: 740 },
-  { width: 390, height: 844 },
+  { width: 360, height: 740, rows: 2 },
+  { width: 375, height: 740, rows: 1 },
+  { width: 390, height: 844, rows: 1 },
 ] as const;
 
 function handListbox(page: Page) {
@@ -36,7 +38,7 @@ function passAndPlay(page: Page) {
 
 // Below 640px the Table is the first screen: the strip of the three other Seats, the Table,
 // and the dock with the whole hand in one fan and Pass/Play at the bottom, nothing to scroll.
-for (const viewport of PHONES) {
+for (const { rows: handRows, ...viewport } of PHONES) {
   const size = `${viewport.width}x${viewport.height}`;
 
   testInEachTheme(`Royalty's Table fits a ${size} phone, the dock at the bottom`, async (page) => {
@@ -53,15 +55,15 @@ for (const viewport of PHONES) {
       page.getByRole("region", { name: "Your seat" }).getByText(/^\w?You$/),
     ).toBeHidden();
 
-    // The whole hand in one overlapping row, each card's strip a 24×44 target, and Pass/Play
-    // under it in thumb reach.
+    // The whole hand in its fan (one overlapping row, or two on the narrowest phone), each card's
+    // strip a 24×44 target, and Pass/Play under it in thumb reach.
     await expectOnScreen(hand(page), `${size} hand`);
 
     const rows = await hand(page).evaluateAll(
       (cards) => new Set(cards.map((card) => Math.round(card.getBoundingClientRect().top))).size,
     );
 
-    expect(rows, "the hand is one row").toBe(1);
+    expect(rows, `the hand's rows at ${size}`).toBe(handRows);
 
     await expectFanStrips(handListbox(page), `${size} fan`);
 
