@@ -6,17 +6,8 @@ let stop: () => void = () => undefined;
 
 const metas = () => Array.from(document.head.querySelectorAll('meta[name="theme-color"]'));
 
-// Each theme-color tag as its content and media, in a loop: the type-aware linter loses the
-// element type of a `.map` callback over DOM nodes.
-function tags(): Array<[string | null, string | null]> {
-  const found: Array<[string | null, string | null]> = [];
-
-  for (const meta of metas()) {
-    found.push([meta.getAttribute("content"), meta.getAttribute("media")]);
-  }
-
-  return found;
-}
+const tags = () =>
+  metas().map((meta) => [meta.getAttribute("content"), meta.getAttribute("media")]);
 
 // Let the MutationObserver deliver the class change.
 const flush = () =>

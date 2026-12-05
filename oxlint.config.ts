@@ -214,10 +214,10 @@ export default defineConfig({
       rules: { "import/no-namespace": "off" },
     },
     {
-      // Tool configs and tests excluded from their package's tsconfig are
-      // outside every TS project, so tsrs resolves their imports as the
-      // `error` type and reports every call on them as unsafe.
-      files: ["**/{vitest,tsdown}.config.ts", "**/*.test.{ts,tsx}"],
+      // Tool configs are outside every TS project, so tsrs resolves their
+      // imports as the `error` type and reports every call on them as unsafe.
+      // (A package's tests are in one: its src/tsconfig.json.)
+      files: ["**/{vitest,tsdown}.config.ts"],
       rules: { "typescript/no-unsafe-call": "off" },
     },
     {
