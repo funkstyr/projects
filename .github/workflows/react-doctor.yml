@@ -33,8 +33,14 @@ jobs:
       statuses: write
     steps:
       # fetch-depth: 0 gives React Doctor the full git history it needs to find the merge base with the target branch. Without it a shallow checkout has no merge base, so PR runs can't compare against the base and fall back to reporting every issue in the changed files (pre-existing ones included) instead of only the ones the PR introduced.
+      # On a PR, check out the PR's head rather than GitHub's merge commit. React Doctor compares
+      # against the PR's base commit; once main moves on, the merge commit also carries main's newer
+      # changes, the comparison no longer lines up, and React Doctor falls back to listing every issue
+      # in the changed files, with a misleading "configured incorrectly" warning on the PR. On a
+      # push the expression is empty and the pushed commit is checked out as before.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
           persist-credentials: false
 
