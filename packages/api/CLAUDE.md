@@ -6,6 +6,7 @@ oRPC routers, contracts, and shared schemas. Consumed by `apps/server` (mounts t
 
 ```
 src/
+├── tsconfig.json   # src/ with its tests, for the linter, editors and check-types' second pass (@projects/config/tsconfig.src.json)
 ├── index.ts                  # Public exports (+ .test.ts)
 ├── context.ts                # oRPC context (auth, db, request, …)
 ├── routers/
@@ -24,12 +25,12 @@ src/
 
 ## Commands
 
-| Command                                  | Purpose        |
-| ---------------------------------------- | -------------- |
-| `bun --filter @projects/api dev`         | tsdown --watch |
-| `bun --filter @projects/api build`       | tsdown         |
-| `bun --filter @projects/api test`        | vitest run     |
-| `bun --filter @projects/api check-types` | tsc --build    |
+| Command                                  | Purpose                            |
+| ---------------------------------------- | ---------------------------------- |
+| `bun --filter @projects/api dev`         | tsdown --watch                     |
+| `bun --filter @projects/api build`       | tsdown                             |
+| `bun --filter @projects/api test`        | vitest run                         |
+| `bun --filter @projects/api check-types` | tsc --build && tsc --noEmit -p src |
 
 ## Conventions
 

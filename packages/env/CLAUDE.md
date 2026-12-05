@@ -11,11 +11,11 @@
 
 ## Commands
 
-| Command                                  | Purpose        |
-| ---------------------------------------- | -------------- |
-| `bun --filter @projects/env dev`         | tsdown --watch |
-| `bun --filter @projects/env build`       | tsdown         |
-| `bun --filter @projects/env check-types` | tsc --build    |
+| Command                                  | Purpose                            |
+| ---------------------------------------- | ---------------------------------- |
+| `bun --filter @projects/env dev`         | tsdown --watch                     |
+| `bun --filter @projects/env build`       | tsdown                             |
+| `bun --filter @projects/env check-types` | tsc --build && tsc --noEmit -p src |
 
 ## Conventions
 

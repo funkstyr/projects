@@ -63,6 +63,12 @@ export default function generator(plop: PlopTypes.NodePlopAPI): void {
           templateFile: `templates/${flavor}/tsconfig.json.hbs`,
         },
         {
+          // src/ with its tests: what the type-aware linter, editors and check-types' second pass read.
+          type: "add",
+          path: `${base}/src/tsconfig.json`,
+          templateFile: "templates/src-tsconfig.json.hbs",
+        },
+        {
           type: "add",
           path: `${base}/tsdown.config.ts`,
           templateFile: `templates/${flavor}/tsdown.config.ts.hbs`,

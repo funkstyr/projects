@@ -20,7 +20,7 @@
   "scripts": {
     "dev": "tsdown --watch",
     "build": "tsdown",
-    "check-types": "tsc --build",
+    "check-types": "tsc --build && tsc --noEmit -p src",
     "test": "vitest run"
   },
   "dependencies": {{#if useCoreUi}}{

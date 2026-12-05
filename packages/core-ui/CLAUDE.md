@@ -6,6 +6,7 @@ Styled UI primitives over [ui-sdk](https://ui-sdk.dev) (`@ui-sdk/react`), so eve
 
 ```
 src/
+├── tsconfig.json   # src/ with its tests, for the linter, editors and check-types' second pass (@projects/config/tsconfig.src.json)
 ├── button.tsx, input.tsx, textarea.tsx, password-input.tsx, number-input.tsx,
 │   field.tsx, select.tsx, dialog.tsx, alert-dialog.tsx, menu.tsx, tabs.tsx,
 │   segmented-control.tsx, toggle.tsx, progress.tsx, meter.tsx,
@@ -28,12 +29,12 @@ Each primitive is its own subpath export (`@projects/core-ui/button`, `/card`, �
 
 ## Commands
 
-| Command                                      | Purpose        |
-| -------------------------------------------- | -------------- |
-| `bun --filter @projects/core-ui dev`         | tsdown --watch |
-| `bun --filter @projects/core-ui build`       | tsdown         |
-| `bun --filter @projects/core-ui check-types` | tsc --build    |
-| `bun --filter @projects/core-ui test`        | vitest run     |
+| Command                                      | Purpose                            |
+| -------------------------------------------- | ---------------------------------- |
+| `bun --filter @projects/core-ui dev`         | tsdown --watch                     |
+| `bun --filter @projects/core-ui build`       | tsdown                             |
+| `bun --filter @projects/core-ui check-types` | tsc --build && tsc --noEmit -p src |
+| `bun --filter @projects/core-ui test`        | vitest run                         |
 
 ## Conventions
 

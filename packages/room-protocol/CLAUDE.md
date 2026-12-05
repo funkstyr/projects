@@ -8,6 +8,7 @@ Domain terms (Room, Member, Spectator, Intent, Event, durable/transient lanes) a
 
 ```
 src/
+├── tsconfig.json   # src/ with its tests, for the linter, editors and check-types' second pass (@projects/config/tsconfig.src.json)
 ├── envelope.ts        # intentEnvelope (client → server) / eventEnvelope (server → clients)
 ├── kinds.ts           # Registry of every intent/event kind: decodeIntent, decodeEvent, parseKnownEvent, durable flag, spectator visibility
 ├── chat.ts            # chat.* payloads (send_message, message_sent, typing)
@@ -34,12 +35,12 @@ Each module has a co-located `*.test.ts`.
 
 ## Commands
 
-| Command                                            | Purpose        |
-| -------------------------------------------------- | -------------- |
-| `bun --filter @projects/room-protocol dev`         | tsdown --watch |
-| `bun --filter @projects/room-protocol build`       | tsdown         |
-| `bun --filter @projects/room-protocol test`        | vitest run     |
-| `bun --filter @projects/room-protocol check-types` | tsc --build    |
+| Command                                            | Purpose                            |
+| -------------------------------------------------- | ---------------------------------- |
+| `bun --filter @projects/room-protocol dev`         | tsdown --watch                     |
+| `bun --filter @projects/room-protocol build`       | tsdown                             |
+| `bun --filter @projects/room-protocol test`        | vitest run                         |
+| `bun --filter @projects/room-protocol check-types` | tsc --build && tsc --noEmit -p src |
 
 ## Conventions
 

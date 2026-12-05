@@ -6,18 +6,19 @@ better-auth configuration with the drizzle adapter. Consumed by `apps/server` (m
 
 ```
 src/
+├── tsconfig.json   # src/ with its tests, for the linter, editors and check-types' second pass (@projects/config/tsconfig.src.json)
 ├── index.ts                  # better-auth instance + exports
 └── reserved-usernames.ts     # Reserved-name list + isReservedUsername (sign-up validation; + .test.ts)
 ```
 
 ## Commands
 
-| Command                                   | Purpose        |
-| ----------------------------------------- | -------------- |
-| `bun --filter @projects/auth dev`         | tsdown --watch |
-| `bun --filter @projects/auth build`       | tsdown         |
-| `bun --filter @projects/auth check-types` | tsc --build    |
-| `bun --filter @projects/auth test`        | vitest run     |
+| Command                                   | Purpose                            |
+| ----------------------------------------- | ---------------------------------- |
+| `bun --filter @projects/auth dev`         | tsdown --watch                     |
+| `bun --filter @projects/auth build`       | tsdown                             |
+| `bun --filter @projects/auth check-types` | tsc --build && tsc --noEmit -p src |
+| `bun --filter @projects/auth test`        | vitest run                         |
 
 ## Gotchas
 

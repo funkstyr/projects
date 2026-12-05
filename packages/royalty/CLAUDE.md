@@ -6,6 +6,7 @@ Royalty card-game: pure engine + React UI + bot + persistence. Consumed by `apps
 
 ```
 src/
+├── tsconfig.json   # src/ with its tests, for the linter, editors and check-types' second pass (@projects/config/tsconfig.src.json)
 ├── engine.ts, engine.test.ts             # Pure game engine
 ├── scoring.ts, scoring.test.ts           # Pure scoring
 ├── bot.ts                                # AI opponent
@@ -82,12 +83,12 @@ src/
 
 ## Commands
 
-| Command                                      | Purpose        |
-| -------------------------------------------- | -------------- |
-| `bun --filter @projects/royalty dev`         | tsdown --watch |
-| `bun --filter @projects/royalty build`       | tsdown         |
-| `bun --filter @projects/royalty test`        | vitest run     |
-| `bun --filter @projects/royalty check-types` | tsc --build    |
+| Command                                      | Purpose                            |
+| -------------------------------------------- | ---------------------------------- |
+| `bun --filter @projects/royalty dev`         | tsdown --watch                     |
+| `bun --filter @projects/royalty build`       | tsdown                             |
+| `bun --filter @projects/royalty test`        | vitest run                         |
+| `bun --filter @projects/royalty check-types` | tsc --build && tsc --noEmit -p src |
 
 ## Conventions
 

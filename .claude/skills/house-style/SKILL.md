@@ -205,6 +205,7 @@ Workspaces extend a preset rather than the base directly, so a package `tsconfig
 | Preset                       | For                                                 | Adds to the base                                                                                                                                             |
 | ---------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `tsconfig.lib.json`          | Library packages (`tsc --build` emits `dist/*.d.ts`) | `composite`, declaration-only emit `src/` → `dist/`, `isolatedDeclarations: true`; excludes `*.test.*`, `*.spec.*` and `_*` files (test utils) from the project |
+| `tsconfig.src.json` | Each library package's `src/tsconfig.json` (`extends: ["../tsconfig.json", "@projects/config/tsconfig.src.json"]`) | `noEmit`, every file under `src/`: tests get the package's own settings (DOM, React, strictness) in the linter and editors, and `check-types` type-checks them (`tsc --build && tsc --noEmit -p src`) |
 | `tsconfig.react-lib.json`    | React library packages                              | The lib preset plus `jsx`, DOM `lib`, React `types`, and `.tsx` sources                                                                                      |
 | `tsconfig.vite-app.json`     | Vite SPAs (`apps/web`, `apps/static`)               | `noEmit`, DOM `lib`, `vite/client` types, the `@/*` → `src/*` path alias                                                                                     |
 
@@ -303,7 +304,7 @@ bun turbo gen package
 
 Prompts: kebab-case name, flavor (`lib` or `ui`), and (for `ui`) whether to depend on `@projects/core-ui`. Non-interactive: `bun turbo gen package --args my-pkg ui true`.
 
-The generator scaffolds `packages/<name>/` with `package.json`, `tsconfig.json` (extends the lib preset, so `isolatedDeclarations` is on), `tsdown.config.ts` and `vitest.config.ts` (both two-line files that delegate to a preset from `@projects/config`), a starter duck source + test file, and (for `ui`) `styles.css`. The `ui` flavor's jsdom + localStorage shim is wired in by the shared vitest preset, not a per-package `vitest.setup.ts`. Run `bun install` after.
+The generator scaffolds `packages/<name>/` with `package.json`, `tsconfig.json` (extends the lib preset, so `isolatedDeclarations` is on), `src/tsconfig.json` (the tests' project), `tsdown.config.ts` and `vitest.config.ts` (both two-line files that delegate to a preset from `@projects/config`), a starter duck source + test file, and (for `ui`) `styles.css`. The `ui` flavor's jsdom + localStorage shim is wired in by the shared vitest preset, not a per-package `vitest.setup.ts`. Run `bun install` after.
 
 **Flavors:**
 

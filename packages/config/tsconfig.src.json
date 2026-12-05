@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  // A package's src/tsconfig.json: every file under src/, tests and _test-utils
+  // included, extending the package's own tsconfig.json (which builds the library
+  // and leaves tests out). The type-aware linter and editors take the nearest
+  // tsconfig.json, so tests get the package's settings (DOM, React, strictness)
+  // instead of the root's; `check-types` type-checks them with `tsc --noEmit -p src`.
+  //   src/tsconfig.json: { "extends": ["../tsconfig.json", "@projects/config/tsconfig.src.json"] }
+  "include": ["${configDir}/**/*.ts", "${configDir}/**/*.tsx"],
+  "exclude": [],
+  "compilerOptions": {
+    "noEmit": true,
+    "composite": false,
+    "declaration": false,
+    "declarationMap": false,
+    "emitDeclarationOnly": false,
+    "isolatedDeclarations": false,
+    "rootDir": "${configDir}"
+  }
+}
