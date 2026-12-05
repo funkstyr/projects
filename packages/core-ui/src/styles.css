@@ -106,7 +106,8 @@
   --muted-foreground: oklch(0.709 0.01 56.259);
   --accent: oklch(0.3 0.06 277);
   --accent-foreground: oklch(0.92 0.04 277);
-  --destructive: oklch(0.704 0.191 22.216);
+  /* Lighter than shadcn's 0.704: red text on its own 20% tint over the stone card needs 4.5:1. */
+  --destructive: oklch(0.8 0.14 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.7 0.16 277);
