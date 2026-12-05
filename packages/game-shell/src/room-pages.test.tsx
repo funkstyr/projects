@@ -1,4 +1,4 @@
-import { act, cleanup, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -201,6 +201,30 @@ describe("RoyaltyRoomPage", () => {
 
     expect(said).toHaveLength(1);
     expect(said[0]).toContain('"text":"good luck"');
+  });
+
+  // The phone's Log/Chat sheet unmounts its Chat tab when it closes; the page holds one draft
+  // for it and the side chat, so a half-typed line is in both and survives either.
+  it("keeps one chat draft for the side chat and the phone sheet", async () => {
+    const server = serverRoomBackend("http://localhost:3000", async () => "x");
+
+    await renderInRouter(() => (
+      <RoyaltyRoomPage slug="roy-1" search={NO_SEARCH} backend={server} />
+    ));
+    await openTable();
+
+    const side = screen.getByRole("region", { name: "Room chat" });
+
+    fireEvent.input(within(side).getByLabelText("Message"), {
+      target: { value: "half a thought" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /^Log/ }));
+
+    const sheet = screen.getByRole("dialog", { name: "Log and chat" });
+
+    fireEvent.click(within(sheet).getByRole("tab", { name: /Chat/ }));
+
+    expect(within(sheet).getByLabelText("Message")).toHaveProperty("value", "half a thought");
   });
 
   it("asks an anonymous Spectator to sign in to chat", async () => {

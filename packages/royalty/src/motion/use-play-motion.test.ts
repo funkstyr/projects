@@ -112,6 +112,25 @@ describe("usePlayMotion", () => {
     expect(result.current).toEqual({ shown: EAST_PAIR, names: NO_NAMES });
   });
 
+  // A Room sends a fresh Table for any change (a chat line, say): one landing within a frame of a
+  // play restages the same kind of motion before the transition's update has run.
+  it("drops the names when the motion is restaged before the transition draws it", async () => {
+    const transitions = stubTransitions();
+
+    const { result, rerender } = renderHook(({ value }) => usePlayMotion(value, moment, 2), {
+      initialProps: { value: LEAD },
+    });
+
+    rerender({ value: EAST_PAIR });
+
+    const snapshot = { ...EAST_PAIR };
+
+    rerender({ value: snapshot });
+    await transitions.run();
+
+    expect(result.current).toEqual({ shown: snapshot, names: NO_NAMES });
+  });
+
   it("shows a pass at once, with nothing to move", () => {
     const { start } = stubTransitions();
 

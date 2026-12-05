@@ -56,3 +56,23 @@ it("forgets the King's last ask once the Queen's tribute starts", () => {
 
   expect(result.current).toBeNull();
 });
+
+// Two Room snapshots handled together: which ask came last can't be told, so the banner says none
+// rather than keep the outcome before them under a headline that has moved on.
+it("shows no outcome when two asks land in one change", () => {
+  const { result, rerender } = renderHook(({ t }) => useLastTributeStep(t), {
+    initialProps: { t: shown("king", ASKING) },
+  });
+
+  rerender({ t: HIT });
+  rerender({
+    t: shown("king", {
+      ...HIT.current,
+      received: [TWO_HEARTS, ACE_SPADES],
+      missed: [{ rank: "K", suit: "C" }],
+      capRemaining: 1,
+    }),
+  });
+
+  expect(result.current).toBeNull();
+});

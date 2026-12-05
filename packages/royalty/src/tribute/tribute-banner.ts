@@ -60,14 +60,17 @@ export function lastTributeStep(
   }
 
   const { asker, target, received, missed } = next.current;
+  const hits = received.length - prev.current.received.length;
+  const misses = missed.length - prev.current.missed.length;
   const hit = received.at(-1);
   const miss = missed.at(-1);
 
-  if (received.length === prev.current.received.length + 1 && hit !== undefined) {
+  // Exactly one ask: two at once (snapshots handled together) can't say which came last.
+  if (hits === 1 && misses === 0 && hit !== undefined) {
     return { kind: "hit", card: hit, asker, target };
   }
 
-  if (missed.length === prev.current.missed.length + 1 && miss !== undefined) {
+  if (misses === 1 && hits === 0 && miss !== undefined) {
     return { kind: "miss", card: miss, asker, target };
   }
 

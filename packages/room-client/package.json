@@ -44,6 +44,10 @@
     "./room-wait-notice": {
       "types": "./dist/room-wait-notice.d.ts",
       "import": "./dist/room-wait-notice.js"
+    },
+    "./chat-draft": {
+      "types": "./dist/chat-draft.d.ts",
+      "import": "./dist/chat-draft.js"
     }
   },
   "scripts": {

@@ -79,15 +79,20 @@ export function useStagedTransition<T, M>(
       return;
     }
 
-    const id = run.current;
+    // The run this transition's update draws: the newest when the update runs, not when the
+    // transition started, as a motion restaged meanwhile with the same phase and types never
+    // starts a transition of its own.
+    let drew = -1;
 
     const settle = (): void => {
-      if (run.current === id) {
+      if (run.current === drew) {
         setStaged(null);
       }
     };
 
     const update = (): void => {
+      drew = run.current;
+
       flushSync(() => {
         drawn.current = latest.current;
         setShown(latest.current);
