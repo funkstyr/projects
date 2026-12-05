@@ -1,11 +1,15 @@
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 import type { SubmitEvent } from "react";
 
 import { Button } from "@projects/core-ui/button";
 import { Field, FieldDescription, FieldLabel } from "@projects/core-ui/field";
 import { Textarea } from "@projects/core-ui/textarea";
 
+import type { ChatDraft } from "../chat-draft";
+
 type Props = {
+  // What's typed so far, held by the panel or the page above it.
+  draft: ChatDraft;
   onSend: (text: string) => void;
   onTyping: () => void;
   disabled: boolean;
@@ -16,12 +20,13 @@ type Props = {
 const MAX = 2000;
 
 export function MessageInput({
+  draft,
   onSend,
   onTyping,
   disabled: offline,
   blockedReason,
 }: Props): React.ReactElement {
-  const [text, setText] = useState("");
+  const { text, setText } = draft;
   const disabled = offline || blockedReason !== undefined;
 
   const handleValueChange = useCallback(
@@ -32,7 +37,7 @@ export function MessageInput({
         onTyping();
       }
     },
-    [onTyping],
+    [onTyping, setText],
   );
 
   const handleSubmit = useCallback(
@@ -47,7 +52,7 @@ export function MessageInput({
       onSend(trimmed);
       setText("");
     },
-    [onSend, text],
+    [onSend, text, setText],
   );
 
   return (

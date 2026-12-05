@@ -1,8 +1,10 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { useCallback, useState } from "react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 
 import { createAgent } from "@projects/core-ui/ui-agent";
 
+import { useChatDraft } from "./chat-draft";
 import { ChatPanel } from "./chat-panel";
 import type { ChatActions, RoomChat } from "./use-room-chat";
 
@@ -189,4 +191,46 @@ test("a sender the Room no longer remembers reads as a former member", () => {
 
   expect(screen.getByText("Former member")).toBeTruthy();
   expect(screen.queryByText(/user-gon/)).toBeNull();
+});
+
+// The Royalty phone sheet unmounts its Chat tab on a tab change or a close; the page holds the
+// draft, so a half-typed line outlives the panel.
+function SometimesShown() {
+  const draft = useChatDraft();
+
+  const [shown, setShown] = useState(true);
+
+  const toggle = useCallback(() => setShown((s) => !s), []);
+
+  return (
+    <>
+      <button type="button" onClick={toggle}>
+        Toggle
+      </button>
+
+      {shown ? (
+        <ChatPanel chat={chat} actions={sending} connected draft={draft}>
+          footer
+        </ChatPanel>
+      ) : null}
+    </>
+  );
+}
+
+test("a draft held above the panel outlives it, and sending clears it", async () => {
+  render(<SometimesShown />);
+
+  await agent.act({ steps: [{ ref: "Message", action: "setValue", args: ["half a thought"] }] });
+  fireEvent.click(screen.getByRole("button", { name: "Toggle" }));
+
+  expect(screen.queryByLabelText("Message")).toBeNull();
+
+  fireEvent.click(screen.getByRole("button", { name: "Toggle" }));
+
+  expect(screen.getByLabelText("Message")).toHaveProperty("value", "half a thought");
+
+  await agent.act({ steps: [{ ref: "Send", action: "press" }] });
+
+  expect(sendMessage).toHaveBeenLastCalledWith("half a thought");
+  expect(screen.getByLabelText("Message")).toHaveProperty("value", "");
 });

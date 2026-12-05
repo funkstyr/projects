@@ -1,5 +1,7 @@
 import { useCallback } from "react";
 
+import { useChatDraft } from "@projects/room-client/chat-draft";
+import type { ChatDraft } from "@projects/room-client/chat-draft";
 import { ChatPanel } from "@projects/room-client/chat-panel";
 import {
   chatLines,
@@ -59,6 +61,10 @@ function LiveRoom({ slug, socketOptionsFor, backend }: LiveRoomProps): React.Rea
 
   const chat = useRoomChat();
 
+  // One draft for the chat beside the Table and the phone's Log/Chat sheet, which unmounts its
+  // Chat tab when it closes: a half-typed line survives either and reads the same in both.
+  const draft = useChatDraft();
+
   const next = useNextRoom(backend);
 
   const { onEvent: chatOnEvent } = chat;
@@ -86,7 +92,11 @@ function LiveRoom({ slug, socketOptionsFor, backend }: LiveRoomProps): React.Rea
 
   const chatActions = useChatActions(send);
 
-  const roomChat = roomChatOf(chatSenders, chat, table, chatActions, connection === "open");
+  const roomChat = roomChatOf(chatSenders, chat, table, {
+    actions: chatActions,
+    connected: connection === "open",
+    draft,
+  });
 
   return (
     <RoyaltyRoom
@@ -113,12 +123,14 @@ type Table = UseRoyaltySocket["table"];
 // The Room's chat for the Table, on a backend with chat: a guest Room's for its seated guests
 // (only while `GUEST_ROOM_CHAT` is on: the backend offers none otherwise), a signed-in Room's for
 // every Member.
+// What the chat panel needs from the page beyond the chat itself.
+type ChatWiring = { actions: ChatActions; connected: boolean; draft: ChatDraft };
+
 function roomChatOf(
   senders: ChatSenders | undefined,
   chat: RoomChat,
   table: Table,
-  actions: ChatActions,
-  connected: boolean,
+  { actions, connected, draft }: ChatWiring,
 ): RoyaltyChat | undefined {
   if (senders === undefined) {
     return undefined;
@@ -136,6 +148,7 @@ function roomChatOf(
         actions={actions}
         connected={connected}
         sendBlocked={sendBlocked}
+        draft={draft}
       />
     ),
   };
@@ -155,10 +168,8 @@ function asSeatedGuest(chat: RoomChat, table: Table): RoomChat {
   return { ...chat, myUserId: chat.myUserId ?? seatHolderId(table) };
 }
 
-type RoomChatPanelProps = {
+type RoomChatPanelProps = ChatWiring & {
   chat: RoomChat;
-  actions: ChatActions;
-  connected: boolean;
   sendBlocked?: string | undefined;
 };
 
@@ -168,9 +179,16 @@ function RoomChatPanel({
   actions,
   connected,
   sendBlocked,
+  draft,
 }: RoomChatPanelProps): React.ReactElement {
   return (
-    <ChatPanel chat={chat} actions={actions} connected={connected} sendBlocked={sendBlocked}>
+    <ChatPanel
+      chat={chat}
+      actions={actions}
+      connected={connected}
+      sendBlocked={sendBlocked}
+      draft={draft}
+    >
       <p className="text-muted-foreground border-t px-4 py-3 text-sm">
         {chat.myUserId === null ? "Sign in to chat." : "The Room is full: you can read along."}
       </p>

@@ -1,5 +1,7 @@
 import type { JSX, ReactNode } from "react";
 
+import { useChatDraft } from "./chat-draft";
+import type { ChatDraft } from "./chat-draft";
 import { MessageInput } from "./chat/message-input";
 import { MessageList } from "./chat/message-list";
 import { TypingIndicator } from "./chat/typing-indicator";
@@ -13,6 +15,8 @@ type ChatPanelProps = {
   // Why this viewer can't send yet, though they read along (a guest without
   // a Seat): the input stays, disabled, and says so.
   sendBlocked?: string | undefined;
+  // The message being typed, when the page holds it (see `useChatDraft`); else the panel does.
+  draft?: ChatDraft | undefined;
   // What a Spectator sees in place of the input.
   children: ReactNode;
 };
@@ -25,8 +29,11 @@ export function ChatPanel({
   actions,
   connected,
   sendBlocked,
+  draft,
   children,
 }: ChatPanelProps): JSX.Element {
+  const ownDraft = useChatDraft();
+
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <MessageList timeline={chat.timeline} displayNamesByUserId={chat.displayNamesByUserId} />
@@ -42,6 +49,7 @@ export function ChatPanel({
           />
 
           <MessageInput
+            draft={draft ?? ownDraft}
             onSend={actions.sendMessage}
             onTyping={actions.sendTypingPing}
             disabled={!connected}
