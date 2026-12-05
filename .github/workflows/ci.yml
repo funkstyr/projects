@@ -267,7 +267,10 @@ jobs:
             exit 0
           fi
 
-          runtime=$(git diff --name-only "origin/$BASE...HEAD" |
+          # On its own line so a failing diff stops the step (bash -e): piped
+          # into grep, the failure was lost and e2e was skipped as docs-only.
+          files=$(git diff --name-only "origin/$BASE...HEAD")
+          runtime=$(printf '%s\n' "$files" |
             grep -vE '(\.md$|^docs/|^\.claude/|^scripts/|^\.github/ISSUE_TEMPLATE/)' || true)
 
           if [ -n "$runtime" ]; then
@@ -364,9 +367,11 @@ jobs:
           if-no-files-found: ignore
 
   # The required check: green when every shard passed, or when the change
-  # can't affect e2e (no shards ran).
+  # can't affect e2e (no shards ran). It also requires workflow-lint: `check`
+  # and `e2e` are main's only required checks, and gating here blocks a merge
+  # on a workflow finding without slowing `check` down.
   e2e:
-    needs: [changes, e2e-shard]
+    needs: [changes, e2e-shard, workflow-lint]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -374,7 +379,13 @@ jobs:
       - env:
           CHANGES: ${{ needs.changes.result }}
           SHARDS: ${{ needs.e2e-shard.result }}
+          WORKFLOW_LINT: ${{ needs.workflow-lint.result }}
         run: |
+          if [ "$WORKFLOW_LINT" != "success" ]; then
+            echo "::error::workflow-lint didn't pass ($WORKFLOW_LINT): fix the actionlint or zizmor finding."
+            exit 1
+          fi
+
           if [ "$CHANGES" != "success" ]; then
             echo "::error::Couldn't tell what changed ($CHANGES)."
             exit 1

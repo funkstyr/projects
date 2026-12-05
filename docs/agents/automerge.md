@@ -1,6 +1,6 @@
 # The `automerge` label
 
-A PR labelled `automerge` squash-merges itself once `main`'s required checks (`check`, `e2e`) pass. The `Automerge` workflow (`.github/workflows/automerge.yml`) does it with GitHub's own auto-merge.
+A PR labelled `automerge` squash-merges itself once `main`'s required checks (`check`, `e2e`) pass. `e2e` also fails when `workflow-lint` (actionlint and zizmor) has a finding. The `Automerge` workflow (`.github/workflows/automerge.yml`) does it with GitHub's own auto-merge.
 
 ## Who applies it
 
