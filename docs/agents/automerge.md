@@ -62,7 +62,8 @@ When in doubt between medium and high, it is high.
 
 - **Label added:** auto-merge turns on (squash). The PR merges as soon as the checks are green; the branch is deleted (repo setting).
 - **Label removed:** auto-merge turns off.
-- **Labelled while behind:** the workflow rebases the branch onto `main` (`gh pr update-branch --rebase`) before turning auto-merge on.
+- **Labelled while behind:** the workflow rebases the branch onto `main` (`gh pr update-branch --rebase`) before turning auto-merge on. It tries the rebase on every label, since GitHub often can't say yet whether a PR is behind; an up-to-date branch is left as it is.
+- **Labelled while it has a merge conflict:** GitHub runs no workflow for a conflicted PR, so the label does nothing at first. Resolve the conflict and push: a push to a labelled PR with auto-merge off runs the label step again and turns auto-merge on. If it still isn't on (check the PR page), remove the label and add it again.
 - **Main moves ahead:** `main` requires branches to be up to date, so on every push to `main` the workflow rebases each open PR with auto-merge on (labelled, or turned on by hand) that is behind, which re-runs its checks. If the rebase conflicts, the PR stays open with a warning in the workflow run; rebase it by hand.
 - **Stacked PRs** (base isn't `main`) are skipped with a warning. Label one once its blocker merges and it targets `main`.
 - A failing check leaves the PR open with auto-merge still on: push a fix and it merges when green.
