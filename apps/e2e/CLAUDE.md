@@ -38,7 +38,7 @@ web-tests/
 web-stack.ts        # webServer entries + env for the `web` project; tees web's dev log to tmp/web-dev.log
 rooms-stack.ts      # webServer entries for the `rooms` project and the @pr-media flows: local rooms-worker + rooms site
 playwright.pr-media.config.ts # `bun pr-media`'s config: @pr-media specs, 390×844 phone, light + dark projects, the rooms and web servers
-web-dev-log.ts      # globalTeardown: fails the run on CommonJS evaluated as ESM in that log
+web-dev-log.ts      # globalTeardown (only for a run that starts the web stack): fails the run on CommonJS evaluated as ESM in that log
 ports.ts            # e2ePorts: this checkout's ports (main checkout, worktree hash, or E2E_PORT_BASE)
 ports.test.ts       # bun:test unit tests for the port derivation (`test:bun`, run by `bun run test`)
 project-filter.ts   # projectFilter: which projects E2E_PROJECTS picks; throws on a name that matches no project
