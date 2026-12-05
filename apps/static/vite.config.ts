@@ -65,7 +65,7 @@ export default defineConfig({
     VitePWA({
       registerType: "prompt",
       injectRegister: false,
-      includeAssets: ["favicon.png", "pwa-icon.svg"],
+      includeAssets: ["favicon.svg", "favicon.png", "pwa-icon.svg"],
       manifest: {
         name: "Project Showcase",
         short_name: "Projects",

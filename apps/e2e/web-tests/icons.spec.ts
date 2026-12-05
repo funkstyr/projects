@@ -2,10 +2,12 @@ import { expect, test } from "@playwright/test";
 
 // The web app serves the same icons as apps/static, linked root-relative so a
 // deep route doesn't ask for `/royalty/m/favicon.png` (#169, #194).
+// The favicon is an SVG with a PNG fallback, so `rel="icon"` alone matches two links.
 const ICON_LINKS = [
-  { rel: "icon", file: "/favicon.png" },
-  { rel: "apple-touch-icon", file: "/pwa-icon.svg" },
-  { rel: "mask-icon", file: "/pwa-icon.svg" },
+  { selector: 'link[rel="icon"][type="image/svg+xml"]', file: "/favicon.svg" },
+  { selector: 'link[rel="icon"][type="image/png"]', file: "/favicon.png" },
+  { selector: 'link[rel="apple-touch-icon"]', file: "/pwa-icon.svg" },
+  { selector: 'link[rel="mask-icon"]', file: "/pwa-icon.svg" },
 ];
 
 // Home, and a Room page two segments down (watching needs no session).
@@ -23,18 +25,16 @@ for (const path of PATHS) {
 
     await page.goto(path, { waitUntil: "load" });
 
-    for (const { rel, file } of ICON_LINKS) {
-      const href = await page
-        .locator(`link[rel="${rel}"]`)
-        .evaluate((link: HTMLLinkElement) => link.href);
+    for (const { selector, file } of ICON_LINKS) {
+      const href = await page.locator(selector).evaluate((link: HTMLLinkElement) => link.href);
 
-      expect(href, rel).toBe(new URL(file, baseURL).href);
+      expect(href, selector).toBe(new URL(file, baseURL).href);
 
       const response = await page.request.get(href);
 
-      expect(response.status(), `${rel} ${href}`).toBe(200);
+      expect(response.status(), `${selector} ${href}`).toBe(200);
       // A SPA fallback answers 200 with HTML; the icon must be an image.
-      expect(response.headers()["content-type"], `${rel} ${href}`).toMatch(/^image\//);
+      expect(response.headers()["content-type"], `${selector} ${href}`).toMatch(/^image\//);
     }
 
     expect(failedIcons).toEqual([]);
