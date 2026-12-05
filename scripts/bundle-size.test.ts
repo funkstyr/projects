@@ -93,6 +93,10 @@ describe("renderBundleSection", () => {
   });
 });
 
+// Twelve JS chunks of the same size.
+const chunks = (each: number) =>
+  Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`c${i}.js`, each]));
+
 describe("the bundle budget", () => {
   const base = { web: { "a.js": 500 * KB, "b.js": 100 * KB } };
   const grown = { web: { "a.js": 509 * KB, "b.js": 103 * KB } };
@@ -129,6 +133,32 @@ describe("the bundle budget", () => {
     expect(section.status).toBe("warn");
     expect(section.body).toContain("compared with an older main run");
     expect(section.body).not.toContain("add the `bundle-ok` label");
+  });
+
+  // Twelve chunks each growing 0.9 kB: no single asset is listed, but the app
+  // grew 10.8 kB in all.
+  describe("when no single asset moved by 1 kB", () => {
+    test("still fails past the budget", () => {
+      const section = render({ web: chunks(100 * KB) }, { web: chunks(100.9 * KB) });
+
+      expect(section.status).toBe("fail");
+      expect(section.detail).toBe("▲10.8 kB");
+      expect(section.body).toContain("❌ **web** JS grew 10.8 kB, over the 10.0 kB budget.");
+    });
+
+    test("only warns past the budget with bundle-ok", () => {
+      const section = render({ web: chunks(100 * KB) }, { web: chunks(100.9 * KB) }, true);
+
+      expect(section.status).toBe("warn");
+      expect(section.body).toContain("Accepted with the `bundle-ok` label.");
+    });
+
+    test("still warns past 5%", () => {
+      const section = render({ web: chunks(10 * KB) }, { web: chunks(10.6 * KB) });
+
+      expect(section.status).toBe("warn");
+      expect(section.body).toContain("⚠️ JS grew by more than 5%");
+    });
   });
 
   test("passes with a warning when the PR has bundle-ok", () => {

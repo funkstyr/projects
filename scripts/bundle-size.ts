@@ -184,12 +184,6 @@ export function renderBundleSection({
   const changes = apps.flatMap((a) => a.changes.map((c) => changeRow(a.app, c)));
   const jsNow = apps.map((a) => `${a.app} ${kb(a.js.after)}`).join(", ");
 
-  if (changes.length === 0) {
-    return section("pass", detail, [
-      `**Bundle** (gzipped JS): ${jsNow}. No asset changed by 1 kB or more against main.`,
-    ]);
-  }
-
   const totals = apps.map(
     (a) =>
       `${a.app} JS ${kb(a.js.after)} (${signedKb(growth(a.js))}), CSS ${kb(a.css.after)} (${signedKb(growth(a.css))})`,
@@ -212,11 +206,19 @@ export function renderBundleSection({
     status = "warn";
   }
 
+  // The one-line form only when there's nothing to flag: many small changes
+  // can still add up past the budget or the warning.
+  if (changes.length === 0 && notes.length === 0) {
+    return section("pass", detail, [
+      `**Bundle** (gzipped JS): ${jsNow}. No asset changed by 1 kB or more against main.`,
+    ]);
+  }
+
   return section(status, detail, [
     `**Bundle** (gzipped, vs main): ${totals.join("; ")}.`,
-    "",
-    "| app | asset | main | this PR | change |",
-    "| --- | --- | ---: | ---: | ---: |",
+    ...(changes.length > 0
+      ? ["", "| app | asset | main | this PR | change |", "| --- | --- | ---: | ---: | ---: |"]
+      : []),
     ...changes.slice(0, MAX_LISTED),
     ...(changes.length > MAX_LISTED ? [`\n…and ${changes.length - MAX_LISTED} more.`] : []),
     ...(notes.length > 0 ? ["", ...notes] : []),
