@@ -71,8 +71,9 @@ const vendoredSchema = z.object({
   ),
 });
 
+// skill-hash implements the v2 hash only: a newer lock would show every skill as drifted.
 const lockSchema = z.object({
-  version: z.number(),
+  version: z.literal(2),
   skills: z.record(z.string(), z.object({ source, commit: sha, skillPath, computedHash: hash })),
 });
 
@@ -210,8 +211,11 @@ export const formatReport = (
     r.status === "unreachable" ? [`  ${label(r)}\n    ${r.error}`] : [],
   );
 
+  // A skill that couldn't be checked counts in the first line, so a failed run never reads as clean.
+  const counts = `${current.length} current, ${drifted.length} drifted, ${missing.length} missing upstream`;
+
   const lines = [
-    `${current.length} current, ${drifted.length} drifted, ${missing.length} missing upstream`,
+    unreachable.length > 0 ? `${counts}, ${unreachable.length} couldn't check` : counts,
   ];
 
   if (drifted.length > 0) {
