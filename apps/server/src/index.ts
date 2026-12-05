@@ -21,6 +21,7 @@ import {
   toUIMessageStream,
   wrapLanguageModel,
 } from "ai";
+import type { ToolSet } from "ai";
 import { type } from "arktype";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
@@ -150,6 +151,10 @@ async function reportFailure(label: string, work: Promise<void>): Promise<void> 
   }
 }
 
+// The chat's tools: none yet. One set goes to the model and to the UI stream, which needs them to
+// turn tool calls and results into message parts.
+const AI_TOOLS = {} satisfies ToolSet;
+
 // The chat UI posts `{ messages, ...transportFields }`; only `messages` is used.
 const aiChatBody = type({ "messages?": "unknown[]" });
 
@@ -174,9 +179,12 @@ app.post("/ai", async (c) => {
   const result = streamText({
     model,
     messages: await convertToModelMessages(validated.data),
+    tools: AI_TOOLS,
   });
 
-  return createUIMessageStreamResponse({ stream: toUIMessageStream({ stream: result.stream }) });
+  return createUIMessageStreamResponse({
+    stream: toUIMessageStream({ stream: result.stream, tools: AI_TOOLS }),
+  });
 });
 
 // `cors()` doesn't cover a WebSocket handshake, and the upgrade authenticates
