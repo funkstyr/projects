@@ -54,6 +54,9 @@ const runs = projectFilter(
   projects.map((project) => project.name),
 );
 
+// The signed-in app's `vite dev`: started only for the projects that use it.
+const startsWeb = runs("chromium", "phone", "web");
+
 export default defineConfig({
   testDir: "./tests",
   fullyParallel: true,
@@ -73,8 +76,9 @@ export default defineConfig({
   testIsolation: true,
   // `bun pr-media` captures these (playwright.pr-media.config.ts); the suite skips them.
   grepInvert: /@pr-media/,
-  // Fails the run on CommonJS evaluated as ESM in the web dev server's SSR.
-  globalTeardown: "./web-dev-log.ts",
+  // Fails the run on CommonJS evaluated as ESM in the web dev server's SSR. Only when this run
+  // started it: otherwise tmp/web-dev.log is an earlier run's.
+  globalTeardown: startsWeb ? ["./web-dev-log.ts"] : [],
   use: {
     baseURL: STATIC_URL,
     trace: "on-first-retry",
@@ -91,6 +95,6 @@ export default defineConfig({
       reuseExistingServer: false,
     },
     ...(runs("chromium", "phone", "rooms") ? roomsStack : []),
-    ...(runs("chromium", "phone", "web") ? webStack : []),
+    ...(startsWeb ? webStack : []),
   ],
 });

@@ -36,11 +36,16 @@ export function band(pct: number): string {
 
 const round2 = (value: number): number => Math.round(value * 100) / 100;
 
-/** `▲0.12` / `▼1.50`, or empty when the number didn't move. */
+/** v8 coverage drifts by a few hundredths between runs of unchanged code: under this, it didn't move. */
+const NOISE_PCT = 0.1;
+
+const moved = (now: number, before: number): boolean => Math.abs(round2(now - before)) >= NOISE_PCT;
+
+/** `▲0.12` / `▼1.50`, or empty when the number didn't move by at least 0.1 points. */
 export function trend(now: number, before: number): string {
   const d = round2(now - before);
 
-  if (d === 0) {
+  if (!moved(now, before)) {
     return "";
   }
 
@@ -60,7 +65,7 @@ function changedFromMain(now: Coverage, main: CoverageByPackage | undefined, pkg
 
   const before = main[pkg];
 
-  return before === undefined || METRICS.some((m) => round2(now[m] - before[m]) !== 0);
+  return before === undefined || METRICS.some((m) => moved(now[m], before[m]));
 }
 
 function packageRow(pkg: string, input: ReportInput, failed: ReadonlySet<string>): string {

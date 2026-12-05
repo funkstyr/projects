@@ -144,7 +144,11 @@ const graphql = async <T>(query: string, vars: Vars, schema: z.ZodType<T>): Prom
   return schema.parse(JSON.parse(await gh(["api", "graphql", "-f", `query=${query}`, ...fields])));
 };
 
-const setSchema = z.object({ data: z.looseObject({}) });
+export const setSchema = z.object({
+  data: z.object({
+    updateProjectV2ItemFieldValue: z.object({ projectV2Item: z.object({ id: z.string() }) }),
+  }),
+});
 
 const main = async (): Promise<void> => {
   const { issue, status } = parseArgs(process.argv.slice(2));

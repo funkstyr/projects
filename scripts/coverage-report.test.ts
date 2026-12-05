@@ -44,6 +44,12 @@ describe("trend", () => {
     expect(trend(79, 80.25)).toBe(" ▼1.25");
     expect(trend(80.001, 80)).toBe("");
   });
+
+  test("ignores a change under 0.1 points, which v8 coverage drifts by between runs", () => {
+    expect(trend(80.09, 80)).toBe("");
+    expect(trend(79.91, 80)).toBe("");
+    expect(trend(80.1, 80)).toBe(" ▲0.10");
+  });
 });
 
 describe("coverageCell", () => {
@@ -86,6 +92,21 @@ describe("renderReport", () => {
     );
     expect(rowFor(shown, "| fresh (new) |")).toContain("🟡 70.00%");
     expect(rowFor(section.body, "| same |")).toContain("🟢 90.00%");
+  });
+
+  test("doesn't list a package whose numbers only drifted under 0.1 points", () => {
+    const section = renderReport(
+      input(
+        {},
+        { drift: cov(90.05, 89.96), moved: cov(90.1) },
+        { main: { drift: cov(90), moved: cov(90) } },
+      ),
+    );
+
+    const shown = visible(section.body);
+
+    expect(rowFor(shown, "| drift |")).toBeUndefined();
+    expect(rowFor(shown, "| moved |")).toContain("▲0.10");
   });
 
   test("fails a package that falls below the floor, and says how many", () => {

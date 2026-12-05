@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 
-import { isAlreadyOnBoard, itemOn, optionFor, parseArgs } from "./issue-status";
+import { isAlreadyOnBoard, itemOn, optionFor, parseArgs, setSchema } from "./issue-status";
 
 const OPTIONS = [
   { id: "a", name: "Backlog" },
@@ -57,5 +57,18 @@ describe("isAlreadyOnBoard", () => {
       true,
     );
     expect(isAlreadyOnBoard("gh api failed: HTTP 401")).toBe(false);
+  });
+});
+
+describe("setSchema", () => {
+  it("accepts the moved card's id", () => {
+    const reply = { data: { updateProjectV2ItemFieldValue: { projectV2Item: { id: "PVTI_1" } } } };
+
+    expect(setSchema.parse(reply)).toEqual(reply);
+  });
+
+  it("refuses a reply without the card, as when the mutation was answered with null", () => {
+    expect(() => setSchema.parse({ data: { updateProjectV2ItemFieldValue: null } })).toThrow();
+    expect(() => setSchema.parse({ data: {} })).toThrow();
   });
 });

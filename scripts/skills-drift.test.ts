@@ -101,6 +101,12 @@ describe("parseSkillFiles", () => {
       /skills-lock\.json is malformed/,
     );
   });
+
+  test("refuses a lock version other than 2, whose hashing it doesn't implement", () => {
+    expect(() =>
+      parseSkillFiles({ ...texts, lock: JSON.stringify({ ...lock, version: 3 }) }),
+    ).toThrow(/skills-lock\.json is malformed/);
+  });
 });
 
 describe("checkDrift", () => {
@@ -155,6 +161,9 @@ describe("checkDrift when GitHub fails", () => {
     const results = await checkDrift(tracked, upstream);
 
     expect(results.map((r) => r.status)).toEqual(["current", "drifted", "unreachable"]);
+    expect(formatReport(results, []).split("\n")[0]).toBe(
+      "1 current, 1 drifted, 0 missing upstream, 1 couldn't check",
+    );
     expect(formatReport(results, [])).toContain(
       "Couldn't check:\n  modern-web-guidance (skills-lock.json) GoogleChrome/modern-web-guidance/skills/modern-web-guidance\n    gh api failed: HTTP 502",
     );
