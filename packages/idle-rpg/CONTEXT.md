@@ -9,7 +9,7 @@ A single-player idle game where the player picks an **Action** in a **Skill** an
 ### Progression
 
 **Skill**:
-A trainable discipline (Mining, Smithing, Fishing, Cooking, Woodcutting) with its own XP total and level. Gathering Skills (Mining, Fishing, Woodcutting) take no input Items.
+A trainable discipline (Mining, Smithing, Fishing, Cooking, Woodcutting, Fletching, Jewelcrafting, Enchanting and the five **Combat Skills**) with its own XP total and level. Gathering Skills (Mining, Fishing, Woodcutting) take no input Items.
 _Avoid_: Job, profession, class
 
 **XP**:
@@ -29,7 +29,7 @@ The minimum **Level** in an **Action**'s **Skill** needed to start it; in v1 Lev
 _Avoid_: Unlock level, gate
 
 **Tier**:
-A material band shared across Skills — bronze (1), iron (15), steel (30), mithril (45), adamant (60), orichalcum (75), starmetal (90) — that groups Actions, Items and Tools of similar Level Requirement. Each Tier's bar unlocks at its Level and its eight pieces of gear between + 1 and + 9 (axe, helmet, pickaxe, harpoon, sword, shield, legs, chestplate).
+A material band shared across Skills — bronze (1), iron (15), steel (30), mithril (45), adamant (60), orichalcum (75), starmetal (90) — that groups Actions, Items and Tools of similar Level Requirement. Each Tier's bar unlocks at its Level and its smithed pieces between + 1 and + 9 (the **Tools** axe, pickaxe and harpoon; the **Gear** sword, shield, helmet, legs, chestplate, shoulders, wrists and boots).
 _Avoid_: Grade, rank, quality
 
 ### Activity
@@ -62,6 +62,84 @@ _Avoid_: Error, failure
 What **Offline Progress** granted since the player was last here (tab closed or hidden for at least 60 seconds): Items gained/spent, XP gained, and the **Stop Reason** if the Action ended. Shorter absences are credited silently.
 _Avoid_: Welcome back screen, offline report
 
+### Combat
+
+**Combat Skill**:
+One of the five **Skills** trained by fighting: **Melee**, **Ranged**, **Magic** (the three attack styles), **Defence** and **Stamina**. Each kill's XP goes mostly to the attack style's Skill, with smaller fixed shares to Defence and Stamina.
+_Avoid_: Combat stat, attribute
+
+**Stamina**:
+The **Combat Skill** that sets the player's maximum health, and so how much food a **Fight** burns; every Fight trains it.
+_Avoid_: Hitpoints, HP, health, constitution
+
+**Fight**:
+An **Action** against one **Mob** — the one kind of Action with no single **Skill** and no **Level Requirement**, gated only by **Too Strong**; each **Completion** is one kill. Its interval (time to kill) and the food it consumes are computed from the player's and the Mob's stats as expected values, not simulated blow by blow.
+_Avoid_: Battle, encounter
+
+**Mob**:
+A monster a **Fight** targets, with fixed stats and a **Drop Table**.
+_Avoid_: Monster, enemy, NPC
+
+**Attack Style**:
+Melee, Ranged or Magic, decided by the main-hand weapon (sword, bow, staff).
+_Avoid_: Combat type, damage type
+
+**Archetype**:
+A fighting identity tied to one **Attack Style**: Warrior (Melee with a shield), Rogue (Melee with an off-hand dagger), Ranger (Ranged), Wizard (Magic). Switchable whenever no **Fight** is active.
+_Avoid_: Class, job, spec
+
+**Special Move**:
+An **Archetype**'s ability, unlocked at **Combat Skill** Levels and scaling off its style's Skill plus Defence or Stamina. The player picks two unlocked ones; each fires on its own every few attacks, so it changes a Fight's expected time to kill, damage taken or healing rather than needing input.
+_Avoid_: Ability, skill (a **Skill** is a discipline), spell, cooldown
+
+**Dungeon**:
+One per **Area**, a few Levels above its strongest **Mob**: trash Mobs, then two **Mini-bosses**, then a **Final Boss**. One **Completion** is a whole run: its interval and Food and Ammunition cost are the sums over all stages, every stage's **Drop Table** rolls, and it is **Too Strong** if any stage is. Runs repeat like any **Action**, with no lockout.
+_Avoid_: Raid, instance, run (as the noun for the place)
+
+**Equipment Slot**:
+One of the 12 places a piece of **Gear** is worn: main hand, off hand, head, shoulders, chest, wrists, legs, boots, neck, two rings, trinket.
+_Avoid_: Paper doll, loadout
+
+**Gear**:
+An **Item** that can be equipped in an **Equipment Slot**, with fixed stats and a **Rarity**. Like every Item it stacks as a count; there are no per-drop random stats.
+_Avoid_: Equipment, loot, armour (as the general term)
+
+**Rarity**:
+A fixed property of a **Gear** Item: common (crafted, the **Tier**'s baseline), green (a little better), blue (clearly better, with an Archetype-flavoured stat) or epic (best for its Tier; later Dungeons' Final Bosses only). Crafting only ever makes common Gear; every higher Rarity drops.
+_Avoid_: Quality, grade, tier (a **Tier** is a material band)
+
+**Drop Table**:
+A **Mob**'s possible Item drops, each with a chance. Drops are rolled from a seed kept in the **Save**, so a batch of **Offline Progress** grants exactly what watching would have.
+_Avoid_: Loot table, RNG
+
+**Food**:
+The one cooked Item the player picks for a **Fight**; it is an input, and its heal value sets how many are eaten per kill. Running out ends the Fight with the ordinary "out of" **Stop Reason**. Losing costs nothing: no death, no item loss.
+_Avoid_: Consumable, potion, healing
+
+**Ammunition**:
+The second **Fight** input for the ranged and magic styles: arrows (Fletching) for Ranged, runes (Enchanting) for Magic. Melee uses only **Food**.
+_Avoid_: Ammo, reagents, mana
+
+**Too Strong**:
+The start refusal for a **Fight** whose one kill would cost more than the player's full health; it is decided before the Fight starts, so a started Fight only ever ends by running out of an input.
+_Avoid_: Death, defeat, losing
+
+**Power**:
+A **Gear** stat that raises damage in one attack style (Melee, Ranged or Magic); mostly on weapons.
+_Avoid_: Attack, damage bonus, strength
+
+**Armour**:
+A **Gear** stat that lowers damage taken; mostly on worn pieces.
+_Avoid_: Defence (that is the **Skill**), AC, protection
+
+**Equip Requirement**:
+The **Level** needed to wear a piece of **Gear**: the style's Skill for a weapon, **Defence** for anything worn, at its **Tier**'s Level (or its own Level for a dropped piece). Equipping moves one unit out of the stack into the slot.
+_Avoid_: Level Requirement (that gates an **Action**)
+
+**Area**:
+One of seven places, one per **Tier**, each holding five **Mobs** spread across that Tier's Levels. Areas have no gate of their own; **Too Strong** does the gating.
+_Avoid_: Zone, map, region
+
 ### Inventory
 
 **Item**:
@@ -69,7 +147,7 @@ A stackable resource (e.g. copper ore, bronze bar, raw shrimp, cooked shrimp, oa
 _Avoid_: Resource, material, loot
 
 **Tool**:
-An **Item** made by Smithing that shortens the interval of every **Action** in one gathering **Skill** (pickaxe → Mining, harpoon → Fishing, axe → Woodcutting).
+An **Item** made by Smithing that shortens the interval of every **Action** in one gathering **Skill** (pickaxe → Mining, harpoon → Fishing, axe → Woodcutting). Never equipped, so never **Gear**.
 _Avoid_: Gear, equipment, upgrade
 
 **Best Tool**:
@@ -78,12 +156,16 @@ _Avoid_: Equipped tool, active tool
 
 ## Relationships
 
-- A **Skill** has many **Actions**; an **Action** belongs to exactly one **Skill**
+- A **Skill** has many **Actions**; an **Action** belongs to exactly one **Skill**, except a **Fight** or **Dungeon** run, whose XP is split across the **Combat Skills**
 - An **Action** may consume **Items** produced by an **Action** in another **Skill** (Mining → Smithing, Fishing → Cooking)
 - An **Action** has exactly one **Level Requirement** in its own **Skill**
-- A **Completion** is deterministic: the same **Action** always consumes and grants the same Items and XP (no failure chance in v1)
+- A **Completion** is deterministic: the same **Action** always consumes and grants the same Items and XP, except a **Fight**'s **Drop Table** rolls, which come from the seed in the **Save**
+- A **Fight** is an ordinary **Action**: it is the **Active Action**, it is settled by the same rule online and offline, and it ends with a **Stop Reason**
 - Smithing produces **Tools**; Mining, Fishing and Woodcutting each use at most one **Best Tool**; Cooking and Smithing use none in v1. A Tool of Tier _n_ shortens intervals by _n_ × 10%
-- **Tools** are the only thing that changes an **Action**'s interval — **Levels** never do
+- **Tools** are the only thing that changes a gathering or crafting **Action**'s interval — **Levels** never do. A **Fight**'s interval is its time to kill, which the player's Combat Skill Levels, **Gear** and the **Mob** decide
+- Crafting Skills turn dead-end Items into **Gear** and **Ammunition**: Fletching (logs, hides → bows, arrows, ranged leathers), Jewelcrafting (silver and gold bars, gems → neck, rings, trinket), Enchanting (essences, logs → staves, robes, runes); Smithing also makes metal shoulders, wrists and boots
+- **Mobs** drop materials (hides, bones, essences, gems) and occasionally **Gear**; there is no currency. Gathering never rolls: only **Drop Tables** do
+- Smithing also makes a dagger in every metal **Tier**, the Rogue's off-hand weapon
 - There is at most one **Active Action** at a time
 - **Offline Progress** is a batch of **Completions** of the **Active Action**, computed by exactly the same rule that credits Completions while the player watches; online and offline differ only in batch size
 - When an **Active Action** can't pay its inputs it ends — there is then no **Active Action** — and its **Stop Reason** is recorded
@@ -108,7 +190,7 @@ _Avoid_: Merge, sync error
 
 ## Future direction
 
-Combat (v2+) is the intended sink for cooked food and smithed arms and armour (swords, shields, helmets, legs, chestplates); a later crafting Skill for silver and gold bars; a later Skill (Firemaking, Fletching or similar) for logs. Until then, these are deliberate dead ends.
+Combat is being designed (phased: core Melee → all Areas with Ranged and Magic → Archetypes → Dungeons and Rarity loot → Duels); it is the sink for cooked food and smithed **Gear**. Duels between players wait on server-owned Save sync, since a local Save can be inflated; their rewards and ranking are undecided. Combat's model is recorded in `docs/adr/0014-idle-rpg-combat-as-expected-value-action.md`. Still to come: a later crafting Skill for silver and gold bars; a later Skill (Firemaking, Fletching or similar) for logs. Until then, these are deliberate dead ends.
 
 ## Flagged ambiguities
 
