@@ -41,6 +41,8 @@ playwright.pr-media.config.ts # `bun pr-media`'s config: @pr-media specs, 390×8
 web-dev-log.ts      # globalTeardown: fails the run on CommonJS evaluated as ESM in that log
 ports.ts            # e2ePorts: this checkout's ports (main checkout, worktree hash, or E2E_PORT_BASE)
 ports.test.ts       # bun:test unit tests for the port derivation (`test:bun`, run by `bun run test`)
+project-filter.ts   # projectFilter: which projects E2E_PROJECTS picks; throws on a name that matches no project
+project-filter.test.ts # bun:test unit tests for it (`test:bun`)
 ```
 
 Every project runs with `reducedMotion: "reduce"` (the shared `use` in `playwright.config.ts`), so nothing waits on an animation. A spec about motion opts out with `test.use({ reducedMotion: "no-preference" })` (as `tests/motion/` does). `bun pr-media` captures with motion on.
