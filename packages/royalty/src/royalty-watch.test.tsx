@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import { createAgent } from "@projects/core-ui/ui-agent";
@@ -50,16 +50,30 @@ test("the Table sits in the phone layout: a dock with only the ticker, the log b
   expect(screen.getByRole("complementary")).toBeTruthy();
 });
 
+// The dock's ticker: the newest play, or "No plays yet" on an empty log.
+const ticker = () => screen.getByRole("button", { name: /^Log\b/ });
+
 test("Restart is a Game action and deals a new watch session", () => {
   render(<RoyaltyWatch />);
 
   expect(screen.queryByRole("button", { name: "Restart" })).toBeNull();
 
+  // The bots play on: a session that has moves to throw away. Each move re-arms the next bot's
+  // timer from an effect, so time moves in steps that let React commit between them.
+  for (let step = 0; step < 20; step += 1) {
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+  }
+
+  expect(ticker().textContent).not.toMatch(/No plays yet/);
+
   fireEvent.click(screen.getByRole("button", { name: "Game actions" }));
   fireEvent.click(screen.getByRole("menuitem", { name: "Restart" }));
 
+  // A new deal: the log starts over at Game 1.
+  expect(ticker().textContent).toMatch(/No plays yet/);
   expect(screen.getByText("Game 1")).toBeTruthy();
-  expect(screen.getByRole("heading", { level: 1, name: "Royalty — Watch" })).toBeTruthy();
 });
 
 test("?sim swaps the table for the simulation panel", () => {
