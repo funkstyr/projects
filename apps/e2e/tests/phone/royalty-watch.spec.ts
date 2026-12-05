@@ -24,8 +24,8 @@ const THUMB_ZONE_PX = 120;
 async function watch(page: Page) {
   await open(page, "/royalty/watch");
   await expect(page.getByRole("heading", { level: 1, name: "Royalty — Watch" })).toBeVisible();
-  // The bots have played: the ticker shows a play or a pass.
-  await expect(logTicker(page)).not.toContainText(/^Log:?\s*$/, { timeout: 30_000 });
+  // The bots have played: the ticker shows a play or a pass, not its empty-log line.
+  await expect(logTicker(page)).not.toContainText("No plays yet", { timeout: 30_000 });
 }
 
 async function openLog(page: Page): Promise<Locator> {
