@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { ArrowUpRightIcon } from "lucide-react";
 
 import { ThemeToggle } from "@projects/core-ui/theme-toggle";
 
@@ -7,6 +8,7 @@ import { NavMenu } from "./nav-menu";
 const ACTIVE_PROPS = { "aria-current": "page" } as const;
 const EXACT_ACTIVE_OPTIONS = { exact: true } as const;
 const PREFIX_ACTIVE_OPTIONS = { exact: false } as const;
+const NO_EXTERNAL: ReadonlyArray<ExternalNavLink> = [];
 
 // Sections are muted until current; the current one is underlined in the brand color.
 const SECTION_LINK_CLASS =
@@ -14,18 +16,28 @@ const SECTION_LINK_CLASS =
 
 export type NavLink = { to: string; label: string };
 
+// A link off the app (the author's site, say): a plain anchor, never current.
+export type ExternalNavLink = { href: string; label: string };
+
 export type NavHeaderProps = {
   // The app's home, set apart from the sections and active only on itself.
   home: NavLink;
   // Sections: each is active on its own path and everything under it.
   links: ReadonlyArray<NavLink>;
+  // Off-app links: before the theme toggle on wide screens, last in the menu on narrow ones.
+  external?: ReadonlyArray<ExternalNavLink>;
   // The app's own controls after the theme toggle (a user menu, say).
   trailing?: React.ReactNode;
 };
 
 // The app's top bar: primary nav (a menu on narrow screens), theme toggle. Below 640px it
 // hides while a game header is on the page (styles.css), which then carries both.
-export function NavHeader({ home, links, trailing }: NavHeaderProps): React.ReactElement {
+export function NavHeader({
+  home,
+  links,
+  external = NO_EXTERNAL,
+  trailing,
+}: NavHeaderProps): React.ReactElement {
   return (
     <header
       data-site-header
@@ -34,7 +46,7 @@ export function NavHeader({ home, links, trailing }: NavHeaderProps): React.Reac
       <div className="flex flex-row items-center justify-between gap-2 px-2.5 py-2 sm:px-4">
         <div className="flex min-w-0 items-center gap-1">
           <div className="sm:hidden">
-            <NavMenu links={links} />
+            <NavMenu links={links} external={external} />
           </div>
 
           <nav
@@ -67,6 +79,18 @@ export function NavHeader({ home, links, trailing }: NavHeaderProps): React.Reac
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
+          {external.map(({ href, label }) => (
+            <a
+              key={href}
+              href={href}
+              className={`hidden items-center gap-0.5 text-sm sm:inline-flex ${SECTION_LINK_CLASS}`}
+            >
+              {label}
+
+              <ArrowUpRightIcon aria-hidden="true" className="size-3.5" />
+            </a>
+          ))}
+
           <ThemeToggle />
 
           {trailing}

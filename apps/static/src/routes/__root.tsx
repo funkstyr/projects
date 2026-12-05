@@ -13,7 +13,10 @@ const LINKS = [
   { to: "/idle", label: "Idle" },
 ] as const;
 
-const NAV = { home: HOME, links: LINKS };
+// The author's site, which this showcase sits under at funkstyr.me/projects/.
+const EXTERNAL = [{ href: "https://funkstyr.me/", label: "funkstyr.me" }] as const;
+
+const NAV = { home: HOME, links: LINKS, external: EXTERNAL };
 
 const EXTRAS = <PwaUpdate />;
 

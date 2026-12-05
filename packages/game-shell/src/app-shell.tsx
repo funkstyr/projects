@@ -41,13 +41,16 @@ export function AppShell({
 }: AppShellProps): React.ReactElement {
   useEffect(() => startUiAgent({ exposeOnWindow: exposeAgentOnWindow }), [exposeAgentOnWindow]);
 
-  const { home, links } = nav;
+  const { home, links, external } = nav;
 
   // The game header's copy of the way around the site: no app controls (a user menu) to keep
   // one phone-wide bar, and home joins the sections since the bar has no room for its link.
   const siteNav = useMemo<SiteNav>(
-    () => ({ leading: <NavMenu home={home} links={links} />, trailing: <ThemeToggle /> }),
-    [home, links],
+    () => ({
+      leading: <NavMenu home={home} links={links} external={external} />,
+      trailing: <ThemeToggle />,
+    }),
+    [home, links, external],
   );
 
   return (
