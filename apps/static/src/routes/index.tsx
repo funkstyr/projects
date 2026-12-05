@@ -6,7 +6,6 @@ import { useDocumentTitle } from "@projects/game-shell/use-document-title";
 const SITE_LINKS = [
   { href: "https://funkstyr.me/resume", label: "Resume" },
   { href: "https://funkstyr.me/blog", label: "Blog" },
-  { href: "https://github.com/funkstyr/projects", label: "Source" },
 ] as const;
 
 const FOOTER_LINK_CLASS =
