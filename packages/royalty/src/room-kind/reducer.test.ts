@@ -16,7 +16,9 @@ function ctx(fromUserId = "system"): ReducerContext {
   return { now: () => 100, nextEventId: makeIdCounter(), fromUserId };
 }
 
-function tick(payload: RoyaltyIntent["payload"], intentId = "t-1"): RoyaltyIntent {
+type BotTick = Extract<RoyaltyIntent, { kind: "royalty.bot_tick" }>;
+
+function tick(payload: BotTick["payload"], intentId = "t-1"): RoyaltyIntent {
   return { kind: "royalty.bot_tick", payload, intentId };
 }
 

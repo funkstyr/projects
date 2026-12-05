@@ -59,7 +59,7 @@ function meters() {
   return agent
     .snapshot()
     .filter((entry) => !entry.offPage && entry.component === "meter")
-    .map((entry) => ({ label: entry.label, value: entry.value }));
+    .map((entry) => ({ label: entry.label, value: entry["value"] }));
 }
 
 test("an agent reads all four seats' card counts and whose turn it is", async () => {

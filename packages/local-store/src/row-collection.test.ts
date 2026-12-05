@@ -12,7 +12,9 @@ function notes(storage = memoryStorage()) {
   return createRowCollection<Note, string>({ storageKey: "notes", storage, schema: noteSchema });
 }
 
-function stored(row: object & { id: string }): [string, { versionKey: string; data: object }] {
+function stored<TRow extends { id: string }>(
+  row: TRow,
+): [string, { versionKey: string; data: TRow }] {
   return [`s:${row.id}`, { versionKey: "v", data: row }];
 }
 

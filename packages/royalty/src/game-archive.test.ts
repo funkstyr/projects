@@ -13,7 +13,18 @@ import {
 import type { GameArchive } from "./game-archive";
 import { RoyaltyTable } from "./room-kind/_table-harness";
 
-function finishedArchive(leave = false): GameArchive {
+// What buildGameArchive writes: always the current version, the one with `tribute`.
+type CurrentArchive = Extract<GameArchive, { version: typeof GAME_ARCHIVE_VERSION }>;
+
+function asCurrent(archive: GameArchive): CurrentArchive {
+  if (archive.version !== GAME_ARCHIVE_VERSION) {
+    throw new Error(`built a version ${archive.version} archive`);
+  }
+
+  return archive;
+}
+
+function finishedArchive(leave = false): CurrentArchive {
   const table = new RoyaltyTable();
 
   table.claim("u1");
@@ -34,11 +45,11 @@ function finishedArchive(leave = false): GameArchive {
     throw new Error("game did not finish");
   }
 
-  return buildGameArchive(log, titles, table.now);
+  return asCurrent(buildGameArchive(log, titles, table.now));
 }
 
 // Game 1 played out, its tribute, then Game 2 played out: Game 2's archive.
-function afterTributeArchive(): GameArchive {
+function afterTributeArchive(): CurrentArchive {
   const table = new RoyaltyTable();
 
   table.claim("u1");
@@ -54,7 +65,7 @@ function afterTributeArchive(): GameArchive {
     throw new Error("game 2 did not finish");
   }
 
-  return buildGameArchive(log, titles, table.now);
+  return asCurrent(buildGameArchive(log, titles, table.now));
 }
 
 function replay(archive: GameArchive): GameState {

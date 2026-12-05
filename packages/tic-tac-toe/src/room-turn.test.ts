@@ -15,9 +15,11 @@ function snap(overrides: Partial<StateSnapshotPayload> = {}): StateSnapshotPaylo
   };
 }
 
-const oToMove = { kind: "playing", turn: "O" } as const;
+type Status = StateSnapshotPayload["status"];
 
-const xWon = { kind: "won", winner: "X", line: [0, 1, 2] } as const;
+const oToMove: Status = { kind: "playing", turn: "O" };
+
+const xWon: Status = { kind: "won", winner: "X", line: [0, 1, 2] };
 
 describe("turnPrompt", () => {
   it("tells the side to move that it's their turn", () => {

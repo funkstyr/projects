@@ -24,7 +24,7 @@ test("turns on and off from a press, named by its label", () => {
   const toggle = screen.getByRole("switch", { name: "Hide full tables" });
 
   expect(toggle.getAttribute("aria-checked")).toBe("false");
-  expect(toggle.dataset.size).toBe("default");
+  expect(toggle.dataset["size"]).toBe("default");
 
   fireEvent.click(toggle);
 
@@ -45,7 +45,7 @@ test("takes a compact size and extra classes", () => {
 
   const toggle = screen.getByRole("switch", { name: "Mute" });
 
-  expect(toggle.dataset.size).toBe("sm");
+  expect(toggle.dataset["size"]).toBe("sm");
   expect(toggle.className).toContain("ms-2");
 });
 

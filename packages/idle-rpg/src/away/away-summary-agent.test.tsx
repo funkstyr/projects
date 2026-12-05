@@ -87,7 +87,7 @@ test("a gap shorter than 60 seconds is credited without a dialog", async () => {
   await closeAndReopen("idle-rpg-away-short", COPPER, 30_000);
 
   expect(screen.queryByRole("dialog")).toBeNull();
-  expect(agent.snapshot().find((e) => e.label === "Copper ore in inventory")?.value).toBe(
+  expect(agent.snapshot().find((e) => e.label === "Copper ore in inventory")?.["value"]).toBe(
     30_000 / COPPER.intervalMs,
   );
 });

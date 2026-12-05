@@ -8,13 +8,19 @@ import {
   openedSockets,
 } from "@projects/config/fake-websocket";
 import { Toaster } from "@projects/core-ui/toaster";
+import type { RoomSocketOptions } from "@projects/room-client/room-endpoint";
 import { decodeIntent } from "@projects/room-protocol/kinds";
 import type { KnownEvent } from "@projects/room-protocol/kinds";
 import type { StateSnapshotPayload } from "@projects/room-protocol/royalty";
 
 import { useRoyaltySocket } from "./use-royalty-socket";
 
-const socketOptions = (slug: string) => ({ host: "rooms.example", room: slug });
+const socketOptions = (slug: string): RoomSocketOptions => ({
+  host: "rooms.example",
+  room: slug,
+  basePath: `ws/room/${slug}`,
+  protocol: "wss",
+});
 
 // A frame's payload, typed by the protocol for its kind.
 type PayloadOf<K extends KnownEvent["kind"]> = Extract<KnownEvent, { kind: K }>["payload"];
@@ -51,7 +57,7 @@ const UNDECODABLE_TABLE = JSON.stringify({
   durable: false,
 });
 
-const bots: StateSnapshotPayload["seats"] = [0, 1, 2, 3].map((seat) => ({
+const bots: StateSnapshotPayload["seats"] = ([0, 1, 2, 3] as const).map((seat) => ({
   seat,
   occupant: { kind: "bot", strategy: "easy" },
   cardCount: 0,

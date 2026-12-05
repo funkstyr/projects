@@ -50,7 +50,7 @@ test("an agent reads every seat from the table", async () => {
   expect(opponents).toHaveLength(3);
   expect(
     opponents.every(
-      (entry) => /^(North|East|South|West)\b/.test(entry.label ?? "") && entry.value === 13,
+      (entry) => /^(North|East|South|West)\b/.test(entry.label ?? "") && entry["value"] === 13,
     ),
   ).toBe(true);
 

@@ -45,7 +45,7 @@ async function expectLevelOne(skill: SkillId): Promise<void> {
 
   await advance(20);
 
-  expect(entry(`${SKILL_NAMES[skill]} level`)?.value).toBe(1);
+  expect(entry(`${SKILL_NAMES[skill]} level`)?.["value"]).toBe(1);
 }
 
 function storeWith(name: string, save: Partial<Save>): SaveStore {
@@ -119,8 +119,8 @@ test("an agent mines copper ore and reads its inventory and Mining level", async
 
   await advance(toLevel2 * COPPER.intervalMs);
 
-  expect(entry("Copper ore in inventory")?.value).toBe(toLevel2);
-  expect(entry("Mining level")?.value).toBe(2);
+  expect(entry("Copper ore in inventory")?.["value"]).toBe(toLevel2);
+  expect(entry("Mining level")?.["value"]).toBe(2);
   expect(entry("Active Action: Mine copper ore")).toBeDefined();
 
   const stopped = await agent.act({ steps: [{ ref: "Stop", action: "press" }] });
@@ -147,7 +147,7 @@ test("the Save is still there after a reload", async () => {
 
   await advance(20);
 
-  expect(entry("Copper ore in inventory")?.value).toBe(3);
+  expect(entry("Copper ore in inventory")?.["value"]).toBe(3);
   expect(entry("Active Action: Mine copper ore")).toBeDefined();
 });
 
@@ -164,15 +164,15 @@ test("an agent smelts bronze bars until the tin ore runs out", async () => {
 
   await advance(5 * BRONZE.intervalMs);
 
-  expect(entry("Bronze bar in inventory")?.value).toBe(6);
-  expect(entry("Copper ore in inventory")?.value).toBe(7);
+  expect(entry("Bronze bar in inventory")?.["value"]).toBe(6);
+  expect(entry("Copper ore in inventory")?.["value"]).toBe(7);
   expect(entry("Smithing level")).toBeDefined();
   expect(entry("Active Action: Smelt bronze bar")).toBeUndefined();
   expect(screen.getByRole("status").textContent).toContain("Out of tin ore");
 
   await advance(5 * BRONZE.intervalMs);
 
-  expect(entry("Bronze bar in inventory")?.value).toBe(6);
+  expect(entry("Bronze bar in inventory")?.["value"]).toBe(6);
   expect(screen.getByRole("status").textContent).toContain("Out of tin ore");
 });
 
@@ -239,8 +239,8 @@ test("an agent chops oak and reads its logs and Woodcutting level", async () => 
 
   await advance(toLevel2 * OAK.intervalMs);
 
-  expect(entry("Oak log in inventory")?.value).toBe(toLevel2);
-  expect(entry("Woodcutting level")?.value).toBe(2);
+  expect(entry("Oak log in inventory")?.["value"]).toBe(toLevel2);
+  expect(entry("Woodcutting level")?.["value"]).toBe(2);
   expect(entry("Active Action: Chop oak")).toBeDefined();
 });
 
@@ -279,7 +279,7 @@ test("an agent catches shrimp, cooks it, and reads both counts", async () => {
 
   await advance(4 * SHRIMP.intervalMs);
 
-  expect(entry("Raw shrimp in inventory")?.value).toBe(4);
+  expect(entry("Raw shrimp in inventory")?.["value"]).toBe(4);
 
   const cooking = await pressStart(COOK);
 
@@ -287,7 +287,7 @@ test("an agent catches shrimp, cooks it, and reads both counts", async () => {
 
   await advance(6 * COOK.intervalMs);
 
-  expect(entry("Cooked shrimp in inventory")?.value).toBe(4);
+  expect(entry("Cooked shrimp in inventory")?.["value"]).toBe(4);
   expect(entry("Raw shrimp in inventory")).toBeUndefined();
   expect(screen.getByRole("status").textContent).toContain("Out of raw shrimp");
 });
@@ -302,7 +302,7 @@ test("with a bronze pickaxe, Mining cards show the shortened interval and the To
     .closest("[data-slot=card]");
 
   expect(copperCard?.textContent).toContain("2.7 s");
-  expect(entry("Bronze pickaxe in inventory")?.value).toBe(1);
+  expect(entry("Bronze pickaxe in inventory")?.["value"]).toBe(1);
   expect(screen.getByText("Tool")).toBeDefined();
 });
 
@@ -320,7 +320,7 @@ test("with an iron axe, Woodcutting cards show the shortened interval", async ()
     .closest("[data-slot=card]");
 
   expect(oakCard?.textContent).toContain("2.4 s");
-  expect(entry("Iron axe in inventory")?.value).toBe(1);
+  expect(entry("Iron axe in inventory")?.["value"]).toBe(1);
 });
 
 function ironStart(): HTMLElement {
@@ -343,7 +343,7 @@ test("a higher-Tier card is locked below its Level and unlocks on reaching it", 
 
   await advance(COPPER.intervalMs);
 
-  expect(entry("Mining level")?.value).toBe(15);
+  expect(entry("Mining level")?.["value"]).toBe(15);
   expect(ironStart().getAttribute("aria-disabled")).toBeNull();
 });
 
@@ -358,7 +358,7 @@ test("at the max Level the Level Meter reads as maxed", async () => {
 
   const meter = screen.getByRole("meter", { name: "Mining level" });
 
-  expect(entry("Mining level")?.value).toBe(MAX_LEVEL);
+  expect(entry("Mining level")?.["value"]).toBe(MAX_LEVEL);
   expect(meter.getAttribute("aria-valuetext")).toBe(
     `Level ${MAX_LEVEL} (max), ${formatXp(xpForLevel(MAX_LEVEL) + 7)} XP`,
   );

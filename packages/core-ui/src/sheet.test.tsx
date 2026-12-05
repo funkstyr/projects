@@ -24,12 +24,12 @@ type RulesSheetProps = {
   onOpenChange?: (open: boolean) => void;
 };
 
-function renderRulesSheet({ heights, modal, onOpenChange }: RulesSheetProps = {}) {
+function renderRulesSheet(sheetProps: RulesSheetProps = {}) {
   render(
     <>
       <button type="button">Play cards</button>
 
-      <Sheet heights={heights} modal={modal} onOpenChange={onOpenChange}>
+      <Sheet {...sheetProps}>
         <SheetTrigger>Rules</SheetTrigger>
 
         <SheetContent>
@@ -233,5 +233,5 @@ test("an agent opens the sheet from its trigger and reads it", async () => {
 
   const sheet = agent.snapshot().find((entry) => entry.label === "How to play");
 
-  expect(sheet?.open).toBe(true);
+  expect(sheet?.["open"]).toBe(true);
 });
