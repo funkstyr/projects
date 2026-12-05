@@ -1,15 +1,16 @@
 @source "./**/*.tsx";
 
-/* Phase colours. Rest is the brand primary; prep and active keep their green and red, dark
-   enough in light mode for the phase label (large text, 3:1) and the ring. */
+/* Phase colours: green prep, red active, indigo rest, dark enough in light mode for the
+   phase label (large text, 3:1) and the ring. Rest no longer follows the green brand
+   primary, which would blur it into prep. */
 :root {
   --timer-prep: oklch(0.58 0.17 145);
   --timer-active: oklch(0.56 0.22 25);
-  --timer-rest: var(--primary);
+  --timer-rest: oklch(0.51 0.23 277);
 }
 
 .dark {
   --timer-prep: oklch(0.7 0.16 145);
   --timer-active: oklch(0.68 0.2 25);
-  --timer-rest: var(--primary);
+  --timer-rest: oklch(0.7 0.16 277);
 }

@@ -16,7 +16,7 @@
 @custom-variant dark (&:is(.dark *));
 
 /* The palette follows funkstyr.me (the resume site this showcase sits under): its slate (light)
-   and warm stone (dark) neutrals and Satoshi type, with indigo kept as the accent. */
+   and warm stone (dark) neutrals and Satoshi type, with green as the accent. */
 :root {
   --background: oklch(0.968 0.007 247.896);
   --foreground: oklch(0.145 0 0);
@@ -24,18 +24,18 @@
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.51 0.23 277);
-  --primary-foreground: oklch(0.985 0.005 277);
+  --primary: oklch(0.49 0.12 155);
+  --primary-foreground: oklch(0.985 0.005 155);
   --secondary: oklch(0.929 0.013 255.508);
   --secondary-foreground: oklch(0.279 0.041 260.031);
   --muted: oklch(0.929 0.013 255.508);
   --muted-foreground: oklch(0.446 0.043 257.281);
-  --accent: oklch(0.95 0.03 277);
-  --accent-foreground: oklch(0.38 0.16 277);
+  --accent: oklch(0.95 0.03 155);
+  --accent-foreground: oklch(0.38 0.09 155);
   --destructive: oklch(0.53 0.2 27);
   --border: oklch(0.929 0.013 255.508);
   --input: oklch(0.869 0.022 252.894);
-  --ring: oklch(0.58 0.2 277);
+  --ring: oklch(0.56 0.13 155);
   --chart-1: oklch(0.809 0.105 251.813);
   --chart-2: oklch(0.623 0.214 259.815);
   --chart-3: oklch(0.546 0.245 262.881);
@@ -43,12 +43,12 @@
   --chart-5: oklch(0.424 0.199 265.638);
   --sidebar: oklch(0.984 0.003 247.858);
   --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.51 0.23 277);
-  --sidebar-primary-foreground: oklch(0.985 0.005 277);
-  --sidebar-accent: oklch(0.95 0.03 277);
-  --sidebar-accent-foreground: oklch(0.38 0.16 277);
+  --sidebar-primary: oklch(0.49 0.12 155);
+  --sidebar-primary-foreground: oklch(0.985 0.005 155);
+  --sidebar-accent: oklch(0.95 0.03 155);
+  --sidebar-accent-foreground: oklch(0.38 0.09 155);
   --sidebar-border: oklch(0.929 0.013 255.508);
-  --sidebar-ring: oklch(0.58 0.2 277);
+  --sidebar-ring: oklch(0.56 0.13 155);
   --radius: 0.45rem;
 
   /* Motion tokens: every animation takes its duration and easing from here, and
@@ -98,19 +98,19 @@
   --card-foreground: oklch(0.968 0.007 247.896);
   --popover: oklch(0.268 0.007 34.298);
   --popover-foreground: oklch(0.968 0.007 247.896);
-  --primary: oklch(0.7 0.16 277);
-  --primary-foreground: oklch(0.17 0.04 277);
+  --primary: oklch(0.76 0.15 155);
+  --primary-foreground: oklch(0.17 0.04 155);
   --secondary: oklch(0.374 0.01 67.558);
   --secondary-foreground: oklch(0.968 0.007 247.896);
   --muted: oklch(0.268 0.007 34.298);
   --muted-foreground: oklch(0.709 0.01 56.259);
-  --accent: oklch(0.3 0.06 277);
-  --accent-foreground: oklch(0.92 0.04 277);
+  --accent: oklch(0.3 0.06 155);
+  --accent-foreground: oklch(0.92 0.04 155);
   /* Lighter than shadcn's 0.704: red text on its own 20% tint over the stone card needs 4.5:1. */
   --destructive: oklch(0.8 0.14 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.7 0.16 277);
+  --ring: oklch(0.76 0.15 155);
   --chart-1: oklch(0.809 0.105 251.813);
   --chart-2: oklch(0.623 0.214 259.815);
   --chart-3: oklch(0.546 0.245 262.881);
@@ -118,12 +118,12 @@
   --chart-5: oklch(0.424 0.199 265.638);
   --sidebar: oklch(0.268 0.007 34.298);
   --sidebar-foreground: oklch(0.968 0.007 247.896);
-  --sidebar-primary: oklch(0.7 0.16 277);
-  --sidebar-primary-foreground: oklch(0.17 0.04 277);
+  --sidebar-primary: oklch(0.76 0.15 155);
+  --sidebar-primary-foreground: oklch(0.17 0.04 155);
   --sidebar-accent: oklch(0.374 0.01 67.558);
   --sidebar-accent-foreground: oklch(0.968 0.007 247.896);
   --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.7 0.16 277);
+  --sidebar-ring: oklch(0.76 0.15 155);
 }
 
 @theme inline {
