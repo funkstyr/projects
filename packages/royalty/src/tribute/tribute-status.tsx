@@ -15,31 +15,34 @@ type TributeStatusProps = {
 };
 
 // The tribute's banner, for everyone at the Table: who asks whom and how many cards have come
-// in, in words, with the latest ask's outcome. It doubles as a meter of cards received, so an
-// agent reads the same sentence.
+// in, in words, with the latest ask's outcome. The sentence doubles as a meter of cards
+// received, named with the outcome too, so an agent reads it all. A meter's children are
+// presentational, so the outcome is announced from a live region beside it, not inside.
 export function TributeStatus({ tribute, humanSeat, last }: TributeStatusProps): JSX.Element {
   const { current, role } = tribute;
   const roleLabel = role === "king" ? "King" : "Queen";
   const headline = tributeHeadline(tribute, humanSeat);
+  const outcome = last === null ? null : tributeOutcome(last, humanSeat);
 
   return (
-    <Meter
-      aria-label={`${roleLabel} tribute: ${headline}`}
-      value={current.received.length}
-      max={current.cardsToReceive}
-      className="flex flex-col gap-1.5"
-    >
+    <div className="flex flex-col gap-1.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="bg-primary/10 text-primary rounded px-2 py-0.5 text-xs font-semibold uppercase">
           {roleLabel} tribute
         </span>
 
         <span aria-live="polite" className="text-xs font-medium">
-          {last === null ? null : tributeOutcome(last, humanSeat)}
+          {outcome}
         </span>
       </div>
 
-      <p className="text-sm font-medium text-balance">{headline}</p>
-    </Meter>
+      <Meter
+        aria-label={`${roleLabel} tribute: ${headline}${outcome === null ? "" : `. ${outcome}`}`}
+        value={current.received.length}
+        max={current.cardsToReceive}
+      >
+        <p className="text-sm font-medium text-balance">{headline}</p>
+      </Meter>
+    </div>
   );
 }

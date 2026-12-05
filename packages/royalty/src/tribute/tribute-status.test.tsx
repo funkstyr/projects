@@ -43,3 +43,22 @@ test("says how the latest ask went", () => {
 
   expect(screen.getByText("Hit: you hand over 2♥")).toBeTruthy();
 });
+
+// A meter's children are presentational in WAI-ARIA: the outcome has to be in
+// its name, and announced from outside it.
+test("puts the latest ask's outcome in the meter's name", () => {
+  render(<TributeStatus tribute={VIEW} humanSeat={3} last={HIT} />);
+
+  expect(screen.getByRole("meter").getAttribute("aria-label")).toBe(
+    "King tribute: North (King) asks you (Joker) for a card — 1 of 2 received. Hit: you hand over 2♥",
+  );
+});
+
+test("announces the outcome from a live region outside the meter", () => {
+  render(<TributeStatus tribute={VIEW} humanSeat={3} last={HIT} />);
+
+  const outcome = screen.getByText("Hit: you hand over 2♥");
+
+  expect(outcome.closest("[aria-live]")).not.toBeNull();
+  expect(outcome.closest('[role="meter"]')).toBeNull();
+});
