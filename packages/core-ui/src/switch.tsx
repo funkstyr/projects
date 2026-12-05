@@ -8,7 +8,9 @@ import type { WithClassName } from "./utils";
 // slides on the motion tokens, and the track changes colour without a transition.
 // A setting that takes effect at once: wrap it and its fixed text in a <label>.
 // The track keeps its size on touch screens (min-h-0 / min-w-0 undo the 44px
-// rule for buttons); the label around it is the 44px target there instead.
+// rule for buttons); its ::after hit area grows to 44px tall there instead,
+// centred on the track (and 56 / 48px wide), so a switch named by aria-label
+// with no label around it is still a 44px target.
 function Switch({
   className,
   size = "default",
@@ -20,7 +22,7 @@ function Switch({
     <SwitchPrimitive
       data-size={size}
       className={cn(
-        "peer group/switch relative inline-flex min-h-0 min-w-0 shrink-0 items-center rounded-full border border-transparent outline-none group-has-[:focus-visible]/field-label:border-transparent group-has-[:focus-visible]/field-label:ring-0 after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-[size=default]:h-[18.4px] data-[size=default]:w-[32px] data-[size=sm]:h-[14px] data-[size=sm]:w-[24px] dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:bg-primary data-unchecked:bg-input dark:data-unchecked:bg-input/80 data-disabled:cursor-not-allowed data-disabled:opacity-50",
+        "peer group/switch relative inline-flex min-h-0 min-w-0 shrink-0 items-center rounded-full border border-transparent outline-none group-has-[:focus-visible]/field-label:border-transparent group-has-[:focus-visible]/field-label:ring-0 after:absolute after:-inset-x-3 after:-inset-y-2 pointer-coarse:after:inset-y-[calc(50%-22px)] focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-[size=default]:h-[18.4px] data-[size=default]:w-[32px] data-[size=sm]:h-[14px] data-[size=sm]:w-[24px] dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:bg-primary data-unchecked:bg-input dark:data-unchecked:bg-input/80 data-disabled:cursor-not-allowed data-disabled:opacity-50",
         className,
       )}
       {...props}
