@@ -1,8 +1,8 @@
 #!/usr/bin/env bun
 /**
- * Lint the GitHub Actions workflows and the composite action under .github/:
- * actionlint (syntax, expressions, shellcheck on `run:` blocks) and zizmor
- * (security audit). Accepted findings live in .github/zizmor.yml, each with
+ * Lint the GitHub Actions workflows, the composite action and Dependabot's
+ * config under .github/: actionlint (syntax, expressions, shellcheck on `run:`
+ * blocks) and zizmor (security audit; the only one that reads dependabot.yml). Accepted findings live in .github/zizmor.yml, each with
  * its reason.
  *
  * Neither tool is an npm package, so neither is a dependency: CI installs
@@ -23,7 +23,13 @@ const TOOLS = [
   },
   {
     name: "zizmor",
-    args: ["--config", ".github/zizmor.yml", ".github/workflows", ".github/actions"],
+    args: [
+      "--config",
+      ".github/zizmor.yml",
+      ".github/workflows",
+      ".github/actions",
+      ".github/dependabot.yml",
+    ],
     install: "brew install zizmor, or https://github.com/zizmorcore/zizmor/releases",
   },
 ] as const;

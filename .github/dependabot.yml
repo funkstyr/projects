@@ -7,6 +7,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # Propose a release only once it's a week old: time for a compromised or
+    # broken one to be pulled first (zizmor's dependabot-cooldown).
+    cooldown:
+      default-days: 7
     groups:
       actions:
         patterns: ["*"]
