@@ -74,7 +74,8 @@ async function capture(grep: string | undefined): Promise<{ gifsMissing: boolean
     console.warn(`\n${ffmpegMissing(process.platform)}\n`);
   }
 
-  // The rooms site and worker read workspace packages from their dist/.
+  // The rooms site and worker, and the web stack's server and `vite dev`,
+  // read workspace packages from their dist/.
   await run([
     "bunx",
     "turbo",
@@ -82,6 +83,8 @@ async function capture(grep: string | undefined): Promise<{ gifsMissing: boolean
     "build",
     "--filter=rooms-worker",
     "--filter=static^...",
+    "--filter=server^...",
+    "--filter=web^...",
     "--output-logs=errors-only",
   ]);
 

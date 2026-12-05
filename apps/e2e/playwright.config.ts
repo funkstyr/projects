@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 import { e2ePorts } from "./ports";
+import { projectFilter } from "./project-filter";
 import { roomsStack, ROOMS_SITE_URL } from "./rooms-stack";
 import { webStack, WEB_URL } from "./web-stack";
 
@@ -9,14 +10,49 @@ import { webStack, WEB_URL } from "./web-stack";
 // the run instead of testing another checkout's build.
 const STATIC_URL = `http://localhost:${e2ePorts.static}/projects/`;
 
+// A new project must also join a group in ci.yml's e2e-shard matrix
+// (E2E_PROJECTS), or CI never runs it.
+const projects = [
+  {
+    name: "chromium",
+    testIgnore: ["rooms/**", "phone/**", "pr-media/**"],
+    use: { ...devices["Desktop Chrome"] },
+  },
+  // A 375px-wide touch phone (coarse pointer, so core-ui's 44px targets apply) in Chromium.
+  {
+    name: "phone",
+    testMatch: "phone/**/*.spec.ts",
+    use: {
+      ...devices["Desktop Chrome"],
+      viewport: { width: 375, height: 740 },
+      deviceScaleFactor: 2,
+      isMobile: true,
+      hasTouch: true,
+    },
+  },
+  {
+    name: "rooms",
+    testMatch: "rooms/**/*.spec.ts",
+    use: {
+      ...devices["Desktop Chrome"],
+      baseURL: ROOMS_SITE_URL,
+    },
+  },
+  {
+    name: "web",
+    testDir: "./web-tests",
+    use: { ...devices["Desktop Chrome"], baseURL: WEB_URL },
+  },
+];
+
 // CI splits the suite across parallel jobs by project: E2E_PROJECTS="rooms"
 // runs only that project and starts only the servers it needs. Unset, every
 // project runs. (Playwright's --shard splits in order, which put every slow
 // Room and signed-in spec in the last shard.)
-const only = process.env["E2E_PROJECTS"]?.split(",").filter((name) => name !== "");
-
-const runs = (...names: Array<string>): boolean =>
-  only === undefined || names.some((name) => only.includes(name));
+const runs = projectFilter(
+  process.env["E2E_PROJECTS"],
+  projects.map((project) => project.name),
+);
 
 export default defineConfig({
   testDir: "./tests",
@@ -46,38 +82,7 @@ export default defineConfig({
     // tests motion opts out: `test.use({ reducedMotion: "no-preference" })`.
     reducedMotion: "reduce",
   },
-  projects: [
-    {
-      name: "chromium",
-      testIgnore: ["rooms/**", "phone/**", "pr-media/**"],
-      use: { ...devices["Desktop Chrome"] },
-    },
-    // A 375px-wide touch phone (coarse pointer, so core-ui's 44px targets apply) in Chromium.
-    {
-      name: "phone",
-      testMatch: "phone/**/*.spec.ts",
-      use: {
-        ...devices["Desktop Chrome"],
-        viewport: { width: 375, height: 740 },
-        deviceScaleFactor: 2,
-        isMobile: true,
-        hasTouch: true,
-      },
-    },
-    {
-      name: "rooms",
-      testMatch: "rooms/**/*.spec.ts",
-      use: {
-        ...devices["Desktop Chrome"],
-        baseURL: ROOMS_SITE_URL,
-      },
-    },
-    {
-      name: "web",
-      testDir: "./web-tests",
-      use: { ...devices["Desktop Chrome"], baseURL: WEB_URL },
-    },
-  ].filter((project) => runs(project.name)),
+  projects: projects.filter((project) => runs(project.name)),
   // Some chromium and phone specs also use the rooms site or the signed-in app.
   webServer: [
     {

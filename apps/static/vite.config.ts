@@ -39,12 +39,18 @@ function normalizeBase(base: string): string {
   return trimmed === "" ? "/" : `/${trimmed}/`;
 }
 
+// Follows the build's own outDir: the e2e rooms site builds to `dist-rooms`,
+// and reading `dist/` there failed whenever the main build hadn't run first.
 function spaGithubPagesFallback(): Plugin {
+  let outDir = "";
+
   return {
     name: "spa-github-pages-fallback",
     apply: "build",
+    configResolved(config) {
+      outDir = resolve(config.root, config.build.outDir);
+    },
     closeBundle() {
-      const outDir = resolve(process.cwd(), "dist");
       const indexHtml = readFileSync(resolve(outDir, "index.html"), "utf8");
       const fourOhFour = indexHtml.replace(/<head>/, `<head>\n  ${REDIRECT_SCRIPT}`);
       writeFileSync(resolve(outDir, "404.html"), fourOhFour);
