@@ -19,6 +19,7 @@ src/
 ├── use-is-client.ts, use-media-query.ts, utils.ts
 ├── use-delayed-action.ts # Run an action once after a delay; re-arms when the action changes (bot pacing)
 ├── view-transition.ts    # withViewTransition, viewTransitionName, routeViewTransition (View Transitions helper)
+├── fonts/                # Satoshi-Variable.woff2, self-hosted (copied to dist/ by tsdown)
 └── styles.css            # Tailwind layer + CSS vars (exported as ./styles.css)
 ```
 
@@ -38,6 +39,7 @@ Each primitive is its own subpath export (`@projects/core-ui/button`, `/card`, �
 - **One primitive per file, one subpath export per primitive.** When adding a new primitive: create `src/<name>.tsx` and add the `./` export to `package.json` (`bun turbo gen export`). tsdown picks up every `src/*.ts(x)` automatically.
 - Imports from this package must use the subpath form (`@projects/core-ui/button`), not a root import — there is no `.` export.
 - Tailwind classes use the CSS vars in `styles.css`; theming flows through `theme-provider`.
+- **The palette follows funkstyr.me**, the resume site the showcase sits under: its slate (light) and warm stone (dark) neutrals and Satoshi type, with indigo kept as `primary`/`ring`/`accent`. Change the neutrals together with that site (`funkstyr/funkstyr.github.io`, `src/styles/global.css` and the body classes in `BaseLayout.astro`), so moving between the two isn't jarring. Both sites keep the theme in `localStorage` `theme` on the same origin, so the light/dark choice carries across.
 - `react`, `react-dom`, `tailwindcss`, `tw-animate-css`, and `lucide-react` are **peerDependencies** (versions from the root catalog) — don't add them to `dependencies`.
 - New primitives wrap the matching ui-sdk component (follow the `ui-sdk` skill), and arrive through the shadcn CLI when its registry has one ([below](#adding-a-component-shadcn-cli)). For a link that looks like a button, put `buttonVariants(...)` on the router `Link` rather than rendering a `Button` as a link.
 
