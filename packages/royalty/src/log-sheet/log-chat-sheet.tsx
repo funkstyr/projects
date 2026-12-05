@@ -20,6 +20,7 @@ import { logLine } from "./ticker";
 import { useDockInset } from "./use-dock-inset";
 import { useLogSheet } from "./use-log-sheet";
 import type { LogSheetTab } from "./use-log-sheet";
+import { useRendered } from "./use-rendered";
 
 // The log shows this many of its newest entries until "Show all".
 const LOG_PREVIEW = 20;
@@ -47,11 +48,13 @@ type OpenChange = NonNullable<ComponentProps<typeof Sheet>["onOpenChange"]>;
 // sheet rests on top of the dock and isn't modal, so the hand and Pass/Play stay usable while it's
 // open. Wider, the ticker hides and the side panels show instead.
 export function LogChatSheet({ log, humanSeat, chat }: LogChatSheetProps): JSX.Element {
-  const sheet = useLogSheet(log, chat?.lines ?? null);
-
   const [ticker, setTicker] = useState<HTMLDivElement | null>(null);
 
   useDockInset(ticker);
+
+  // The ticker is hidden exactly when the Table shows its side panels, the chat among them.
+  const sideChatShown = !useRendered(ticker);
+  const sheet = useLogSheet(log, chat?.lines ?? null, sideChatShown);
 
   const { setOpen, setTab } = sheet;
 

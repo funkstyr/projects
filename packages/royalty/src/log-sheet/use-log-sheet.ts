@@ -21,10 +21,12 @@ export type LogSheet = {
 };
 
 // The Log/Chat sheet's state: open or not, its tab, and what the ticker shows. Others' messages
-// are unread until the Chat tab shows them (opening the sheet on the Log tab reads nothing).
+// are unread until the Chat tab shows them (opening the sheet on the Log tab reads nothing), or
+// while `sideChatShown`: at wide widths the Table shows the chat beside it and hides the ticker.
 export function useLogSheet(
   log: ReadonlyArray<LogEntry>,
   chat: ReadonlyArray<ChatLine> | null,
+  sideChatShown: boolean,
 ): LogSheet {
   const [open, setOpen] = useState(false);
 
@@ -40,7 +42,7 @@ export function useLogSheet(
   // never shows a stale number for a frame.
   const next = advanceTicker(ticker, {
     ...counts,
-    chatVisible: open && chat !== null && tab === "chat",
+    chatVisible: chat !== null && (sideChatShown || (open && tab === "chat")),
   });
 
   if (next !== ticker) {

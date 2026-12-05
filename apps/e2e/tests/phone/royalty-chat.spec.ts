@@ -76,5 +76,29 @@ testInEachTheme("a Royalty Room's chat is a tab of the phone's Log/Chat sheet", 
   await expect(page.getByRole("listbox", { name: /^Your hand/ })).toBeVisible();
   await expect(sheet).toBeVisible();
 
+  // A half-typed line survives closing the sheet: the page holds the draft, not the Chat tab.
+  await sheet.getByLabel("Message", { exact: true }).fill("half a thought");
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+  await logTicker(page).click();
+  await sheet.getByRole("tab", { name: /^Chat/ }).click();
+  await expect(sheet.getByLabel("Message", { exact: true })).toHaveValue("half a thought");
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+
+  // Turned on its side (844px: the wide layout), the phone shows the chat beside the Table, so a
+  // message read there isn't unread once it's upright again.
+  await page.setViewportSize({ width: 844, height: 390 });
+
+  const sideChat = page.getByRole("region", { name: "Room chat" });
+
+  await friendChat.getByLabel("Message", { exact: true }).fill("seen on its side");
+  await friendChat.getByRole("button", { name: "Send" }).click();
+  await expect(sideChat.getByText("seen on its side")).toBeVisible();
+
+  await page.setViewportSize({ width: 375, height: 740 });
+  await expect(logTicker(page)).toContainText("seen on its side");
+  await expect(logTicker(page)).not.toContainText("unread");
+
   await friendContext.close();
 });
