@@ -7,8 +7,13 @@
 # updated PR would never re-run its checks.
 #
 # Main requires branches to be up to date, and GitHub doesn't update a PR that
-# falls behind, so labelling a PR that is behind rebases it onto main first, and
-# every push to main rebases each open PR with auto-merge on that fell behind.
+# falls behind, so labelling a PR rebases it onto main first (a no-op when it is
+# up to date), and every push to main rebases each open PR with auto-merge on
+# that fell behind.
+#
+# GitHub runs no `pull_request` workflow on a PR with a merge conflict, so a
+# label added then is lost. The push that resolves the conflict (`synchronize`)
+# on a labelled PR with auto-merge still off runs the label job again.
 #
 # It runs on `pull_request`, not `pull_request_target`: every label event under
 # `pull_request_target` ended in a startup failure here (no job ever ran). A
@@ -20,7 +25,7 @@ name: Automerge
 
 on:
   pull_request:
-    types: [labeled, unlabeled]
+    types: [labeled, unlabeled, synchronize]
   push:
     branches: [main]
 
@@ -32,7 +37,12 @@ concurrency:
 
 jobs:
   label:
-    if: github.event_name == 'pull_request' && github.event.label.name == 'automerge'
+    if: >-
+      github.event_name == 'pull_request' && (
+        github.event.label.name == 'automerge' || (
+          github.event.action == 'synchronize' &&
+          github.event.pull_request.auto_merge == null &&
+          contains(github.event.pull_request.labels.*.name, 'automerge')))
     runs-on: ubuntu-latest
     steps:
       - name: Turn auto-merge on or off
@@ -44,6 +54,11 @@ jobs:
           BASE: ${{ github.event.pull_request.base.ref }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
+          if [ -z "$GH_TOKEN" ] && [ "$ACTION" = "synchronize" ]; then
+            echo "::notice::No AUTOMERGE_TOKEN: skipping."
+            exit 0
+          fi
+
           if [ -z "$GH_TOKEN" ]; then
             echo "::error::No AUTOMERGE_TOKEN: set the secret (see docs/agents/automerge.md). A fork's PR never gets it; the maintainer merges those."
             exit 1
@@ -61,13 +76,11 @@ jobs:
             exit 0
           fi
 
-          # Main only merges a branch that is up to date with it.
-          state=$(gh pr view "$PR" --repo "$REPO" --json mergeStateStatus --jq .mergeStateStatus)
-
-          if [ "$state" = "BEHIND" ]; then
-            gh pr update-branch "$PR" --repo "$REPO" --rebase ||
-              echo "::warning::Couldn't rebase #$PR onto $DEFAULT_BRANCH (a conflict?): rebase it by hand; auto-merge waits for that."
-          fi
+          # Main only merges a branch that is up to date with it. Rebase whatever
+          # mergeStateStatus says: GitHub computes it lazily and often answers
+          # UNKNOWN at first. An up-to-date branch is left alone (gh exits 0).
+          gh pr update-branch "$PR" --repo "$REPO" --rebase ||
+            echo "::warning::Couldn't rebase #$PR onto $DEFAULT_BRANCH (a conflict?): rebase it by hand; auto-merge waits for that."
 
           gh pr merge "$PR" --repo "$REPO" --auto --squash
 
@@ -86,8 +99,9 @@ jobs:
             exit 0
           fi
 
-          # Labelled, or with auto-merge turned on by hand in the PR page.
-          gh pr list --repo "$REPO" --state open --base "$DEFAULT_BRANCH" \
+          # Labelled, or with auto-merge turned on by hand in the PR page. gh
+          # lists 30 PRs unless told otherwise.
+          gh pr list --repo "$REPO" --state open --base "$DEFAULT_BRANCH" --limit 500 \
             --json number,mergeStateStatus,autoMergeRequest,labels \
             --jq '.[] | select(.mergeStateStatus == "BEHIND")
               | select(.autoMergeRequest != null or any(.labels[]; .name == "automerge"))
