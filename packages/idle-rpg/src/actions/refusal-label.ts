@@ -3,7 +3,9 @@ import type { StartRefusal } from "../engine/engine";
 
 // Why a Start (or a Fight) is refused, in words.
 export function refusalLabel(refusal: StartRefusal): string {
-  return refusal.kind === "level"
-    ? `Locked until Level ${refusal.level}`
-    : `Not enough ${ITEM_NAMES[refusal.item]}`;
+  if (refusal.kind === "level") {
+    return `Locked until Level ${refusal.level}`;
+  }
+
+  return refusal.kind === "inputs" ? `Not enough ${ITEM_NAMES[refusal.item]}` : "Too strong";
 }

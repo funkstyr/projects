@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import { createAgent } from "@projects/core-ui/ui-agent";
@@ -30,6 +30,13 @@ async function advance(ms: number) {
   });
 }
 
+// The text a button's aria-describedby points at: why it is refused.
+function description(element: HTMLElement): string | null {
+  const id = element.getAttribute("aria-describedby");
+
+  return id === null ? null : (document.getElementById(id)?.textContent ?? null);
+}
+
 function entry(label: string) {
   return agent.snapshot().find((e) => !e.offPage && e.label === label);
 }
@@ -37,8 +44,10 @@ function entry(label: string) {
 test("an agent picks a Food, fights a Field rat and reads its Melee level rise", async () => {
   const store = createSaveStore("idle-rpg-test-fight");
 
+  // One kill short of Melee Level 2, so a single kill shows the Level rise.
   writeSave(store, emptySave(), {
     ...emptySave(),
+    xp: { ...emptySave().xp, melee: xpForLevel(2) - RAT_MELEE_XP },
     items: { "cooked-shrimp": 3, "cooked-trout": 100 },
   });
 
@@ -66,13 +75,13 @@ test("an agent picks a Food, fights a Field rat and reads its Melee level rise",
 
   expect(fought.error?.message).toBeUndefined();
 
-  const kills = Math.ceil(xpForLevel(2) / RAT_MELEE_XP);
+  expect(entry("Melee level")?.["value"]).toBe(1);
 
-  await advance(kills * RAT_KILL_MS);
+  await advance(RAT_KILL_MS);
 
   expect(entry("Melee level")?.["value"]).toBe(2);
   expect(entry("Active Action: Fight Field rat")).toBeDefined();
-  expect(entry("Cooked trout in inventory")?.["value"]).toBe(100 - kills);
+  expect(entry("Cooked trout in inventory")?.["value"]).toBe(99);
   expect(entry("Cooked shrimp in inventory")?.["value"]).toBe(3);
 });
 
@@ -88,9 +97,7 @@ test("a Fight with none of the picked Food is refused, with the reason", async (
   const fight = screen.getByRole("button", { name: "Fight Field rat" });
 
   expect(fight.getAttribute("aria-disabled")).toBe("true");
-  expect(fight.getAttribute("aria-describedby")).toBe(
-    screen.getByText("Not enough Cooked shrimp").id,
-  );
+  expect(description(fight)).toBe("Not enough Cooked shrimp");
 });
 
 test("until the player picks one, a Fight eats the weakest Food held", async () => {
@@ -130,4 +137,47 @@ test("after a reload, the Food picker shows the running Fight's Food", async () 
   await advance(20);
 
   expect(entry("Food")?.["value"]).toBe("cooked-trout");
+});
+
+test("at Level 1 a strong Mob's Fight is refused as Too strong, in the bronze Area tab", async () => {
+  const store = createSaveStore("idle-rpg-test-too-strong");
+
+  writeSave(store, emptySave(), { ...emptySave(), items: { "cooked-shrimp": 50 } });
+
+  render(<IdleRpgApp store={store} />);
+
+  await advance(20);
+
+  await agent.act({ steps: [{ ref: "Skills", action: "setValue", args: ["combat"] }] });
+
+  await advance(20);
+
+  expect(entry("Areas")?.["value"]).toBe("bronze");
+
+  const ogre = screen.getByRole("button", { name: "Fight Hill ogre" });
+
+  expect(ogre.getAttribute("aria-disabled")).toBe("true");
+  expect(description(ogre)).toBe("Too strong");
+
+  const refused = await agent.act({ steps: [{ ref: "Fight Hill ogre", action: "press" }] });
+
+  await advance(20);
+
+  expect(refused.ok).toBe(false);
+  expect(entry("Active Action: Fight Hill ogre")).toBeUndefined();
+});
+
+test("each Mob card shows its time and Food per kill", async () => {
+  render(<IdleRpgApp store={createSaveStore("idle-rpg-test-mob-card")} />);
+
+  await advance(20);
+
+  await agent.act({ steps: [{ ref: "Skills", action: "setValue", args: ["combat"] }] });
+
+  await advance(20);
+
+  const rat = screen.getByRole("article", { name: "Field rat" });
+
+  expect(within(rat).getByText("6.7 s")).toBeDefined();
+  expect(within(rat).getByText("1 × Cooked shrimp per kill")).toBeDefined();
 });

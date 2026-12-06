@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 
+import { xpForLevel } from "../progression/xp-curve";
 import { emptySave, OFFLINE_CAP_MS, settle, startFight, startRefusalForFight } from "./engine";
 import type { Save } from "./engine";
 
@@ -86,4 +87,37 @@ test("starting a Fight stops the running Action", () => {
 
   expect(mining.items["copper-ore"]).toBe(1);
   expect(mining.activeAction).toMatchObject({ mob: "field-rat" });
+});
+
+// Every Combat Skill at this Level.
+function combatLevel(level: number, items: Save["items"]): Save {
+  const xp = xpForLevel(level);
+
+  return { ...holding(items), xp: { ...emptySave().xp, melee: xp, defence: xp, stamina: xp } };
+}
+
+test("a Fight against a Too Strong Mob is refused and changes nothing", () => {
+  const novice = holding({ "cooked-shrimp": 50 });
+
+  expect(startRefusalForFight(novice, "hill-ogre", "cooked-shrimp")).toEqual({
+    kind: "too-strong",
+  });
+  expect(startFight(novice, "hill-ogre", "cooked-shrimp", T0)).toBe(novice);
+});
+
+test("a Fight is refused while the Food held won't last one kill", () => {
+  // At Level 4 a Hedge goblin kill eats two cooked shrimp.
+  const save = combatLevel(4, { "cooked-shrimp": 1 });
+
+  expect(startRefusalForFight(save, "hedge-goblin", "cooked-shrimp")).toEqual({
+    kind: "inputs",
+    item: "cooked-shrimp",
+  });
+  expect(
+    startRefusalForFight(
+      { ...save, items: { "cooked-shrimp": 2 } },
+      "hedge-goblin",
+      "cooked-shrimp",
+    ),
+  ).toBeNull();
 });

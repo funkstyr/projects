@@ -43,3 +43,27 @@ test("no kill is quicker than the shortest swing", () => {
 
   expect(plan.killMs).toBe(1200);
 });
+
+// No Defence or Armour, so every hit lands whole: at Melee 2 a kill deals 4 damage a
+// second to a Mob with no defence, and a novice's full health is 12.
+const BARE: CombatStats = { melee: 2, defence: 0, stamina: 1, power: 0, armour: 0 };
+
+const bareMob = (health: number) => ({ ...RAT, health, attack: 1, defence: 0 });
+
+test("a kill that costs exactly the player's full health is not Too Strong", () => {
+  const plan = fightPlan(BARE, bareMob(48), 8);
+
+  expect(plan.killMs).toBe(12_000);
+  expect(plan.tooStrong).toBe(false);
+});
+
+test("a kill that costs one point more than full health is Too Strong", () => {
+  const plan = fightPlan(BARE, bareMob(52), 8);
+
+  expect(plan.killMs).toBe(13_000);
+  expect(plan.tooStrong).toBe(true);
+});
+
+test("a higher Stamina Level raises the Too Strong threshold", () => {
+  expect(fightPlan({ ...BARE, stamina: 20 }, bareMob(52), 8).tooStrong).toBe(false);
+});

@@ -26,7 +26,10 @@ export type ActiveAction = ActiveSkillAction | ActiveFight;
 export type StopReason = { kind: "stopped" } | { kind: "out-of"; item: ItemId };
 
 // Why an Action can't start: the Skill's Level is too low, or an input is short.
-export type StartRefusal = { kind: "level"; level: number } | { kind: "inputs"; item: ItemId };
+export type StartRefusal =
+  | { kind: "level"; level: number }
+  | { kind: "inputs"; item: ItemId }
+  | { kind: "too-strong" };
 
 export type Save = {
   xp: Readonly<Record<SkillId, number>>;
@@ -76,17 +79,19 @@ export function isFight(active: ActiveAction): active is ActiveFight {
 
 // True when this Fight, with this Food, is the Active Action.
 export function isRunningFight(active: ActiveAction | null, mob: MobId, food: FoodId): boolean {
-  return active !== null && isFight(active) && sameId(active.mob, mob) && active.food === food;
+  return active !== null && isFight(active) && active.mob === mob && active.food === food;
 }
 
-// Compared as strings: while the catalog holds one Mob, its id is a single literal.
-function sameId(a: string, b: string): boolean {
-  return a === b;
-}
+// A Fight has no Level Requirement: it is refused when one kill would cost more than full
+// health (Too Strong), or when the Food held won't last one kill.
+export function startRefusalForFight(save: Save, mob: MobId, food: FoodId): StartRefusal | null {
+  const plan = fightPlanFor(save, mob, food);
 
-// A Fight has no Level Requirement; it only needs some of the picked Food.
-export function startRefusalForFight(save: Save, _mob: MobId, food: FoodId): StartRefusal | null {
-  return (save.items[food] ?? 0) > 0 ? null : { kind: "inputs", item: food };
+  if (plan.tooStrong) {
+    return { kind: "too-strong" };
+  }
+
+  return (save.items[food] ?? 0) >= plan.foodPerKill ? null : { kind: "inputs", item: food };
 }
 
 export function startFight(save: Save, mob: MobId, food: FoodId, now: number): Save {
