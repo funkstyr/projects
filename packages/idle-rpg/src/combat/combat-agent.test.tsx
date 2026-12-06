@@ -182,3 +182,38 @@ test("each Mob card shows its time and Food per kill", async () => {
   expect(within(rat).getByText("6.7 s")).toBeDefined();
   expect(within(rat).getByText("1 × Cooked shrimp per kill")).toBeDefined();
 });
+
+test("an agent opens the Iron Area tab, sees its five Mobs and is refused a Cave troll as Too strong", async () => {
+  const store = createSaveStore("idle-rpg-test-iron");
+
+  writeSave(store, emptySave(), { ...emptySave(), items: { "cooked-shrimp": 50 } });
+
+  render(<IdleRpgApp store={store} />);
+
+  await advance(20);
+
+  await agent.act({ steps: [{ ref: "Skills", action: "setValue", args: ["combat"] }] });
+
+  await advance(20);
+
+  expect(entry("Areas")?.items?.map((item) => item.value)).toEqual(["bronze", "iron"]);
+
+  await agent.act({ steps: [{ ref: "Areas", action: "setValue", args: ["iron"] }] });
+
+  await advance(20);
+
+  const iron = screen.getByRole("tabpanel", { name: "Iron" });
+
+  const mobs = ["Cave spider", "Tunnel kobold", "Rust hound", "Rock crawler", "Cave troll"];
+
+  expect(within(iron).getAllByRole("article")).toHaveLength(5);
+  expect(mobs.filter((name) => within(iron).queryByRole("article", { name }) === null)).toEqual([]);
+
+  const troll = screen.getByRole("button", { name: "Fight Cave troll" });
+
+  expect(description(troll)).toBe("Too strong");
+
+  const refused = await agent.act({ steps: [{ ref: "Fight Cave troll", action: "press" }] });
+
+  expect(refused.ok).toBe(false);
+});
