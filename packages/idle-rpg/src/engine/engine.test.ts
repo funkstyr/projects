@@ -36,7 +36,7 @@ function startedCopper(): ActiveAction {
   return activeAction;
 }
 
-test("a new Save has no Active Action, no Items, 0 XP and no drops rolled", () => {
+test("a new Save has no Active Action, no Items, 0 XP, no drops rolled and nothing equipped", () => {
   expect(emptySave()).toEqual({
     xp: {
       mining: 0,
@@ -54,6 +54,7 @@ test("a new Save has no Active Action, no Items, 0 XP and no drops rolled", () =
     lastSettledAt: null,
     dropSeed: 0,
     dropCounter: 0,
+    equipment: {},
   });
 });
 

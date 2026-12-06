@@ -1,12 +1,14 @@
+import { combatStats } from "../combat/combat-stats";
 import { rollDrops } from "../combat/drop-roll";
 import type { DropTable } from "../combat/drop-roll";
 import { fightPlan } from "../combat/fight-math";
-import type { CombatStats, FightPlan } from "../combat/fight-math";
+import type { FightPlan } from "../combat/fight-math";
 import { killXp } from "../combat/kill-xp";
 import type { Action, ActionId, ItemStack } from "../content/action";
 import { getAction } from "../content/catalog";
 import { FOOD_HEAL } from "../content/food";
 import type { FoodId } from "../content/food";
+import type { EquipmentSlot } from "../content/gear";
 import type { ItemId } from "../content/items";
 import { getMob } from "../content/mobs";
 import type { MobId } from "../content/mobs";
@@ -44,6 +46,8 @@ export type Save = {
   // advances once per kill, so a batch split anywhere rolls the same drops.
   dropSeed: number;
   dropCounter: number;
+  // The Gear worn in each Equipment Slot; an empty slot has no key.
+  equipment: Readonly<Partial<Record<EquipmentSlot, ItemId>>>;
 };
 
 export type SettleResult = {
@@ -74,6 +78,7 @@ export function emptySave(): Save {
     lastSettledAt: null,
     dropSeed: 0,
     dropCounter: 0,
+    equipment: {},
   };
 }
 
@@ -233,6 +238,7 @@ export function settle(save: Save, now: number): SettleResult {
       lastSettledAt: completions > 0 ? creditedTo : save.lastSettledAt,
       dropSeed: save.dropSeed,
       dropCounter,
+      equipment: save.equipment,
     },
     completions,
   };
@@ -275,17 +281,6 @@ function completionPlan(save: Save, active: ActiveAction): CompletionPlan {
 // One kill of a Mob with a Food, at this Save's combat stats.
 export function fightPlanFor(save: Save, mob: MobId, food: FoodId): FightPlan {
   return fightPlan(combatStats(save), getMob(mob), FOOD_HEAL[food]);
-}
-
-// The player's combat stats from their Combat Skill Levels (no Gear yet).
-function combatStats(save: Save): CombatStats {
-  return {
-    melee: levelForXp(save.xp.melee),
-    defence: levelForXp(save.xp.defence),
-    stamina: levelForXp(save.xp.stamina),
-    power: 0,
-    armour: 0,
-  };
 }
 
 // How many Completions until one of the plan's Skills gains a Level.

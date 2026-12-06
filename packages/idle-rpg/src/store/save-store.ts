@@ -6,6 +6,8 @@ import {
 } from "@projects/local-store/row-collection";
 import type { RowCollection } from "@projects/local-store/row-collection";
 
+import { EQUIPMENT_SLOTS } from "../content/gear";
+import type { EquipmentSlot } from "../content/gear";
 import { ITEM_IDS } from "../content/items";
 import type { ItemId } from "../content/items";
 import { SKILL_IDS } from "../content/skills";
@@ -34,6 +36,9 @@ type ItemRow = { id: ItemId; count: number };
 
 type ActiveActionRow = { id: typeof ACTIVE_KEY } & ActiveAction;
 
+// One row per filled Equipment Slot, keyed by the slot.
+type EquipmentRow = { id: EquipmentSlot; item: ItemId };
+
 type StopReasonRow = { id: typeof STOP_REASON_KEY; reason: StopReason };
 
 // Whole-Save identity for future sync (ADR 0008): a device-made saveId and a
@@ -56,6 +61,7 @@ export type SaveStore = {
   activeAction: RowCollection<ActiveActionRow, typeof ACTIVE_KEY>;
   stopReason: RowCollection<StopReasonRow, typeof STOP_REASON_KEY>;
   meta: RowCollection<MetaRow, typeof META_KEY>;
+  equipment: RowCollection<EquipmentRow, EquipmentSlot>;
   // localStorage key of the last Save the game sealed.
   sealKey: string;
 };
@@ -66,6 +72,7 @@ export type SaveRows = {
   activeAction: ReadonlyArray<ActiveActionRow>;
   stopReason: ReadonlyArray<StopReasonRow>;
   meta: ReadonlyArray<MetaRow>;
+  equipment: ReadonlyArray<EquipmentRow>;
 };
 
 export function createSaveStore(storageKeyPrefix = "idle-rpg"): SaveStore {
@@ -81,6 +88,9 @@ export function createSaveStore(storageKeyPrefix = "idle-rpg"): SaveStore {
       storageKey: `${storageKeyPrefix}:stop-reason`,
     }),
     meta: createRowCollection<MetaRow, typeof META_KEY>({ storageKey: `${storageKeyPrefix}:meta` }),
+    equipment: createRowCollection<EquipmentRow, EquipmentSlot>({
+      storageKey: `${storageKeyPrefix}:equipment`,
+    }),
     sealKey: `${storageKeyPrefix}:sealed`,
   };
 
@@ -113,6 +123,7 @@ export function saveFromRows(rows: SaveRows): Save {
     lastSettledAt: meta?.lastSettledAt ?? null,
     dropSeed: meta?.dropSeed ?? (meta === undefined ? 0 : seedFromSaveId(meta.saveId)),
     dropCounter: meta?.dropCounter ?? 0,
+    equipment: Object.fromEntries(rows.equipment.map((row) => [row.id, row.item])),
   };
 }
 
@@ -142,6 +153,7 @@ export function readSave(store: SaveStore): Save {
     activeAction: store.activeAction.toArray,
     stopReason: store.stopReason.toArray,
     meta: store.meta.toArray,
+    equipment: store.equipment.toArray,
   });
 }
 
@@ -203,6 +215,10 @@ export function writeSave(store: SaveStore, previous: Save, next: Save): void {
     changed = true;
   }
 
+  if (writeEquipment(store, previous, next)) {
+    changed = true;
+  }
+
   if (
     next.lastSettledAt !== previous.lastSettledAt ||
     next.dropSeed !== previous.dropSeed ||
@@ -227,6 +243,29 @@ export function writeSave(store: SaveStore, previous: Save, next: Save): void {
   }
 }
 
+// Writes each Equipment Slot that changed (or whose row disagrees); true if any did.
+function writeEquipment(store: SaveStore, previous: Save, next: Save): boolean {
+  let changed = false;
+
+  for (const slot of EQUIPMENT_SLOTS) {
+    const item = next.equipment[slot];
+
+    if (item === previous.equipment[slot] && (item === undefined) !== store.equipment.has(slot)) {
+      continue;
+    }
+
+    if (item === undefined) {
+      remove(store.equipment, slot);
+    } else {
+      upsert(store.equipment, { id: slot, item });
+    }
+
+    changed = true;
+  }
+
+  return changed;
+}
+
 // Makes the store hold exactly this snapshot's Save and metadata, sealed.
 export function replaceSave(store: SaveStore, snapshot: SaveSnapshot): void {
   replaceRows(store.skills, snapshot.skills);
@@ -238,6 +277,11 @@ export function replaceSave(store: SaveStore, snapshot: SaveSnapshot): void {
   replaceRows(
     store.stopReason,
     snapshot.stopReason === null ? [] : [{ id: STOP_REASON_KEY, reason: snapshot.stopReason }],
+  );
+
+  replaceRows(
+    store.equipment,
+    (snapshot.equipment ?? []).map((row) => ({ id: row.slot, item: row.item })),
   );
 
   replaceRows(store.meta, [

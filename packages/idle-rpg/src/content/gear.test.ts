@@ -1,0 +1,59 @@
+import { expect, test } from "vitest";
+
+import { ACTIONS } from "./catalog";
+import { EQUIPMENT_SLOTS, GEAR, gearOf } from "./gear";
+import { TOOLS } from "./tools";
+
+const COMBAT_PIECES = ["sword", "shield", "helmet", "chestplate", "legs"];
+
+const smithedCombatPieces = ACTIONS.filter((action) => action.skill === "smithing")
+  .flatMap((action) => action.outputs.map((output) => output.item))
+  .filter((item) => COMBAT_PIECES.some((piece) => item.endsWith(`-${piece}`)));
+
+test("every smithed sword, shield, helmet, chestplate and legs is Gear, 35 in all", () => {
+  expect(smithedCombatPieces).toHaveLength(35);
+  expect(smithedCombatPieces.filter((item) => gearOf(item) === null)).toEqual([]);
+});
+
+test("a sword is a main-hand weapon with Power that needs its Tier's Level in Melee", () => {
+  expect(gearOf("iron-sword")).toEqual({
+    item: "iron-sword",
+    slot: "main-hand",
+    tier: 2,
+    rarity: "common",
+    power: 8,
+    armour: 0,
+    requirement: { skill: "melee", level: 15 },
+  });
+});
+
+test("worn pieces have Armour and need their Tier's Level in Defence", () => {
+  expect(gearOf("steel-shield")).toMatchObject({ slot: "off-hand", power: 0, armour: 9 });
+  expect(gearOf("bronze-helmet")).toMatchObject({ slot: "head", armour: 2 });
+  expect(gearOf("mithril-chestplate")).toMatchObject({ slot: "chest", armour: 16 });
+  expect(gearOf("starmetal-legs")).toMatchObject({
+    slot: "legs",
+    armour: 21,
+    requirement: { skill: "defence", level: 90 },
+  });
+});
+
+test("each slot's Gear gets strictly better with every Tier", () => {
+  for (const slot of EQUIPMENT_SLOTS) {
+    const stats = GEAR.filter((gear) => gear.slot === slot).map((gear) => gear.power + gear.armour);
+
+    expect(stats).toHaveLength(7);
+    expect(stats).toEqual(stats.toSorted((a, b) => a - b));
+    expect(new Set(stats).size).toBe(7);
+  }
+});
+
+test("Tools are never Gear, so have no slot or Equip Requirement", () => {
+  expect(TOOLS.filter((tool) => gearOf(tool.item) !== null)).toEqual([]);
+});
+
+test("ores, bars and Food are not Gear", () => {
+  expect(gearOf("copper-ore")).toBeNull();
+  expect(gearOf("bronze-bar")).toBeNull();
+  expect(gearOf("cooked-shrimp")).toBeNull();
+});

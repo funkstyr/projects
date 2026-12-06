@@ -3,6 +3,8 @@ import { type } from "arktype";
 import type { ActionId } from "../content/action";
 import { isActionId } from "../content/catalog";
 import { FOOD_IDS } from "../content/food";
+import { EQUIPMENT_SLOTS, isGearFor } from "../content/gear";
+import type { EquipmentSlot } from "../content/gear";
 import { ITEM_IDS } from "../content/items";
 import type { ItemId } from "../content/items";
 import { MOB_IDS } from "../content/mobs";
@@ -24,6 +26,8 @@ export type SaveSnapshot = {
   // Absent from a snapshot made before drops existed; `withCurrentFields` fills them in.
   dropSeed?: number;
   dropCounter?: number;
+  // Absent from a snapshot made before combat; `withCurrentFields` empties every slot.
+  equipment?: ReadonlyArray<{ slot: EquipmentSlot; item: ItemId }>;
 };
 
 const itemId = type.enumerated(...ITEM_IDS);
@@ -52,6 +56,15 @@ const snapshotSchema = type({
   stopReason: type({ kind: "'stopped'" }).or({ kind: "'out-of'", item: itemId }).or("null"),
   "dropSeed?": "0 <= number.integer < 4294967296",
   "dropCounter?": "number.integer >= 0",
+  // Gear ids are generated from the Tiers, so each piece is checked against its slot by a guard.
+  "equipment?": type({ slot: type.enumerated(...EQUIPMENT_SLOTS), item: itemId })
+    .array()
+    .narrow(
+      (rows, ctx) =>
+        (rows.every((row) => isGearFor(row.slot, row.item)) &&
+          new Set(rows.map((row) => row.slot)).size === rows.length) ||
+        ctx.mustBe("Gear, each in its own slot, at most one per slot"),
+    ),
 });
 
 export function snapshotOf(save: Save, meta: { saveId: string; revision: number }): SaveSnapshot {
@@ -70,12 +83,18 @@ export function snapshotOf(save: Save, meta: { saveId: string; revision: number 
     stopReason: save.stopReason,
     dropSeed: save.dropSeed,
     dropCounter: save.dropCounter,
+    equipment: EQUIPMENT_SLOTS.flatMap((slot) => {
+      const item = save.equipment[slot];
+
+      return item === undefined ? [] : [{ slot, item }];
+    }),
   };
 }
 
 // The snapshot with every field the current version keeps: a Skill added since it was
 // made starts at 0 XP, and a Save from before drops gets the seed its saveId gives and no
-// rolls yet. Lets a Save sealed by an older version match its rows.
+// rolls yet, and one from before combat wears nothing. Lets a Save sealed by an older version
+// match its rows.
 export function withCurrentFields(snapshot: SaveSnapshot): SaveSnapshot {
   const xp = new Map(snapshot.skills.map((row) => [row.id, row.xp]));
 
@@ -84,6 +103,7 @@ export function withCurrentFields(snapshot: SaveSnapshot): SaveSnapshot {
     skills: SKILL_IDS.map((id) => ({ id, xp: xp.get(id) ?? 0 })),
     dropSeed: snapshot.dropSeed ?? seedFromSaveId(snapshot.saveId),
     dropCounter: snapshot.dropCounter ?? 0,
+    equipment: snapshot.equipment ?? [],
   };
 }
 

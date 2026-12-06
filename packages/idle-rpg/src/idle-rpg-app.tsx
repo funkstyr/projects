@@ -24,7 +24,8 @@ type IdleRpgAppProps = {
 export function IdleRpgApp({ store }: IdleRpgAppProps): JSX.Element {
   const [saveStore] = useState(() => store ?? getDefaultSaveStore());
 
-  const { save, start, fight, stop, summary, dismissSummary } = useIdleGame(saveStore);
+  const { save, start, fight, stop, equip, unequip, summary, dismissSummary } =
+    useIdleGame(saveStore);
 
   const handleStart = useCallback(
     (action: Action) => {
@@ -75,7 +76,7 @@ export function IdleRpgApp({ store }: IdleRpgAppProps): JSX.Element {
         ))}
 
         <TabsPanel value="combat">
-          <CombatPanel save={save} onFight={fight} />
+          <CombatPanel save={save} onFight={fight} onEquip={equip} onUnequip={unequip} />
         </TabsPanel>
 
         <InventoryPanel items={save.items} />
