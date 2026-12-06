@@ -191,12 +191,24 @@ export function settle(save: Save, now: number): SettleResult {
     items = addStacks(addStacks(items, plan.inputs, -credited), plan.outputs, credited);
 
     if (plan.dropTable !== null) {
+      // Tallied first and added once: a 7-day batch can hold half a million kills.
+      const dropped = new Map<ItemId, number>();
+
       for (let kill = 0; kill < credited; kill++) {
         const roll = rollDrops(save.dropSeed, dropCounter, plan.dropTable);
 
-        items = addStacks(items, roll.drops, 1);
+        for (const drop of roll.drops) {
+          dropped.set(drop.item, (dropped.get(drop.item) ?? 0) + drop.count);
+        }
+
         dropCounter = roll.counter;
       }
+
+      items = addStacks(
+        items,
+        Array.from(dropped, ([item, count]) => ({ item, count })),
+        1,
+      );
     }
 
     xp = addXp(xp, plan.xp, credited);
