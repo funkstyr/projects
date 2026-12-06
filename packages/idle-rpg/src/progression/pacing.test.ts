@@ -1,11 +1,16 @@
 import { expect, test } from "vitest";
 
+import { fightPlan } from "../combat/fight-math";
+import { killXp } from "../combat/kill-xp";
 import { ACTIONS, actionsForSkill } from "../content/catalog";
+import { FOOD_HEAL } from "../content/food";
 import type { ItemId } from "../content/items";
-import type { SkillId } from "../content/skills";
+import { MOBS } from "../content/mobs";
+import { COMBAT_SKILL_IDS } from "../content/skills";
+import type { CombatSkillId, SkillId } from "../content/skills";
 import { TOOLS } from "../content/tools";
 import { OFFLINE_CAP_MS } from "../engine/engine";
-import { MAX_LEVEL, xpForLevel } from "./xp-curve";
+import { levelForXp, MAX_LEVEL, xpForLevel } from "./xp-curve";
 
 const HOUR_MS = 3_600_000;
 
@@ -61,3 +66,66 @@ test.each(GATHERING)("one Offline Cap of %s from Level 1 stays short of Level 50
 test.each(GATHERING)("%s takes over a thousand hours to reach the max Level", (skill) => {
   expect(msToReach(skill, MAX_LEVEL)).toBeGreaterThan(1000 * HOUR_MS);
 });
+
+// Fight time until every Combat Skill reaches `target`, always fighting the Mob with the
+// best XP per ms that isn't Too Strong, with Food to spare. Returns each Skill's time.
+function fightMsToReach(target: number): Record<CombatSkillId, number> {
+  const xp: Record<CombatSkillId, number> = { melee: 0, defence: 0, stamina: 0 };
+  const reachedAt: Partial<Record<CombatSkillId, number>> = {};
+  let ms = 0;
+
+  while (COMBAT_SKILL_IDS.some((skill) => reachedAt[skill] === undefined)) {
+    const stats = {
+      melee: levelForXp(xp.melee),
+      defence: levelForXp(xp.defence),
+      stamina: levelForXp(xp.stamina),
+      power: 0,
+      armour: 0,
+    };
+
+    const fights = MOBS.map((mob) => ({
+      mob,
+      plan: fightPlan(stats, mob, FOOD_HEAL["cooked-shrimp"]),
+    }))
+      .filter(({ plan }) => !plan.tooStrong)
+      .toSorted((a, b) => b.mob.xp / b.plan.killMs - a.mob.xp / a.plan.killMs);
+
+    const best = fights[0];
+
+    if (best === undefined) {
+      throw new Error("every Mob is Too Strong");
+    }
+
+    ms += best.plan.killMs;
+
+    for (const grant of killXp(best.mob.xp)) {
+      xp[grant.skill] += grant.xp;
+
+      if (reachedAt[grant.skill] === undefined && xp[grant.skill] >= xpForLevel(target)) {
+        reachedAt[grant.skill] = ms;
+      }
+    }
+  }
+
+  return {
+    melee: reachedAt.melee ?? ms,
+    defence: reachedAt.defence ?? ms,
+    stamina: reachedAt.stamina ?? ms,
+  };
+}
+
+const LEVEL_40 = fightMsToReach(40);
+
+const LEVEL_50 = fightMsToReach(50);
+
+test.each(COMBAT_SKILL_IDS)("fighting, %s reaches Level 40 in about a day", (skill) => {
+  expect(LEVEL_40[skill]).toBeGreaterThan(12 * HOUR_MS);
+  expect(LEVEL_40[skill]).toBeLessThan(24 * HOUR_MS);
+});
+
+test.each(COMBAT_SKILL_IDS)(
+  "one Offline Cap of fighting from Level 1 leaves %s short of Level 50",
+  (skill) => {
+    expect(LEVEL_50[skill]).toBeGreaterThan(OFFLINE_CAP_MS);
+  },
+);

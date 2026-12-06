@@ -10,9 +10,9 @@ import { createSaveStore, writeSave } from "../store/save-store";
 
 const agent = createAgent();
 
-// A novice kills a Field rat in 6667 ms, for 6 Melee XP.
+// A novice kills a Field rat in 6667 ms, for 4 Melee XP.
 const RAT_KILL_MS = 6667;
-const RAT_MELEE_XP = 6;
+const RAT_MELEE_XP = 4;
 
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true });

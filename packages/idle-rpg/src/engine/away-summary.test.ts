@@ -49,9 +49,9 @@ test("after a Fight it reports the Food eaten and the XP each Combat Skill earne
     gained: [],
     spent: [{ item: "cooked-shrimp", count: 3 }],
     xp: [
-      { skill: "melee", xp: 18 },
-      { skill: "defence", xp: 6 },
-      { skill: "stamina", xp: 6 },
+      { skill: "melee", xp: 12 },
+      { skill: "defence", xp: 9 },
+      { skill: "stamina", xp: 9 },
     ],
     stopReason: null,
   });

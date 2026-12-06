@@ -37,7 +37,7 @@ test("each kill eats Food and splits its XP across Melee, Defence and Stamina", 
 
   expect(completions).toBe(3);
   expect(save.items["cooked-shrimp"]).toBe(7);
-  expect([save.xp.melee, save.xp.defence, save.xp.stamina]).toEqual([18, 6, 6]);
+  expect([save.xp.melee, save.xp.defence, save.xp.stamina]).toEqual([12, 9, 9]);
 });
 
 test("a Fight ends out of its Food when the Food runs out", () => {
@@ -71,7 +71,7 @@ test("a Fight is credited no more than the Offline Cap", () => {
 
   const { completions } = settle(started, T0 + 2 * OFFLINE_CAP_MS);
 
-  expect(completions).toBe(Math.floor(OFFLINE_CAP_MS / RAT_KILL_MS));
+  expect(completions).toBe(settle(started, T0 + OFFLINE_CAP_MS).completions);
 });
 
 test("starting a Fight stops the running Action", () => {
