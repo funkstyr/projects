@@ -8,8 +8,8 @@ const SHRIMP_MS = 3000;
 const SHRIMP = 6;
 const RAT_KILL_MS = 6667;
 
-// The Idle RPG's first Fight on a phone: cook some shrimp, open Combat, fight a Field rat
-// until the Melee level rises, then run out of shrimp.
+// The Idle RPG's Combat on a phone: cook some shrimp, open Combat and its bronze Area,
+// see the strongest Mob refused as Too strong, fight a Field rat, then run out of shrimp.
 test(
   "Idle RPG Combat: Food, a Fight and its end",
   { tag: "@pr-media" },
@@ -32,6 +32,14 @@ test(
     await page.getByRole("tab", { name: /^Combat/ }).click();
     await expect(page.getByRole("meter", { name: "Melee level" })).toBeVisible();
     await flow.snap("combat-tab");
+
+    const ogre = page.getByRole("article", { name: "Hill ogre" });
+
+    await ogre.scrollIntoViewIfNeeded();
+    await expect(ogre.getByText("Too strong")).toBeVisible();
+    await flow.snap("too-strong");
+
+    await page.getByRole("button", { name: "Fight Field rat" }).scrollIntoViewIfNeeded();
 
     await page.getByRole("button", { name: "Fight Field rat" }).click();
     await expect(

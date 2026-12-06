@@ -1,6 +1,8 @@
 import { useCallback, useState } from "react";
 import type { JSX } from "react";
 
+import { Tabs, TabsList, TabsPanel, TabsTab } from "@projects/core-ui/tabs";
+
 import { FOOD_IDS } from "../content/food";
 import type { FoodId } from "../content/food";
 import { MOBS } from "../content/mobs";
@@ -59,23 +61,31 @@ export function CombatPanel({ save, onFight }: CombatPanelProps): JSX.Element {
         <FoodPicker food={food} items={save.items} onChange={setPicked} />
       </header>
 
-      <section aria-label="Bronze Area" className="grid gap-3 sm:grid-cols-2">
-        {MOBS.map((mob) => {
-          const running = isRunningFight(save.activeAction, mob.id, food);
+      <Tabs defaultValue="bronze" className="grid gap-3">
+        <TabsList aria-label="Areas">
+          <TabsTab value="bronze" className="px-1.5">
+            Bronze
+          </TabsTab>
+        </TabsList>
 
-          return (
-            <FightCard
-              key={mob.id}
-              mob={mob}
-              food={food}
-              plan={fightPlanFor(save, mob.id, food)}
-              running={running}
-              refusal={running ? null : startRefusalForFight(save, mob.id, food)}
-              onFight={handleFight}
-            />
-          );
-        })}
-      </section>
+        <TabsPanel value="bronze" className="grid gap-3 sm:grid-cols-2">
+          {MOBS.map((mob) => {
+            const running = isRunningFight(save.activeAction, mob.id, food);
+
+            return (
+              <FightCard
+                key={mob.id}
+                mob={mob}
+                food={food}
+                plan={fightPlanFor(save, mob.id, food)}
+                running={running}
+                refusal={running ? null : startRefusalForFight(save, mob.id, food)}
+                onFight={handleFight}
+              />
+            );
+          })}
+        </TabsPanel>
+      </Tabs>
     </div>
   );
 }

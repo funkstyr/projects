@@ -31,52 +31,56 @@ export function FightCard({
 }: FightCardProps): JSX.Element {
   const reasonId = useId();
 
+  const nameId = useId();
+
   const handleFight = useCallback(() => {
     onFight(mob);
   }, [mob, onFight]);
 
   return (
-    <Card size="sm" className={running ? "ring-primary ring-2" : undefined}>
-      <CardHeader>
-        <CardTitle>
-          {mob.name} · Lv {mob.level}
-        </CardTitle>
+    <article aria-labelledby={nameId} className="grid">
+      <Card size="sm" className={running ? "ring-primary ring-2" : undefined}>
+        <CardHeader>
+          <CardTitle>
+            <span id={nameId}>{mob.name}</span> · Lv {mob.level}
+          </CardTitle>
 
-        {running ? <span className="text-primary text-xs font-medium">Fighting</span> : null}
-      </CardHeader>
+          {running ? <span className="text-primary text-xs font-medium">Fighting</span> : null}
+        </CardHeader>
 
-      <CardContent className="grid gap-2">
-        <div className="flex items-end justify-between gap-4">
-          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5">
-            <dt className="text-muted-foreground">Kill takes</dt>
-            <dd>{formatSeconds(plan.killMs)}</dd>
-            <dt className="text-muted-foreground">Eats</dt>
-            <dd>
-              {plan.foodPerKill} × {ITEM_NAMES[food]} per kill
-            </dd>
-            <dt className="text-muted-foreground">XP</dt>
-            <dd>{mob.xp} per kill</dd>
-          </dl>
+        <CardContent className="grid gap-2">
+          <div className="flex items-end justify-between gap-4">
+            <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5">
+              <dt className="text-muted-foreground">Kill takes</dt>
+              <dd>{formatSeconds(plan.killMs)}</dd>
+              <dt className="text-muted-foreground">Eats</dt>
+              <dd>
+                {plan.foodPerKill} × {ITEM_NAMES[food]} per kill
+              </dd>
+              <dt className="text-muted-foreground">XP</dt>
+              <dd>{mob.xp} per kill</dd>
+            </dl>
 
-          <Button
-            type="button"
-            size="sm"
-            disabled={running || refusal !== null}
-            focusableWhenDisabled
-            aria-label={`Fight ${mob.name}`}
-            aria-describedby={refusal === null ? undefined : reasonId}
-            onClick={handleFight}
-          >
-            Fight
-          </Button>
-        </div>
+            <Button
+              type="button"
+              size="sm"
+              disabled={running || refusal !== null}
+              focusableWhenDisabled
+              aria-label={`Fight ${mob.name}`}
+              aria-describedby={refusal === null ? undefined : reasonId}
+              onClick={handleFight}
+            >
+              Fight
+            </Button>
+          </div>
 
-        {refusal === null ? null : (
-          <p id={reasonId} className="text-xs font-medium text-amber-700 dark:text-amber-400">
-            {refusalLabel(refusal)}
-          </p>
-        )}
-      </CardContent>
-    </Card>
+          {refusal === null ? null : (
+            <p id={reasonId} className="text-xs font-medium text-amber-700 dark:text-amber-400">
+              {refusalLabel(refusal)}
+            </p>
+          )}
+        </CardContent>
+      </Card>
+    </article>
   );
 }
