@@ -5,11 +5,14 @@ import { Tabs, TabsList, TabsPanel, TabsTab } from "@projects/core-ui/tabs";
 
 import { FOOD_IDS } from "../content/food";
 import type { FoodId } from "../content/food";
+import type { EquipmentSlot } from "../content/gear";
+import type { ItemId } from "../content/items";
 import { MOBS } from "../content/mobs";
 import type { Mob, MobId } from "../content/mobs";
 import { COMBAT_SKILL_IDS, SKILL_NAMES } from "../content/skills";
 import { fightPlanFor, isFight, isRunningFight, startRefusalForFight } from "../engine/engine";
 import type { Save } from "../engine/engine";
+import { EquipmentPanel } from "../equipment/equipment-panel";
 import { SkillIcon } from "../icons/skill-icon";
 import { LevelMeter } from "../skills/level-meter";
 import { FightCard } from "./fight-card";
@@ -18,9 +21,11 @@ import { FoodPicker } from "./food-picker";
 type CombatPanelProps = {
   save: Save;
   onFight: (mob: MobId, food: FoodId) => void;
+  onEquip: (item: ItemId) => void;
+  onUnequip: (slot: EquipmentSlot) => void;
 };
 
-export function CombatPanel({ save, onFight }: CombatPanelProps): JSX.Element {
+export function CombatPanel({ save, onFight, onEquip, onUnequip }: CombatPanelProps): JSX.Element {
   // Until the player picks, the Food is the running Fight's, else the weakest one held,
   // read from the current Save so it is right once the Save has loaded.
   const [picked, setPicked] = useState<FoodId | null>(null);
@@ -86,6 +91,8 @@ export function CombatPanel({ save, onFight }: CombatPanelProps): JSX.Element {
           })}
         </TabsPanel>
       </Tabs>
+
+      <EquipmentPanel save={save} onEquip={onEquip} onUnequip={onUnequip} />
     </div>
   );
 }

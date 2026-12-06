@@ -3,11 +3,14 @@ import { useLiveQuery } from "@tanstack/react-db";
 
 import type { ActionId } from "./content/action";
 import type { FoodId } from "./content/food";
+import type { EquipmentSlot } from "./content/gear";
+import type { ItemId } from "./content/items";
 import type { MobId } from "./content/mobs";
 import { AWAY_SUMMARY_MIN_MS, awaySummary } from "./engine/away-summary";
 import type { AwaySummary } from "./engine/away-summary";
 import { nextCompletionAt, settle, startAction, startFight, stopAction } from "./engine/engine";
 import type { Save } from "./engine/engine";
+import { equip, unequip } from "./engine/equipment";
 import { readSave, saveFromRows, writeSave } from "./store/save-store";
 import type { SaveStore } from "./store/save-store";
 
@@ -16,6 +19,8 @@ export type IdleGame = {
   start: (actionId: ActionId) => void;
   fight: (mob: MobId, food: FoodId) => void;
   stop: () => void;
+  equip: (item: ItemId) => void;
+  unequip: (slot: EquipmentSlot) => void;
   summary: AwaySummary | null;
   dismissSummary: () => void;
 };
@@ -31,6 +36,8 @@ export function useIdleGame(store: SaveStore): IdleGame {
 
   const { data: meta } = useLiveQuery(() => store.meta, [store]);
 
+  const { data: equipment } = useLiveQuery(() => store.equipment, [store]);
+
   const save = useMemo(
     () =>
       saveFromRows({
@@ -39,8 +46,9 @@ export function useIdleGame(store: SaveStore): IdleGame {
         activeAction: activeAction ?? [],
         stopReason: stopReason ?? [],
         meta: meta ?? [],
+        equipment: equipment ?? [],
       }),
-    [skills, items, activeAction, stopReason, meta],
+    [skills, items, activeAction, stopReason, meta, equipment],
   );
 
   const update = useCallback(
@@ -72,6 +80,20 @@ export function useIdleGame(store: SaveStore): IdleGame {
   const stop = useCallback(() => {
     update(stopAction);
   }, [update]);
+
+  const wear = useCallback(
+    (item: ItemId) => {
+      update((current, now) => equip(current, item, now));
+    },
+    [update],
+  );
+
+  const takeOff = useCallback(
+    (slot: EquipmentSlot) => {
+      update((current, now) => unequip(current, slot, now));
+    },
+    [update],
+  );
 
   const active = save.activeAction;
   const dueAt = active === null ? null : nextCompletionAt(active, save);
@@ -176,7 +198,7 @@ export function useIdleGame(store: SaveStore): IdleGame {
     };
   }, [catchUp, store]);
 
-  return { save, start, fight, stop, summary, dismissSummary };
+  return { save, start, fight, stop, equip: wear, unequip: takeOff, summary, dismissSummary };
 }
 
 function reportAbsence(before: Save, after: Save, awayMs: number): AwaySummary | null {

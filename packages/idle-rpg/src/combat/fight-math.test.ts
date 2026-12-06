@@ -67,3 +67,18 @@ test("a kill that costs one point more than full health is Too Strong", () => {
 test("a higher Stamina Level raises the Too Strong threshold", () => {
   expect(fightPlan({ ...BARE, stamina: 20 }, bareMob(52), 8).tooStrong).toBe(false);
 });
+
+test("more Power kills faster", () => {
+  const armed = fightPlan({ ...NOVICE, power: 4 }, RAT, 8);
+
+  expect(armed.killMs).toBeLessThan(fightPlan(NOVICE, RAT, 8).killMs);
+});
+
+test("more Armour eats less Food", () => {
+  const tough = { ...RAT, attack: 10 };
+
+  const bare = fightPlan(NOVICE, tough, 8);
+  const armoured = fightPlan({ ...NOVICE, armour: 60 }, tough, 8);
+
+  expect(armoured.foodPerKill).toBeLessThan(bare.foodPerKill);
+});

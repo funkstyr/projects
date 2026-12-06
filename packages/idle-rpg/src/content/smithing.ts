@@ -61,7 +61,8 @@ const BARS: Readonly<Record<BarMetal, BarRecipe>> = {
   },
 };
 
-const METALS: ReadonlyArray<Metal> = [
+// The seven Tiers, in order: Tier 1 is bronze.
+export const METALS: ReadonlyArray<Metal> = [
   "bronze",
   "iron",
   "steel",
@@ -70,6 +71,11 @@ const METALS: ReadonlyArray<Metal> = [
   "orichalcum",
   "starmetal",
 ];
+
+// A Tier's Level: its bar's Level Requirement.
+export function tierLevel(metal: Metal): number {
+  return BARS[metal].level;
+}
 
 // Each metal's pieces unlock at its bar's Level + `levelOffset` (≤ 9, so
 // starmetal still fits under Level 100) and costs `bars` of it.

@@ -1,0 +1,53 @@
+import { useId } from "react";
+import type { JSX } from "react";
+
+import { equipRefusal } from "../combat/combat-stats";
+import { EQUIPMENT_SLOTS, GEAR, gearOf } from "../content/gear";
+import type { EquipmentSlot } from "../content/gear";
+import type { ItemId } from "../content/items";
+import type { Save } from "../engine/engine";
+import { SlotCard } from "./slot-card";
+
+type EquipmentPanelProps = {
+  save: Save;
+  onEquip: (item: ItemId) => void;
+  onUnequip: (slot: EquipmentSlot) => void;
+};
+
+// The Gear held for a slot, bar the piece it already wears, with why each can't be equipped.
+function heldFor(save: Save, slot: EquipmentSlot) {
+  return GEAR.filter(
+    (gear) =>
+      gear.slot === slot && gear.item !== save.equipment[slot] && (save.items[gear.item] ?? 0) > 0,
+  ).map((gear) => ({ gear, refusal: equipRefusal(save, gear.item) }));
+}
+
+// One card per Equipment Slot: what it holds, and the held Gear that fits it.
+export function EquipmentPanel({ save, onEquip, onUnequip }: EquipmentPanelProps): JSX.Element {
+  const headingId = useId();
+
+  return (
+    <section aria-labelledby={headingId} className="grid gap-3">
+      <h3 id={headingId} className="text-base font-semibold">
+        Equipment
+      </h3>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        {EQUIPMENT_SLOTS.map((slot) => {
+          const worn = save.equipment[slot];
+
+          return (
+            <SlotCard
+              key={slot}
+              slot={slot}
+              worn={worn === undefined ? null : gearOf(worn)}
+              held={heldFor(save, slot)}
+              onEquip={onEquip}
+              onUnequip={onUnequip}
+            />
+          );
+        })}
+      </div>
+    </section>
+  );
+}

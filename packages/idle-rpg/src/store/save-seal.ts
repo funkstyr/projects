@@ -64,6 +64,10 @@ function sealText(snapshot: SaveSnapshot): string {
         : [stopReason.kind],
     // Only when present, so a Save sealed before drops existed keeps its seal.
     ...(snapshot.dropSeed === undefined ? [] : [[snapshot.dropSeed, snapshot.dropCounter ?? 0]]),
+    // Likewise only when present, so a Save sealed before combat keeps its seal.
+    ...(snapshot.equipment === undefined
+      ? []
+      : [["equipment", ...snapshot.equipment.map((row) => [row.slot, row.item])]]),
   ]);
 }
 
