@@ -150,6 +150,10 @@ _Avoid_: Resource, material, loot
 An **Item** only **Mobs** drop (every Mob may; stronger ones more often), spent by Enchanting on runes, staves and robes. Like hides, it has no **Action** that makes it.
 _Avoid_: Mana, magic dust
 
+**Gem**:
+An **Item** only **Mobs** drop (every Mob may; stronger ones more often), cut by Jewelcrafting and set with silver or gold bars into rings, amulets and charms. Like hides and essences, no **Action** makes a rough gem; cutting turns it into a cut gem.
+_Avoid_: Jewel, stone, crystal
+
 **Tool**:
 An **Item** made by Smithing that shortens the interval of every **Action** in one gathering **Skill** (pickaxe → Mining, harpoon → Fishing, axe → Woodcutting). Never equipped, so never **Gear**.
 _Avoid_: Gear, equipment, upgrade

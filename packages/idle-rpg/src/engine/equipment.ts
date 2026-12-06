@@ -1,6 +1,6 @@
 import { equipRefusal } from "../combat/combat-stats";
 import type { EquipRefusal } from "../combat/combat-stats";
-import { gearOf } from "../content/gear";
+import { gearOf, slotsFor } from "../content/gear";
 import type { EquipmentSlot } from "../content/gear";
 import type { ItemId } from "../content/items";
 import { isFight, settle, startRefusalForFight } from "./engine";
@@ -15,11 +15,12 @@ export type GearChangeRefusal =
   | { kind: "no-ammunition" }
   | { kind: "inputs"; item: ItemId };
 
-// Wears one unit of this Gear, returning any piece it replaces to its stack. A running Fight
-// is settled first, so Completions already due keep the old pace. Refused, nothing changes.
-export function equip(save: Save, item: ItemId, now: number): Save {
+// Wears one unit of this Gear, returning any piece it replaces to its stack. A ring goes into
+// `slot` if given, else the first empty ring slot, else ring one. A running Fight is settled
+// first, so Completions already due keep the old pace. Refused, nothing changes.
+export function equip(save: Save, item: ItemId, now: number, slot?: EquipmentSlot): Save {
   const settled = settle(save, now).save;
-  const next = wearing(settled, item);
+  const next = wearing(settled, item, slot);
 
   return next === null || fightRefusal(next) !== null ? save : next;
 }
@@ -35,11 +36,19 @@ export function unequip(save: Save, slot: EquipmentSlot, now: number): Save {
   return fightRefusal(next) === null ? next : save;
 }
 
-// Null when this Gear can be equipped now.
-export function equipChangeRefusal(save: Save, item: ItemId): GearChangeRefusal | null {
-  const next = wearing(save, item);
+// Null when this Gear can be equipped now (into `slot`, if given).
+export function equipChangeRefusal(
+  save: Save,
+  item: ItemId,
+  slot?: EquipmentSlot,
+): GearChangeRefusal | null {
+  const next = wearing(save, item, slot);
 
-  return next === null ? equipRefusal(save, item) : fightRefusal(next);
+  if (next === null) {
+    return equipRefusal(save, item) ?? { kind: "none-held" };
+  }
+
+  return fightRefusal(next);
 }
 
 // Null when this slot's Gear can be taken off now.
@@ -47,20 +56,27 @@ export function unequipRefusal(save: Save, slot: EquipmentSlot): GearChangeRefus
   return save.equipment[slot] === undefined ? null : fightRefusal(takingOff(save, slot));
 }
 
-function wearing(save: Save, item: ItemId): Save | null {
+function wearing(save: Save, item: ItemId, slot?: EquipmentSlot): Save | null {
   const gear = gearOf(item);
 
   if (gear === null || equipRefusal(save, item) !== null) {
     return null;
   }
 
+  const fits = slotsFor(gear.slot);
+  const target = slot ?? fits.find((each) => save.equipment[each] === undefined) ?? fits[0];
+
+  if (target === undefined || !fits.includes(target)) {
+    return null;
+  }
+
   const items = withCount(save.items, item, -1);
-  const replaced = save.equipment[gear.slot];
+  const replaced = save.equipment[target];
 
   return {
     ...save,
     items: replaced === undefined ? items : withCount(items, replaced, 1),
-    equipment: { ...save.equipment, [gear.slot]: item },
+    equipment: { ...save.equipment, [target]: item },
   };
 }
 

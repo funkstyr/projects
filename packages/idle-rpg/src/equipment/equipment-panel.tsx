@@ -1,7 +1,7 @@
 import { useId } from "react";
 import type { JSX } from "react";
 
-import { EQUIPMENT_SLOTS, GEAR, gearOf } from "../content/gear";
+import { EQUIPMENT_SLOTS, GEAR, gearOf, isGearFor } from "../content/gear";
 import type { EquipmentSlot } from "../content/gear";
 import type { ItemId } from "../content/items";
 import type { Save } from "../engine/engine";
@@ -10,16 +10,19 @@ import { SlotCard } from "./slot-card";
 
 type EquipmentPanelProps = {
   save: Save;
-  onEquip: (item: ItemId) => void;
+  onEquip: (item: ItemId, slot: EquipmentSlot) => void;
   onUnequip: (slot: EquipmentSlot) => void;
 };
 
-// The Gear held for a slot, bar the piece it already wears, with why each can't be equipped.
+// The Gear held that fits a slot (a ring fits both ring slots), bar the piece it already
+// wears, with why each can't be equipped there.
 function heldFor(save: Save, slot: EquipmentSlot) {
   return GEAR.filter(
     (gear) =>
-      gear.slot === slot && gear.item !== save.equipment[slot] && (save.items[gear.item] ?? 0) > 0,
-  ).map((gear) => ({ gear, refusal: equipChangeRefusal(save, gear.item) }));
+      isGearFor(slot, gear.item) &&
+      gear.item !== save.equipment[slot] &&
+      (save.items[gear.item] ?? 0) > 0,
+  ).map((gear) => ({ gear, refusal: equipChangeRefusal(save, gear.item, slot) }));
 }
 
 // One card per Equipment Slot: what it holds, and the held Gear that fits it.

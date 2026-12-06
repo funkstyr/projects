@@ -23,9 +23,17 @@ testInEachTheme(
   async (page) => {
     await page.clock.install({ time: new Date("2026-01-01T09:00:00Z") });
 
-    // Held pieces give some cards Equip buttons, one refused (an iron dagger needs Melee 15).
+    // Held pieces give some cards Equip buttons, one refused (an iron dagger needs Melee 15);
+    // a ring shows in both ring cards.
     await seedSave(page, {
-      items: { "bronze-boots": 1, "bronze-shoulders": 1, "bronze-dagger": 1, "iron-dagger": 1 },
+      items: {
+        "bronze-boots": 1,
+        "bronze-shoulders": 1,
+        "bronze-dagger": 1,
+        "iron-dagger": 1,
+        "silver-ring": 1,
+        "silver-amulet": 1,
+      },
     });
 
     await page.goto("idle");
@@ -34,6 +42,10 @@ testInEachTheme(
     await page.getByRole("button", { name: "Equip Bronze boots" }).click();
 
     await expect(page.getByRole("button", { name: "Unequip Bronze boots" })).toBeVisible();
+
+    await expect(page.getByRole("button", { name: "Equip Silver ring in Ring one" })).toBeVisible();
+
+    await expect(page.getByRole("button", { name: "Equip Silver ring in Ring two" })).toBeVisible();
 
     for (const name of SLOTS) {
       await expect(page.getByRole("article", { name })).toBeVisible();

@@ -70,6 +70,7 @@ const NO_XP: Readonly<Record<SkillId, number>> = {
   woodcutting: 0,
   fletching: 0,
   enchanting: 0,
+  jewelcrafting: 0,
   melee: 0,
   ranged: 0,
   magic: 0,

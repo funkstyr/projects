@@ -5,7 +5,7 @@ import { Button } from "@projects/core-ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@projects/core-ui/card";
 
 import type { EquipmentSlot, Gear } from "../content/gear";
-import { SLOT_NAMES } from "../content/gear";
+import { SLOT_NAMES, slotsFor } from "../content/gear";
 import { ITEM_NAMES } from "../content/item-names";
 import type { ItemId } from "../content/items";
 import type { GearChangeRefusal } from "../engine/equipment";
@@ -19,7 +19,7 @@ type SlotCardProps = {
   unequipRefused: GearChangeRefusal | null;
   // Held Gear for this slot, each with why it can't be equipped, if it can't.
   held: ReadonlyArray<{ gear: Gear; refusal: GearChangeRefusal | null }>;
-  onEquip: (item: ItemId) => void;
+  onEquip: (item: ItemId, slot: EquipmentSlot) => void;
   onUnequip: (slot: EquipmentSlot) => void;
 };
 
@@ -77,7 +77,7 @@ export function SlotCard({
           )}
 
           {held.map(({ gear, refusal }) => (
-            <EquipRow key={gear.item} gear={gear} refusal={refusal} onEquip={onEquip} />
+            <EquipRow key={gear.item} slot={slot} gear={gear} refusal={refusal} onEquip={onEquip} />
           ))}
         </CardContent>
       </Card>
@@ -96,17 +96,24 @@ function GearLine({ gear }: { gear: Gear }): JSX.Element {
 }
 
 type EquipRowProps = {
+  slot: EquipmentSlot;
   gear: Gear;
   refusal: GearChangeRefusal | null;
-  onEquip: (item: ItemId) => void;
+  onEquip: (item: ItemId, slot: EquipmentSlot) => void;
 };
 
-function EquipRow({ gear, refusal, onEquip }: EquipRowProps): JSX.Element {
+function EquipRow({ slot, gear, refusal, onEquip }: EquipRowProps): JSX.Element {
   const reasonId = useId();
 
   const handleEquip = useCallback(() => {
-    onEquip(gear.item);
-  }, [gear.item, onEquip]);
+    onEquip(gear.item, slot);
+  }, [gear.item, onEquip, slot]);
+
+  // A ring shows in both ring cards, so each button names its slot to stay unique.
+  const label =
+    slotsFor(gear.slot).length > 1
+      ? `Equip ${ITEM_NAMES[gear.item]} in ${SLOT_NAMES[slot]}`
+      : `Equip ${ITEM_NAMES[gear.item]}`;
 
   return (
     <div className="grid gap-1 border-t pt-2">
@@ -118,7 +125,7 @@ function EquipRow({ gear, refusal, onEquip }: EquipRowProps): JSX.Element {
           size="sm"
           disabled={refusal !== null}
           focusableWhenDisabled
-          aria-label={`Equip ${ITEM_NAMES[gear.item]}`}
+          aria-label={label}
           aria-describedby={refusal === null ? undefined : reasonId}
           onClick={handleEquip}
         >
