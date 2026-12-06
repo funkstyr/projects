@@ -5,6 +5,7 @@ import { Button } from "@projects/core-ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@projects/core-ui/card";
 
 import { refusalLabel } from "../actions/refusal-label";
+import type { AmmoId } from "../content/ammunition";
 import type { FoodId } from "../content/food";
 import { ITEM_NAMES } from "../content/items";
 import type { Mob } from "../content/mobs";
@@ -15,6 +16,8 @@ import type { FightPlan } from "./fight-math";
 type FightCardProps = {
   mob: Mob;
   food: FoodId;
+  // The Ammunition the Fight fires, or null for Melee.
+  ammo: AmmoId | null;
   plan: FightPlan;
   running: boolean;
   refusal: StartRefusal | null;
@@ -24,6 +27,7 @@ type FightCardProps = {
 export function FightCard({
   mob,
   food,
+  ammo,
   plan,
   running,
   refusal,
@@ -57,6 +61,14 @@ export function FightCard({
               <dd>
                 {plan.foodPerKill} × {ITEM_NAMES[food]} per kill
               </dd>
+              {ammo === null ? null : (
+                <>
+                  <dt className="text-muted-foreground">Fires</dt>
+                  <dd>
+                    {plan.ammoPerKill} × {ITEM_NAMES[ammo]} per kill
+                  </dd>
+                </>
+              )}
               <dt className="text-muted-foreground">XP</dt>
               <dd>{mob.xp} per kill</dd>
             </dl>

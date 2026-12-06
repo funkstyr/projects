@@ -16,15 +16,20 @@ export type CombatStats = {
 // differ only by their Skill, Gear and Ammunition.
 
 // One kill, as expected values (ADR 0014): how long it takes, how much Food it eats
-// to heal the damage taken, and whether that damage is more than full health.
+// to heal the damage taken, the Ammunition it burns, and whether that damage is more
+// than full health.
 export type FightPlan = {
   killMs: number;
   foodPerKill: number;
+  ammoPerKill: number;
   tooStrong: boolean;
 };
 
 // No kill takes less than one swing, however strong the player.
 const MIN_KILL_MS = 1200;
+
+// Ranged and Magic burn one Ammunition per attack, one attack every 2.4 s.
+const ATTACK_INTERVAL_MS = 2400;
 
 // Defence and Armour soften hits against this baseline: at 40 points, half.
 const MITIGATION = 40;
@@ -42,7 +47,12 @@ export function fightPlan(stats: CombatStats, mob: Mob, foodHeal: number): Fight
 
   const fullHealth = BASE_HEALTH + HEALTH_PER_STAMINA * stats.stamina;
 
-  return { killMs, foodPerKill: Math.ceil(taken / foodHeal), tooStrong: taken > fullHealth };
+  return {
+    killMs,
+    foodPerKill: Math.ceil(taken / foodHeal),
+    ammoPerKill: stats.style === "melee" ? 0 : Math.ceil(killMs / ATTACK_INTERVAL_MS),
+    tooStrong: taken > fullHealth,
+  };
 }
 
 function mitigation(defence: number): number {

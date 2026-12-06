@@ -154,6 +154,26 @@ function MeleeGlyph(): JSX.Element {
   );
 }
 
+// A target with an arrow in its bullseye.
+function RangedGlyph(): JSX.Element {
+  return (
+    <g>
+      <circle cx="10" cy="14" r="8" fill="#f2ead8" />
+      <circle cx="10" cy="14" r="5.5" fill={BLOOD} />
+      <circle cx="10" cy="14" r="3" fill="#f2ead8" />
+      <circle cx="10" cy="14" r="1.25" fill={BLOOD} />
+      <path
+        d="M10 14 20 4"
+        stroke={BARK}
+        strokeOpacity={1}
+        strokeWidth={1.5}
+        strokeLinecap="round"
+      />
+      <path d="m19 2.5 3 .5-1 2 1.5 2-2.5-.5-.5 1-1.5-2Z" fill={LEAF} />
+    </g>
+  );
+}
+
 function DefenceGlyph(): JSX.Element {
   return (
     <g>
@@ -181,6 +201,7 @@ const SKILL_GLYPHS: Readonly<Record<SkillId, () => JSX.Element>> = {
   fletching: FletchingGlyph,
   enchanting: EnchantingGlyph,
   melee: MeleeGlyph,
+  ranged: RangedGlyph,
   defence: DefenceGlyph,
   stamina: StaminaGlyph,
 };

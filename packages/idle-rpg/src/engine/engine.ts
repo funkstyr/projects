@@ -1,10 +1,12 @@
-import { combatStats } from "../combat/combat-stats";
+import { combatStats, styleSkill } from "../combat/combat-stats";
 import { rollDrops } from "../combat/drop-roll";
 import type { DropTable } from "../combat/drop-roll";
 import { fightPlan } from "../combat/fight-math";
 import type { FightPlan } from "../combat/fight-math";
 import { killXp } from "../combat/kill-xp";
 import type { Action, ActionId, ItemStack } from "../content/action";
+import { firesIn } from "../content/ammunition";
+import type { AmmoId } from "../content/ammunition";
 import { getAction } from "../content/catalog";
 import { FOOD_HEAL } from "../content/food";
 import type { FoodId } from "../content/food";
@@ -21,8 +23,9 @@ type Running = { startedAt: number; lastSettledAt: number };
 // A Skill's own Action running.
 type ActiveSkillAction = Running & { actionId: ActionId };
 
-// A Fight running: one Mob, killed over and over, eating one Food.
-export type ActiveFight = Running & { mob: MobId; food: FoodId };
+// A Fight running: one Mob, killed over and over, eating one Food and, in Ranged, burning one
+// Ammunition. A Fight with no `ammo` (every Fight from before Ranged) fires none.
+export type ActiveFight = Running & { mob: MobId; food: FoodId; ammo?: AmmoId };
 
 export type ActiveAction = ActiveSkillAction | ActiveFight;
 
@@ -33,7 +36,8 @@ export type StopReason = { kind: "stopped" } | { kind: "out-of"; item: ItemId };
 export type StartRefusal =
   | { kind: "level"; level: number }
   | { kind: "inputs"; item: ItemId }
-  | { kind: "too-strong" };
+  | { kind: "too-strong" }
+  | { kind: "no-ammunition" };
 
 export type Save = {
   xp: Readonly<Record<SkillId, number>>;
@@ -67,6 +71,7 @@ const NO_XP: Readonly<Record<SkillId, number>> = {
   fletching: 0,
   enchanting: 0,
   melee: 0,
+  ranged: 0,
   defence: 0,
   stamina: 0,
 };
@@ -98,37 +103,74 @@ export function isFight(active: ActiveAction): active is ActiveFight {
   return "mob" in active;
 }
 
-// True when this Fight, with this Food, is the Active Action.
-export function isRunningFight(active: ActiveAction | null, mob: MobId, food: FoodId): boolean {
-  return active !== null && isFight(active) && active.mob === mob && active.food === food;
+// True when this Fight, with this Food and Ammunition, is the Active Action.
+export function isRunningFight(
+  active: ActiveAction | null,
+  mob: MobId,
+  food: FoodId,
+  ammo: AmmoId | null = null,
+): boolean {
+  return (
+    active !== null &&
+    isFight(active) &&
+    active.mob === mob &&
+    active.food === food &&
+    (active.ammo ?? null) === ammo
+  );
 }
 
 // A Fight has no Level Requirement: it is refused when one kill would cost more than full
-// health (Too Strong), or when the Food held won't last one kill.
-export function startRefusalForFight(save: Save, mob: MobId, food: FoodId): StartRefusal | null {
-  const plan = fightPlanFor(save, mob, food);
+// health (Too Strong), when the main hand needs Ammunition and none is picked for its style,
+// or when the Food or Ammunition held won't last one kill.
+export function startRefusalForFight(
+  save: Save,
+  mob: MobId,
+  food: FoodId,
+  ammo: AmmoId | null = null,
+): StartRefusal | null {
+  const stats = combatStats(save);
+  const plan = fightPlan(stats, getMob(mob), FOOD_HEAL[food]);
 
   if (plan.tooStrong) {
     return { kind: "too-strong" };
   }
 
-  return (save.items[food] ?? 0) >= plan.foodPerKill ? null : { kind: "inputs", item: food };
+  if (plan.ammoPerKill > 0 && (ammo === null || !firesIn(ammo, stats.style))) {
+    return { kind: "no-ammunition" };
+  }
+
+  if ((save.items[food] ?? 0) < plan.foodPerKill) {
+    return { kind: "inputs", item: food };
+  }
+
+  return ammo !== null && (save.items[ammo] ?? 0) < plan.ammoPerKill
+    ? { kind: "inputs", item: ammo }
+    : null;
 }
 
-export function startFight(save: Save, mob: MobId, food: FoodId, now: number): Save {
-  if (isRunningFight(save.activeAction, mob, food)) {
+// Starts a Fight; `ammo` is the Ammunition a Ranged Fight burns, null for Melee.
+export function startFight(
+  save: Save,
+  mob: MobId,
+  food: FoodId,
+  now: number,
+  ammo: AmmoId | null = null,
+): Save {
+  if (isRunningFight(save.activeAction, mob, food, ammo)) {
     return save;
   }
 
   const settled = stopAction(save, now);
 
-  if (startRefusalForFight(settled, mob, food) !== null) {
+  if (startRefusalForFight(settled, mob, food, ammo) !== null) {
     return save;
   }
 
+  const fight = ammo === null ? { mob, food } : { mob, food, ammo };
+
   return {
     ...settled,
-    activeAction: { mob, food, startedAt: now, lastSettledAt: now },
+    activeAction: { ...fight, startedAt: now, lastSettledAt: now },
     stopReason: null,
   };
 }
@@ -258,13 +300,25 @@ type CompletionPlan = {
 
 function completionPlan(save: Save, active: ActiveAction): CompletionPlan {
   if (isFight(active)) {
-    const { killMs, foodPerKill } = fightPlanFor(save, active.mob, active.food);
+    const stats = combatStats(save);
+
+    const { killMs, foodPerKill, ammoPerKill } = fightPlan(
+      stats,
+      getMob(active.mob),
+      FOOD_HEAL[active.food],
+    );
+
+    const inputs: ReadonlyArray<ItemStack> = [
+      { item: active.food, count: foodPerKill },
+      // A Melee Fight burns none, even one that started with a bow and swapped to a sword.
+      ...(active.ammo === undefined ? [] : [{ item: active.ammo, count: ammoPerKill }]),
+    ];
 
     return {
       intervalMs: killMs,
-      inputs: foodPerKill === 0 ? [] : [{ item: active.food, count: foodPerKill }],
+      inputs: inputs.filter((stack) => stack.count > 0),
       outputs: [],
-      xp: killXp(getMob(active.mob).xp),
+      xp: killXp(getMob(active.mob).xp, styleSkill(stats.style)),
       dropTable: getMob(active.mob).dropTable,
     };
   }

@@ -6,9 +6,14 @@ import type { ItemId } from "../content/items";
 import { isFight, settle, startRefusalForFight } from "./engine";
 import type { Save } from "./engine";
 
-// Why Gear can't go on or come off: its Equip Requirement, or a running Fight that would
-// turn Too Strong without what it's wearing (a started Fight only ends by running out).
-export type GearChangeRefusal = EquipRefusal | { kind: "too-strong" };
+// Why Gear can't go on or come off: its Equip Requirement, or a running Fight that would turn
+// Too Strong, or be left without Ammunition for its new style (a started Fight only ends by
+// running out).
+export type GearChangeRefusal =
+  | EquipRefusal
+  | { kind: "too-strong" }
+  | { kind: "no-ammunition" }
+  | { kind: "inputs"; item: ItemId };
 
 // Wears one unit of this Gear, returning any piece it replaces to its stack. A running Fight
 // is settled first, so Completions already due keep the old pace. Refused, nothing changes.
@@ -71,17 +76,23 @@ function takingOff(save: Save, slot: EquipmentSlot): Save {
   return { ...save, items: withCount(save.items, worn, 1), equipment };
 }
 
-// Too Strong, if the running Fight would be with this Save's Gear.
-function fightRefusal(save: Save): { kind: "too-strong" } | null {
+// Why the running Fight couldn't go on with this Save's Gear: Too Strong, or without
+// Ammunition (none for the style, or too little for one kill). Running short of Food is not
+// a refusal: the Fight ends out of it, as it would have.
+function fightRefusal(save: Save): GearChangeRefusal | null {
   const active = save.activeAction;
 
   if (active === null || !isFight(active)) {
     return null;
   }
 
-  const refusal = startRefusalForFight(save, active.mob, active.food);
+  const refusal = startRefusalForFight(save, active.mob, active.food, active.ammo ?? null);
 
-  return refusal?.kind === "too-strong" ? { kind: "too-strong" } : null;
+  if (refusal?.kind === "too-strong" || refusal?.kind === "no-ammunition") {
+    return refusal;
+  }
+
+  return refusal?.kind === "inputs" && refusal.item !== active.food ? refusal : null;
 }
 
 function withCount(items: Save["items"], item: ItemId, change: number): Save["items"] {

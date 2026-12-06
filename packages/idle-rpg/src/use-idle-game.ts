@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLiveQuery } from "@tanstack/react-db";
 
 import type { ActionId } from "./content/action";
+import type { AmmoId } from "./content/ammunition";
 import type { FoodId } from "./content/food";
 import type { EquipmentSlot } from "./content/gear";
 import type { ItemId } from "./content/items";
@@ -17,7 +18,7 @@ import type { SaveStore } from "./store/save-store";
 export type IdleGame = {
   save: Save;
   start: (actionId: ActionId) => void;
-  fight: (mob: MobId, food: FoodId) => void;
+  fight: (mob: MobId, food: FoodId, ammo: AmmoId | null) => void;
   stop: () => void;
   equip: (item: ItemId) => void;
   unequip: (slot: EquipmentSlot) => void;
@@ -71,8 +72,8 @@ export function useIdleGame(store: SaveStore): IdleGame {
   );
 
   const fight = useCallback(
-    (mob: MobId, food: FoodId) => {
-      update((current, now) => startFight(current, mob, food, now));
+    (mob: MobId, food: FoodId, ammo: AmmoId | null) => {
+      update((current, now) => startFight(current, mob, food, now, ammo));
     },
     [update],
   );

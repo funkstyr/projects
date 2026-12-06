@@ -55,6 +55,8 @@ function sealText(snapshot: SaveSnapshot): string {
             activeAction.food,
             activeAction.startedAt,
             activeAction.lastSettledAt,
+            // Only when present, so a Fight sealed before Ranged keeps its seal.
+            ...(activeAction.ammo === undefined ? [] : [activeAction.ammo]),
           ]
         : [activeAction.actionId, activeAction.startedAt, activeAction.lastSettledAt],
     stopReason === null

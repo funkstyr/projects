@@ -7,5 +7,9 @@ export function refusalLabel(refusal: StartRefusal): string {
     return `Locked until Level ${refusal.level}`;
   }
 
+  if (refusal.kind === "no-ammunition") {
+    return "Needs Ammunition";
+  }
+
   return refusal.kind === "inputs" ? `Not enough ${ITEM_NAMES[refusal.item]}` : "Too strong";
 }

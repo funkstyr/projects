@@ -7,13 +7,19 @@ export type SkillId =
   | "fletching"
   | "enchanting"
   | "melee"
+  | "ranged"
   | "defence"
   | "stamina";
 
 // Skills trained by fighting rather than by their own Actions.
-export type CombatSkillId = "melee" | "defence" | "stamina";
+export type CombatSkillId = "melee" | "ranged" | "defence" | "stamina";
 
-export const COMBAT_SKILL_IDS: ReadonlyArray<CombatSkillId> = ["melee", "defence", "stamina"];
+export const COMBAT_SKILL_IDS: ReadonlyArray<CombatSkillId> = [
+  "melee",
+  "ranged",
+  "defence",
+  "stamina",
+];
 
 // Skills trained by Actions of their own, each with a tab in the Skills list.
 export const ACTION_SKILL_IDS: ReadonlyArray<SkillId> = [
@@ -38,6 +44,7 @@ export const SKILL_NAMES: Readonly<Record<SkillId, string>> = {
   fletching: "Fletching",
   enchanting: "Enchanting",
   melee: "Melee",
+  ranged: "Ranged",
   defence: "Defence",
   stamina: "Stamina",
 };
