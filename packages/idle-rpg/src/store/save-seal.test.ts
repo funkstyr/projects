@@ -126,6 +126,15 @@ function sealedBefore(skill: SkillId, name: string, items: Save["items"] = {}): 
 const sealedBeforeWoodcutting = (name: string, items: Save["items"] = {}): Save =>
   sealedBefore("woodcutting", name, items);
 
+test("a Save sealed before Jewelcrafting existed loads untouched, with Jewelcrafting at 0 XP", () => {
+  const save = sealedBefore("jewelcrafting", "pre-jewelcrafting");
+
+  const loaded = readSave(createSaveStore("pre-jewelcrafting"));
+
+  expect(loaded).toEqual(save);
+  expect(loaded.xp.jewelcrafting).toBe(0);
+});
+
 test("a Save sealed before Enchanting existed loads untouched, with Enchanting at 0 XP", () => {
   const save = sealedBefore("enchanting", "pre-enchanting");
 

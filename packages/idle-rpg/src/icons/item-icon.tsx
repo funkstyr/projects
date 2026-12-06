@@ -26,6 +26,7 @@ import {
 import type { GlyphProps } from "./item-glyphs";
 import { ITEM_ICONS } from "./item-icon-specs";
 import type { Glyph } from "./item-icon-specs";
+import { AmuletGlyph, CharmGlyph, CutGemGlyph, GemGlyph, RingGlyph } from "./jewel-glyphs";
 import { BonesGlyph, HideGlyph } from "./material-glyphs";
 import {
   AxeGlyph,
@@ -78,6 +79,11 @@ const GLYPHS: Readonly<Record<Glyph, (props: GlyphProps) => JSX.Element>> = {
   hood: HoodGlyph,
   leggings: LeggingsGlyph,
   robe: RobeGlyph,
+  gem: GemGlyph,
+  "cut-gem": CutGemGlyph,
+  ring: RingGlyph,
+  amulet: AmuletGlyph,
+  charm: CharmGlyph,
 };
 
 type ItemIconProps = {

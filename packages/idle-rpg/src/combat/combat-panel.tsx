@@ -25,7 +25,7 @@ import { ItemPicker } from "./item-picker";
 type CombatPanelProps = {
   save: Save;
   onFight: (mob: MobId, food: FoodId, ammo: AmmoId | null) => void;
-  onEquip: (item: ItemId) => void;
+  onEquip: (item: ItemId, slot: EquipmentSlot) => void;
   onUnequip: (slot: EquipmentSlot) => void;
 };
 

@@ -136,6 +136,25 @@ function EnchantingGlyph(): JSX.Element {
   );
 }
 
+// A cut gem above a ring band.
+function JewelcraftingGlyph(): JSX.Element {
+  return (
+    <g>
+      <circle
+        cx={12}
+        cy={15.5}
+        r={5.5}
+        fill="none"
+        stroke="#e8b830"
+        strokeOpacity={1}
+        strokeWidth={2.25}
+      />
+      <path d="M7 6 9.5 3h5L17 6l-5 5.5Z" fill="#3fb6c9" />
+      <path d="M7 6h10" stroke="#fff" strokeOpacity={0.5} strokeWidth={1} />
+    </g>
+  );
+}
+
 const BLOOD = "#c8323c";
 
 function MeleeGlyph(): JSX.Element {
@@ -211,6 +230,7 @@ const SKILL_GLYPHS: Readonly<Record<SkillId, () => JSX.Element>> = {
   woodcutting: WoodcuttingGlyph,
   fletching: FletchingGlyph,
   enchanting: EnchantingGlyph,
+  jewelcrafting: JewelcraftingGlyph,
   melee: MeleeGlyph,
   ranged: RangedGlyph,
   magic: MagicGlyph,

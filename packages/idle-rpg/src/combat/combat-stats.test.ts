@@ -119,3 +119,15 @@ test("a dagger in the off hand adds its Melee Power to the sword's", () => {
 
   expect(combatStats(save)).toMatchObject({ style: "melee", power: 6, armour: 2 });
 });
+
+test("jewellery Power counts in Melee, Ranged and Magic alike", () => {
+  const jewels = {
+    neck: "silver-amulet",
+    "ring-one": "silver-ring",
+    "ring-two": "silver-ring",
+  } as const;
+
+  for (const weapon of ["bronze-sword", "oak-bow", "oak-staff"] as const) {
+    expect(combatStats(wearing({ ...jewels, "main-hand": weapon })).power).toBe(8);
+  }
+});

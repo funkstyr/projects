@@ -6,6 +6,7 @@ export type SkillId =
   | "woodcutting"
   | "fletching"
   | "enchanting"
+  | "jewelcrafting"
   | "melee"
   | "ranged"
   | "magic"
@@ -32,6 +33,7 @@ export const ACTION_SKILL_IDS: ReadonlyArray<SkillId> = [
   "woodcutting",
   "fletching",
   "enchanting",
+  "jewelcrafting",
 ];
 
 // Every Skill the Save holds XP for.
@@ -45,6 +47,7 @@ export const SKILL_NAMES: Readonly<Record<SkillId, string>> = {
   woodcutting: "Woodcutting",
   fletching: "Fletching",
   enchanting: "Enchanting",
+  jewelcrafting: "Jewelcrafting",
   melee: "Melee",
   ranged: "Ranged",
   magic: "Magic",

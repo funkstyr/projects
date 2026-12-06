@@ -34,7 +34,12 @@ export type Glyph =
   | "staff"
   | "hood"
   | "leggings"
-  | "robe";
+  | "robe"
+  | "gem"
+  | "cut-gem"
+  | "ring"
+  | "amulet"
+  | "charm";
 
 // How an Item is drawn: a Glyph tinted with its material or species colour,
 // with steam over it once cooked.
@@ -272,4 +277,27 @@ export const ITEM_ICONS: Readonly<Record<ItemId, ItemIconSpec>> = {
   "starwood-hood": raw("hood", "#d6d9f5"),
   "starwood-leggings": raw("leggings", "#d6d9f5"),
   "starwood-robe": raw("robe", "#d6d9f5"),
+  gem: raw("gem", "#3fb6c9"),
+  "cut-gem": raw("cut-gem", "#3fb6c9"),
+  "silver-ring": raw("ring", "#d9dde2"),
+  "silver-amulet": raw("amulet", "#d9dde2"),
+  "silver-charm": raw("charm", "#d9dde2"),
+  "sterling-ring": raw("ring", "#aeb9c4"),
+  "sterling-amulet": raw("amulet", "#aeb9c4"),
+  "sterling-charm": raw("charm", "#aeb9c4"),
+  "gold-ring": raw("ring", "#e8b830"),
+  "gold-amulet": raw("amulet", "#e8b830"),
+  "gold-charm": raw("charm", "#e8b830"),
+  "rose-gold-ring": raw("ring", "#e8a090"),
+  "rose-gold-amulet": raw("amulet", "#e8a090"),
+  "rose-gold-charm": raw("charm", "#e8a090"),
+  "white-gold-ring": raw("ring", "#f1ecd8"),
+  "white-gold-amulet": raw("amulet", "#f1ecd8"),
+  "white-gold-charm": raw("charm", "#f1ecd8"),
+  "red-gold-ring": raw("ring", "#d0603a"),
+  "red-gold-amulet": raw("amulet", "#d0603a"),
+  "red-gold-charm": raw("charm", "#d0603a"),
+  "star-gold-ring": raw("ring", "#c9a8ff"),
+  "star-gold-amulet": raw("amulet", "#c9a8ff"),
+  "star-gold-charm": raw("charm", "#c9a8ff"),
 };

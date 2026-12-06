@@ -2,6 +2,7 @@ import type { TierWood } from "./crafting";
 import type { RobePiece } from "./enchanting";
 import type { LeatherPiece } from "./fletching";
 import type { ItemId } from "./items";
+import type { JewelPiece, JewelSetting } from "./jewelcrafting";
 import type { SkillId } from "./skills";
 import type { BarMetal, Metal, SmithedPiece } from "./smithing";
 
@@ -53,7 +54,9 @@ export type ActionId =
   | `fletch-${Metal}-studded-${LeatherPiece}`
   | `enchant-${Metal}-runes`
   | `enchant-${TierWood}-staff`
-  | `enchant-${TierWood}-${RobePiece}`;
+  | `enchant-${TierWood}-${RobePiece}`
+  | "cut-gem"
+  | `craft-${JewelSetting}-${JewelPiece}`;
 
 export type ItemStack = { item: ItemId; count: number };
 

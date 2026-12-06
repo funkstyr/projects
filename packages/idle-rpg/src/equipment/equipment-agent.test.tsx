@@ -166,3 +166,27 @@ test("an agent equips smithed boots, and a dagger fills the off hand with its Po
   expect(within(slot("Off hand")).getByText("Bronze dagger")).toBeDefined();
   expect(within(slot("Off hand")).getByText("Power 2")).toBeDefined();
 });
+
+test("an agent equips two rings and an amulet, and sees each in its slot card", async () => {
+  await openCombat("idle-rpg-test-jewellery", { "silver-ring": 2, "silver-amulet": 1 });
+
+  await press("Equip Silver ring in Ring one");
+
+  await press("Equip Silver ring in Ring two");
+
+  await press("Equip Silver amulet");
+
+  expect(within(slot("Ring one")).getByText("Silver ring")).toBeDefined();
+  expect(within(slot("Ring two")).getByText("Silver ring")).toBeDefined();
+  expect(within(slot("Neck")).getByText("Silver amulet")).toBeDefined();
+  expect(within(slot("Neck")).getByText("Power 2")).toBeDefined();
+  expect(entry("Silver ring in inventory")).toBeUndefined();
+});
+
+async function press(ref: string): Promise<void> {
+  const result = await agent.act({ steps: [{ ref, action: "press" }] });
+
+  expect(result.error?.message).toBeUndefined();
+
+  await advance(20);
+}

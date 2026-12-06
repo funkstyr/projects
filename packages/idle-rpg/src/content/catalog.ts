@@ -3,6 +3,7 @@ import { COOKING_ACTIONS } from "./cooking";
 import { ENCHANTING_ACTIONS } from "./enchanting";
 import { FISHING_ACTIONS } from "./fishing";
 import { FLETCHING_ACTIONS } from "./fletching";
+import { JEWELCRAFTING_ACTIONS } from "./jewelcrafting";
 import { MINING_ACTIONS } from "./mining";
 import type { SkillId } from "./skills";
 import { SMITHING_ACTIONS } from "./smithing";
@@ -16,6 +17,7 @@ export const ACTIONS: ReadonlyArray<Action> = [
   ...WOODCUTTING_ACTIONS,
   ...FLETCHING_ACTIONS,
   ...ENCHANTING_ACTIONS,
+  ...JEWELCRAFTING_ACTIONS,
 ];
 
 // Keyed by string so `isActionId` can look up any string without a cast.

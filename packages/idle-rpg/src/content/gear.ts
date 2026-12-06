@@ -2,6 +2,8 @@ import { TIER_WOOD } from "./crafting";
 import type { RobePiece } from "./enchanting";
 import type { LeatherPiece } from "./fletching";
 import type { ItemId } from "./items";
+import { TIER_SETTING } from "./jewelcrafting";
+import type { JewelPiece } from "./jewelcrafting";
 import type { CombatSkillId } from "./skills";
 import { METALS, tierLevel } from "./smithing";
 import type { Metal, SmithedPiece } from "./smithing";
@@ -41,6 +43,16 @@ export const EQUIPMENT_SLOTS: ReadonlyArray<EquipmentSlot> = [
   "trinket",
 ];
 
+// Where a piece of Gear is worn: one Equipment Slot, except a ring, which fits either ring slot.
+export type GearSlot = Exclude<EquipmentSlot, "ring-one" | "ring-two"> | "ring";
+
+const RING_SLOTS: ReadonlyArray<EquipmentSlot> = ["ring-one", "ring-two"];
+
+// The Equipment Slots a piece worn in this Gear slot can go into, in the order it fills them.
+export function slotsFor(slot: GearSlot): ReadonlyArray<EquipmentSlot> {
+  return slot === "ring" ? RING_SLOTS : [slot];
+}
+
 export const SLOT_NAMES: Readonly<Record<EquipmentSlot, string>> = {
   "main-hand": "Main hand",
   "off-hand": "Off hand",
@@ -62,7 +74,7 @@ type EquipRequirement = { skill: CombatSkillId; level: number };
 // An Item worn in an Equipment Slot, with fixed stats. Smithing only makes common Gear.
 export type Gear = {
   item: ItemId;
-  slot: EquipmentSlot;
+  slot: GearSlot;
   tier: number;
   rarity: "common";
   // The Attack Style a main-hand weapon fights with; null for anything else.
@@ -79,7 +91,7 @@ type GearPiece = Exclude<SmithedPiece, "axe" | "pickaxe" | "harpoon">;
 // sets the style; a dagger in the off hand adds to it), anything else's Armour.
 const PIECES: ReadonlyArray<{
   piece: GearPiece;
-  slot: EquipmentSlot;
+  slot: GearSlot;
   perTier: number;
   melee?: true;
 }> = [
@@ -134,7 +146,7 @@ function woodWeapon(kind: "bow" | "staff", style: "ranged" | "magic") {
 // Fletched leathers: lighter than plate, with Power for Ranged. Tier n has n times these.
 const LEATHERS: ReadonlyArray<{
   piece: LeatherPiece;
-  slot: EquipmentSlot;
+  slot: GearSlot;
   armour: number;
   ranged: number;
 }> = [
@@ -161,7 +173,7 @@ function leatherGear(metal: Metal, index: number): ReadonlyArray<Gear> {
 // Enchanted robes: lighter still, with Power for Magic. Tier n has n times these.
 const ROBES: ReadonlyArray<{
   piece: RobePiece;
-  slot: EquipmentSlot;
+  slot: GearSlot;
   armour: number;
   magic: number;
 }> = [
@@ -185,12 +197,35 @@ function robeGear(metal: Metal, index: number): ReadonlyArray<Gear> {
   }));
 }
 
+// Jewellery: Power that counts in every Attack Style. Tier n has n times these.
+const JEWELLERY: ReadonlyArray<{ piece: JewelPiece; slot: GearSlot; power: number }> = [
+  { piece: "ring", slot: "ring", power: 1 },
+  { piece: "amulet", slot: "neck", power: 2 },
+  { piece: "charm", slot: "trinket", power: 1 },
+];
+
+function jewelleryGear(metal: Metal, index: number): ReadonlyArray<Gear> {
+  const tier = index + 1;
+
+  return JEWELLERY.map(({ piece, slot, power }) => ({
+    item: `${TIER_SETTING[metal]}-${piece}`,
+    slot,
+    tier,
+    rarity: "common",
+    style: null,
+    power: { melee: power * tier, ranged: power * tier, magic: power * tier },
+    armour: 0,
+    requirement: { skill: "defence", level: tierLevel(metal) },
+  }));
+}
+
 export const GEAR: ReadonlyArray<Gear> = [
   ...METALS.flatMap(smithedGear),
   ...METALS.map(woodWeapon("bow", "ranged")),
   ...METALS.map(woodWeapon("staff", "magic")),
   ...METALS.flatMap(leatherGear),
   ...METALS.flatMap(robeGear),
+  ...METALS.flatMap(jewelleryGear),
 ];
 
 // Keyed by string so `isGearFor` can check any string a loaded Save holds.
@@ -203,5 +238,7 @@ export function gearOf(item: ItemId): Gear | null {
 
 // True when this string names Gear worn in this slot: checks a loaded Save's equipment.
 export function isGearFor(slot: EquipmentSlot, item: string): boolean {
-  return GEAR_BY_ITEM.get(item)?.slot === slot;
+  const gear = GEAR_BY_ITEM.get(item);
+
+  return gear !== undefined && slotsFor(gear.slot).includes(slot);
 }

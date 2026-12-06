@@ -200,7 +200,7 @@ test("an Action the player can't pay for can't be started, and says why", async 
   expect(entry("Active Action: Smelt bronze bar")).toBeUndefined();
 });
 
-test("the skill list shows the seven Action Skills, each with a Level Meter, then Combat", async () => {
+test("the skill list shows the eight Action Skills, each with a Level Meter, then Combat", async () => {
   render(<IdleRpgApp store={createSaveStore("idle-rpg-test-skills")} />);
 
   await advance(20);
@@ -215,6 +215,7 @@ test("the skill list shows the seven Action Skills, each with a Level Meter, the
     "woodcutting",
     "fletching",
     "enchanting",
+    "jewelcrafting",
     "combat",
   ]);
 
@@ -231,6 +232,8 @@ test("the skill list shows the seven Action Skills, each with a Level Meter, the
   await expectLevelOne("fletching");
 
   await expectLevelOne("enchanting");
+
+  await expectLevelOne("jewelcrafting");
 });
 
 test("an agent enchants bronze runes from essences and logs and reads its Enchanting level", async () => {

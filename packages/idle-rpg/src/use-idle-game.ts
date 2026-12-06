@@ -20,7 +20,7 @@ export type IdleGame = {
   start: (actionId: ActionId) => void;
   fight: (mob: MobId, food: FoodId, ammo: AmmoId | null) => void;
   stop: () => void;
-  equip: (item: ItemId) => void;
+  equip: (item: ItemId, slot: EquipmentSlot) => void;
   unequip: (slot: EquipmentSlot) => void;
   summary: AwaySummary | null;
   dismissSummary: () => void;
@@ -83,8 +83,8 @@ export function useIdleGame(store: SaveStore): IdleGame {
   }, [update]);
 
   const wear = useCallback(
-    (item: ItemId) => {
-      update((current, now) => equip(current, item, now));
+    (item: ItemId, slot: EquipmentSlot) => {
+      update((current, now) => equip(current, item, now, slot));
     },
     [update],
   );

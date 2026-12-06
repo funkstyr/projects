@@ -78,6 +78,11 @@ export const METALS: ReadonlyArray<Metal> = [
 
 // A Tier's Level: its bar's Level Requirement.
 export function tierLevel(metal: Metal): number {
+  return barLevel(metal);
+}
+
+// The Level a bar is smelted at, silver and gold included.
+export function barLevel(metal: BarMetal): number {
   return BARS[metal].level;
 }
 
