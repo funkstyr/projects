@@ -4,7 +4,7 @@ import { expect, test } from "vitest";
 import { MAX_LEVEL } from "../progression/xp-curve";
 import { ACTIONS, actionsForSkill } from "./catalog";
 import { ITEM_IDS } from "./items";
-import { SKILL_IDS } from "./skills";
+import { ACTION_SKILL_IDS, SKILL_IDS } from "./skills";
 
 const itemStack = type({ item: type.enumerated(...ITEM_IDS), count: "number.integer > 0" });
 
@@ -41,8 +41,8 @@ test("every input Item is produced by some Action", () => {
   expect(unproduced).toEqual([]);
 });
 
-test("every Skill has at least one Action at Level 1", () => {
-  const withoutStarter = SKILL_IDS.filter(
+test("every Action Skill has at least one Action at Level 1", () => {
+  const withoutStarter = ACTION_SKILL_IDS.filter(
     (skill) => !ACTIONS.some((a) => a.skill === skill && a.levelRequirement === 1),
   );
 

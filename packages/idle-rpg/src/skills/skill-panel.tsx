@@ -7,7 +7,7 @@ import type { Action } from "../content/action";
 import { actionsForSkill } from "../content/catalog";
 import { SKILL_NAMES } from "../content/skills";
 import type { SkillId } from "../content/skills";
-import { effectiveIntervalMs, startRefusal } from "../engine/engine";
+import { effectiveIntervalMs, isFight, startRefusal } from "../engine/engine";
 import type { Save } from "../engine/engine";
 import { ItemIcon } from "../icons/item-icon";
 import { SkillIcon } from "../icons/skill-icon";
@@ -73,7 +73,8 @@ function ActionGrid({ actions, save, onStart }: ActionGridProps): JSX.Element {
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       {actions.map((action) => {
-        const running = action.id === save.activeAction?.actionId;
+        const active = save.activeAction;
+        const running = active !== null && !isFight(active) && active.actionId === action.id;
 
         return (
           <ActionCard

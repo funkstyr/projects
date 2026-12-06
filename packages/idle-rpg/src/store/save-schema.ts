@@ -2,11 +2,13 @@ import { type } from "arktype";
 
 import type { ActionId } from "../content/action";
 import { isActionId } from "../content/catalog";
+import { FOOD_IDS } from "../content/food";
 import { ITEM_IDS } from "../content/items";
 import type { ItemId } from "../content/items";
+import { MOB_IDS } from "../content/mobs";
 import { SKILL_IDS } from "../content/skills";
 import type { SkillId } from "../content/skills";
-import type { Save, StopReason } from "../engine/engine";
+import type { ActiveAction, Save, StopReason } from "../engine/engine";
 
 // The whole Save as one value: the unit a later sync sends and receives (ADR 0008),
 // and the value the store seals.
@@ -17,7 +19,7 @@ export type SaveSnapshot = {
   lastSettledAt: number | null;
   skills: ReadonlyArray<{ id: SkillId; xp: number }>;
   items: ReadonlyArray<{ id: ItemId; count: number }>;
-  activeAction: { actionId: ActionId; startedAt: number; lastSettledAt: number } | null;
+  activeAction: ActiveAction | null;
   stopReason: StopReason | null;
 };
 
@@ -36,7 +38,14 @@ const snapshotSchema = type({
     ),
     startedAt: "number",
     lastSettledAt: "number",
-  }).or("null"),
+  })
+    .or({
+      mob: type.enumerated(...MOB_IDS),
+      food: type.enumerated(...FOOD_IDS),
+      startedAt: "number",
+      lastSettledAt: "number",
+    })
+    .or("null"),
   stopReason: type({ kind: "'stopped'" }).or({ kind: "'out-of'", item: itemId }).or("null"),
 });
 

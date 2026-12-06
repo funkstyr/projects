@@ -38,7 +38,16 @@ function startedCopper(): ActiveAction {
 
 test("a new Save has no Active Action, no Items and 0 XP", () => {
   expect(emptySave()).toEqual({
-    xp: { mining: 0, smithing: 0, fishing: 0, cooking: 0, woodcutting: 0 },
+    xp: {
+      mining: 0,
+      smithing: 0,
+      fishing: 0,
+      cooking: 0,
+      woodcutting: 0,
+      melee: 0,
+      defence: 0,
+      stamina: 0,
+    },
     items: {},
     activeAction: null,
     stopReason: null,
@@ -108,14 +117,14 @@ test("stopping credits finished Completions, then clears the Active Action", () 
 });
 
 test("the next Completion is due one interval after the last settle", () => {
-  expect(nextCompletionAt(startedCopper(), {})).toBe(T0 + COPPER.intervalMs);
+  expect(nextCompletionAt(startedCopper(), emptySave())).toBe(T0 + COPPER.intervalMs);
 });
 
 test("completion progress is the fraction of the interval since the last settle", () => {
   const active = startedCopper();
 
-  expect(completionProgress(active, {}, T0 + COPPER.intervalMs / 4)).toBe(0.25);
-  expect(completionProgress(active, {}, T0 + COPPER.intervalMs * 3)).toBe(1);
+  expect(completionProgress(active, emptySave(), T0 + COPPER.intervalMs / 4)).toBe(0.25);
+  expect(completionProgress(active, emptySave(), T0 + COPPER.intervalMs * 3)).toBe(1);
 });
 
 test("smelting copper and tin pays one of each and grants two bronze bars and Smithing XP", () => {
@@ -309,8 +318,8 @@ test("with a Tool, the next Completion is due one shortened interval after the l
   const items = { "bronze-pickaxe": 1 };
   const active = startedCopper();
 
-  expect(nextCompletionAt(active, items)).toBe(T0 + COPPER.intervalMs * 0.9);
-  expect(completionProgress(active, items, T0 + COPPER.intervalMs * 0.45)).toBe(0.5);
+  expect(nextCompletionAt(active, holding(items))).toBe(T0 + COPPER.intervalMs * 0.9);
+  expect(completionProgress(active, holding(items), T0 + COPPER.intervalMs * 0.45)).toBe(0.5);
 });
 
 test("owning several pickaxes applies only the highest-Tier one", () => {
