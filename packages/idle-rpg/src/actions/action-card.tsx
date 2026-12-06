@@ -5,7 +5,7 @@ import { Button } from "@projects/core-ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@projects/core-ui/card";
 
 import type { Action, ItemStack } from "../content/action";
-import { ITEM_NAMES } from "../content/items";
+import { ITEM_NAMES } from "../content/item-names";
 import type { StartRefusal } from "../engine/engine";
 import { formatSeconds } from "../format";
 import { ActionIcon } from "../icons/item-icon";

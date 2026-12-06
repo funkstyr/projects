@@ -114,3 +114,64 @@ export function ChestplateGlyph({ color }: GlyphProps): JSX.Element {
     </g>
   );
 }
+
+export function DaggerGlyph({ color }: GlyphProps): JSX.Element {
+  return (
+    <g>
+      <path d="M16 3.5h4.5V8l-7 7-4.5-4.5Z" fill={color} />
+      <path d="m7.5 11 5.5 5.5" stroke="#6b4a2a" strokeWidth={2} strokeLinecap="round" />
+      <path d="m5 19 4-4" stroke={WOOD} strokeOpacity={1} strokeWidth={3} strokeLinecap="round" />
+    </g>
+  );
+}
+
+// A pair of pauldrons, one over each shoulder.
+export function ShouldersGlyph({ color }: GlyphProps): JSX.Element {
+  return (
+    <g>
+      <path d="M2 15q0-7 7-8 1 0 1.5 1L9 15Z" fill={color} />
+      <path d="M22 15q0-7-7-8-1 0-1.5 1L15 15Z" fill={color} />
+      <path
+        d="M4 12.5h4M16 12.5h4"
+        fill="none"
+        stroke="#fff"
+        strokeOpacity={0.35}
+        strokeWidth={1.25}
+      />
+    </g>
+  );
+}
+
+// Two bracers, banded.
+export function WristsGlyph({ color }: GlyphProps): JSX.Element {
+  return (
+    <g>
+      <path d="M3 6h7l-1 13H4Z" fill={color} />
+      <path d="M14 6h7l-1 13h-5Z" fill={color} />
+      <path
+        d="M3.5 10h6M14.5 10h6M4 15h5M15 15h5"
+        fill="none"
+        stroke="#fff"
+        strokeOpacity={0.35}
+        strokeWidth={1.25}
+      />
+    </g>
+  );
+}
+
+// A pair of sabatons, toes forward.
+export function BootsGlyph({ color }: GlyphProps): JSX.Element {
+  return (
+    <g>
+      <path d="M3 4h5v10l3 2v4H2Z" fill={color} />
+      <path d="M13 4h5v10l4 2v4h-9Z" fill={color} />
+      <path
+        d="M2.5 18h8M13.5 18h8"
+        fill="none"
+        stroke="#fff"
+        strokeOpacity={0.35}
+        strokeWidth={1.25}
+      />
+    </g>
+  );
+}

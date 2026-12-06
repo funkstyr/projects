@@ -2,7 +2,8 @@ import type { JSX } from "react";
 
 import { Meter } from "@projects/core-ui/meter";
 
-import { ITEM_IDS, ITEM_NAMES } from "../content/items";
+import { ITEM_NAMES } from "../content/item-names";
+import { ITEM_IDS } from "../content/items";
 import { isTool } from "../content/tools";
 import type { Save } from "../engine/engine";
 import { ItemIcon } from "../icons/item-icon";

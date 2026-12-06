@@ -1,4 +1,4 @@
-import { ITEM_NAMES } from "../content/items";
+import { ITEM_NAMES } from "../content/item-names";
 import type { StopReason } from "../engine/engine";
 
 export function stopReasonLabel(reason: StopReason): string {

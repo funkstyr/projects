@@ -123,3 +123,46 @@ test("while a Fight needs the worn sword, Unequip is refused, focusable, with th
   expect(unequip.getAttribute("aria-disabled")).toBe("true");
   expect(description(unequip)).toBe("The running Fight would be too strong");
 });
+
+test("the Equipment section has a card for each of the 12 Equipment Slots", async () => {
+  await openCombat("idle-rpg-test-twelve-slots", {});
+
+  const names = [
+    "Main hand",
+    "Off hand",
+    "Head",
+    "Shoulders",
+    "Chest",
+    "Wrists",
+    "Legs",
+    "Boots",
+    "Neck",
+    "Ring one",
+    "Ring two",
+    "Trinket",
+  ];
+
+  for (const name of names) {
+    expect(within(slot(name)).getByText("Empty")).toBeDefined();
+  }
+});
+
+test("an agent equips smithed boots, and a dagger fills the off hand with its Power", async () => {
+  await openCombat("idle-rpg-test-boots", { "bronze-boots": 1, "bronze-dagger": 1 });
+
+  const booted = await agent.act({ steps: [{ ref: "Equip Bronze boots", action: "press" }] });
+
+  expect(booted.error?.message).toBeUndefined();
+
+  await advance(20);
+
+  expect(entry("Unequip Bronze boots")).toBeDefined();
+  expect(within(slot("Boots")).getByText("Armour 2")).toBeDefined();
+
+  await agent.act({ steps: [{ ref: "Equip Bronze dagger", action: "press" }] });
+
+  await advance(20);
+
+  expect(within(slot("Off hand")).getByText("Bronze dagger")).toBeDefined();
+  expect(within(slot("Off hand")).getByText("Power 2")).toBeDefined();
+});

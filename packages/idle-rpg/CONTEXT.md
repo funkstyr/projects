@@ -29,7 +29,7 @@ The minimum **Level** in an **Action**'s **Skill** needed to start it; in v1 Lev
 _Avoid_: Unlock level, gate
 
 **Tier**:
-A material band shared across Skills — bronze (1), iron (15), steel (30), mithril (45), adamant (60), orichalcum (75), starmetal (90) — that groups Actions, Items and Tools of similar Level Requirement. Each Tier's bar unlocks at its Level and its smithed pieces between + 1 and + 9 (the **Tools** axe, pickaxe and harpoon; the **Gear** sword, shield, helmet, legs, chestplate, shoulders, wrists and boots).
+A material band shared across Skills — bronze (1), iron (15), steel (30), mithril (45), adamant (60), orichalcum (75), starmetal (90) — that groups Actions, Items and Tools of similar Level Requirement. Each Tier's bar unlocks at its Level and its smithed pieces between + 1 and + 9 (the **Tools** axe, pickaxe and harpoon; the **Gear** sword, dagger, shield, helmet, legs, chestplate, shoulders, wrists and boots).
 _Avoid_: Grade, rank, quality
 
 ### Activity
@@ -169,7 +169,7 @@ _Avoid_: Equipped tool, active tool
 - **Tools** are the only thing that changes a gathering or crafting **Action**'s interval — **Levels** never do. A **Fight**'s interval is its time to kill, which the player's Combat Skill Levels, **Gear** and the **Mob** decide
 - Crafting Skills turn dead-end Items into **Gear** and **Ammunition**: Fletching (logs, hides → bows, arrows, ranged leathers), Jewelcrafting (silver and gold bars, gems → neck, rings, trinket), Enchanting (essences, logs → staves, robes, runes); Smithing also makes metal shoulders, wrists and boots
 - **Mobs** drop materials (hides, bones, essences, gems) and occasionally **Gear**; there is no currency. Gathering never rolls: only **Drop Tables** do
-- Smithing also makes a dagger in every metal **Tier**, the Rogue's off-hand weapon
+- Smithing also makes a dagger in every metal **Tier**, the Rogue's off-hand weapon: worn instead of a shield, it adds Melee Power rather than Armour
 - There is at most one **Active Action** at a time
 - **Offline Progress** is a batch of **Completions** of the **Active Action**, computed by exactly the same rule that credits Completions while the player watches; online and offline differ only in batch size
 - When an **Active Action** can't pay its inputs it ends — there is then no **Active Action** — and its **Stop Reason** is recorded

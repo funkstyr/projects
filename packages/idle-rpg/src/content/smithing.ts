@@ -20,7 +20,11 @@ export type SmithedPiece =
   | "pickaxe"
   | "harpoon"
   | "sword"
+  | "dagger"
   | "shield"
+  | "shoulders"
+  | "wrists"
+  | "boots"
   | "legs"
   | "chestplate";
 
@@ -93,7 +97,11 @@ type SmithedPieceRecipe = { piece: SmithedPiece; levelOffset: number; bars: numb
 
 const PIECES: ReadonlyArray<SmithedPieceRecipe> = [
   { piece: "axe", levelOffset: 1, bars: 1 },
+  { piece: "dagger", levelOffset: 2, bars: 1 },
+  { piece: "wrists", levelOffset: 2, bars: 1 },
   { piece: "helmet", levelOffset: 3, bars: 2 },
+  { piece: "boots", levelOffset: 4, bars: 2 },
+  { piece: "shoulders", levelOffset: 4, bars: 2 },
   { piece: "pickaxe", levelOffset: 5, bars: 2 },
   { piece: "harpoon", levelOffset: 5, bars: 2 },
   { piece: "sword", levelOffset: 6, bars: 3 },

@@ -11,7 +11,7 @@ import {
 } from "@projects/core-ui/dialog";
 
 import { stopReasonLabel } from "../active-action/stop-reason-label";
-import { ITEM_NAMES } from "../content/items";
+import { ITEM_NAMES } from "../content/item-names";
 import { SKILL_NAMES } from "../content/skills";
 import type { AwaySummary } from "../engine/away-summary";
 import { formatXp } from "../format";

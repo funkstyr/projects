@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@projects/core-ui/card
 import { refusalLabel } from "../actions/refusal-label";
 import type { AmmoId } from "../content/ammunition";
 import type { FoodId } from "../content/food";
-import { ITEM_NAMES } from "../content/items";
+import { ITEM_NAMES } from "../content/item-names";
 import type { Mob } from "../content/mobs";
 import type { StartRefusal } from "../engine/engine";
 import { formatSeconds } from "../format";
