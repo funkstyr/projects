@@ -4,21 +4,18 @@ import type { GlyphProps } from "./item-glyphs";
 
 // Mob drops on the same 24×24 grid as item-glyphs.tsx, tinted with their material's colour.
 
-// Two crossed bones, knobbed at each end.
+// Two crossed bones, knobbed at each end; the shafts are outlined like every other glyph.
+const SHAFTS = "M6.5 5.5 18.5 17.5M17.5 5.5 5.5 17.5";
+
 export function BonesGlyph({ color }: GlyphProps): JSX.Element {
   return (
     <g fill={color}>
+      <path d={SHAFTS} fill="none" strokeWidth={3.8} strokeLinecap="round" />
       <path
-        d="M6.5 5.5 18.5 17.5"
+        d={SHAFTS}
         fill="none"
         stroke={color}
-        strokeWidth={2.6}
-        strokeLinecap="round"
-      />
-      <path
-        d="M17.5 5.5 5.5 17.5"
-        fill="none"
-        stroke={color}
+        strokeOpacity={1}
         strokeWidth={2.6}
         strokeLinecap="round"
       />
