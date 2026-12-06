@@ -76,7 +76,8 @@ function fightMsToReach(target: number): Record<CombatSkillId, number> {
 
   while (COMBAT_SKILL_IDS.some((skill) => reachedAt[skill] === undefined)) {
     const stats = {
-      melee: levelForXp(xp.melee),
+      style: "melee" as const,
+      attack: levelForXp(xp.melee),
       defence: levelForXp(xp.defence),
       stamina: levelForXp(xp.stamina),
       power: 0,

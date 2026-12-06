@@ -6,7 +6,14 @@ import type { CombatStats } from "./fight-math";
 
 const RAT = getMob("field-rat");
 
-const NOVICE: CombatStats = { melee: 1, defence: 1, stamina: 1, power: 0, armour: 0 };
+const NOVICE: CombatStats = {
+  style: "melee",
+  attack: 1,
+  defence: 1,
+  stamina: 1,
+  power: 0,
+  armour: 0,
+};
 
 test("a novice kills a Field rat in about seven seconds, eating one shrimp", () => {
   const plan = fightPlan(NOVICE, RAT, 8);
@@ -16,7 +23,7 @@ test("a novice kills a Field rat in about seven seconds, eating one shrimp", () 
 });
 
 test("a higher Melee Level kills faster", () => {
-  const trained = fightPlan({ ...NOVICE, melee: 20 }, RAT, 8);
+  const trained = fightPlan({ ...NOVICE, attack: 20 }, RAT, 8);
 
   expect(trained.killMs).toBeLessThan(fightPlan(NOVICE, RAT, 8).killMs);
 });
@@ -39,14 +46,21 @@ test("Food that heals more is eaten less", () => {
 });
 
 test("no kill is quicker than the shortest swing", () => {
-  const plan = fightPlan({ ...NOVICE, melee: 99, power: 500 }, RAT, 8);
+  const plan = fightPlan({ ...NOVICE, attack: 99, power: 500 }, RAT, 8);
 
   expect(plan.killMs).toBe(1200);
 });
 
 // No Defence or Armour, so every hit lands whole: at Melee 2 a kill deals 4 damage a
 // second to a Mob with no defence, and a novice's full health is 12.
-const BARE: CombatStats = { melee: 2, defence: 0, stamina: 1, power: 0, armour: 0 };
+const BARE: CombatStats = {
+  style: "melee",
+  attack: 2,
+  defence: 0,
+  stamina: 1,
+  power: 0,
+  armour: 0,
+};
 
 const bareMob = (health: number) => ({ ...RAT, health, attack: 1, defence: 0 });
 
@@ -82,3 +96,12 @@ test("more Armour eats less Food", () => {
 
   expect(armoured.foodPerKill).toBeLessThan(bare.foodPerKill);
 });
+
+test.each(["ranged", "magic"] as const)(
+  "%s kills in the same time as Melee at the same Level and Power",
+  (style) => {
+    const armed = { ...NOVICE, attack: 10, power: 8 };
+
+    expect(fightPlan({ ...armed, style }, RAT, 8)).toEqual(fightPlan(armed, RAT, 8));
+  },
+);

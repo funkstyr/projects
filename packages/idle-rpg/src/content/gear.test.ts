@@ -21,14 +21,20 @@ test("a sword is a main-hand weapon with Power that needs its Tier's Level in Me
     slot: "main-hand",
     tier: 2,
     rarity: "common",
-    power: 8,
+    style: "melee",
+    power: { melee: 8 },
     armour: 0,
     requirement: { skill: "melee", level: 15 },
   });
 });
 
 test("worn pieces have Armour and need their Tier's Level in Defence", () => {
-  expect(gearOf("steel-shield")).toMatchObject({ slot: "off-hand", power: 0, armour: 9 });
+  expect(gearOf("steel-shield")).toMatchObject({
+    slot: "off-hand",
+    style: null,
+    power: {},
+    armour: 9,
+  });
   expect(gearOf("bronze-helmet")).toMatchObject({ slot: "head", armour: 2 });
   expect(gearOf("mithril-chestplate")).toMatchObject({ slot: "chest", armour: 16 });
   expect(gearOf("starmetal-legs")).toMatchObject({
@@ -40,7 +46,9 @@ test("worn pieces have Armour and need their Tier's Level in Defence", () => {
 
 test("each slot's Gear gets strictly better with every Tier", () => {
   for (const slot of EQUIPMENT_SLOTS) {
-    const stats = GEAR.filter((gear) => gear.slot === slot).map((gear) => gear.power + gear.armour);
+    const stats = GEAR.filter((gear) => gear.slot === slot).map(
+      (gear) => (gear.power.melee ?? 0) + gear.armour,
+    );
 
     expect(stats).toHaveLength(7);
     expect(stats).toEqual(stats.toSorted((a, b) => a - b));

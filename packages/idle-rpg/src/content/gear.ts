@@ -3,6 +3,10 @@ import type { CombatSkillId } from "./skills";
 import { METALS, tierLevel } from "./smithing";
 import type { Metal } from "./smithing";
 
+// How a Fight attacks, decided by the main-hand weapon: a sword (or an empty hand) is Melee;
+// later a bow is Ranged and a staff Magic.
+export type AttackStyle = "melee" | "ranged" | "magic";
+
 export type EquipmentSlot = "main-hand" | "off-hand" | "head" | "chest" | "legs";
 
 // Every Equipment Slot, in panel order, as a literal the arktype precompile can read (ADR 0013).
@@ -31,7 +35,10 @@ export type Gear = {
   slot: EquipmentSlot;
   tier: number;
   rarity: "common";
-  power: number;
+  // The Attack Style a main-hand weapon fights with; null for anything else.
+  style: AttackStyle | null;
+  // Power per Attack Style: it counts only while fighting in that style.
+  power: Readonly<Partial<Record<AttackStyle, number>>>;
   armour: number;
   requirement: EquipRequirement;
 };
@@ -59,7 +66,8 @@ function smithedGear(metal: Metal, index: number): ReadonlyArray<Gear> {
       slot,
       tier,
       rarity: "common",
-      power: weapon ? perTier * tier : 0,
+      style: weapon ? "melee" : null,
+      power: weapon ? { melee: perTier * tier } : {},
       armour: weapon ? 0 : perTier * tier,
       requirement: { skill: weapon ? "melee" : "defence", level },
     };

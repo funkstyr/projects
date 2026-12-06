@@ -1,15 +1,17 @@
 import { expect, test } from "vitest";
 
+import type { Gear } from "../content/gear";
 import { emptySave } from "../engine/engine";
 import type { Save } from "../engine/engine";
 import { xpForLevel } from "../progression/xp-curve";
-import { combatStats, equipRefusal } from "./combat-stats";
+import { attackStyle, combatStats, equipRefusal, wornTotals } from "./combat-stats";
 
 const wearing = (equipment: Save["equipment"]): Save => ({ ...emptySave(), equipment });
 
 test("with nothing equipped, the stats are the Combat Skill Levels alone", () => {
   expect(combatStats(emptySave())).toEqual({
-    melee: 1,
+    style: "melee",
+    attack: 1,
     defence: 1,
     stamina: 1,
     power: 0,
@@ -55,4 +57,35 @@ test("a worn piece needs its Tier's Level in Defence, not Melee", () => {
 
 test("Gear that isn't held can't be equipped", () => {
   expect(equipRefusal(emptySave(), "bronze-sword")).toEqual({ kind: "none-held" });
+});
+
+test("an empty main hand and a sword both fight with Melee", () => {
+  expect(attackStyle({})).toBe("melee");
+  expect(attackStyle({ "main-hand": "bronze-sword", "off-hand": "bronze-shield" })).toBe("melee");
+});
+
+test("the Melee level is the attack Level while fighting with Melee", () => {
+  const save = { ...emptySave(), xp: { ...emptySave().xp, melee: xpForLevel(12) } };
+
+  expect(combatStats(save)).toMatchObject({ style: "melee", attack: 12 });
+});
+
+// Hand-made pieces: no Gear gives Ranged or Magic Power until those styles ship.
+const piece = (power: Gear["power"], armour: number): Gear => ({
+  item: "bronze-helmet",
+  slot: "head",
+  tier: 1,
+  rarity: "common",
+  style: null,
+  power,
+  armour,
+  requirement: { skill: "defence", level: 1 },
+});
+
+test("only Power for the active Attack Style counts; Armour counts whatever the style", () => {
+  const worn = [piece({ melee: 4 }, 0), piece({ ranged: 7 }, 3), piece({ melee: 1, magic: 5 }, 2)];
+
+  expect(wornTotals(worn, "melee")).toEqual({ power: 5, armour: 5 });
+  expect(wornTotals(worn, "ranged")).toEqual({ power: 7, armour: 5 });
+  expect(wornTotals(worn, "magic")).toEqual({ power: 5, armour: 5 });
 });

@@ -1,4 +1,5 @@
 import { EQUIPMENT_SLOTS, gearOf } from "../content/gear";
+import type { AttackStyle, Gear } from "../content/gear";
 import type { ItemId } from "../content/items";
 import type { CombatSkillId } from "../content/skills";
 import type { Save } from "../engine/engine";
@@ -10,26 +11,52 @@ export type EquipRefusal =
   | { kind: "level"; skill: CombatSkillId; level: number }
   | { kind: "none-held" };
 
-// What the player brings to a Fight: Combat Skill Levels plus the equipped Gear's totals.
+// The Attack Style the main-hand weapon fights with; an empty hand fights with Melee.
+export function attackStyle(equipment: Save["equipment"]): AttackStyle {
+  const weapon = equipment["main-hand"];
+
+  return (weapon === undefined ? null : gearOf(weapon)?.style) ?? "melee";
+}
+
+// Worn Gear's Power in one Attack Style, and its Armour, which counts in every style.
+export function wornTotals(
+  worn: ReadonlyArray<Gear>,
+  style: AttackStyle,
+): { power: number; armour: number } {
+  return worn.reduce(
+    (totals, gear) => ({
+      power: totals.power + (gear.power[style] ?? 0),
+      armour: totals.armour + gear.armour,
+    }),
+    { power: 0, armour: 0 },
+  );
+}
+
+// What the player brings to a Fight: the style's Skill Level, Defence and Stamina, plus the
+// equipped Gear's totals.
 export function combatStats(save: Save): CombatStats {
-  let power = 0;
-  let armour = 0;
+  const style = attackStyle(save.equipment);
 
-  for (const slot of EQUIPMENT_SLOTS) {
-    const worn = save.equipment[slot];
-    const gear = worn === undefined ? null : gearOf(worn);
+  const worn = EQUIPMENT_SLOTS.flatMap((slot) => {
+    const item = save.equipment[slot];
+    const gear = item === undefined ? null : gearOf(item);
 
-    power += gear?.power ?? 0;
-    armour += gear?.armour ?? 0;
-  }
+    return gear === null ? [] : [gear];
+  });
 
   return {
-    melee: levelForXp(save.xp.melee),
+    style,
+    attack: styleLevel(save, style),
     defence: levelForXp(save.xp.defence),
     stamina: levelForXp(save.xp.stamina),
-    power,
-    armour,
+    ...wornTotals(worn, style),
   };
+}
+
+// The Level of a style's Combat Skill. Ranged and Magic have no Skill yet (#340, #342), and
+// nothing fights with them until they do.
+function styleLevel(save: Save, style: AttackStyle): number {
+  return style === "melee" ? levelForXp(save.xp.melee) : 1;
 }
 
 // Null when this Item can be equipped now; anything that isn't Gear is never held as Gear.
