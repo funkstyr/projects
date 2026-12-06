@@ -41,7 +41,7 @@ function entry(label: string) {
   return agent.snapshot().find((e) => !e.offPage && e.label === label);
 }
 
-test("an agent picks a Food, fights a Field rat and reads its Melee level rise", async () => {
+test("an agent picks a Food, fights a Field rat and reads its Melee level rise and its drop", async () => {
   const store = createSaveStore("idle-rpg-test-fight");
 
   // One kill short of Melee Level 2, so a single kill shows the Level rise.
@@ -82,6 +82,7 @@ test("an agent picks a Food, fights a Field rat and reads its Melee level rise",
   expect(entry("Melee level")?.["value"]).toBe(2);
   expect(entry("Active Action: Fight Field rat")).toBeDefined();
   expect(entry("Cooked trout in inventory")?.["value"]).toBe(99);
+  expect(entry("Bones in inventory")?.["value"]).toBe(1);
   expect(entry("Cooked shrimp in inventory")?.["value"]).toBe(3);
 });
 

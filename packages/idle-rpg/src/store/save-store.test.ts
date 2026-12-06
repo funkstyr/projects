@@ -10,8 +10,10 @@ afterEach(() => {
   localStorage.clear();
 });
 
-test("a fresh store reads as an empty Save", () => {
-  expect(readSave(createSaveStore())).toEqual(emptySave());
+test("a fresh store reads as an empty Save with its own drop seed", () => {
+  const save = readSave(createSaveStore());
+
+  expect(save).toEqual({ ...emptySave(), dropSeed: save.dropSeed });
 });
 
 test("a written Save survives a reload", () => {

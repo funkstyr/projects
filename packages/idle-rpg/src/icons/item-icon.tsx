@@ -17,6 +17,7 @@ import {
 import type { GlyphProps } from "./item-glyphs";
 import { ITEM_ICONS } from "./item-icon-specs";
 import type { Glyph } from "./item-icon-specs";
+import { BonesGlyph, HideGlyph } from "./material-glyphs";
 import {
   AxeGlyph,
   ChestplateGlyph,
@@ -47,6 +48,8 @@ const GLYPHS: Readonly<Record<Glyph, (props: GlyphProps) => JSX.Element>> = {
   shark: SharkGlyph,
   anglerfish: AnglerfishGlyph,
   log: LogGlyph,
+  bones: BonesGlyph,
+  hide: HideGlyph,
 };
 
 type ItemIconProps = {

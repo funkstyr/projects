@@ -105,6 +105,8 @@ export const ITEM_IDS = [
   "ebony-log",
   "ironbark-log",
   "starwood-log",
+  "bones",
+  "hide",
 ] as const;
 
 export type ItemId = (typeof ITEM_IDS)[number];
@@ -215,4 +217,6 @@ export const ITEM_NAMES: Readonly<Record<ItemId, string>> = {
   "ebony-log": "Ebony log",
   "ironbark-log": "Ironbark log",
   "starwood-log": "Starwood log",
+  bones: "Bones",
+  hide: "Hide",
 };

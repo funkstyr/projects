@@ -9,7 +9,8 @@ const SHRIMP = 6;
 const RAT_KILL_MS = 6667;
 
 // The Idle RPG's Combat on a phone: cook some shrimp, open Combat and its bronze Area,
-// see the strongest Mob refused as Too strong, fight a Field rat, then run out of shrimp.
+// see the strongest Mob refused as Too strong, fight a Field rat for its bones, then run
+// out of shrimp.
 test(
   "Idle RPG Combat: Food, a Fight and its end",
   { tag: "@pr-media" },
@@ -46,6 +47,7 @@ test(
       page.getByRole("progressbar", { name: "Active Action: Fight Field rat" }),
     ).toBeVisible();
     await page.clock.runFor(2 * RAT_KILL_MS);
+    await expect(page.getByRole("meter", { name: "Bones in inventory" })).toBeVisible();
     await flow.snap("fighting");
 
     await page.clock.runFor(SHRIMP * RAT_KILL_MS);

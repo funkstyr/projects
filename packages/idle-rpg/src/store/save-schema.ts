@@ -21,6 +21,9 @@ export type SaveSnapshot = {
   items: ReadonlyArray<{ id: ItemId; count: number }>;
   activeAction: ActiveAction | null;
   stopReason: StopReason | null;
+  // Absent from a snapshot made before drops existed; `withCurrentFields` fills them in.
+  dropSeed?: number;
+  dropCounter?: number;
 };
 
 const itemId = type.enumerated(...ITEM_IDS);
@@ -47,6 +50,8 @@ const snapshotSchema = type({
     })
     .or("null"),
   stopReason: type({ kind: "'stopped'" }).or({ kind: "'out-of'", item: itemId }).or("null"),
+  "dropSeed?": "0 <= number.integer < 4294967296",
+  "dropCounter?": "number.integer >= 0",
 });
 
 export function snapshotOf(save: Save, meta: { saveId: string; revision: number }): SaveSnapshot {
@@ -63,15 +68,40 @@ export function snapshotOf(save: Save, meta: { saveId: string; revision: number 
     }),
     activeAction: save.activeAction,
     stopReason: save.stopReason,
+    dropSeed: save.dropSeed,
+    dropCounter: save.dropCounter,
   };
 }
 
-// The snapshot with one row for every current Skill: a Skill added since it was
-// made starts at 0 XP. Lets a Save sealed by an older version match its rows.
-export function withCurrentSkills(snapshot: SaveSnapshot): SaveSnapshot {
+// The snapshot with every field the current version keeps: a Skill added since it was
+// made starts at 0 XP, and a Save from before drops gets the seed its saveId gives and no
+// rolls yet. Lets a Save sealed by an older version match its rows.
+export function withCurrentFields(snapshot: SaveSnapshot): SaveSnapshot {
   const xp = new Map(snapshot.skills.map((row) => [row.id, row.xp]));
 
-  return { ...snapshot, skills: SKILL_IDS.map((id) => ({ id, xp: xp.get(id) ?? 0 })) };
+  return {
+    ...snapshot,
+    skills: SKILL_IDS.map((id) => ({ id, xp: xp.get(id) ?? 0 })),
+    dropSeed: snapshot.dropSeed ?? seedFromSaveId(snapshot.saveId),
+    dropCounter: snapshot.dropCounter ?? 0,
+  };
+}
+
+// The drop seed of a Save made before drops: its saveId, itself random and made on the
+// device, hashed to 32 bits (FNV-1a), so the Save keeps one seed across loads.
+export function seedFromSaveId(saveId: string): number {
+  let hash = 0x81_1c_9d_c5;
+
+  for (let index = 0; index < saveId.length; index++) {
+    hash = Math.imul(hash ^ saveId.charCodeAt(index), 0x01_00_01_93);
+  }
+
+  return hash >>> 0;
+}
+
+// A fresh Save's drop seed, made on the device.
+export function newDropSeed(): number {
+  return crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
 }
 
 const sealedSchema = type({ snapshot: snapshotSchema, seal: "string" });

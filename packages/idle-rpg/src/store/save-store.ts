@@ -12,7 +12,13 @@ import { SKILL_IDS } from "../content/skills";
 import type { SkillId } from "../content/skills";
 import { emptySave, isFight } from "../engine/engine";
 import type { ActiveAction, Save, StopReason } from "../engine/engine";
-import { isValidSnapshot, snapshotOf, withCurrentSkills } from "./save-schema";
+import {
+  isValidSnapshot,
+  newDropSeed,
+  seedFromSaveId,
+  snapshotOf,
+  withCurrentFields,
+} from "./save-schema";
 import type { SaveSnapshot } from "./save-schema";
 import { readSealed, sealOf, writeSealed } from "./save-seal";
 
@@ -37,6 +43,9 @@ type MetaRow = {
   saveId: string;
   revision: number;
   lastSettledAt: number | null;
+  // Absent from a meta row written before drops existed.
+  dropSeed?: number;
+  dropCounter?: number;
 };
 
 export type SaveMeta = { saveId: string; revision: number };
@@ -81,6 +90,8 @@ export function createSaveStore(storageKeyPrefix = "idle-rpg"): SaveStore {
       saveId: crypto.randomUUID(),
       revision: 0,
       lastSettledAt: null,
+      dropSeed: newDropSeed(),
+      dropCounter: 0,
     });
   }
 
@@ -92,13 +103,16 @@ export function createSaveStore(storageKeyPrefix = "idle-rpg"): SaveStore {
 export function saveFromRows(rows: SaveRows): Save {
   const empty = emptySave();
   const active = rows.activeAction[0];
+  const meta = rows.meta[0];
 
   return {
     xp: { ...empty.xp, ...Object.fromEntries(rows.skills.map((row) => [row.id, row.xp])) },
     items: Object.fromEntries(rows.items.map((row) => [row.id, row.count])),
     activeAction: active === undefined ? null : activeActionOf(active),
     stopReason: rows.stopReason[0]?.reason ?? null,
-    lastSettledAt: rows.meta[0]?.lastSettledAt ?? null,
+    lastSettledAt: meta?.lastSettledAt ?? null,
+    dropSeed: meta?.dropSeed ?? (meta === undefined ? 0 : seedFromSaveId(meta.saveId)),
+    dropCounter: meta?.dropCounter ?? 0,
   };
 }
 
@@ -189,7 +203,11 @@ export function writeSave(store: SaveStore, previous: Save, next: Save): void {
     changed = true;
   }
 
-  if (next.lastSettledAt !== previous.lastSettledAt) {
+  if (
+    next.lastSettledAt !== previous.lastSettledAt ||
+    next.dropSeed !== previous.dropSeed ||
+    next.dropCounter !== previous.dropCounter
+  ) {
     changed = true;
   }
 
@@ -201,6 +219,8 @@ export function writeSave(store: SaveStore, previous: Save, next: Save): void {
       saveId: meta?.saveId ?? crypto.randomUUID(),
       revision: (meta?.revision ?? 0) + 1,
       lastSettledAt: next.lastSettledAt,
+      dropSeed: next.dropSeed,
+      dropCounter: next.dropCounter,
     });
 
     sealSave(store);
@@ -226,6 +246,8 @@ export function replaceSave(store: SaveStore, snapshot: SaveSnapshot): void {
       saveId: snapshot.saveId,
       revision: snapshot.revision,
       lastSettledAt: snapshot.lastSettledAt,
+      dropSeed: snapshot.dropSeed ?? seedFromSaveId(snapshot.saveId),
+      dropCounter: snapshot.dropCounter ?? 0,
     },
   ]);
 
@@ -242,7 +264,7 @@ function checkSeal(store: SaveStore): void {
   const valid = isValidSnapshot(live);
 
   if (sealed !== null) {
-    if (!valid || sealOf(live) !== sealOf(withCurrentSkills(sealed))) {
+    if (!valid || sealOf(live) !== sealOf(withCurrentFields(sealed))) {
       replaceSave(store, sealed);
     }
 
@@ -255,7 +277,10 @@ function checkSeal(store: SaveStore): void {
     return;
   }
 
-  replaceSave(store, snapshotOf(emptySave(), { saveId: crypto.randomUUID(), revision: 0 }));
+  replaceSave(store, {
+    ...snapshotOf(emptySave(), { saveId: crypto.randomUUID(), revision: 0 }),
+    dropSeed: newDropSeed(),
+  });
 }
 
 function sealSave(store: SaveStore): void {

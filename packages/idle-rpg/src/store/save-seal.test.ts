@@ -93,7 +93,9 @@ test("an unsealed Save with impossible values starts over fresh", () => {
 
   tamper("broken:skills", '"xp":15', '"xp":-5');
 
-  expect(readSave(createSaveStore("broken"))).toEqual(emptySave());
+  const fresh = readSave(createSaveStore("broken"));
+
+  expect(fresh).toEqual({ ...emptySave(), dropSeed: fresh.dropSeed });
   expect(readMeta(createSaveStore("broken")).revision).toBe(0);
 });
 
