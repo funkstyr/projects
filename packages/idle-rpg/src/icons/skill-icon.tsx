@@ -93,6 +93,26 @@ function WoodcuttingGlyph(): JSX.Element {
   );
 }
 
+// A drawn bow with an arrow nocked.
+function FletchingGlyph(): JSX.Element {
+  return (
+    <g>
+      <path
+        d="M7 2.5Q18 6 18 12T7 21.5"
+        fill="none"
+        stroke={WOOD}
+        strokeOpacity={1}
+        strokeWidth={2.5}
+        strokeLinecap="round"
+      />
+      <path d="M7 2.5 3 12l4 9.5" fill="none" stroke="#e9e4d4" strokeOpacity={1} strokeWidth={1} />
+      <path d="M3 12h17" fill="none" stroke={BARK} strokeOpacity={1} strokeWidth={1.5} />
+      <path d="m19 9.5 3.5 2.5-3.5 2.5Z" fill={STEEL} />
+      <path d="M2 10.5 4.5 12 2 13.5Z" fill={LEAF} />
+    </g>
+  );
+}
+
 const BLOOD = "#c8323c";
 
 function MeleeGlyph(): JSX.Element {
@@ -135,6 +155,7 @@ const SKILL_GLYPHS: Readonly<Record<SkillId, () => JSX.Element>> = {
   fishing: FishingGlyph,
   cooking: CookingGlyph,
   woodcutting: WoodcuttingGlyph,
+  fletching: FletchingGlyph,
   melee: MeleeGlyph,
   defence: DefenceGlyph,
   stamina: StaminaGlyph,

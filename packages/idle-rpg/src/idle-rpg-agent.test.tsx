@@ -200,7 +200,7 @@ test("an Action the player can't pay for can't be started, and says why", async 
   expect(entry("Active Action: Smelt bronze bar")).toBeUndefined();
 });
 
-test("the skill list shows the five Action Skills, each with a Level Meter, then Combat", async () => {
+test("the skill list shows the six Action Skills, each with a Level Meter, then Combat", async () => {
   render(<IdleRpgApp store={createSaveStore("idle-rpg-test-skills")} />);
 
   await advance(20);
@@ -213,6 +213,7 @@ test("the skill list shows the five Action Skills, each with a Level Meter, then
     "fishing",
     "cooking",
     "woodcutting",
+    "fletching",
     "combat",
   ]);
 
@@ -225,6 +226,33 @@ test("the skill list shows the five Action Skills, each with a Level Meter, then
   await expectLevelOne("cooking");
 
   await expectLevelOne("woodcutting");
+
+  await expectLevelOne("fletching");
+});
+
+test("an agent fletches bronze arrows from bars and logs and reads its Fletching level", async () => {
+  const arrows = getAction("fletch-bronze-arrows");
+  const toLevel2 = Math.ceil(xpForLevel(2) / arrows.xp);
+
+  render(
+    <IdleRpgApp
+      store={storeHolding("idle-rpg-test-fletch", {
+        "bronze-bar": toLevel2,
+        "oak-log": 2 * toLevel2,
+      })}
+    />,
+  );
+
+  await advance(20);
+
+  const fletched = await pressStart(arrows);
+
+  expect(fletched.error?.message).toBeUndefined();
+
+  await advance(toLevel2 * arrows.intervalMs);
+
+  expect(entry("Bronze arrows in inventory")?.["value"]).toBe(15 * toLevel2);
+  expect(entry("Fletching level")?.["value"]).toBe(2);
 });
 
 test("an agent chops oak and reads its logs and Woodcutting level", async () => {

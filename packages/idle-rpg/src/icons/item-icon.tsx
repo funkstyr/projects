@@ -2,6 +2,7 @@ import type { JSX } from "react";
 
 import type { Action } from "../content/action";
 import type { ItemId } from "../content/items";
+import { ArrowsGlyph, BodyGlyph, BowGlyph, ChapsGlyph, CowlGlyph } from "./fletched-glyphs";
 import {
   AnglerfishGlyph,
   BarGlyph,
@@ -50,6 +51,11 @@ const GLYPHS: Readonly<Record<Glyph, (props: GlyphProps) => JSX.Element>> = {
   log: LogGlyph,
   bones: BonesGlyph,
   hide: HideGlyph,
+  arrows: ArrowsGlyph,
+  bow: BowGlyph,
+  cowl: CowlGlyph,
+  chaps: ChapsGlyph,
+  body: BodyGlyph,
 };
 
 type ItemIconProps = {

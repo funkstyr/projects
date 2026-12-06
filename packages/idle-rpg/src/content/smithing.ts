@@ -77,6 +77,16 @@ export function tierLevel(metal: Metal): number {
   return BARS[metal].level;
 }
 
+// A Tier's pace: its bar's smelting interval and XP, which every crafting Skill's
+// Actions at that Tier scale from.
+export type TierPace = Pick<BarRecipe, "intervalMs" | "xp">;
+
+export function tierPace(metal: Metal): TierPace {
+  const { intervalMs, xp } = BARS[metal];
+
+  return { intervalMs, xp };
+}
+
 // Each metal's pieces unlock at its bar's Level + `levelOffset` (≤ 9, so
 // starmetal still fits under Level 100) and costs `bars` of it.
 type SmithedPieceRecipe = { piece: SmithedPiece; levelOffset: number; bars: number };

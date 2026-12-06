@@ -1,3 +1,4 @@
+import type { LeatherPiece } from "./fletching";
 import type { ItemId } from "./items";
 import type { CombatSkillId } from "./skills";
 import { METALS, tierLevel } from "./smithing";
@@ -74,7 +75,37 @@ function smithedGear(metal: Metal, index: number): ReadonlyArray<Gear> {
   });
 }
 
-export const GEAR: ReadonlyArray<Gear> = METALS.flatMap(smithedGear);
+// Fletched leathers: lighter than plate, with Power for Ranged. Tier n has n times these.
+const LEATHERS: ReadonlyArray<{
+  piece: LeatherPiece;
+  slot: EquipmentSlot;
+  armour: number;
+  ranged: number;
+}> = [
+  { piece: "cowl", slot: "head", armour: 1, ranged: 1 },
+  { piece: "chaps", slot: "legs", armour: 2, ranged: 1 },
+  { piece: "body", slot: "chest", armour: 3, ranged: 2 },
+];
+
+function leatherGear(metal: Metal, index: number): ReadonlyArray<Gear> {
+  const tier = index + 1;
+
+  return LEATHERS.map(({ piece, slot, armour, ranged }) => ({
+    item: `${metal}-studded-${piece}`,
+    slot,
+    tier,
+    rarity: "common",
+    style: null,
+    power: { ranged: ranged * tier },
+    armour: armour * tier,
+    requirement: { skill: "defence", level: tierLevel(metal) },
+  }));
+}
+
+export const GEAR: ReadonlyArray<Gear> = [
+  ...METALS.flatMap(smithedGear),
+  ...METALS.flatMap(leatherGear),
+];
 
 // Keyed by string so `isGearFor` can check any string a loaded Save holds.
 const GEAR_BY_ITEM: ReadonlyMap<string, Gear> = new Map(GEAR.map((gear) => [gear.item, gear]));

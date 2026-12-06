@@ -1,5 +1,6 @@
 import { afterEach, expect, test } from "vitest";
 
+import type { SkillId } from "../content/skills";
 import { emptySave, settle, startAction } from "../engine/engine";
 import type { Save } from "../engine/engine";
 import { snapshotOf } from "./save-schema";
@@ -105,22 +106,34 @@ function storedEntries(): Record<string, string | null> {
   return Object.fromEntries(keys.map((key) => [key, localStorage.getItem(key)]));
 }
 
-// A Save written and sealed before Woodcutting existed: neither its rows nor its
-// sealed copy have a Woodcutting row.
-function sealedBeforeWoodcutting(name: string, items: Save["items"] = {}): Save {
+// A Save written and sealed before a Skill existed: neither its rows nor its sealed copy
+// have that Skill's row.
+function sealedBefore(skill: SkillId, name: string, items: Save["items"] = {}): Save {
   const save = played(name, items);
   const store = createSaveStore(name);
   const current = snapshotOf(save, readMeta(store));
-  const old = { ...current, skills: current.skills.filter((row) => row.id !== "woodcutting") };
+  const old = { ...current, skills: current.skills.filter((row) => row.id !== skill) };
 
   replaceSave(store, old);
 
   writeSealed(`${name}:sealed`, old);
 
-  expect(store.skills.has("woodcutting")).toBe(false);
+  expect(store.skills.has(skill)).toBe(false);
 
   return save;
 }
+
+const sealedBeforeWoodcutting = (name: string, items: Save["items"] = {}): Save =>
+  sealedBefore("woodcutting", name, items);
+
+test("a Save sealed before Fletching existed loads untouched, with Fletching at 0 XP", () => {
+  const save = sealedBefore("fletching", "pre-fletching");
+
+  const loaded = readSave(createSaveStore("pre-fletching"));
+
+  expect(loaded).toEqual(save);
+  expect(loaded.xp.fletching).toBe(0);
+});
 
 test("a Save sealed before Woodcutting existed loads untouched, with Woodcutting at 0 XP", () => {
   const save = sealedBeforeWoodcutting("pre-woodcutting");

@@ -64,6 +64,7 @@ const NO_XP: Readonly<Record<SkillId, number>> = {
   fishing: 0,
   cooking: 0,
   woodcutting: 0,
+  fletching: 0,
   melee: 0,
   defence: 0,
   stamina: 0,
