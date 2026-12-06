@@ -1,6 +1,6 @@
 import type { ItemId } from "./items";
 import type { SkillId } from "./skills";
-import type { BarMetal, Gear, Metal } from "./smithing";
+import type { BarMetal, Metal, SmithedPiece } from "./smithing";
 
 export type ActionId =
   | "mine-copper-ore"
@@ -44,7 +44,7 @@ export type ActionId =
   | "chop-ironbark"
   | "chop-starwood"
   | `smelt-${BarMetal}-bar`
-  | `smith-${Metal}-${Gear}`;
+  | `smith-${Metal}-${SmithedPiece}`;
 
 export type ItemStack = { item: ItemId; count: number };
 

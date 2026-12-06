@@ -3,16 +3,6 @@ import type { JSX } from "react";
 import type { Action } from "../content/action";
 import type { ItemId } from "../content/items";
 import {
-  AxeGlyph,
-  ChestplateGlyph,
-  HarpoonGlyph,
-  HelmetGlyph,
-  LegsGlyph,
-  PickaxeGlyph,
-  ShieldGlyph,
-  SwordGlyph,
-} from "./gear-glyphs";
-import {
   AnglerfishGlyph,
   BarGlyph,
   FishGlyph,
@@ -27,6 +17,16 @@ import {
 import type { GlyphProps } from "./item-glyphs";
 import { ITEM_ICONS } from "./item-icon-specs";
 import type { Glyph } from "./item-icon-specs";
+import {
+  AxeGlyph,
+  ChestplateGlyph,
+  HarpoonGlyph,
+  HelmetGlyph,
+  LegsGlyph,
+  PickaxeGlyph,
+  ShieldGlyph,
+  SwordGlyph,
+} from "./piece-glyphs";
 import { SkillIcon } from "./skill-icon";
 
 const GLYPHS: Readonly<Record<Glyph, (props: GlyphProps) => JSX.Element>> = {

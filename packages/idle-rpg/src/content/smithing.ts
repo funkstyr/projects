@@ -12,7 +12,9 @@ export type Metal =
 // Silver and gold are smelted but not (yet) smithed: a later crafting Skill is their sink.
 export type BarMetal = Metal | "silver" | "gold";
 
-export type Gear =
+// Anything the Smithing Skill makes from bars: Tools and combat pieces alike (not "Gear", which
+// the glossary keeps for equippable combat Items).
+export type SmithedPiece =
   | "axe"
   | "helmet"
   | "pickaxe"
@@ -69,24 +71,24 @@ const METALS: ReadonlyArray<Metal> = [
   "starmetal",
 ];
 
-// Each metal's gear unlocks at its bar's Level + `levelOffset` (≤ 9, so
+// Each metal's pieces unlock at its bar's Level + `levelOffset` (≤ 9, so
 // starmetal still fits under Level 100) and costs `bars` of it.
-type GearRecipe = { gear: Gear; levelOffset: number; bars: number };
+type SmithedPieceRecipe = { piece: SmithedPiece; levelOffset: number; bars: number };
 
-const GEAR: ReadonlyArray<GearRecipe> = [
-  { gear: "axe", levelOffset: 1, bars: 1 },
-  { gear: "helmet", levelOffset: 3, bars: 2 },
-  { gear: "pickaxe", levelOffset: 5, bars: 2 },
-  { gear: "harpoon", levelOffset: 5, bars: 2 },
-  { gear: "sword", levelOffset: 6, bars: 3 },
-  { gear: "shield", levelOffset: 7, bars: 3 },
-  { gear: "legs", levelOffset: 8, bars: 4 },
-  { gear: "chestplate", levelOffset: 9, bars: 5 },
+const PIECES: ReadonlyArray<SmithedPieceRecipe> = [
+  { piece: "axe", levelOffset: 1, bars: 1 },
+  { piece: "helmet", levelOffset: 3, bars: 2 },
+  { piece: "pickaxe", levelOffset: 5, bars: 2 },
+  { piece: "harpoon", levelOffset: 5, bars: 2 },
+  { piece: "sword", levelOffset: 6, bars: 3 },
+  { piece: "shield", levelOffset: 7, bars: 3 },
+  { piece: "legs", levelOffset: 8, bars: 4 },
+  { piece: "chestplate", levelOffset: 9, bars: 5 },
 ];
 
-// Per bar spent, gear pays 1.25× the XP of smelting it and takes 0.5 s longer.
-const GEAR_XP_PER_BAR = 1.25;
-const GEAR_MS_PER_BAR = 500;
+// Per bar spent, a piece pays 1.25× the XP of smelting it and takes 0.5 s longer.
+const PIECE_XP_PER_BAR = 1.25;
+const PIECE_MS_PER_BAR = 500;
 
 const BARS_GROUP: ActionGroup = { name: "Bars", icon: "bronze-bar" };
 
@@ -114,15 +116,15 @@ function smithAll(metal: Metal): ReadonlyArray<Action> {
     icon: `${metal}-bar`,
   };
 
-  return GEAR.map(({ gear, levelOffset, bars }) => ({
-    id: `smith-${metal}-${gear}`,
+  return PIECES.map(({ piece, levelOffset, bars }) => ({
+    id: `smith-${metal}-${piece}`,
     skill: "smithing",
-    name: `Smith ${metal} ${gear}`,
-    intervalMs: bar.intervalMs + bars * GEAR_MS_PER_BAR,
-    xp: Math.round(bar.xp * bars * GEAR_XP_PER_BAR),
+    name: `Smith ${metal} ${piece}`,
+    intervalMs: bar.intervalMs + bars * PIECE_MS_PER_BAR,
+    xp: Math.round(bar.xp * bars * PIECE_XP_PER_BAR),
     levelRequirement: bar.level + levelOffset,
     inputs: [{ item: `${metal}-bar`, count: bars }],
-    outputs: [{ item: `${metal}-${gear}`, count: 1 }],
+    outputs: [{ item: `${metal}-${piece}`, count: 1 }],
     group,
   }));
 }
@@ -139,9 +141,9 @@ const BAR_METALS: ReadonlyArray<BarMetal> = [
   "starmetal",
 ];
 
-// Grouped for the Smithing sub-tabs: every bar first, then each metal's gear.
+// Grouped for the Smithing sub-tabs: every bar first, then each metal's pieces.
 // Pickaxes, harpoons and axes are Tools (Mining, Fishing, Woodcutting); the other
-// gear waits on a later sink — combat for arms and armour — like cooked fish.
+// pieces wait on a later sink — combat for arms and armour — like cooked fish.
 export const SMITHING_ACTIONS: ReadonlyArray<Action> = [
   ...BAR_METALS.map(smelt),
   ...METALS.flatMap(smithAll),
