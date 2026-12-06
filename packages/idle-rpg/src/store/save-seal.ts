@@ -1,3 +1,4 @@
+import { isFight } from "../engine/engine";
 import { parseSealedJson } from "./save-schema";
 import type { SaveSnapshot } from "./save-schema";
 
@@ -47,7 +48,7 @@ function sealText(snapshot: SaveSnapshot): string {
     snapshot.items.map((item) => [item.id, item.count]),
     activeAction === null
       ? null
-      : "mob" in activeAction
+      : isFight(activeAction)
         ? [
             "fight",
             activeAction.mob,

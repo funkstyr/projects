@@ -19,7 +19,11 @@ type CombatPanelProps = {
 };
 
 export function CombatPanel({ save, onFight }: CombatPanelProps): JSX.Element {
-  const [food, setFood] = useState<FoodId>(() => firstHeldFood(save.items));
+  // Until the player picks, the Food is the weakest one held, read from the
+  // current Save so it is right once the Save has loaded.
+  const [picked, setPicked] = useState<FoodId | null>(null);
+
+  const food = picked ?? firstHeldFood(save.items);
 
   const handleFight = useCallback(
     (mob: Mob) => {
@@ -49,7 +53,7 @@ export function CombatPanel({ save, onFight }: CombatPanelProps): JSX.Element {
           ))}
         </div>
 
-        <FoodPicker food={food} items={save.items} onChange={setFood} />
+        <FoodPicker food={food} items={save.items} onChange={setPicked} />
       </header>
 
       <section aria-label="Bronze Area" className="grid gap-3 sm:grid-cols-2">

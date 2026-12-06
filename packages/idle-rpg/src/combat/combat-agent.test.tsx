@@ -92,3 +92,25 @@ test("a Fight with none of the picked Food is refused, with the reason", async (
     screen.getByText("Not enough Cooked shrimp").id,
   );
 });
+
+test("until the player picks one, a Fight eats the weakest Food held", async () => {
+  const store = createSaveStore("idle-rpg-test-default-food");
+
+  writeSave(store, emptySave(), { ...emptySave(), items: { "cooked-trout": 10 } });
+
+  render(<IdleRpgApp store={store} />);
+
+  await advance(20);
+
+  await agent.act({ steps: [{ ref: "Skills", action: "setValue", args: ["combat"] }] });
+
+  await advance(20);
+
+  const fought = await agent.act({ steps: [{ ref: "Fight Field rat", action: "press" }] });
+
+  expect(fought.error?.message).toBeUndefined();
+
+  await advance(RAT_KILL_MS);
+
+  expect(entry("Cooked trout in inventory")?.["value"]).toBe(9);
+});

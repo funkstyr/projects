@@ -10,7 +10,7 @@ import { ITEM_IDS } from "../content/items";
 import type { ItemId } from "../content/items";
 import { SKILL_IDS } from "../content/skills";
 import type { SkillId } from "../content/skills";
-import { emptySave } from "../engine/engine";
+import { emptySave, isFight } from "../engine/engine";
 import type { ActiveAction, Save, StopReason } from "../engine/engine";
 import { isValidSnapshot, snapshotOf, withCurrentSkills } from "./save-schema";
 import type { SaveSnapshot } from "./save-schema";
@@ -106,7 +106,7 @@ export function saveFromRows(rows: SaveRows): Save {
 function activeActionOf(row: ActiveActionRow): ActiveAction {
   const { startedAt, lastSettledAt } = row;
 
-  return "mob" in row
+  return isFight(row)
     ? { mob: row.mob, food: row.food, startedAt, lastSettledAt }
     : { actionId: row.actionId, startedAt, lastSettledAt };
 }
