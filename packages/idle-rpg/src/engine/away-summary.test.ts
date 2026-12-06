@@ -4,6 +4,7 @@ import { getAction } from "../content/catalog";
 import { awaySummary } from "./away-summary";
 import { emptySave, settle, startAction, startFight } from "./engine";
 import type { Save } from "./engine";
+import { equip } from "./equipment";
 
 const T0 = 1_000_000;
 const BRONZE = getAction("smelt-bronze-bar");
@@ -54,4 +55,24 @@ test("after a Fight it reports the drops gained, the Food eaten and the XP each 
     { skill: "defence", xp: 9 },
     { skill: "stamina", xp: 9 },
   ]);
+});
+
+// An oak bow kills a Field rat in 2857 ms, loosing two arrows and eating one shrimp a kill.
+test("after a Ranged Fight it reports the arrows spent and the Ranged XP earned", () => {
+  const archer = equip(
+    holding({ "oak-bow": 1, "bronze-arrows": 20, "cooked-shrimp": 10 }),
+    "oak-bow",
+    T0,
+  );
+
+  const before = startFight(archer, "field-rat", "cooked-shrimp", T0, "bronze-arrows");
+  const { save: after } = settle(before, T0 + 3 * 2857);
+
+  const summary = awaySummary(before, after);
+
+  expect(summary?.spent).toEqual([
+    { item: "cooked-shrimp", count: 3 },
+    { item: "bronze-arrows", count: 6 },
+  ]);
+  expect(summary?.xp).toContainEqual({ skill: "ranged", xp: 12 });
 });

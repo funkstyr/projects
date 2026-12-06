@@ -53,10 +53,16 @@ export function combatStats(save: Save): CombatStats {
   };
 }
 
-// The Level of a style's Combat Skill. Ranged and Magic have no Skill yet (#340, #342), and
-// nothing fights with them until they do.
+// The Level of a style's Combat Skill. Magic has no Skill yet (#342), and nothing fights
+// with it until it does.
 function styleLevel(save: Save, style: AttackStyle): number {
-  return style === "melee" ? levelForXp(save.xp.melee) : 1;
+  return style === "magic" ? 1 : levelForXp(save.xp[styleSkill(style)]);
+}
+
+// The Combat Skill a style trains. Magic trains Melee until its own Skill ships (#342); no
+// Gear fights with Magic before then.
+export function styleSkill(style: AttackStyle): CombatSkillId {
+  return style === "ranged" ? "ranged" : "melee";
 }
 
 // Null when this Item can be equipped now; anything that isn't Gear is never held as Gear.

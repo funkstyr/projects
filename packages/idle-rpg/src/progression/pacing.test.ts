@@ -67,17 +67,22 @@ test.each(GATHERING)("%s takes over a thousand hours to reach the max Level", (s
   expect(msToReach(skill, MAX_LEVEL)).toBeGreaterThan(1000 * HOUR_MS);
 });
 
-// Fight time until every Combat Skill reaches `target`, always fighting the Mob with the
-// best XP per ms that isn't Too Strong, with Food to spare. Returns each Skill's time.
-function fightMsToReach(target: number): Record<CombatSkillId, number> {
-  const xp: Record<CombatSkillId, number> = { melee: 0, defence: 0, stamina: 0 };
+// Fight time until the attack style's Skill, Defence and Stamina reach `target`, always fighting
+// the Mob with the best XP per ms that isn't Too Strong, with Food (and Ammunition) to spare.
+// Returns each Skill's time. Every style kills alike, so Melee and Ranged train at one pace.
+function fightMsToReach(
+  target: number,
+  style: "melee" | "ranged",
+): Partial<Record<CombatSkillId, number>> {
+  const xp: Record<CombatSkillId, number> = { melee: 0, ranged: 0, defence: 0, stamina: 0 };
+  const trained: ReadonlyArray<CombatSkillId> = [style, "defence", "stamina"];
   const reachedAt: Partial<Record<CombatSkillId, number>> = {};
   let ms = 0;
 
-  while (COMBAT_SKILL_IDS.some((skill) => reachedAt[skill] === undefined)) {
+  while (trained.some((skill) => reachedAt[skill] === undefined)) {
     const stats = {
-      style: "melee" as const,
-      attack: levelForXp(xp.melee),
+      style,
+      attack: levelForXp(xp[style]),
       defence: levelForXp(xp.defence),
       stamina: levelForXp(xp.stamina),
       power: 0,
@@ -99,7 +104,7 @@ function fightMsToReach(target: number): Record<CombatSkillId, number> {
 
     ms += best.plan.killMs;
 
-    for (const grant of killXp(best.mob.xp)) {
+    for (const grant of killXp(best.mob.xp, style)) {
       xp[grant.skill] += grant.xp;
 
       if (reachedAt[grant.skill] === undefined && xp[grant.skill] >= xpForLevel(target)) {
@@ -108,16 +113,12 @@ function fightMsToReach(target: number): Record<CombatSkillId, number> {
     }
   }
 
-  return {
-    melee: reachedAt.melee ?? ms,
-    defence: reachedAt.defence ?? ms,
-    stamina: reachedAt.stamina ?? ms,
-  };
+  return reachedAt;
 }
 
-const LEVEL_40 = fightMsToReach(40);
+const LEVEL_40 = { ...fightMsToReach(40, "ranged"), ...fightMsToReach(40, "melee") };
 
-const LEVEL_50 = fightMsToReach(50);
+const LEVEL_50 = { ...fightMsToReach(50, "ranged"), ...fightMsToReach(50, "melee") };
 
 test.each(COMBAT_SKILL_IDS)("fighting, %s reaches Level 40 in about a day", (skill) => {
   expect(LEVEL_40[skill]).toBeGreaterThan(12 * HOUR_MS);

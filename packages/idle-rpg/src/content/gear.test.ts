@@ -28,6 +28,19 @@ test("a sword is a main-hand weapon with Power that needs its Tier's Level in Me
   });
 });
 
+test("a bow is a main-hand weapon with Ranged Power that needs its Tier's Level in Ranged", () => {
+  expect(gearOf("maple-bow")).toEqual({
+    item: "maple-bow",
+    slot: "main-hand",
+    tier: 2,
+    rarity: "common",
+    style: "ranged",
+    power: { ranged: 8 },
+    armour: 0,
+    requirement: { skill: "ranged", level: 15 },
+  });
+});
+
 test("worn pieces have Armour and need their Tier's Level in Defence", () => {
   expect(gearOf("steel-shield")).toMatchObject({
     slot: "off-hand",

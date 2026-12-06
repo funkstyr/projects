@@ -1,11 +1,14 @@
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import type { JSX } from "react";
 
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@projects/core-ui/tabs";
 
-import { FOOD_IDS } from "../content/food";
+import { ammunitionFor, firesIn, isAmmoId } from "../content/ammunition";
+import type { AmmoId } from "../content/ammunition";
+import { FOOD_HEAL, FOOD_IDS, isFoodId } from "../content/food";
 import type { FoodId } from "../content/food";
 import type { EquipmentSlot } from "../content/gear";
+import { ITEM_NAMES } from "../content/items";
 import type { ItemId } from "../content/items";
 import { MOBS } from "../content/mobs";
 import type { Mob, MobId } from "../content/mobs";
@@ -15,31 +18,63 @@ import type { Save } from "../engine/engine";
 import { EquipmentPanel } from "../equipment/equipment-panel";
 import { SkillIcon } from "../icons/skill-icon";
 import { LevelMeter } from "../skills/level-meter";
+import { attackStyle } from "./combat-stats";
 import { FightCard } from "./fight-card";
-import { FoodPicker } from "./food-picker";
+import { ItemPicker } from "./item-picker";
 
 type CombatPanelProps = {
   save: Save;
-  onFight: (mob: MobId, food: FoodId) => void;
+  onFight: (mob: MobId, food: FoodId, ammo: AmmoId | null) => void;
   onEquip: (item: ItemId) => void;
   onUnequip: (slot: EquipmentSlot) => void;
 };
 
 export function CombatPanel({ save, onFight, onEquip, onUnequip }: CombatPanelProps): JSX.Element {
-  // Until the player picks, the Food is the running Fight's, else the weakest one held,
-  // read from the current Save so it is right once the Save has loaded.
-  const [picked, setPicked] = useState<FoodId | null>(null);
+  // Until the player picks, the Food and Ammunition are the running Fight's, else the weakest
+  // held, read from the current Save so they are right once the Save has loaded.
+  const [pickedFood, setPickedFood] = useState<FoodId | null>(null);
+
+  const [pickedAmmo, setPickedAmmo] = useState<AmmoId | null>(null);
 
   const runningFight =
     save.activeAction !== null && isFight(save.activeAction) ? save.activeAction : null;
 
-  const food = picked ?? runningFight?.food ?? firstHeldFood(save.items);
+  const food = pickedFood ?? runningFight?.food ?? firstHeld(FOOD_IDS, save.items);
+
+  // Only a bow (later a staff) fires Ammunition, and only its own style's.
+  const style = attackStyle(save.equipment);
+  const ammunition = useMemo(() => ammunitionFor(style), [style]);
+
+  const ammo =
+    ammunition.length === 0
+      ? null
+      : ([pickedAmmo, runningFight?.ammo ?? null].find(
+          (id): id is AmmoId => id !== null && firesIn(id, style),
+        ) ?? firstHeld(ammunition, save.items));
+
+  const foodOptions = useMemo(
+    () =>
+      FOOD_IDS.map((id) => ({
+        value: id,
+        label: `${ITEM_NAMES[id]} (heals ${FOOD_HEAL[id]}, ${save.items[id] ?? 0} held)`,
+      })),
+    [save.items],
+  );
+
+  const ammoOptions = useMemo(
+    () =>
+      ammunition.map((id) => ({
+        value: id,
+        label: `${ITEM_NAMES[id]} (${save.items[id] ?? 0} held)`,
+      })),
+    [ammunition, save.items],
+  );
 
   const handleFight = useCallback(
     (mob: Mob) => {
-      onFight(mob.id, food);
+      onFight(mob.id, food, ammo);
     },
-    [food, onFight],
+    [ammo, food, onFight],
   );
 
   return (
@@ -50,7 +85,7 @@ export function CombatPanel({ save, onFight, onEquip, onUnequip }: CombatPanelPr
           Combat
         </h2>
 
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-4">
           {COMBAT_SKILL_IDS.map((skill) => (
             <div key={skill} className="grid gap-1">
               <span className="flex items-center gap-1 text-sm font-medium">
@@ -63,7 +98,25 @@ export function CombatPanel({ save, onFight, onEquip, onUnequip }: CombatPanelPr
           ))}
         </div>
 
-        <FoodPicker food={food} items={save.items} onChange={setPicked} />
+        <div className="grid gap-3 sm:flex sm:flex-wrap">
+          <ItemPicker
+            label="Food"
+            value={food}
+            options={foodOptions}
+            isOption={isFoodId}
+            onChange={setPickedFood}
+          />
+
+          {ammo === null ? null : (
+            <ItemPicker
+              label="Ammunition"
+              value={ammo}
+              options={ammoOptions}
+              isOption={isAmmoId}
+              onChange={setPickedAmmo}
+            />
+          )}
+        </div>
       </header>
 
       <Tabs defaultValue="bronze" className="grid gap-3">
@@ -75,16 +128,17 @@ export function CombatPanel({ save, onFight, onEquip, onUnequip }: CombatPanelPr
 
         <TabsPanel value="bronze" className="grid gap-3 sm:grid-cols-2">
           {MOBS.map((mob) => {
-            const running = isRunningFight(save.activeAction, mob.id, food);
+            const running = isRunningFight(save.activeAction, mob.id, food, ammo);
 
             return (
               <FightCard
                 key={mob.id}
                 mob={mob}
                 food={food}
+                ammo={ammo}
                 plan={fightPlanFor(save, mob.id, food)}
                 running={running}
-                refusal={running ? null : startRefusalForFight(save, mob.id, food)}
+                refusal={running ? null : startRefusalForFight(save, mob.id, food, ammo)}
                 onFight={handleFight}
               />
             );
@@ -97,7 +151,13 @@ export function CombatPanel({ save, onFight, onEquip, onUnequip }: CombatPanelPr
   );
 }
 
-// The weakest Food the player holds, so a new Fight eats the cheap fish first.
-function firstHeldFood(items: Save["items"]): FoodId {
-  return FOOD_IDS.find((id) => (items[id] ?? 0) > 0) ?? "cooked-shrimp";
+// The weakest of these the player holds, so a new Fight burns the cheap ones first.
+function firstHeld<Id extends ItemId>(ids: ReadonlyArray<Id>, items: Save["items"]): Id {
+  const held = ids.find((id) => (items[id] ?? 0) > 0) ?? ids[0];
+
+  if (held === undefined) {
+    throw new Error("nothing to pick from");
+  }
+
+  return held;
 }

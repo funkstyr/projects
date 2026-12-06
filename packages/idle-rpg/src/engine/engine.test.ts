@@ -47,6 +47,7 @@ test("a new Save has no Active Action, no Items, 0 XP, no drops rolled and nothi
       fletching: 0,
       enchanting: 0,
       melee: 0,
+      ranged: 0,
       defence: 0,
       stamina: 0,
     },

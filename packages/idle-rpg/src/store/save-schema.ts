@@ -1,6 +1,7 @@
 import { type } from "arktype";
 
 import type { ActionId } from "../content/action";
+import { AMMO_IDS } from "../content/ammunition";
 import { isActionId } from "../content/catalog";
 import { FOOD_IDS } from "../content/food";
 import { EQUIPMENT_SLOTS, isGearFor } from "../content/gear";
@@ -49,6 +50,8 @@ const snapshotSchema = type({
     .or({
       mob: type.enumerated(...MOB_IDS),
       food: type.enumerated(...FOOD_IDS),
+      // Absent from a Fight that fires none, and from every Fight made before Ranged.
+      "ammo?": type.enumerated(...AMMO_IDS),
       startedAt: "number",
       lastSettledAt: "number",
     })

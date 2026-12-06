@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 
+import { ammunitionFor } from "./ammunition";
 import { actionsForSkill, getAction } from "./catalog";
 import { gearOf } from "./gear";
 
@@ -70,7 +71,12 @@ test("leathers are worn Gear with Armour and Ranged Power, needing Defence", () 
   expect(gearOf("bronze-studded-chaps")).toMatchObject({ slot: "legs", armour: 2 });
 });
 
-test("bows and arrows are not Gear yet", () => {
-  expect(gearOf("oak-bow")).toBeNull();
-  expect(gearOf("bronze-arrows")).toBeNull();
+test("every fletched arrows is Ranged Ammunition, not Gear", () => {
+  const arrows = FLETCHING.flatMap((action) => action.outputs)
+    .map((output) => output.item)
+    .filter((item) => item.endsWith("-arrows"));
+
+  expect(arrows).toHaveLength(7);
+  expect(ammunitionFor("ranged")).toEqual(arrows);
+  expect(arrows.map(gearOf)).toEqual(arrows.map(() => null));
 });

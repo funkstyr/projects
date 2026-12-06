@@ -70,7 +70,17 @@ test("the Melee level is the attack Level while fighting with Melee", () => {
   expect(combatStats(save)).toMatchObject({ style: "melee", attack: 12 });
 });
 
-// Hand-made pieces: no Gear gives Ranged or Magic Power until those styles ship.
+test("a bow fights with Ranged, at the Ranged level, with the bow's and leathers' Power", () => {
+  const save = {
+    ...wearing({ "main-hand": "oak-bow", chest: "bronze-studded-body" }),
+    xp: { ...emptySave().xp, melee: xpForLevel(30), ranged: xpForLevel(9) },
+  };
+
+  expect(attackStyle(save.equipment)).toBe("ranged");
+  expect(combatStats(save)).toMatchObject({ style: "ranged", attack: 9, power: 6, armour: 3 });
+});
+
+// Hand-made pieces, so each style's Power can be checked apart.
 const piece = (power: Gear["power"], armour: number): Gear => ({
   item: "bronze-helmet",
   slot: "head",

@@ -98,10 +98,29 @@ test("more Armour eats less Food", () => {
 });
 
 test.each(["ranged", "magic"] as const)(
-  "%s kills in the same time as Melee at the same Level and Power",
+  "%s kills in the same time, eating the same Food, as Melee at the same Level and Power",
   (style) => {
     const armed = { ...NOVICE, attack: 10, power: 8 };
+    const { ammoPerKill: _ammo, ...plan } = fightPlan({ ...armed, style }, RAT, 8);
 
-    expect(fightPlan({ ...armed, style }, RAT, 8)).toEqual(fightPlan(armed, RAT, 8));
+    expect({ ...plan, ammoPerKill: 0 }).toEqual(fightPlan(armed, RAT, 8));
   },
 );
+
+test("Melee needs no Ammunition", () => {
+  expect(fightPlan(NOVICE, RAT, 8).ammoPerKill).toBe(0);
+});
+
+// A novice archer kills a Field rat in 6667 ms: three 2.4 s attacks, the last one cut short.
+test("a Ranged kill burns one Ammunition per attack, rounded up", () => {
+  expect(fightPlan({ ...NOVICE, style: "ranged" }, RAT, 8).ammoPerKill).toBe(3);
+});
+
+test("a slower kill burns more Ammunition", () => {
+  const archer: CombatStats = { ...NOVICE, style: "ranged" };
+  const ogre = getMob("hill-ogre");
+
+  expect(fightPlan(archer, ogre, 8).ammoPerKill).toBeGreaterThan(
+    fightPlan(archer, RAT, 8).ammoPerKill,
+  );
+});

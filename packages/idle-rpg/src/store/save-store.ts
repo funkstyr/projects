@@ -131,13 +131,19 @@ export function saveFromRows(rows: SaveRows): Save {
 function activeActionOf(row: ActiveActionRow): ActiveAction {
   const { startedAt, lastSettledAt } = row;
 
-  return isFight(row)
-    ? { mob: row.mob, food: row.food, startedAt, lastSettledAt }
-    : { actionId: row.actionId, startedAt, lastSettledAt };
+  if (!isFight(row)) {
+    return { actionId: row.actionId, startedAt, lastSettledAt };
+  }
+
+  const { mob, food, ammo } = row;
+
+  return ammo === undefined
+    ? { mob, food, startedAt, lastSettledAt }
+    : { mob, food, ammo, startedAt, lastSettledAt };
 }
 
-// Replaces the `active` row whole: an upsert merges keys, so a Fight's `mob` and `food` would
-// outlive a switch to an Action (and an Action's `actionId` a switch to a Fight).
+// Replaces the `active` row whole: an upsert merges keys, so a Fight's `mob`, `food` and
+// `ammo` would outlive a switch to an Action (and an Action's `actionId` a switch to a Fight).
 function writeActiveAction(store: SaveStore, active: ActiveAction | null): void {
   remove(store.activeAction, ACTIVE_KEY);
 

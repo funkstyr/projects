@@ -117,7 +117,7 @@ The one cooked Item the player picks for a **Fight**; it is an input, and its he
 _Avoid_: Consumable, potion, healing
 
 **Ammunition**:
-The second **Fight** input for the ranged and magic styles: arrows (Fletching) for Ranged, runes (Enchanting) for Magic. Melee uses only **Food**.
+The second **Fight** input for the ranged and magic styles: arrows (Fletching) for Ranged, runes (Enchanting) for Magic. Melee uses only **Food**. One is burned per attack, an attack every 2.4 s, so a slower kill burns more. A Fight records the Ammunition it fires, picked like its Food, and ends "out of" it as it would out of Food.
 _Avoid_: Ammo, reagents, mana
 
 **Too Strong**:
@@ -194,7 +194,7 @@ _Avoid_: Merge, sync error
 
 ## Future direction
 
-Combat is being designed (phased: core Melee → all Areas with Ranged and Magic → Archetypes → Dungeons and Rarity loot → Duels); it is the sink for cooked food and smithed **Gear**. Duels between players wait on server-owned Save sync, since a local Save can be inflated; their rewards and ranking are undecided. Combat's model is recorded in `docs/adr/0014-idle-rpg-combat-as-expected-value-action.md`. Fletching is the first sink for logs and hides: each Tier's arrows, a bow cut from the log Woodcutting reaches at that Tier, and leathers studded with the Tier's bar. Enchanting is the sink for essences: each Tier's runes, a staff and robes from the same Tier's logs. Bows and arrows wait on Ranged combat, staves and runes on Magic. Still to come: a later crafting Skill (Jewelcrafting) for silver and gold bars, which stay deliberate dead ends until then.
+Combat is being designed (phased: core Melee → all Areas with Ranged and Magic → Archetypes → Dungeons and Rarity loot → Duels); it is the sink for cooked food and smithed **Gear**. Duels between players wait on server-owned Save sync, since a local Save can be inflated; their rewards and ranking are undecided. Combat's model is recorded in `docs/adr/0014-idle-rpg-combat-as-expected-value-action.md`. Fletching is the first sink for logs and hides: each Tier's arrows, a bow cut from the log Woodcutting reaches at that Tier, and leathers studded with the Tier's bar. Enchanting is the sink for essences: each Tier's runes, a staff and robes from the same Tier's logs. Bows and arrows arm Ranged combat; staves and runes wait on Magic. Still to come: a later crafting Skill (Jewelcrafting) for silver and gold bars, which stay deliberate dead ends until then.
 
 ## Flagged ambiguities
 
