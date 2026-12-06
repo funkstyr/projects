@@ -105,3 +105,21 @@ test("Gear above the player's Level is refused, focusable, with what it needs", 
 
   expect(within(slot("Off hand")).getByText("Armour 6")).toBeDefined();
 });
+
+// A bronze sword is what keeps a Hedge goblin from being Too Strong at Level 1.
+test("while a Fight needs the worn sword, Unequip is refused, focusable, with the reason", async () => {
+  await openCombat("idle-rpg-test-unequip-refused", { "bronze-sword": 1, "cooked-shrimp": 20 });
+
+  await agent.act({ steps: [{ ref: "Equip Bronze sword", action: "press" }] });
+
+  await advance(20);
+
+  await agent.act({ steps: [{ ref: "Fight Hedge goblin", action: "press" }] });
+
+  await advance(20);
+
+  const unequip = screen.getByRole("button", { name: "Unequip Bronze sword" });
+
+  expect(unequip.getAttribute("aria-disabled")).toBe("true");
+  expect(description(unequip)).toBe("The running Fight would be too strong");
+});

@@ -3,7 +3,7 @@ import { expect, test } from "vitest";
 import { xpForLevel } from "../progression/xp-curve";
 import { emptySave, settle, startFight } from "./engine";
 import type { Save } from "./engine";
-import { equip, unequip } from "./equipment";
+import { equip, unequip, unequipRefusal } from "./equipment";
 
 const T0 = 1_000_000;
 
@@ -80,4 +80,15 @@ test("equipping mid-Fight settles first, then kills at the sword's pace and Food
 
   expect(completions).toBe(2);
   expect(save.items["cooked-shrimp"]).toBe(16);
+});
+
+// A bronze sword is what keeps a Hedge goblin from being Too Strong at Level 1.
+test("taking off Gear that a running Fight needs is refused, so the Fight never turns Too Strong", () => {
+  const armed = equip(holding({ "bronze-sword": 1, "cooked-shrimp": 20 }), "bronze-sword", T0);
+  const fighting = startFight(armed, "hedge-goblin", "cooked-shrimp", T0);
+
+  expect(fighting.activeAction).not.toBeNull();
+  expect(unequipRefusal(fighting, "main-hand")).toEqual({ kind: "too-strong" });
+  expect(unequip(fighting, "main-hand", T0 + 1000)).toBe(fighting);
+  expect(unequip(armed, "main-hand", T0)).not.toBe(armed);
 });

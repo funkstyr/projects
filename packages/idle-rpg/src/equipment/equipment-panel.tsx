@@ -1,11 +1,11 @@
 import { useId } from "react";
 import type { JSX } from "react";
 
-import { equipRefusal } from "../combat/combat-stats";
 import { EQUIPMENT_SLOTS, GEAR, gearOf } from "../content/gear";
 import type { EquipmentSlot } from "../content/gear";
 import type { ItemId } from "../content/items";
 import type { Save } from "../engine/engine";
+import { equipChangeRefusal, unequipRefusal } from "../engine/equipment";
 import { SlotCard } from "./slot-card";
 
 type EquipmentPanelProps = {
@@ -19,7 +19,7 @@ function heldFor(save: Save, slot: EquipmentSlot) {
   return GEAR.filter(
     (gear) =>
       gear.slot === slot && gear.item !== save.equipment[slot] && (save.items[gear.item] ?? 0) > 0,
-  ).map((gear) => ({ gear, refusal: equipRefusal(save, gear.item) }));
+  ).map((gear) => ({ gear, refusal: equipChangeRefusal(save, gear.item) }));
 }
 
 // One card per Equipment Slot: what it holds, and the held Gear that fits it.
@@ -41,6 +41,7 @@ export function EquipmentPanel({ save, onEquip, onUnequip }: EquipmentPanelProps
               key={slot}
               slot={slot}
               worn={worn === undefined ? null : gearOf(worn)}
+              unequipRefused={unequipRefusal(save, slot)}
               held={heldFor(save, slot)}
               onEquip={onEquip}
               onUnequip={onUnequip}

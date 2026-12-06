@@ -4,25 +4,36 @@ import type { JSX } from "react";
 import { Button } from "@projects/core-ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@projects/core-ui/card";
 
-import type { EquipRefusal } from "../combat/combat-stats";
 import type { EquipmentSlot, Gear } from "../content/gear";
 import { SLOT_NAMES } from "../content/gear";
 import { ITEM_NAMES } from "../content/items";
 import type { ItemId } from "../content/items";
+import type { GearChangeRefusal } from "../engine/equipment";
 import { ItemIcon } from "../icons/item-icon";
 import { equipRefusalLabel, gearStatLabel } from "./gear-labels";
 
 type SlotCardProps = {
   slot: EquipmentSlot;
   worn: Gear | null;
+  // Why the worn piece can't come off now, if it can't.
+  unequipRefused: GearChangeRefusal | null;
   // Held Gear for this slot, each with why it can't be equipped, if it can't.
-  held: ReadonlyArray<{ gear: Gear; refusal: EquipRefusal | null }>;
+  held: ReadonlyArray<{ gear: Gear; refusal: GearChangeRefusal | null }>;
   onEquip: (item: ItemId) => void;
   onUnequip: (slot: EquipmentSlot) => void;
 };
 
-export function SlotCard({ slot, worn, held, onEquip, onUnequip }: SlotCardProps): JSX.Element {
+export function SlotCard({
+  slot,
+  worn,
+  unequipRefused,
+  held,
+  onEquip,
+  onUnequip,
+}: SlotCardProps): JSX.Element {
   const nameId = useId();
+
+  const reasonId = useId();
 
   const handleUnequip = useCallback(() => {
     onUnequip(slot);
@@ -39,18 +50,29 @@ export function SlotCard({ slot, worn, held, onEquip, onUnequip }: SlotCardProps
           {worn === null ? (
             <p className="text-muted-foreground">Empty</p>
           ) : (
-            <div className="flex items-center justify-between gap-4">
-              <GearLine gear={worn} />
+            <div className="grid gap-1">
+              <div className="flex items-center justify-between gap-4">
+                <GearLine gear={worn} />
 
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                aria-label={`Unequip ${ITEM_NAMES[worn.item]}`}
-                onClick={handleUnequip}
-              >
-                Unequip
-              </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={unequipRefused !== null}
+                  focusableWhenDisabled
+                  aria-label={`Unequip ${ITEM_NAMES[worn.item]}`}
+                  aria-describedby={unequipRefused === null ? undefined : reasonId}
+                  onClick={handleUnequip}
+                >
+                  Unequip
+                </Button>
+              </div>
+
+              {unequipRefused === null ? null : (
+                <p id={reasonId} className="text-xs font-medium text-amber-700 dark:text-amber-400">
+                  {equipRefusalLabel(unequipRefused)}
+                </p>
+              )}
             </div>
           )}
 
@@ -75,7 +97,7 @@ function GearLine({ gear }: { gear: Gear }): JSX.Element {
 
 type EquipRowProps = {
   gear: Gear;
-  refusal: EquipRefusal | null;
+  refusal: GearChangeRefusal | null;
   onEquip: (item: ItemId) => void;
 };
 
