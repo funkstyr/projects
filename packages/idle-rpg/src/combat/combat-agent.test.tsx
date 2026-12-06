@@ -183,7 +183,7 @@ test("each Mob card shows its time and Food per kill", async () => {
   expect(within(rat).getByText("1 × Cooked shrimp per kill")).toBeDefined();
 });
 
-test("an agent opens the Iron Area tab, sees its five Mobs and is refused a Cave troll as Too strong", async () => {
+test("an agent sees the seven Area tabs in Tier order, opens Iron, sees its five Mobs and is refused a Cave troll as Too strong", async () => {
   const store = createSaveStore("idle-rpg-test-iron");
 
   writeSave(store, emptySave(), { ...emptySave(), items: { "cooked-shrimp": 50 } });
@@ -196,7 +196,15 @@ test("an agent opens the Iron Area tab, sees its five Mobs and is refused a Cave
 
   await advance(20);
 
-  expect(entry("Areas")?.items?.map((item) => item.value)).toEqual(["bronze", "iron"]);
+  expect(entry("Areas")?.items?.map((item) => item.value)).toEqual([
+    "bronze",
+    "iron",
+    "steel",
+    "mithril",
+    "adamant",
+    "orichalcum",
+    "starmetal",
+  ]);
 
   await agent.act({ steps: [{ ref: "Areas", action: "setValue", args: ["iron"] }] });
 

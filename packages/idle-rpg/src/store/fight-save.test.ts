@@ -33,26 +33,27 @@ test("a running Fight survives a reload, with its Food", () => {
   expect(readSave(createSaveStore("fight-reload"))).toEqual(save);
 });
 
-test("a Fight against an iron Mob survives a reload, and its seal still holds", () => {
-  const store = createSaveStore("iron-fight");
-  const level15 = xpForLevel(15);
+test.each([
+  ["cave-spider", 15],
+  ["star-wisp", 90],
+] as const)("a Fight against a %s survives a reload, and its seal still holds", (mob, level) => {
+  const store = createSaveStore(`fight-${mob}`);
+  const xp = xpForLevel(level);
 
   const veteran: Save = {
     ...emptySave(),
-    xp: { ...emptySave().xp, melee: level15, defence: level15, stamina: level15 },
-    items: { "cooked-shrimp": 50 },
+    xp: { ...emptySave().xp, melee: xp, defence: xp, stamina: xp },
+    items: { "cooked-shrimp": 500 },
   };
 
-  const save = startFight(veteran, "cave-spider", "cooked-shrimp", T0);
+  const save = startFight(veteran, mob, "cooked-shrimp", T0);
 
-  expect(save.activeAction).toMatchObject({ mob: "cave-spider" });
+  expect(save.activeAction).toMatchObject({ mob });
 
   writeSave(store, emptySave(), save);
 
-  expect(readSave(createSaveStore("iron-fight"))).toEqual(save);
-  expect(parseSnapshot(JSON.stringify(toSnapshot(store))).activeAction).toMatchObject({
-    mob: "cave-spider",
-  });
+  expect(readSave(createSaveStore(`fight-${mob}`))).toEqual(save);
+  expect(parseSnapshot(JSON.stringify(toSnapshot(store))).activeAction).toMatchObject({ mob });
 });
 
 test("starting an Action over a running Fight replaces it, and a reload agrees", () => {
