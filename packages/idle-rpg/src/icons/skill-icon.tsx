@@ -93,12 +93,51 @@ function WoodcuttingGlyph(): JSX.Element {
   );
 }
 
+const BLOOD = "#c8323c";
+
+function MeleeGlyph(): JSX.Element {
+  return (
+    <g>
+      <path d="M19.5 2.5 22 2l-.5 2.5L10 16l-2-2Z" fill={STEEL} />
+      <path d="m5 13 6 6-1.5 1.5-6-6Z" fill={IRON} />
+      <path
+        d="m6.5 17.5-4 4"
+        stroke={WOOD}
+        strokeOpacity={1}
+        strokeWidth={2.5}
+        strokeLinecap="round"
+      />
+    </g>
+  );
+}
+
+function DefenceGlyph(): JSX.Element {
+  return (
+    <g>
+      <path d="M12 2 20.5 5v6.5q0 6.5-8.5 10.5-8.5-4-8.5-10.5V5Z" fill={IRON} />
+      <path d="M12 5.5 17.5 7.5v4q0 4-5.5 7Z" fill={STEEL} />
+    </g>
+  );
+}
+
+function StaminaGlyph(): JSX.Element {
+  return (
+    <path
+      d="M12 21.5 3.5 13Q1 10 2.5 6.5 4.5 3 8 3.5q2.5.5 4 3 1.5-2.5 4-3 3.5-.5 5.5 3 1.5 3.5-1 6.5Z"
+      fill={BLOOD}
+    />
+  );
+}
+
 const SKILL_GLYPHS: Readonly<Record<SkillId, () => JSX.Element>> = {
   mining: MiningGlyph,
   smithing: SmithingGlyph,
   fishing: FishingGlyph,
   cooking: CookingGlyph,
   woodcutting: WoodcuttingGlyph,
+  melee: MeleeGlyph,
+  defence: DefenceGlyph,
+  stamina: StaminaGlyph,
 };
 
 type SkillIconProps = {

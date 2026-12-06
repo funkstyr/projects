@@ -47,7 +47,15 @@ function sealText(snapshot: SaveSnapshot): string {
     snapshot.items.map((item) => [item.id, item.count]),
     activeAction === null
       ? null
-      : [activeAction.actionId, activeAction.startedAt, activeAction.lastSettledAt],
+      : "mob" in activeAction
+        ? [
+            "fight",
+            activeAction.mob,
+            activeAction.food,
+            activeAction.startedAt,
+            activeAction.lastSettledAt,
+          ]
+        : [activeAction.actionId, activeAction.startedAt, activeAction.lastSettledAt],
     stopReason === null
       ? null
       : stopReason.kind === "out-of"

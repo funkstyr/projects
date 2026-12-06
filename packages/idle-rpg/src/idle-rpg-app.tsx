@@ -5,8 +5,10 @@ import { Tabs, TabsList, TabsPanel, TabsTab } from "@projects/core-ui/tabs";
 
 import { ActiveActionBar } from "./active-action/active-action-bar";
 import { AwaySummaryDialog } from "./away/away-summary-dialog";
+import { CombatPanel } from "./combat/combat-panel";
 import type { Action } from "./content/action";
-import { SKILL_IDS, SKILL_NAMES } from "./content/skills";
+import { ACTION_SKILL_IDS, COMBAT_SKILL_IDS, SKILL_NAMES } from "./content/skills";
+import type { Save } from "./engine/engine";
 import { SkillIcon } from "./icons/skill-icon";
 import { InventoryPanel } from "./inventory/inventory-panel";
 import { levelForXp } from "./progression/xp-curve";
@@ -22,7 +24,7 @@ type IdleRpgAppProps = {
 export function IdleRpgApp({ store }: IdleRpgAppProps): JSX.Element {
   const [saveStore] = useState(() => store ?? getDefaultSaveStore());
 
-  const { save, start, stop, summary, dismissSummary } = useIdleGame(saveStore);
+  const { save, start, fight, stop, summary, dismissSummary } = useIdleGame(saveStore);
 
   const handleStart = useCallback(
     (action: Action) => {
@@ -35,18 +37,18 @@ export function IdleRpgApp({ store }: IdleRpgAppProps): JSX.Element {
     <div className="mx-auto grid w-full max-w-6xl gap-4 px-4 pt-4 pb-6 sm:pt-6">
       <ActiveActionBar
         activeAction={save.activeAction}
-        items={save.items}
+        save={save}
         stopReason={save.stopReason}
         onStop={stop}
       />
 
       <Tabs
-        defaultValue={SKILL_IDS[0]}
+        defaultValue={ACTION_SKILL_IDS[0]}
         orientation="vertical"
         className="grid gap-6 md:grid-cols-[12rem_1fr_14rem]"
       >
         <TabsList aria-label="Skills" className="flex-col border-b-0 md:border-r">
-          {SKILL_IDS.map((skill) => (
+          {ACTION_SKILL_IDS.map((skill) => (
             <TabsTab
               key={skill}
               value={skill}
@@ -56,13 +58,25 @@ export function IdleRpgApp({ store }: IdleRpgAppProps): JSX.Element {
               {SKILL_NAMES[skill]} · Lv {levelForXp(save.xp[skill])}
             </TabsTab>
           ))}
+
+          <TabsTab
+            value="combat"
+            className="flex items-center gap-2 border-b-0 border-l-2 text-left"
+          >
+            <SkillIcon skill="melee" className="size-4 shrink-0" />
+            Combat · Lv {combatLevel(save.xp)}
+          </TabsTab>
         </TabsList>
 
-        {SKILL_IDS.map((skill) => (
+        {ACTION_SKILL_IDS.map((skill) => (
           <TabsPanel key={skill} value={skill}>
             <SkillPanel skill={skill} save={save} onStart={handleStart} />
           </TabsPanel>
         ))}
+
+        <TabsPanel value="combat">
+          <CombatPanel save={save} onFight={fight} />
+        </TabsPanel>
 
         <InventoryPanel items={save.items} />
       </Tabs>
@@ -70,4 +84,9 @@ export function IdleRpgApp({ store }: IdleRpgAppProps): JSX.Element {
       {summary === null ? null : <AwaySummaryDialog summary={summary} onClose={dismissSummary} />}
     </div>
   );
+}
+
+// The Combat tab shows the highest Combat Skill Level.
+function combatLevel(xp: Save["xp"]): number {
+  return Math.max(...COMBAT_SKILL_IDS.map((skill) => levelForXp(xp[skill])));
 }

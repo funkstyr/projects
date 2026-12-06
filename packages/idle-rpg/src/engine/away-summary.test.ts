@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 
 import { getAction } from "../content/catalog";
 import { awaySummary } from "./away-summary";
-import { emptySave, settle, startAction } from "./engine";
+import { emptySave, settle, startAction, startFight } from "./engine";
 import type { Save } from "./engine";
 
 const T0 = 1_000_000;
@@ -39,4 +39,20 @@ test("the summary carries the Stop Reason when the Action ended while away", () 
 
   expect(awaySummary(before, after)?.stopReason).toEqual({ kind: "out-of", item: "tin-ore" });
   expect(awaySummary(before, after)?.gained).toEqual([{ item: "bronze-bar", count: 6 }]);
+});
+
+test("after a Fight it reports the Food eaten and the XP each Combat Skill earned", () => {
+  const before = startFight(holding({ "cooked-shrimp": 10 }), "field-rat", "cooked-shrimp", T0);
+  const { save: after } = settle(before, T0 + 3 * 6667);
+
+  expect(awaySummary(before, after)).toEqual({
+    gained: [],
+    spent: [{ item: "cooked-shrimp", count: 3 }],
+    xp: [
+      { skill: "melee", xp: 18 },
+      { skill: "defence", xp: 6 },
+      { skill: "stamina", xp: 6 },
+    ],
+    stopReason: null,
+  });
 });

@@ -11,6 +11,7 @@ import { formatSeconds } from "../format";
 import { ActionIcon } from "../icons/item-icon";
 import { LockIcon } from "../icons/lock-icon";
 import { actionTitle } from "./action-title";
+import { refusalLabel } from "./refusal-label";
 
 type ActionCardProps = {
   action: Action;
@@ -21,11 +22,6 @@ type ActionCardProps = {
 };
 
 const stackLabel = ({ item, count }: ItemStack): string => `${count} × ${ITEM_NAMES[item]}`;
-
-const refusalLabel = (refusal: StartRefusal): string =>
-  refusal.kind === "level"
-    ? `Locked until Level ${refusal.level}`
-    : `Not enough ${ITEM_NAMES[refusal.item]}`;
 
 export function ActionCard({
   action,

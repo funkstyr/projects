@@ -6,13 +6,12 @@ import {
 } from "@projects/local-store/row-collection";
 import type { RowCollection } from "@projects/local-store/row-collection";
 
-import type { ActionId } from "../content/action";
 import { ITEM_IDS } from "../content/items";
 import type { ItemId } from "../content/items";
 import { SKILL_IDS } from "../content/skills";
 import type { SkillId } from "../content/skills";
 import { emptySave } from "../engine/engine";
-import type { Save, StopReason } from "../engine/engine";
+import type { ActiveAction, Save, StopReason } from "../engine/engine";
 import { isValidSnapshot, snapshotOf, withCurrentSkills } from "./save-schema";
 import type { SaveSnapshot } from "./save-schema";
 import { readSealed, sealOf, writeSealed } from "./save-seal";
@@ -27,12 +26,7 @@ type SkillRow = { id: SkillId; xp: number };
 
 type ItemRow = { id: ItemId; count: number };
 
-type ActiveActionRow = {
-  id: typeof ACTIVE_KEY;
-  actionId: ActionId;
-  startedAt: number;
-  lastSettledAt: number;
-};
+type ActiveActionRow = { id: typeof ACTIVE_KEY } & ActiveAction;
 
 type StopReasonRow = { id: typeof STOP_REASON_KEY; reason: StopReason };
 
@@ -102,17 +96,19 @@ export function saveFromRows(rows: SaveRows): Save {
   return {
     xp: { ...empty.xp, ...Object.fromEntries(rows.skills.map((row) => [row.id, row.xp])) },
     items: Object.fromEntries(rows.items.map((row) => [row.id, row.count])),
-    activeAction:
-      active === undefined
-        ? null
-        : {
-            actionId: active.actionId,
-            startedAt: active.startedAt,
-            lastSettledAt: active.lastSettledAt,
-          },
+    activeAction: active === undefined ? null : activeActionOf(active),
     stopReason: rows.stopReason[0]?.reason ?? null,
     lastSettledAt: rows.meta[0]?.lastSettledAt ?? null,
   };
+}
+
+// The Active Action a row holds, without the row's key.
+function activeActionOf(row: ActiveActionRow): ActiveAction {
+  const { startedAt, lastSettledAt } = row;
+
+  return "mob" in row
+    ? { mob: row.mob, food: row.food, startedAt, lastSettledAt }
+    : { actionId: row.actionId, startedAt, lastSettledAt };
 }
 
 export function readSave(store: SaveStore): Save {

@@ -1,0 +1,79 @@
+import { useCallback, useState } from "react";
+import type { JSX } from "react";
+
+import { FOOD_IDS } from "../content/food";
+import type { FoodId } from "../content/food";
+import { MOBS } from "../content/mobs";
+import type { Mob, MobId } from "../content/mobs";
+import { COMBAT_SKILL_IDS, SKILL_NAMES } from "../content/skills";
+import { fightPlanFor, isRunningFight, startRefusalForFight } from "../engine/engine";
+import type { Save } from "../engine/engine";
+import { SkillIcon } from "../icons/skill-icon";
+import { LevelMeter } from "../skills/level-meter";
+import { FightCard } from "./fight-card";
+import { FoodPicker } from "./food-picker";
+
+type CombatPanelProps = {
+  save: Save;
+  onFight: (mob: MobId, food: FoodId) => void;
+};
+
+export function CombatPanel({ save, onFight }: CombatPanelProps): JSX.Element {
+  const [food, setFood] = useState<FoodId>(() => firstHeldFood(save.items));
+
+  const handleFight = useCallback(
+    (mob: Mob) => {
+      onFight(mob.id, food);
+    },
+    [food, onFight],
+  );
+
+  return (
+    <div className="grid gap-4">
+      <header className="grid gap-3">
+        <h2 className="flex items-center gap-2 text-lg font-semibold">
+          <SkillIcon skill="melee" className="size-6 shrink-0" />
+          Combat
+        </h2>
+
+        <div className="grid gap-3 sm:grid-cols-3">
+          {COMBAT_SKILL_IDS.map((skill) => (
+            <div key={skill} className="grid gap-1">
+              <span className="flex items-center gap-1 text-sm font-medium">
+                <SkillIcon skill={skill} className="size-4 shrink-0" />
+                {SKILL_NAMES[skill]}
+              </span>
+
+              <LevelMeter skill={skill} xp={save.xp[skill]} />
+            </div>
+          ))}
+        </div>
+
+        <FoodPicker food={food} items={save.items} onChange={setFood} />
+      </header>
+
+      <section aria-label="Bronze Area" className="grid gap-3 sm:grid-cols-2">
+        {MOBS.map((mob) => {
+          const running = isRunningFight(save.activeAction, mob.id, food);
+
+          return (
+            <FightCard
+              key={mob.id}
+              mob={mob}
+              food={food}
+              plan={fightPlanFor(save, mob.id, food)}
+              running={running}
+              refusal={running ? null : startRefusalForFight(save, mob.id, food)}
+              onFight={handleFight}
+            />
+          );
+        })}
+      </section>
+    </div>
+  );
+}
+
+// The weakest Food the player holds, so a new Fight eats the cheap fish first.
+function firstHeldFood(items: Save["items"]): FoodId {
+  return FOOD_IDS.find((id) => (items[id] ?? 0) > 0) ?? "cooked-shrimp";
+}

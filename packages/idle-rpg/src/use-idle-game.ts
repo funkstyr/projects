@@ -2,9 +2,11 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLiveQuery } from "@tanstack/react-db";
 
 import type { ActionId } from "./content/action";
+import type { FoodId } from "./content/food";
+import type { MobId } from "./content/mobs";
 import { AWAY_SUMMARY_MIN_MS, awaySummary } from "./engine/away-summary";
 import type { AwaySummary } from "./engine/away-summary";
-import { nextCompletionAt, settle, startAction, stopAction } from "./engine/engine";
+import { nextCompletionAt, settle, startAction, startFight, stopAction } from "./engine/engine";
 import type { Save } from "./engine/engine";
 import { readSave, saveFromRows, writeSave } from "./store/save-store";
 import type { SaveStore } from "./store/save-store";
@@ -12,6 +14,7 @@ import type { SaveStore } from "./store/save-store";
 export type IdleGame = {
   save: Save;
   start: (actionId: ActionId) => void;
+  fight: (mob: MobId, food: FoodId) => void;
   stop: () => void;
   summary: AwaySummary | null;
   dismissSummary: () => void;
@@ -59,12 +62,19 @@ export function useIdleGame(store: SaveStore): IdleGame {
     [update],
   );
 
+  const fight = useCallback(
+    (mob: MobId, food: FoodId) => {
+      update((current, now) => startFight(current, mob, food, now));
+    },
+    [update],
+  );
+
   const stop = useCallback(() => {
     update(stopAction);
   }, [update]);
 
   const active = save.activeAction;
-  const dueAt = active === null ? null : nextCompletionAt(active, save.items);
+  const dueAt = active === null ? null : nextCompletionAt(active, save);
 
   useEffect(() => {
     if (dueAt === null) {
@@ -166,7 +176,7 @@ export function useIdleGame(store: SaveStore): IdleGame {
     };
   }, [catchUp, store]);
 
-  return { save, start, stop, summary, dismissSummary };
+  return { save, start, fight, stop, summary, dismissSummary };
 }
 
 function reportAbsence(before: Save, after: Save, awayMs: number): AwaySummary | null {

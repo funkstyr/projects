@@ -1,15 +1,26 @@
+import { fightPlan } from "../combat/fight-math";
+import type { CombatStats, FightPlan } from "../combat/fight-math";
+import { killXp } from "../combat/kill-xp";
 import type { Action, ActionId, ItemStack } from "../content/action";
 import { getAction } from "../content/catalog";
+import { FOOD_HEAL } from "../content/food";
+import type { FoodId } from "../content/food";
 import type { ItemId } from "../content/items";
+import { getMob } from "../content/mobs";
+import type { MobId } from "../content/mobs";
 import type { SkillId } from "../content/skills";
 import { bestTool } from "../content/tools";
 import { levelForXp } from "../progression/xp-curve";
 
-export type ActiveAction = {
-  actionId: ActionId;
-  startedAt: number;
-  lastSettledAt: number;
-};
+type Running = { startedAt: number; lastSettledAt: number };
+
+// A Skill's own Action running.
+type ActiveSkillAction = Running & { actionId: ActionId };
+
+// A Fight running: one Mob, killed over and over, eating one Food.
+export type ActiveFight = Running & { mob: MobId; food: FoodId };
+
+export type ActiveAction = ActiveSkillAction | ActiveFight;
 
 // Why the last Active Action ended: the player stopped it, or an input ran out.
 export type StopReason = { kind: "stopped" } | { kind: "out-of"; item: ItemId };
@@ -40,6 +51,9 @@ const NO_XP: Readonly<Record<SkillId, number>> = {
   fishing: 0,
   cooking: 0,
   woodcutting: 0,
+  melee: 0,
+  defence: 0,
+  stamina: 0,
 };
 
 export function emptySave(): Save {
@@ -56,8 +70,47 @@ export function startRefusal(save: Save, action: Action): StartRefusal | null {
   return short === null ? null : { kind: "inputs", item: short };
 }
 
+export function isFight(active: ActiveAction): active is ActiveFight {
+  return "mob" in active;
+}
+
+// True when this Fight, with this Food, is the Active Action.
+export function isRunningFight(active: ActiveAction | null, mob: MobId, food: FoodId): boolean {
+  return active !== null && isFight(active) && sameId(active.mob, mob) && active.food === food;
+}
+
+// Compared as strings: while the catalog holds one Mob, its id is a single literal.
+function sameId(a: string, b: string): boolean {
+  return a === b;
+}
+
+// A Fight has no Level Requirement; it only needs some of the picked Food.
+export function startRefusalForFight(save: Save, _mob: MobId, food: FoodId): StartRefusal | null {
+  return (save.items[food] ?? 0) > 0 ? null : { kind: "inputs", item: food };
+}
+
+export function startFight(save: Save, mob: MobId, food: FoodId, now: number): Save {
+  if (isRunningFight(save.activeAction, mob, food)) {
+    return save;
+  }
+
+  const settled = stopAction(save, now);
+
+  if (startRefusalForFight(settled, mob, food) !== null) {
+    return save;
+  }
+
+  return {
+    ...settled,
+    activeAction: { mob, food, startedAt: now, lastSettledAt: now },
+    stopReason: null,
+  };
+}
+
 export function startAction(save: Save, actionId: ActionId, now: number): Save {
-  if (save.activeAction?.actionId === actionId) {
+  const active = save.activeAction;
+
+  if (active !== null && !isFight(active) && active.actionId === actionId) {
     return save;
   }
 
@@ -98,29 +151,28 @@ export function settle(save: Save, now: number): SettleResult {
     return { save, completions: 0 };
   }
 
-  const action = getAction(active.actionId);
-  const intervalMs = effectiveIntervalMs(action, save.items);
+  const plan = completionPlan(save, active);
   const from = Math.max(active.lastSettledAt, now - OFFLINE_CAP_MS);
-  const due = Math.max(Math.floor((now - from) / intervalMs), 0);
-  const completions = Math.min(due, affordable(save.items, action.inputs));
+  const due = Math.max(Math.floor((now - from) / plan.intervalMs), 0);
+  const completions = Math.min(due, affordable(save.items, plan.inputs));
 
   const items = addStacks(
-    addStacks(save.items, action.inputs, -completions),
-    action.outputs,
+    addStacks(save.items, plan.inputs, -completions),
+    plan.outputs,
     completions,
   );
 
-  const short = shortInput(items, action.inputs);
+  const short = shortInput(items, plan.inputs);
 
   if (completions === 0 && short === null) {
     return { save, completions: 0 };
   }
 
-  const creditedTo = from + completions * intervalMs;
+  const creditedTo = from + completions * plan.intervalMs;
 
   return {
     save: {
-      xp: { ...save.xp, [action.skill]: save.xp[action.skill] + completions * action.xp },
+      xp: addXp(save.xp, plan.xp, completions),
       items,
       activeAction: short === null ? { ...active, lastSettledAt: creditedTo } : null,
       stopReason: short === null ? save.stopReason : { kind: "out-of", item: short },
@@ -128,6 +180,66 @@ export function settle(save: Save, now: number): SettleResult {
     },
     completions,
   };
+}
+
+// What one Completion of the Active Action takes and grants, for this Save.
+type CompletionPlan = {
+  intervalMs: number;
+  inputs: ReadonlyArray<ItemStack>;
+  outputs: ReadonlyArray<ItemStack>;
+  xp: ReadonlyArray<{ skill: SkillId; xp: number }>;
+};
+
+function completionPlan(save: Save, active: ActiveAction): CompletionPlan {
+  if (isFight(active)) {
+    const { killMs, foodPerKill } = fightPlanFor(save, active.mob, active.food);
+
+    return {
+      intervalMs: killMs,
+      inputs: foodPerKill === 0 ? [] : [{ item: active.food, count: foodPerKill }],
+      outputs: [],
+      xp: killXp(getMob(active.mob).xp),
+    };
+  }
+
+  const action = getAction(active.actionId);
+
+  return {
+    intervalMs: effectiveIntervalMs(action, save.items),
+    inputs: action.inputs,
+    outputs: action.outputs,
+    xp: [{ skill: action.skill, xp: action.xp }],
+  };
+}
+
+// One kill of a Mob with a Food, at this Save's combat stats.
+export function fightPlanFor(save: Save, mob: MobId, food: FoodId): FightPlan {
+  return fightPlan(combatStats(save), getMob(mob), FOOD_HEAL[food]);
+}
+
+// The player's combat stats from their Combat Skill Levels (no Gear yet).
+function combatStats(save: Save): CombatStats {
+  return {
+    melee: levelForXp(save.xp.melee),
+    defence: levelForXp(save.xp.defence),
+    stamina: levelForXp(save.xp.stamina),
+    power: 0,
+    armour: 0,
+  };
+}
+
+function addXp(xp: Save["xp"], grants: CompletionPlan["xp"], times: number): Save["xp"] {
+  if (times === 0) {
+    return xp;
+  }
+
+  const next: Record<SkillId, number> = { ...xp };
+
+  for (const grant of grants) {
+    next[grant.skill] += grant.xp * times;
+  }
+
+  return next;
 }
 
 // An Action's interval after its Skill's Best Tool bonus. Tools are the only
@@ -138,23 +250,22 @@ export function effectiveIntervalMs(action: Action, items: Save["items"]): numbe
   return Math.round(action.intervalMs * (1 - bonus));
 }
 
-export function completionProgress(
-  active: ActiveAction,
-  items: Save["items"],
-  now: number,
-): number {
-  const intervalMs = effectiveIntervalMs(getAction(active.actionId), items);
+export function completionProgress(active: ActiveAction, save: Save, now: number): number {
+  const { intervalMs } = completionPlan(save, active);
 
   return Math.min(Math.max((now - active.lastSettledAt) / intervalMs, 0), 1);
 }
 
-export function nextCompletionAt(active: ActiveAction, items: Save["items"]): number {
-  return active.lastSettledAt + effectiveIntervalMs(getAction(active.actionId), items);
+export function nextCompletionAt(active: ActiveAction, save: Save): number {
+  return active.lastSettledAt + completionPlan(save, active).intervalMs;
 }
 
-// How many Completions the held Items can pay for.
+// How many Completions the held Items can pay for; unlimited with no inputs.
 function affordable(items: Save["items"], inputs: ReadonlyArray<ItemStack>): number {
-  return Math.min(...inputs.map(({ item, count }) => Math.floor((items[item] ?? 0) / count)));
+  return Math.min(
+    Number.POSITIVE_INFINITY,
+    ...inputs.map(({ item, count }) => Math.floor((items[item] ?? 0) / count)),
+  );
 }
 
 // The first input that can't cover one more Completion, if any.

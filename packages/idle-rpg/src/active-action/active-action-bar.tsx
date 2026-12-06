@@ -9,22 +9,24 @@ import {
 } from "@projects/core-ui/progress";
 
 import { getAction } from "../content/catalog";
-import { completionProgress } from "../engine/engine";
+import { completionProgress, isFight } from "../engine/engine";
 import type { ActiveAction, Save, StopReason } from "../engine/engine";
 import { ActionIcon } from "../icons/item-icon";
+import { SkillIcon } from "../icons/skill-icon";
 import { useNow } from "../use-now";
+import { activeActionName } from "./active-action-name";
 import { stopReasonLabel } from "./stop-reason-label";
 
 type ActiveActionBarProps = {
   activeAction: ActiveAction | null;
-  items: Save["items"];
+  save: Save;
   stopReason: StopReason | null;
   onStop: () => void;
 };
 
 export function ActiveActionBar({
   activeAction,
-  items,
+  save,
   stopReason,
   onStop,
 }: ActiveActionBarProps): JSX.Element {
@@ -41,15 +43,18 @@ export function ActiveActionBar({
     );
   }
 
-  const action = getAction(activeAction.actionId);
-  const percent = Math.round(completionProgress(activeAction, items, now) * 100);
+  const percent = Math.round(completionProgress(activeAction, save, now) * 100);
 
   return (
     <section className="border-primary bg-primary/5 flex items-center gap-4 rounded-md border p-3">
-      <ActionIcon action={action} className="size-8 shrink-0" />
+      {isFight(activeAction) ? (
+        <SkillIcon skill="melee" className="size-8 shrink-0" />
+      ) : (
+        <ActionIcon action={getAction(activeAction.actionId)} className="size-8 shrink-0" />
+      )}
 
       <Progress value={percent} className="flex-1">
-        <ProgressLabel>Active Action: {action.name}</ProgressLabel>
+        <ProgressLabel>Active Action: {activeActionName(activeAction)}</ProgressLabel>
 
         <ProgressTrack className="h-2 rounded-full">
           <ProgressIndicator className="rounded-full" />
