@@ -1,21 +1,10 @@
 import { expect, test } from "@playwright/test";
 
+import { seedSave } from "../idle-rpg/seed-save";
 import { recordFlow } from "./media";
 
-// A Save holding a few smithed pieces, written as unsealed rows before the app loads: with no
-// seal yet, the store trusts valid rows and seals them (packages/idle-rpg/src/store).
+// A Save holding a few smithed pieces, seeded before the app loads.
 const HELD = { "bronze-sword": 1, "iron-sword": 1, "bronze-helmet": 1, "cooked-shrimp": 20 };
-
-function itemRows(items: Record<string, number>): string {
-  return JSON.stringify(
-    Object.fromEntries(
-      Object.entries(items).map(([id, count]) => [
-        `s:${id}`,
-        { versionKey: crypto.randomUUID(), data: { id, count } },
-      ]),
-    ),
-  );
-}
 
 // The Idle RPG's Equipment on a phone: empty slots with held Gear (the iron sword refused,
 // needing Melee 15), then a bronze sword and helmet worn and a Field rat killed faster.
@@ -28,9 +17,7 @@ test(
 
     await page.clock.install({ time: new Date("2026-01-01T09:00:00Z") });
 
-    await page.addInitScript((rows) => {
-      localStorage.setItem("idle-rpg:items", rows);
-    }, itemRows(HELD));
+    await seedSave(page, { items: HELD });
 
     await page.goto("idle");
 
