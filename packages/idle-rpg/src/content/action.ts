@@ -1,4 +1,6 @@
-import type { BowWood, LeatherPiece } from "./fletching";
+import type { TierWood } from "./crafting";
+import type { RobePiece } from "./enchanting";
+import type { LeatherPiece } from "./fletching";
 import type { ItemId } from "./items";
 import type { SkillId } from "./skills";
 import type { BarMetal, Metal, SmithedPiece } from "./smithing";
@@ -47,8 +49,11 @@ export type ActionId =
   | `smelt-${BarMetal}-bar`
   | `smith-${Metal}-${SmithedPiece}`
   | `fletch-${Metal}-arrows`
-  | `fletch-${BowWood}-bow`
-  | `fletch-${Metal}-studded-${LeatherPiece}`;
+  | `fletch-${TierWood}-bow`
+  | `fletch-${Metal}-studded-${LeatherPiece}`
+  | `enchant-${Metal}-runes`
+  | `enchant-${TierWood}-staff`
+  | `enchant-${TierWood}-${RobePiece}`;
 
 export type ItemStack = { item: ItemId; count: number };
 

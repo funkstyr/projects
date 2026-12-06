@@ -2,6 +2,14 @@ import type { JSX } from "react";
 
 import type { Action } from "../content/action";
 import type { ItemId } from "../content/items";
+import {
+  EssenceGlyph,
+  HoodGlyph,
+  LeggingsGlyph,
+  RobeGlyph,
+  RunesGlyph,
+  StaffGlyph,
+} from "./enchanted-glyphs";
 import { ArrowsGlyph, BodyGlyph, BowGlyph, ChapsGlyph, CowlGlyph } from "./fletched-glyphs";
 import {
   AnglerfishGlyph,
@@ -56,6 +64,12 @@ const GLYPHS: Readonly<Record<Glyph, (props: GlyphProps) => JSX.Element>> = {
   cowl: CowlGlyph,
   chaps: ChapsGlyph,
   body: BodyGlyph,
+  essence: EssenceGlyph,
+  runes: RunesGlyph,
+  staff: StaffGlyph,
+  hood: HoodGlyph,
+  leggings: LeggingsGlyph,
+  robe: RobeGlyph,
 };
 
 type ItemIconProps = {

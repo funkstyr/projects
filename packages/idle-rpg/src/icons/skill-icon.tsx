@@ -10,6 +10,7 @@ const EMBER = "#f08a3c";
 const BOBBER = "#e0483a";
 const BARK = "#6b4423";
 const LEAF = "#4f8f3a";
+const ARCANE = "#b07cf0";
 
 function MiningGlyph(): JSX.Element {
   return (
@@ -113,6 +114,28 @@ function FletchingGlyph(): JSX.Element {
   );
 }
 
+// A staff topped with a glowing orb, sparks around it.
+function EnchantingGlyph(): JSX.Element {
+  return (
+    <g>
+      <path
+        d="M5 22 15 8"
+        stroke={WOOD}
+        strokeOpacity={1}
+        strokeWidth={2.5}
+        strokeLinecap="round"
+      />
+      <circle cx={17} cy={6} r={3.5} fill={ARCANE} />
+      <path
+        d="M8 4.5h3M9.5 3v3M20 13h3M21.5 11.5v3"
+        stroke={ARCANE}
+        strokeOpacity={1}
+        strokeWidth={1.25}
+      />
+    </g>
+  );
+}
+
 const BLOOD = "#c8323c";
 
 function MeleeGlyph(): JSX.Element {
@@ -156,6 +179,7 @@ const SKILL_GLYPHS: Readonly<Record<SkillId, () => JSX.Element>> = {
   cooking: CookingGlyph,
   woodcutting: WoodcuttingGlyph,
   fletching: FletchingGlyph,
+  enchanting: EnchantingGlyph,
   melee: MeleeGlyph,
   defence: DefenceGlyph,
   stamina: StaminaGlyph,
