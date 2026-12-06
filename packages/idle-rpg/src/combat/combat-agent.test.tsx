@@ -44,8 +44,10 @@ function entry(label: string) {
 test("an agent picks a Food, fights a Field rat and reads its Melee level rise", async () => {
   const store = createSaveStore("idle-rpg-test-fight");
 
+  // One kill short of Melee Level 2, so a single kill shows the Level rise.
   writeSave(store, emptySave(), {
     ...emptySave(),
+    xp: { ...emptySave().xp, melee: xpForLevel(2) - RAT_MELEE_XP },
     items: { "cooked-shrimp": 3, "cooked-trout": 100 },
   });
 
@@ -73,13 +75,13 @@ test("an agent picks a Food, fights a Field rat and reads its Melee level rise",
 
   expect(fought.error?.message).toBeUndefined();
 
-  const kills = Math.ceil(xpForLevel(2) / RAT_MELEE_XP);
+  expect(entry("Melee level")?.["value"]).toBe(1);
 
-  await advance(kills * RAT_KILL_MS);
+  await advance(RAT_KILL_MS);
 
   expect(entry("Melee level")?.["value"]).toBe(2);
   expect(entry("Active Action: Fight Field rat")).toBeDefined();
-  expect(entry("Cooked trout in inventory")?.["value"]).toBe(100 - kills);
+  expect(entry("Cooked trout in inventory")?.["value"]).toBe(99);
   expect(entry("Cooked shrimp in inventory")?.["value"]).toBe(3);
 });
 
