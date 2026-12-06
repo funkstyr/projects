@@ -38,6 +38,7 @@ export const MOBS: ReadonlyArray<Mob> = [
     dropTable: [
       { item: "bones", chance: 1, count: 1 },
       { item: "hide", chance: 0.25, count: 1 },
+      { item: "essence", chance: 0.05, count: 1 },
     ],
   },
   {
@@ -51,6 +52,7 @@ export const MOBS: ReadonlyArray<Mob> = [
     dropTable: [
       { item: "bones", chance: 1, count: 1 },
       { item: "hide", chance: 0.1, count: 1 },
+      { item: "essence", chance: 0.1, count: 1 },
     ],
   },
   {
@@ -64,6 +66,7 @@ export const MOBS: ReadonlyArray<Mob> = [
     dropTable: [
       { item: "bones", chance: 1, count: 1 },
       { item: "hide", chance: 0.6, count: 1 },
+      { item: "essence", chance: 0.2, count: 1 },
     ],
   },
   {
@@ -77,6 +80,7 @@ export const MOBS: ReadonlyArray<Mob> = [
     dropTable: [
       { item: "bones", chance: 1, count: 1 },
       { item: "hide", chance: 0.3, count: 2 },
+      { item: "essence", chance: 0.35, count: 1 },
     ],
   },
   {
@@ -90,6 +94,7 @@ export const MOBS: ReadonlyArray<Mob> = [
     dropTable: [
       { item: "bones", chance: 1, count: 2 },
       { item: "hide", chance: 0.5, count: 2 },
+      { item: "essence", chance: 0.5, count: 2 },
     ],
   },
 ];

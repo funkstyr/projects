@@ -24,7 +24,13 @@ export type Glyph =
   | "bow"
   | "cowl"
   | "chaps"
-  | "body";
+  | "body"
+  | "essence"
+  | "runes"
+  | "staff"
+  | "hood"
+  | "leggings"
+  | "robe";
 
 // How an Item is drawn: a Glyph tinted with its material or species colour,
 // with steam over it once cooked.
@@ -198,4 +204,40 @@ export const ITEM_ICONS: Readonly<Record<ItemId, ItemIconSpec>> = {
   "starmetal-studded-cowl": raw("cowl", METAL.starmetal),
   "starmetal-studded-chaps": raw("chaps", METAL.starmetal),
   "starmetal-studded-body": raw("body", METAL.starmetal),
+  essence: raw("essence", "#b07cf0"),
+  "bronze-runes": raw("runes", METAL.bronze),
+  "oak-staff": raw("staff", "#9a6a3c"),
+  "oak-hood": raw("hood", "#6a8f4e"),
+  "oak-leggings": raw("leggings", "#6a8f4e"),
+  "oak-robe": raw("robe", "#6a8f4e"),
+  "iron-runes": raw("runes", METAL.iron),
+  "maple-staff": raw("staff", "#c0562f"),
+  "maple-hood": raw("hood", "#b0413e"),
+  "maple-leggings": raw("leggings", "#b0413e"),
+  "maple-robe": raw("robe", "#b0413e"),
+  "steel-runes": raw("runes", METAL.steel),
+  "yew-staff": raw("staff", "#5c3a2e"),
+  "yew-hood": raw("hood", "#3e6b8a"),
+  "yew-leggings": raw("leggings", "#3e6b8a"),
+  "yew-robe": raw("robe", "#3e6b8a"),
+  "mithril-runes": raw("runes", METAL.mithril),
+  "redwood-staff": raw("staff", "#a33b2b"),
+  "redwood-hood": raw("hood", "#7a3d8f"),
+  "redwood-leggings": raw("leggings", "#7a3d8f"),
+  "redwood-robe": raw("robe", "#7a3d8f"),
+  "adamant-runes": raw("runes", METAL.adamant),
+  "ebony-staff": raw("staff", "#2b2420"),
+  "ebony-hood": raw("hood", "#2d3a5c"),
+  "ebony-leggings": raw("leggings", "#2d3a5c"),
+  "ebony-robe": raw("robe", "#2d3a5c"),
+  "orichalcum-runes": raw("runes", METAL.orichalcum),
+  "ironbark-staff": raw("staff", "#6d727a"),
+  "ironbark-hood": raw("hood", "#c9a227"),
+  "ironbark-leggings": raw("leggings", "#c9a227"),
+  "ironbark-robe": raw("robe", "#c9a227"),
+  "starmetal-runes": raw("runes", METAL.starmetal),
+  "starwood-staff": raw("staff", "#7e9ce8"),
+  "starwood-hood": raw("hood", "#d6d9f5"),
+  "starwood-leggings": raw("leggings", "#d6d9f5"),
+  "starwood-robe": raw("robe", "#d6d9f5"),
 };

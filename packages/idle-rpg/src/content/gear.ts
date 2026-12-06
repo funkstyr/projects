@@ -1,3 +1,5 @@
+import { TIER_WOOD } from "./crafting";
+import type { RobePiece } from "./enchanting";
 import type { LeatherPiece } from "./fletching";
 import type { ItemId } from "./items";
 import type { CombatSkillId } from "./skills";
@@ -102,9 +104,37 @@ function leatherGear(metal: Metal, index: number): ReadonlyArray<Gear> {
   }));
 }
 
+// Enchanted robes: lighter still, with Power for Magic. Tier n has n times these.
+const ROBES: ReadonlyArray<{
+  piece: RobePiece;
+  slot: EquipmentSlot;
+  armour: number;
+  magic: number;
+}> = [
+  { piece: "hood", slot: "head", armour: 1, magic: 1 },
+  { piece: "leggings", slot: "legs", armour: 1, magic: 2 },
+  { piece: "robe", slot: "chest", armour: 2, magic: 2 },
+];
+
+function robeGear(metal: Metal, index: number): ReadonlyArray<Gear> {
+  const tier = index + 1;
+
+  return ROBES.map(({ piece, slot, armour, magic }) => ({
+    item: `${TIER_WOOD[metal]}-${piece}`,
+    slot,
+    tier,
+    rarity: "common",
+    style: null,
+    power: { magic: magic * tier },
+    armour: armour * tier,
+    requirement: { skill: "defence", level: tierLevel(metal) },
+  }));
+}
+
 export const GEAR: ReadonlyArray<Gear> = [
   ...METALS.flatMap(smithedGear),
   ...METALS.flatMap(leatherGear),
+  ...METALS.flatMap(robeGear),
 ];
 
 // Keyed by string so `isGearFor` can check any string a loaded Save holds.

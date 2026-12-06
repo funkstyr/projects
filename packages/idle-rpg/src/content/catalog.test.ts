@@ -96,6 +96,7 @@ test("each Skill has Actions at every Tier Level", () => {
   expect(levelsFor("fishing")).toEqual([1, 8, 15, 22, 30, 40, 50, 62, 75, 88]);
   expect(levelsFor("woodcutting")).toEqual([1, 10, 15, 22, 30, 45, 60, 75, 90]);
   expect(levelsFor("cooking")).toEqual([1, 8, 15, 22, 30, 40, 50, 62, 75, 88]);
+  expect(levelsFor("enchanting")).toEqual(levelsFor("fletching"));
   expect(levelsFor("fletching")).toEqual([
     1, 3, 4, 6, 8, 15, 17, 18, 20, 22, 30, 32, 33, 35, 37, 45, 47, 48, 50, 52, 60, 62, 63, 65, 67,
     75, 77, 78, 80, 82, 90, 92, 93, 95, 97,

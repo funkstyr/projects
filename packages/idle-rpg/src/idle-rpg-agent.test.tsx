@@ -200,7 +200,7 @@ test("an Action the player can't pay for can't be started, and says why", async 
   expect(entry("Active Action: Smelt bronze bar")).toBeUndefined();
 });
 
-test("the skill list shows the six Action Skills, each with a Level Meter, then Combat", async () => {
+test("the skill list shows the seven Action Skills, each with a Level Meter, then Combat", async () => {
   render(<IdleRpgApp store={createSaveStore("idle-rpg-test-skills")} />);
 
   await advance(20);
@@ -214,6 +214,7 @@ test("the skill list shows the six Action Skills, each with a Level Meter, then 
     "cooking",
     "woodcutting",
     "fletching",
+    "enchanting",
     "combat",
   ]);
 
@@ -228,6 +229,33 @@ test("the skill list shows the six Action Skills, each with a Level Meter, then 
   await expectLevelOne("woodcutting");
 
   await expectLevelOne("fletching");
+
+  await expectLevelOne("enchanting");
+});
+
+test("an agent enchants bronze runes from essences and logs and reads its Enchanting level", async () => {
+  const runes = getAction("enchant-bronze-runes");
+  const toLevel2 = Math.ceil(xpForLevel(2) / runes.xp);
+
+  render(
+    <IdleRpgApp
+      store={storeHolding("idle-rpg-test-enchant", {
+        essence: 2 * toLevel2,
+        "oak-log": toLevel2,
+      })}
+    />,
+  );
+
+  await advance(20);
+
+  const enchanted = await pressStart(runes);
+
+  expect(enchanted.error?.message).toBeUndefined();
+
+  await advance(toLevel2 * runes.intervalMs);
+
+  expect(entry("Bronze runes in inventory")?.["value"]).toBe(15 * toLevel2);
+  expect(entry("Enchanting level")?.["value"]).toBe(2);
 });
 
 test("an agent fletches bronze arrows from bars and logs and reads its Fletching level", async () => {
