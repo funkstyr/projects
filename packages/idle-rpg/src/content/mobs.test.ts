@@ -7,7 +7,8 @@ import { MOB_IDS, MOBS } from "./mobs";
 const SHRIMP = FOOD_HEAL["cooked-shrimp"];
 
 const atLevel = (level: number) => ({
-  melee: level,
+  style: "melee" as const,
+  attack: level,
   defence: level,
   stamina: level,
   power: 0,

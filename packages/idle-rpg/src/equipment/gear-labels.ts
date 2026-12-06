@@ -2,9 +2,11 @@ import type { Gear } from "../content/gear";
 import { SKILL_NAMES } from "../content/skills";
 import type { GearChangeRefusal } from "../engine/equipment";
 
-// A piece's one stat, in words: a weapon's Power or a worn piece's Armour.
+// A piece's one stat, in words: a weapon's Power in its own style, or a worn piece's Armour.
 export function gearStatLabel(gear: Gear): string {
-  return gear.power > 0 ? `Power ${gear.power}` : `Armour ${gear.armour}`;
+  const power = gear.style === null ? undefined : gear.power[gear.style];
+
+  return power === undefined ? `Armour ${gear.armour}` : `Power ${power}`;
 }
 
 // Why Equip or Unequip is refused, in words.

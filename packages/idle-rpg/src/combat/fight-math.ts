@@ -1,13 +1,19 @@
+import type { AttackStyle } from "../content/gear";
 import type { Mob } from "../content/mobs";
 
-// What the player brings to a Fight: Combat Skill Levels plus Gear totals.
+// What the player brings to a Fight: the Attack Style with its Skill's Level (`attack`) and
+// the Gear's Power in it, plus Defence, Stamina and total Armour.
 export type CombatStats = {
-  melee: number;
+  style: AttackStyle;
+  attack: number;
   defence: number;
   stamina: number;
   power: number;
   armour: number;
 };
+
+// Every Attack Style deals damage by the same rule (no Mob resists a style), so styles
+// differ only by their Skill, Gear and Ammunition.
 
 // One kill, as expected values (ADR 0014): how long it takes, how much Food it eats
 // to heal the damage taken, and whether that damage is more than full health.
@@ -28,7 +34,7 @@ const BASE_HEALTH = 10;
 const HEALTH_PER_STAMINA = 2;
 
 export function fightPlan(stats: CombatStats, mob: Mob, foodHeal: number): FightPlan {
-  const damagePerSecond = (2 + stats.melee + stats.power) * mitigation(mob.defence);
+  const damagePerSecond = (2 + stats.attack + stats.power) * mitigation(mob.defence);
   const killMs = Math.max(Math.round((mob.health / damagePerSecond) * 1000), MIN_KILL_MS);
 
   const takenPerSecond = mob.attack * mitigation(stats.defence + stats.armour);
