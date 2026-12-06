@@ -111,6 +111,16 @@ function activeActionOf(row: ActiveActionRow): ActiveAction {
     : { actionId: row.actionId, startedAt, lastSettledAt };
 }
 
+// Replaces the `active` row whole: an upsert merges keys, so a Fight's `mob` and `food` would
+// outlive a switch to an Action (and an Action's `actionId` a switch to a Fight).
+function writeActiveAction(store: SaveStore, active: ActiveAction | null): void {
+  remove(store.activeAction, ACTIVE_KEY);
+
+  if (active !== null) {
+    upsert(store.activeAction, { id: ACTIVE_KEY, ...active });
+  }
+}
+
 export function readSave(store: SaveStore): Save {
   return saveFromRows({
     skills: store.skills.toArray,
@@ -164,11 +174,7 @@ export function writeSave(store: SaveStore, previous: Save, next: Save): void {
   }
 
   if (next.activeAction !== previous.activeAction) {
-    if (next.activeAction === null) {
-      remove(store.activeAction, ACTIVE_KEY);
-    } else {
-      upsert(store.activeAction, { id: ACTIVE_KEY, ...next.activeAction });
-    }
+    writeActiveAction(store, next.activeAction);
 
     changed = true;
   }
@@ -207,10 +213,7 @@ export function replaceSave(store: SaveStore, snapshot: SaveSnapshot): void {
 
   replaceRows(store.items, snapshot.items);
 
-  replaceRows(
-    store.activeAction,
-    snapshot.activeAction === null ? [] : [{ id: ACTIVE_KEY, ...snapshot.activeAction }],
-  );
+  writeActiveAction(store, snapshot.activeAction);
 
   replaceRows(
     store.stopReason,

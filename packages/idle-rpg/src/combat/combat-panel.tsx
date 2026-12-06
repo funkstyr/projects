@@ -6,7 +6,7 @@ import type { FoodId } from "../content/food";
 import { MOBS } from "../content/mobs";
 import type { Mob, MobId } from "../content/mobs";
 import { COMBAT_SKILL_IDS, SKILL_NAMES } from "../content/skills";
-import { fightPlanFor, isRunningFight, startRefusalForFight } from "../engine/engine";
+import { fightPlanFor, isFight, isRunningFight, startRefusalForFight } from "../engine/engine";
 import type { Save } from "../engine/engine";
 import { SkillIcon } from "../icons/skill-icon";
 import { LevelMeter } from "../skills/level-meter";
@@ -19,11 +19,14 @@ type CombatPanelProps = {
 };
 
 export function CombatPanel({ save, onFight }: CombatPanelProps): JSX.Element {
-  // Until the player picks, the Food is the weakest one held, read from the
-  // current Save so it is right once the Save has loaded.
+  // Until the player picks, the Food is the running Fight's, else the weakest one held,
+  // read from the current Save so it is right once the Save has loaded.
   const [picked, setPicked] = useState<FoodId | null>(null);
 
-  const food = picked ?? firstHeldFood(save.items);
+  const runningFight =
+    save.activeAction !== null && isFight(save.activeAction) ? save.activeAction : null;
+
+  const food = picked ?? runningFight?.food ?? firstHeldFood(save.items);
 
   const handleFight = useCallback(
     (mob: Mob) => {

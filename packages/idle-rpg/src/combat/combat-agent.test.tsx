@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import { createAgent } from "@projects/core-ui/ui-agent";
 
-import { emptySave } from "../engine/engine";
+import { emptySave, startFight } from "../engine/engine";
 import { IdleRpgApp } from "../idle-rpg-app";
 import { xpForLevel } from "../progression/xp-curve";
 import { createSaveStore, writeSave } from "../store/save-store";
@@ -113,4 +113,21 @@ test("until the player picks one, a Fight eats the weakest Food held", async () 
   await advance(RAT_KILL_MS);
 
   expect(entry("Cooked trout in inventory")?.["value"]).toBe(9);
+});
+
+test("after a reload, the Food picker shows the running Fight's Food", async () => {
+  const store = createSaveStore("idle-rpg-test-running-food");
+  const holding = { ...emptySave(), items: { "cooked-shrimp": 10, "cooked-trout": 10 } };
+
+  writeSave(store, emptySave(), startFight(holding, "field-rat", "cooked-trout", Date.now()));
+
+  render(<IdleRpgApp store={store} />);
+
+  await advance(20);
+
+  await agent.act({ steps: [{ ref: "Skills", action: "setValue", args: ["combat"] }] });
+
+  await advance(20);
+
+  expect(entry("Food")?.["value"]).toBe("cooked-trout");
 });
