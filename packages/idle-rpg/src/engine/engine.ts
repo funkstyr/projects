@@ -1,4 +1,4 @@
-import { combatStats, styleSkill } from "../combat/combat-stats";
+import { combatStats } from "../combat/combat-stats";
 import { rollDrops } from "../combat/drop-roll";
 import type { DropTable } from "../combat/drop-roll";
 import { fightPlan } from "../combat/fight-math";
@@ -72,6 +72,7 @@ const NO_XP: Readonly<Record<SkillId, number>> = {
   enchanting: 0,
   melee: 0,
   ranged: 0,
+  magic: 0,
   defence: 0,
   stamina: 0,
 };
@@ -318,7 +319,7 @@ function completionPlan(save: Save, active: ActiveAction): CompletionPlan {
       intervalMs: killMs,
       inputs: inputs.filter((stack) => stack.count > 0),
       outputs: [],
-      xp: killXp(getMob(active.mob).xp, styleSkill(stats.style)),
+      xp: killXp(getMob(active.mob).xp, stats.style),
       dropTable: getMob(active.mob).dropTable,
     };
   }

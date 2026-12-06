@@ -6,8 +6,8 @@ import type { CombatSkillId } from "./skills";
 import { METALS, tierLevel } from "./smithing";
 import type { Metal } from "./smithing";
 
-// How a Fight attacks, decided by the main-hand weapon: a sword (or an empty hand) is Melee
-// and a bow Ranged; later a staff is Magic.
+// How a Fight attacks, decided by the main-hand weapon: a sword (or an empty hand) is Melee,
+// a bow Ranged and a staff Magic.
 export type AttackStyle = "melee" | "ranged" | "magic";
 
 export type EquipmentSlot = "main-hand" | "off-hand" | "head" | "chest" | "legs";
@@ -77,21 +77,24 @@ function smithedGear(metal: Metal, index: number): ReadonlyArray<Gear> {
   });
 }
 
-// A fletched bow: the Ranged weapon, as strong in its style as the Tier's sword is in Melee.
-const BOW_POWER_PER_TIER = 4;
+// A ranged or magic weapon: a fletched bow or an enchanted staff, cut from the Tier's wood and
+// as strong in its style as the Tier's sword is in Melee.
+const WEAPON_POWER_PER_TIER = 4;
 
-function bowGear(metal: Metal, index: number): Gear {
-  const tier = index + 1;
+function woodWeapon(kind: "bow" | "staff", style: "ranged" | "magic") {
+  return (metal: Metal, index: number): Gear => {
+    const tier = index + 1;
 
-  return {
-    item: `${TIER_WOOD[metal]}-bow`,
-    slot: "main-hand",
-    tier,
-    rarity: "common",
-    style: "ranged",
-    power: { ranged: BOW_POWER_PER_TIER * tier },
-    armour: 0,
-    requirement: { skill: "ranged", level: tierLevel(metal) },
+    return {
+      item: `${TIER_WOOD[metal]}-${kind}`,
+      slot: "main-hand",
+      tier,
+      rarity: "common",
+      style,
+      power: { [style]: WEAPON_POWER_PER_TIER * tier },
+      armour: 0,
+      requirement: { skill: style, level: tierLevel(metal) },
+    };
   };
 }
 
@@ -151,7 +154,8 @@ function robeGear(metal: Metal, index: number): ReadonlyArray<Gear> {
 
 export const GEAR: ReadonlyArray<Gear> = [
   ...METALS.flatMap(smithedGear),
-  ...METALS.map(bowGear),
+  ...METALS.map(woodWeapon("bow", "ranged")),
+  ...METALS.map(woodWeapon("staff", "magic")),
   ...METALS.flatMap(leatherGear),
   ...METALS.flatMap(robeGear),
 ];

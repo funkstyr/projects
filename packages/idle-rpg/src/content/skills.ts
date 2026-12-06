@@ -8,15 +8,17 @@ export type SkillId =
   | "enchanting"
   | "melee"
   | "ranged"
+  | "magic"
   | "defence"
   | "stamina";
 
 // Skills trained by fighting rather than by their own Actions.
-export type CombatSkillId = "melee" | "ranged" | "defence" | "stamina";
+export type CombatSkillId = "melee" | "ranged" | "magic" | "defence" | "stamina";
 
 export const COMBAT_SKILL_IDS: ReadonlyArray<CombatSkillId> = [
   "melee",
   "ranged",
+  "magic",
   "defence",
   "stamina",
 ];
@@ -45,6 +47,7 @@ export const SKILL_NAMES: Readonly<Record<SkillId, string>> = {
   enchanting: "Enchanting",
   melee: "Melee",
   ranged: "Ranged",
+  magic: "Magic",
   defence: "Defence",
   stamina: "Stamina",
 };

@@ -41,7 +41,7 @@ export function CombatPanel({ save, onFight, onEquip, onUnequip }: CombatPanelPr
 
   const food = pickedFood ?? runningFight?.food ?? firstHeld(FOOD_IDS, save.items);
 
-  // Only a bow (later a staff) fires Ammunition, and only its own style's.
+  // Only a bow or a staff fires Ammunition, and only its own style's: arrows or runes.
   const style = attackStyle(save.equipment);
   const ammunition = useMemo(() => ammunitionFor(style), [style]);
 
@@ -85,7 +85,7 @@ export function CombatPanel({ save, onFight, onEquip, onUnequip }: CombatPanelPr
           Combat
         </h2>
 
-        <div className="grid gap-3 sm:grid-cols-4">
+        <div className="grid gap-3 sm:grid-cols-5">
           {COMBAT_SKILL_IDS.map((skill) => (
             <div key={skill} className="grid gap-1">
               <span className="flex items-center gap-1 text-sm font-medium">

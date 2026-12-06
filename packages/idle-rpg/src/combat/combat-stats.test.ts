@@ -70,6 +70,16 @@ test("the Melee level is the attack Level while fighting with Melee", () => {
   expect(combatStats(save)).toMatchObject({ style: "melee", attack: 12 });
 });
 
+test("a staff fights with Magic, at the Magic level, counting only Magic Power", () => {
+  const save = {
+    ...wearing({ "main-hand": "oak-staff", chest: "oak-robe", legs: "bronze-studded-chaps" }),
+    xp: { ...emptySave().xp, melee: xpForLevel(30), ranged: xpForLevel(20), magic: xpForLevel(7) },
+  };
+
+  expect(attackStyle(save.equipment)).toBe("magic");
+  expect(combatStats(save)).toMatchObject({ style: "magic", attack: 7, power: 6, armour: 4 });
+});
+
 test("a bow fights with Ranged, at the Ranged level, with the bow's and leathers' Power", () => {
   const save = {
     ...wearing({ "main-hand": "oak-bow", chest: "bronze-studded-body" }),

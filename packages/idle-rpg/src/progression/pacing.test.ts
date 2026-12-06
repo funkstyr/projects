@@ -4,6 +4,7 @@ import { fightPlan } from "../combat/fight-math";
 import { killXp } from "../combat/kill-xp";
 import { ACTIONS, actionsForSkill } from "../content/catalog";
 import { FOOD_HEAL } from "../content/food";
+import type { AttackStyle } from "../content/gear";
 import type { ItemId } from "../content/items";
 import { MOBS } from "../content/mobs";
 import { COMBAT_SKILL_IDS } from "../content/skills";
@@ -69,12 +70,19 @@ test.each(GATHERING)("%s takes over a thousand hours to reach the max Level", (s
 
 // Fight time until the attack style's Skill, Defence and Stamina reach `target`, always fighting
 // the Mob with the best XP per ms that isn't Too Strong, with Food (and Ammunition) to spare.
-// Returns each Skill's time. Every style kills alike, so Melee and Ranged train at one pace.
+// Returns each Skill's time. Every style kills alike, so the three train at one pace.
 function fightMsToReach(
   target: number,
-  style: "melee" | "ranged",
+  style: AttackStyle,
 ): Partial<Record<CombatSkillId, number>> {
-  const xp: Record<CombatSkillId, number> = { melee: 0, ranged: 0, defence: 0, stamina: 0 };
+  const xp: Record<CombatSkillId, number> = {
+    melee: 0,
+    ranged: 0,
+    magic: 0,
+    defence: 0,
+    stamina: 0,
+  };
+
   const trained: ReadonlyArray<CombatSkillId> = [style, "defence", "stamina"];
   const reachedAt: Partial<Record<CombatSkillId, number>> = {};
   let ms = 0;
@@ -116,9 +124,17 @@ function fightMsToReach(
   return reachedAt;
 }
 
-const LEVEL_40 = { ...fightMsToReach(40, "ranged"), ...fightMsToReach(40, "melee") };
+const LEVEL_40 = {
+  ...fightMsToReach(40, "magic"),
+  ...fightMsToReach(40, "ranged"),
+  ...fightMsToReach(40, "melee"),
+};
 
-const LEVEL_50 = { ...fightMsToReach(50, "ranged"), ...fightMsToReach(50, "melee") };
+const LEVEL_50 = {
+  ...fightMsToReach(50, "magic"),
+  ...fightMsToReach(50, "ranged"),
+  ...fightMsToReach(50, "melee"),
+};
 
 test.each(COMBAT_SKILL_IDS)("fighting, %s reaches Level 40 in about a day", (skill) => {
   expect(LEVEL_40[skill]).toBeGreaterThan(12 * HOUR_MS);
