@@ -64,11 +64,9 @@ function HeaderName() {
   return <output aria-label="Signed in as">{data?.user.name ?? ""}</output>;
 }
 
-// The session store is a module singleton: signal it so each test's reader
-// fetches its own fake server's session instead of the last test's.
+// The session store is a module singleton that may still hold the last test's session:
+// signal it once this test's reader has mounted, so it fetches its own fake server's.
 async function renderAccount(server: FakeServer, user: ProfileUser): Promise<void> {
-  authClient.$store.notify("$sessionSignal");
-
   render(
     <>
       <HeaderName />
@@ -76,6 +74,8 @@ async function renderAccount(server: FakeServer, user: ProfileUser): Promise<voi
       <ProfileSection user={user} />
     </>,
   );
+
+  authClient.$store.notify("$sessionSignal");
 
   expect((await screen.findByText(server.name)).getAttribute("aria-label")).toBe("Signed in as");
 }
