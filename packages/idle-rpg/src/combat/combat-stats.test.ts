@@ -109,3 +109,13 @@ test("only Power for the active Attack Style counts; Armour counts whatever the 
   expect(wornTotals(worn, "ranged")).toEqual({ power: 7, armour: 5 });
   expect(wornTotals(worn, "magic")).toEqual({ power: 5, armour: 5 });
 });
+
+test("a dagger in the off hand adds its Melee Power to the sword's", () => {
+  const save = wearing({
+    "main-hand": "bronze-sword",
+    "off-hand": "bronze-dagger",
+    boots: "bronze-boots",
+  });
+
+  expect(combatStats(save)).toMatchObject({ style: "melee", power: 6, armour: 2 });
+});

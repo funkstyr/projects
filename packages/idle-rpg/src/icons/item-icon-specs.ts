@@ -11,6 +11,10 @@ export type Glyph =
   | "shield"
   | "legs"
   | "chestplate"
+  | "dagger"
+  | "shoulders"
+  | "wrists"
+  | "boots"
   | "fish"
   | "shrimp"
   | "lobster"
@@ -89,6 +93,10 @@ export const ITEM_ICONS: Readonly<Record<ItemId, ItemIconSpec>> = {
   "bronze-shield": raw("shield", METAL.bronze),
   "bronze-legs": raw("legs", METAL.bronze),
   "bronze-chestplate": raw("chestplate", METAL.bronze),
+  "bronze-dagger": raw("dagger", METAL.bronze),
+  "bronze-shoulders": raw("shoulders", METAL.bronze),
+  "bronze-wrists": raw("wrists", METAL.bronze),
+  "bronze-boots": raw("boots", METAL.bronze),
   "iron-axe": raw("axe", METAL.iron),
   "iron-helmet": raw("helmet", METAL.iron),
   "iron-pickaxe": raw("pickaxe", METAL.iron),
@@ -97,6 +105,10 @@ export const ITEM_ICONS: Readonly<Record<ItemId, ItemIconSpec>> = {
   "iron-shield": raw("shield", METAL.iron),
   "iron-legs": raw("legs", METAL.iron),
   "iron-chestplate": raw("chestplate", METAL.iron),
+  "iron-dagger": raw("dagger", METAL.iron),
+  "iron-shoulders": raw("shoulders", METAL.iron),
+  "iron-wrists": raw("wrists", METAL.iron),
+  "iron-boots": raw("boots", METAL.iron),
   "steel-axe": raw("axe", METAL.steel),
   "steel-helmet": raw("helmet", METAL.steel),
   "steel-pickaxe": raw("pickaxe", METAL.steel),
@@ -105,6 +117,10 @@ export const ITEM_ICONS: Readonly<Record<ItemId, ItemIconSpec>> = {
   "steel-shield": raw("shield", METAL.steel),
   "steel-legs": raw("legs", METAL.steel),
   "steel-chestplate": raw("chestplate", METAL.steel),
+  "steel-dagger": raw("dagger", METAL.steel),
+  "steel-shoulders": raw("shoulders", METAL.steel),
+  "steel-wrists": raw("wrists", METAL.steel),
+  "steel-boots": raw("boots", METAL.steel),
   "mithril-axe": raw("axe", METAL.mithril),
   "mithril-helmet": raw("helmet", METAL.mithril),
   "mithril-pickaxe": raw("pickaxe", METAL.mithril),
@@ -113,6 +129,10 @@ export const ITEM_ICONS: Readonly<Record<ItemId, ItemIconSpec>> = {
   "mithril-shield": raw("shield", METAL.mithril),
   "mithril-legs": raw("legs", METAL.mithril),
   "mithril-chestplate": raw("chestplate", METAL.mithril),
+  "mithril-dagger": raw("dagger", METAL.mithril),
+  "mithril-shoulders": raw("shoulders", METAL.mithril),
+  "mithril-wrists": raw("wrists", METAL.mithril),
+  "mithril-boots": raw("boots", METAL.mithril),
   "adamant-axe": raw("axe", METAL.adamant),
   "adamant-helmet": raw("helmet", METAL.adamant),
   "adamant-pickaxe": raw("pickaxe", METAL.adamant),
@@ -121,6 +141,10 @@ export const ITEM_ICONS: Readonly<Record<ItemId, ItemIconSpec>> = {
   "adamant-shield": raw("shield", METAL.adamant),
   "adamant-legs": raw("legs", METAL.adamant),
   "adamant-chestplate": raw("chestplate", METAL.adamant),
+  "adamant-dagger": raw("dagger", METAL.adamant),
+  "adamant-shoulders": raw("shoulders", METAL.adamant),
+  "adamant-wrists": raw("wrists", METAL.adamant),
+  "adamant-boots": raw("boots", METAL.adamant),
   "orichalcum-axe": raw("axe", METAL.orichalcum),
   "orichalcum-helmet": raw("helmet", METAL.orichalcum),
   "orichalcum-pickaxe": raw("pickaxe", METAL.orichalcum),
@@ -129,6 +153,10 @@ export const ITEM_ICONS: Readonly<Record<ItemId, ItemIconSpec>> = {
   "orichalcum-shield": raw("shield", METAL.orichalcum),
   "orichalcum-legs": raw("legs", METAL.orichalcum),
   "orichalcum-chestplate": raw("chestplate", METAL.orichalcum),
+  "orichalcum-dagger": raw("dagger", METAL.orichalcum),
+  "orichalcum-shoulders": raw("shoulders", METAL.orichalcum),
+  "orichalcum-wrists": raw("wrists", METAL.orichalcum),
+  "orichalcum-boots": raw("boots", METAL.orichalcum),
   "starmetal-axe": raw("axe", METAL.starmetal),
   "starmetal-helmet": raw("helmet", METAL.starmetal),
   "starmetal-pickaxe": raw("pickaxe", METAL.starmetal),
@@ -137,6 +165,10 @@ export const ITEM_ICONS: Readonly<Record<ItemId, ItemIconSpec>> = {
   "starmetal-shield": raw("shield", METAL.starmetal),
   "starmetal-legs": raw("legs", METAL.starmetal),
   "starmetal-chestplate": raw("chestplate", METAL.starmetal),
+  "starmetal-dagger": raw("dagger", METAL.starmetal),
+  "starmetal-shoulders": raw("shoulders", METAL.starmetal),
+  "starmetal-wrists": raw("wrists", METAL.starmetal),
+  "starmetal-boots": raw("boots", METAL.starmetal),
   "raw-shrimp": raw("shrimp", "#c9b3a3"),
   "cooked-shrimp": cooked("shrimp", "#f08a5d"),
   "raw-sardine": raw("fish", "#9fb8cc"),

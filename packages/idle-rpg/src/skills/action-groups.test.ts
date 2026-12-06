@@ -26,7 +26,11 @@ test("every bronze item is in the Bronze group, every bar in Bars", () => {
 
   expect(named("Bronze")).toEqual([
     "smith-bronze-axe",
+    "smith-bronze-dagger",
+    "smith-bronze-wrists",
     "smith-bronze-helmet",
+    "smith-bronze-boots",
+    "smith-bronze-shoulders",
     "smith-bronze-pickaxe",
     "smith-bronze-harpoon",
     "smith-bronze-sword",

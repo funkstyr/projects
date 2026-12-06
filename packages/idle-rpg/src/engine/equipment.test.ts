@@ -47,6 +47,19 @@ test("equipping over a worn piece returns the old one to its stack", () => {
   expect(save.items).toEqual({ "bronze-sword": 1, "iron-sword": 0 });
 });
 
+test("equipping a dagger fills the off hand and returns a worn shield to its stack", () => {
+  const shielded = equip(
+    atLevel(holding({ "bronze-shield": 1, "bronze-dagger": 1 }), 1),
+    "bronze-shield",
+    T0,
+  );
+
+  const save = equip(shielded, "bronze-dagger", T0);
+
+  expect(save.equipment).toEqual({ "off-hand": "bronze-dagger" });
+  expect(save.items).toMatchObject({ "bronze-shield": 1, "bronze-dagger": 0 });
+});
+
 test("a refused equip changes nothing", () => {
   const save = holding({ "iron-sword": 1 });
 

@@ -29,13 +29,17 @@ import type { Glyph } from "./item-icon-specs";
 import { BonesGlyph, HideGlyph } from "./material-glyphs";
 import {
   AxeGlyph,
+  BootsGlyph,
   ChestplateGlyph,
+  DaggerGlyph,
   HarpoonGlyph,
   HelmetGlyph,
   LegsGlyph,
   PickaxeGlyph,
   ShieldGlyph,
+  ShouldersGlyph,
   SwordGlyph,
+  WristsGlyph,
 } from "./piece-glyphs";
 import { SkillIcon } from "./skill-icon";
 
@@ -50,6 +54,10 @@ const GLYPHS: Readonly<Record<Glyph, (props: GlyphProps) => JSX.Element>> = {
   shield: ShieldGlyph,
   legs: LegsGlyph,
   chestplate: ChestplateGlyph,
+  dagger: DaggerGlyph,
+  shoulders: ShouldersGlyph,
+  wrists: WristsGlyph,
+  boots: BootsGlyph,
   fish: FishGlyph,
   shrimp: ShrimpGlyph,
   lobster: LobsterGlyph,

@@ -4,14 +4,24 @@ import { ACTIONS } from "./catalog";
 import { EQUIPMENT_SLOTS, GEAR, gearOf } from "./gear";
 import { TOOLS } from "./tools";
 
-const COMBAT_PIECES = ["sword", "shield", "helmet", "chestplate", "legs"];
+const COMBAT_PIECES = [
+  "sword",
+  "dagger",
+  "shield",
+  "helmet",
+  "shoulders",
+  "chestplate",
+  "wrists",
+  "legs",
+  "boots",
+];
 
 const smithedCombatPieces = ACTIONS.filter((action) => action.skill === "smithing")
   .flatMap((action) => action.outputs.map((output) => output.item))
   .filter((item) => COMBAT_PIECES.some((piece) => item.endsWith(`-${piece}`)));
 
-test("every smithed sword, shield, helmet, chestplate and legs is Gear, 35 in all", () => {
-  expect(smithedCombatPieces).toHaveLength(35);
+test("every smithed weapon and armour piece is Gear, nine pieces in each of seven Tiers", () => {
+  expect(smithedCombatPieces).toHaveLength(63);
   expect(smithedCombatPieces.filter((item) => gearOf(item) === null)).toEqual([]);
 });
 
@@ -26,6 +36,47 @@ test("a sword is a main-hand weapon with Power that needs its Tier's Level in Me
     armour: 0,
     requirement: { skill: "melee", level: 15 },
   });
+});
+
+test("a dagger is off-hand Gear with Melee Power that needs its Tier's Level in Melee", () => {
+  expect(gearOf("iron-dagger")).toEqual({
+    item: "iron-dagger",
+    slot: "off-hand",
+    tier: 2,
+    rarity: "common",
+    style: null,
+    power: { melee: 4 },
+    armour: 0,
+    requirement: { skill: "melee", level: 15 },
+  });
+});
+
+test("smithed shoulders, wrists and boots are Armour that needs Defence", () => {
+  expect(gearOf("steel-shoulders")).toMatchObject({
+    slot: "shoulders",
+    power: {},
+    armour: 6,
+    requirement: { skill: "defence", level: 30 },
+  });
+  expect(gearOf("bronze-wrists")).toMatchObject({ slot: "wrists", armour: 1 });
+  expect(gearOf("iron-boots")).toMatchObject({ slot: "boots", armour: 4 });
+});
+
+test("there are 12 Equipment Slots", () => {
+  expect(EQUIPMENT_SLOTS).toEqual([
+    "main-hand",
+    "off-hand",
+    "head",
+    "shoulders",
+    "chest",
+    "wrists",
+    "legs",
+    "boots",
+    "neck",
+    "ring-one",
+    "ring-two",
+    "trinket",
+  ]);
 });
 
 test("a staff is a main-hand weapon with Magic Power that needs its Tier's Level in Magic", () => {
@@ -70,12 +121,11 @@ test("worn pieces have Armour and need their Tier's Level in Defence", () => {
   });
 });
 
-test("each slot's smithed Gear gets strictly better with every Tier", () => {
-  for (const slot of EQUIPMENT_SLOTS) {
-    const stats = GEAR.filter(
-      (gear) =>
-        gear.slot === slot && gear.power.ranged === undefined && gear.power.magic === undefined,
-    ).map((gear) => (gear.power.melee ?? 0) + gear.armour);
+test("each smithed piece gets strictly better with every Tier", () => {
+  for (const piece of COMBAT_PIECES) {
+    const stats = GEAR.filter((gear) => gear.item.endsWith(`-${piece}`)).map(
+      (gear) => (gear.power.melee ?? 0) + gear.armour,
+    );
 
     expect(stats).toHaveLength(7);
     expect(stats).toEqual(stats.toSorted((a, b) => a - b));

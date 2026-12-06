@@ -91,3 +91,58 @@ test("a Save from before combat loads with every slot empty", () => {
 
   expect(readSave(createSaveStore("pre-combat"))).toEqual(save);
 });
+
+// Every slot this slice added, each holding its smithed piece.
+const NEW_SLOTS: Save["equipment"] = {
+  "off-hand": "bronze-dagger",
+  shoulders: "bronze-shoulders",
+  wrists: "bronze-wrists",
+  boots: "bronze-boots",
+};
+
+test("the new slots survive a reload and a snapshot sent as JSON", () => {
+  const store = createSaveStore("new-slots");
+  const save = { ...readSave(store), equipment: NEW_SLOTS };
+
+  writeSave(store, readSave(store), save);
+
+  expect(readSave(createSaveStore("new-slots"))).toEqual(save);
+
+  const target = createSaveStore("new-slots-target");
+
+  fromSnapshot(target, parseSnapshot(JSON.stringify(toSnapshot(store))));
+
+  expect(readSave(target).equipment).toEqual(NEW_SLOTS);
+});
+
+test("a hand-edited new slot is rolled back on load", () => {
+  const store = createSaveStore("new-slot-edit");
+  const save = { ...readSave(store), equipment: NEW_SLOTS };
+
+  writeSave(store, readSave(store), save);
+
+  const raw = localStorage.getItem("new-slot-edit:equipment") ?? "";
+
+  expect(raw).toContain("bronze-boots");
+
+  localStorage.setItem("new-slot-edit:equipment", raw.replace("bronze-boots", "starmetal-boots"));
+
+  expect(readSave(createSaveStore("new-slot-edit"))).toEqual(save);
+});
+
+test("a Save sealed with five slots loads with the new ones empty", () => {
+  const store = createSaveStore("five-slots");
+
+  const save: Save = {
+    ...readSave(store),
+    equipment: { "main-hand": "bronze-sword", legs: "bronze-legs" },
+  };
+
+  writeSave(store, readSave(store), save);
+  writeSealed("five-slots:sealed", snapshotOf(save, readMeta(store)));
+
+  const loaded = readSave(createSaveStore("five-slots"));
+
+  expect(loaded).toEqual(save);
+  expect(loaded.equipment.boots).toBeUndefined();
+});

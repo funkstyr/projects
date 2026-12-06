@@ -4,29 +4,56 @@ import type { LeatherPiece } from "./fletching";
 import type { ItemId } from "./items";
 import type { CombatSkillId } from "./skills";
 import { METALS, tierLevel } from "./smithing";
-import type { Metal } from "./smithing";
+import type { Metal, SmithedPiece } from "./smithing";
 
 // How a Fight attacks, decided by the main-hand weapon: a sword (or an empty hand) is Melee,
 // a bow Ranged and a staff Magic.
 export type AttackStyle = "melee" | "ranged" | "magic";
 
-export type EquipmentSlot = "main-hand" | "off-hand" | "head" | "chest" | "legs";
+export type EquipmentSlot =
+  | "main-hand"
+  | "off-hand"
+  | "head"
+  | "shoulders"
+  | "chest"
+  | "wrists"
+  | "legs"
+  | "boots"
+  | "neck"
+  | "ring-one"
+  | "ring-two"
+  | "trinket";
 
 // Every Equipment Slot, in panel order, as a literal the arktype precompile can read (ADR 0013).
+// Neck, rings and trinket stay empty until Jewelcrafting makes something to wear there.
 export const EQUIPMENT_SLOTS: ReadonlyArray<EquipmentSlot> = [
   "main-hand",
   "off-hand",
   "head",
+  "shoulders",
   "chest",
+  "wrists",
   "legs",
+  "boots",
+  "neck",
+  "ring-one",
+  "ring-two",
+  "trinket",
 ];
 
 export const SLOT_NAMES: Readonly<Record<EquipmentSlot, string>> = {
   "main-hand": "Main hand",
   "off-hand": "Off hand",
   head: "Head",
+  shoulders: "Shoulders",
   chest: "Chest",
+  wrists: "Wrists",
   legs: "Legs",
+  boots: "Boots",
+  neck: "Neck",
+  "ring-one": "Ring one",
+  "ring-two": "Ring two",
+  trinket: "Trinket",
 };
 
 // What wearing it takes: the Level of a weapon's style Skill, or Defence for anything worn.
@@ -46,35 +73,41 @@ export type Gear = {
   requirement: EquipRequirement;
 };
 
-type GearPiece = "sword" | "shield" | "helmet" | "chestplate" | "legs";
+type GearPiece = Exclude<SmithedPiece, "axe" | "pickaxe" | "harpoon">;
 
-// A Tier n piece has n times its bronze stats: the sword's Power, a worn piece's Armour.
-const PIECES: ReadonlyArray<{ piece: GearPiece; slot: EquipmentSlot; perTier: number }> = [
-  { piece: "sword", slot: "main-hand", perTier: 4 },
+// A Tier n piece has n times its bronze stats. A sword's or dagger's are Melee Power (the sword
+// sets the style; a dagger in the off hand adds to it), anything else's Armour.
+const PIECES: ReadonlyArray<{
+  piece: GearPiece;
+  slot: EquipmentSlot;
+  perTier: number;
+  melee?: true;
+}> = [
+  { piece: "sword", slot: "main-hand", perTier: 4, melee: true },
+  { piece: "dagger", slot: "off-hand", perTier: 2, melee: true },
   { piece: "shield", slot: "off-hand", perTier: 3 },
   { piece: "helmet", slot: "head", perTier: 2 },
+  { piece: "shoulders", slot: "shoulders", perTier: 2 },
   { piece: "chestplate", slot: "chest", perTier: 4 },
+  { piece: "wrists", slot: "wrists", perTier: 1 },
   { piece: "legs", slot: "legs", perTier: 3 },
+  { piece: "boots", slot: "boots", perTier: 2 },
 ];
 
 function smithedGear(metal: Metal, index: number): ReadonlyArray<Gear> {
   const tier = index + 1;
   const level = tierLevel(metal);
 
-  return PIECES.map(({ piece, slot, perTier }) => {
-    const weapon = slot === "main-hand";
-
-    return {
-      item: `${metal}-${piece}`,
-      slot,
-      tier,
-      rarity: "common",
-      style: weapon ? "melee" : null,
-      power: weapon ? { melee: perTier * tier } : {},
-      armour: weapon ? 0 : perTier * tier,
-      requirement: { skill: weapon ? "melee" : "defence", level },
-    };
-  });
+  return PIECES.map(({ piece, slot, perTier, melee = false }) => ({
+    item: `${metal}-${piece}`,
+    slot,
+    tier,
+    rarity: "common",
+    style: slot === "main-hand" ? "melee" : null,
+    power: melee ? { melee: perTier * tier } : {},
+    armour: melee ? 0 : perTier * tier,
+    requirement: { skill: melee ? "melee" : "defence", level },
+  }));
 }
 
 // A ranged or magic weapon: a fletched bow or an enchanted staff, cut from the Tier's wood and
