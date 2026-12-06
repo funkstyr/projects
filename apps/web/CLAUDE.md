@@ -13,6 +13,7 @@ src/
 ├── components/             # App-level components (user-menu, sign-in-form, chat, rooms/room-endpoint.ts…)
 ├── middleware/             # auth.ts: route middleware; auth-server-url.ts: where SSR reaches apps/server
 ├── lib/auth-client.ts      # better-auth client
+├── test-setup.ts           # Vitest setup (after the preset's): cleanup, then the auth client's store cleanups (#297)
 ├── utils/orpc.ts           # oRPC client wiring
 └── functions/get-user.ts   # Server functions
 server/
@@ -55,6 +56,7 @@ docker run -p 3000:3000 projects-web
 - `/royalty/watch` (Watch mode + sim panel) only exists in dev: it lazy-imports under `import.meta.env.DEV` and is Not Found in production builds.
 - Auth client is `better-auth` via `lib/auth-client.ts`; server runs in `apps/server`.
 - **Runs on TanStack Redact, not React**, in the browser and SSR: `redact()` in `vite.config.ts` swaps `react`/`react-dom` at build time, and `ssr.noExternal: true` lets it reach server deps (ADR-0012). In dev, CommonJS deps can't be inlined (`module is not defined`, #196): `DEV_SSR_COMMON_JS` in `vite.config.ts` externalizes them for `vite dev` only, and e2e fails on a new one. Vitest still runs on React, so only `apps/e2e` covers the shipped runtime.
+- **Tests and the session store:** better-auth's session atom (nanostores) removes its window listeners on a timer about 1s after its last reader unmounts. `src/test-setup.ts` runs those cleanups at the end of every test with `cleanStores`, so none fires after jsdom tears the window down (#297). The store doesn't stay mounted between tests either: a test that needs a fresh session signals `$sessionSignal` after its reader mounts.
 - Env schema is `@projects/env/web` — add new public vars there.
 
 ## House style
