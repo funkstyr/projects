@@ -3,7 +3,7 @@ import { expect, test } from "vitest";
 import { ammunitionFor } from "./ammunition";
 import { actionsForSkill, getAction } from "./catalog";
 import { gearOf } from "./gear";
-import { MOBS } from "./mobs";
+import { mobsIn } from "./mobs";
 
 const ENCHANTING = actionsForSkill("enchanting");
 
@@ -75,7 +75,7 @@ test("every enchanted runes is Magic Ammunition, not Gear", () => {
 });
 
 test("every bronze Mob drops essences, the stronger ones more often", () => {
-  const chances = MOBS.map(
+  const chances = mobsIn("bronze").map(
     (mob) => mob.dropTable.find((entry) => entry.item === "essence")?.chance ?? 0,
   );
 

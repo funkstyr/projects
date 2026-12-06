@@ -10,9 +10,10 @@ import type { FoodId } from "../content/food";
 import type { EquipmentSlot } from "../content/gear";
 import { ITEM_NAMES } from "../content/item-names";
 import type { ItemId } from "../content/items";
-import { MOBS } from "../content/mobs";
+import { AREAS, mobsIn } from "../content/mobs";
 import type { Mob, MobId } from "../content/mobs";
 import { COMBAT_SKILL_IDS, SKILL_NAMES } from "../content/skills";
+import type { Metal } from "../content/smithing";
 import { fightPlanFor, isFight, isRunningFight, startRefusalForFight } from "../engine/engine";
 import type { Save } from "../engine/engine";
 import { EquipmentPanel } from "../equipment/equipment-panel";
@@ -21,6 +22,17 @@ import { LevelMeter } from "../skills/level-meter";
 import { attackStyle } from "./combat-stats";
 import { FightCard } from "./fight-card";
 import { ItemPicker } from "./item-picker";
+
+// An Area's tab, named for its Tier's metal.
+const AREA_NAMES: Readonly<Record<Metal, string>> = {
+  bronze: "Bronze",
+  iron: "Iron",
+  steel: "Steel",
+  mithril: "Mithril",
+  adamant: "Adamant",
+  orichalcum: "Orichalcum",
+  starmetal: "Starmetal",
+};
 
 type CombatPanelProps = {
   save: Save;
@@ -120,30 +132,34 @@ export function CombatPanel({ save, onFight, onEquip, onUnequip }: CombatPanelPr
       </header>
 
       <Tabs defaultValue="bronze" className="grid gap-3">
-        <TabsList aria-label="Areas">
-          <TabsTab value="bronze" className="px-1.5">
-            Bronze
-          </TabsTab>
+        <TabsList aria-label="Areas" className="flex-wrap">
+          {AREAS.map((area) => (
+            <TabsTab key={area} value={area} className="px-1.5">
+              {AREA_NAMES[area]}
+            </TabsTab>
+          ))}
         </TabsList>
 
-        <TabsPanel value="bronze" className="grid gap-3 sm:grid-cols-2">
-          {MOBS.map((mob) => {
-            const running = isRunningFight(save.activeAction, mob.id, food, ammo);
+        {AREAS.map((area) => (
+          <TabsPanel key={area} value={area} className="grid gap-3 sm:grid-cols-2">
+            {mobsIn(area).map((mob) => {
+              const running = isRunningFight(save.activeAction, mob.id, food, ammo);
 
-            return (
-              <FightCard
-                key={mob.id}
-                mob={mob}
-                food={food}
-                ammo={ammo}
-                plan={fightPlanFor(save, mob.id, food)}
-                running={running}
-                refusal={running ? null : startRefusalForFight(save, mob.id, food, ammo)}
-                onFight={handleFight}
-              />
-            );
-          })}
-        </TabsPanel>
+              return (
+                <FightCard
+                  key={mob.id}
+                  mob={mob}
+                  food={food}
+                  ammo={ammo}
+                  plan={fightPlanFor(save, mob.id, food)}
+                  running={running}
+                  refusal={running ? null : startRefusalForFight(save, mob.id, food, ammo)}
+                  onFight={handleFight}
+                />
+              );
+            })}
+          </TabsPanel>
+        ))}
       </Tabs>
 
       <EquipmentPanel save={save} onEquip={onEquip} onUnequip={onUnequip} />

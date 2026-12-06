@@ -3,6 +3,7 @@ import { afterEach, expect, test } from "vitest";
 import { emptySave, startAction, startFight } from "../engine/engine";
 import type { Save } from "../engine/engine";
 import { equip } from "../engine/equipment";
+import { xpForLevel } from "../progression/xp-curve";
 import { snapshotOf } from "./save-schema";
 import { writeSealed } from "./save-seal";
 import { createSaveStore, readMeta, readSave, replaceSave, writeSave } from "./save-store";
@@ -30,6 +31,28 @@ test("a running Fight survives a reload, with its Food", () => {
   const save = fighting("fight-reload");
 
   expect(readSave(createSaveStore("fight-reload"))).toEqual(save);
+});
+
+test("a Fight against an iron Mob survives a reload, and its seal still holds", () => {
+  const store = createSaveStore("iron-fight");
+  const level15 = xpForLevel(15);
+
+  const veteran: Save = {
+    ...emptySave(),
+    xp: { ...emptySave().xp, melee: level15, defence: level15, stamina: level15 },
+    items: { "cooked-shrimp": 50 },
+  };
+
+  const save = startFight(veteran, "cave-spider", "cooked-shrimp", T0);
+
+  expect(save.activeAction).toMatchObject({ mob: "cave-spider" });
+
+  writeSave(store, emptySave(), save);
+
+  expect(readSave(createSaveStore("iron-fight"))).toEqual(save);
+  expect(parseSnapshot(JSON.stringify(toSnapshot(store))).activeAction).toMatchObject({
+    mob: "cave-spider",
+  });
 });
 
 test("starting an Action over a running Fight replaces it, and a reload agrees", () => {

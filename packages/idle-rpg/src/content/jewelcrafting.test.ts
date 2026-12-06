@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 
 import { actionsForSkill, getAction } from "./catalog";
 import { gearOf } from "./gear";
-import { MOBS } from "./mobs";
+import { mobsIn } from "./mobs";
 
 const JEWELCRAFTING = actionsForSkill("jewelcrafting");
 
@@ -37,7 +37,7 @@ test("silver jewellery is set in silver bars, unlocking once they can be smelted
 });
 
 test("every bronze Mob drops gems, the stronger ones more often", () => {
-  const chances = MOBS.map(
+  const chances = mobsIn("bronze").map(
     (mob) => mob.dropTable.find((entry) => entry.item === "gem")?.chance ?? 0,
   );
 
