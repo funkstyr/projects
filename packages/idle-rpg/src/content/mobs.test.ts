@@ -1,9 +1,13 @@
 import { expect, test } from "vitest";
 
 import { fightPlan } from "../combat/fight-math";
+import { MAX_LEVEL } from "../progression/xp-curve";
+import { ACTIONS } from "./catalog";
 import { FOOD_HEAL } from "./food";
 import { AREAS, MOB_IDS, MOBS, mobsIn } from "./mobs";
 import type { Mob } from "./mobs";
+import { METALS, tierLevel } from "./smithing";
+import type { Metal } from "./smithing";
 
 const SHRIMP = FOOD_HEAL["cooked-shrimp"];
 
@@ -20,21 +24,36 @@ test("every Mob is listed once in MOB_IDS, in the same order", () => {
   expect(MOB_IDS).toEqual(MOBS.map((mob) => mob.id));
 });
 
-test("the Areas run in Tier order, bronze then iron", () => {
-  expect(AREAS).toEqual(["bronze", "iron"]);
+test("there are seven Areas, one per Tier, in Tier order", () => {
+  expect(AREAS).toEqual(METALS);
+});
+
+test.each(METALS)(
+  "the %s Area holds five Mobs, weakest first, within its Tier's Levels",
+  (area) => {
+    const levels = mobsIn(area).map((mob) => mob.level);
+    const next = METALS[METALS.indexOf(area) + 1];
+
+    expect(levels).toHaveLength(5);
+    expect(levels).toEqual(levels.toSorted((a, b) => a - b));
+    expect(levels[0]).toBe(tierLevel(area));
+    expect(levels.at(-1)).toBeLessThan(next === undefined ? MAX_LEVEL + 1 : tierLevel(next));
+  },
+);
+
+// Expected per kill, summed over an Area's Mobs.
+const areaDrops = (area: Metal, item: string): number =>
+  mobsIn(area).reduce((sum, mob) => sum + expected(mob, item), 0);
+
+test.each(["hide", "essence", "gem"])("each Area drops more %s than the Area before it", (item) => {
+  const drops = METALS.map((area) => areaDrops(area, item));
+
+  expect(drops).toEqual(drops.toSorted((a, b) => a - b));
+  expect(new Set(drops).size).toBe(drops.length);
 });
 
 test("the bronze Area holds five Mobs, weakest first, across Levels 1 to 14", () => {
   expect(mobsIn("bronze").map((mob) => mob.level)).toEqual([1, 4, 7, 10, 14]);
-});
-
-test("the iron Area holds five Mobs, weakest first, across the iron Tier's Levels 15 to 29", () => {
-  const levels = mobsIn("iron").map((mob) => mob.level);
-
-  expect(levels).toHaveLength(5);
-  expect(levels).toEqual(levels.toSorted((a, b) => a - b));
-  expect(levels[0]).toBe(15);
-  expect(levels.at(-1)).toBeLessThan(30);
 });
 
 test("every Mob, across Areas, is stronger than the one before", () => {
@@ -91,6 +110,24 @@ test("the iron Mobs drop bones, hides, essences and gems, more than bronze's str
       );
     }
   }
+});
+
+test("every essence and gem a crafting Action spends drops from a Mob at or below its Level", () => {
+  const unmet = ACTIONS.flatMap((action) =>
+    action.inputs
+      .filter(({ item }) => item === "essence" || item === "gem")
+      .filter(
+        ({ item }) =>
+          !MOBS.some(
+            (mob) =>
+              mob.level <= action.levelRequirement &&
+              mob.dropTable.some((entry) => entry.item === item),
+          ),
+      )
+      .map(({ item }) => `${action.id} needs ${item}`),
+  );
+
+  expect(unmet).toEqual([]);
 });
 
 test("a Field rat always drops bones", () => {
