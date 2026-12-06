@@ -4,6 +4,7 @@ import { expect, test } from "vitest";
 import { MAX_LEVEL } from "../progression/xp-curve";
 import { ACTIONS, actionsForSkill } from "./catalog";
 import { ITEM_IDS } from "./items";
+import { MOBS } from "./mobs";
 import { ACTION_SKILL_IDS, SKILL_IDS } from "./skills";
 
 const itemStack = type({ item: type.enumerated(...ITEM_IDS), count: "number.integer > 0" });
@@ -31,8 +32,17 @@ test("Action ids are unique", () => {
   expect(new Set(ids).size).toBe(ids.length);
 });
 
-test("every input Item is produced by some Action", () => {
-  const produced = new Set(ACTIONS.flatMap((action) => action.outputs.map((s) => s.item)));
+// Every Item and the lowest Level it can be had at: an Action's Level Requirement, or the
+// Level of a Mob that drops it (hides come only from Drop Tables).
+const PRODUCERS: ReadonlyArray<{ item: string; level: number }> = [
+  ...ACTIONS.flatMap((action) =>
+    action.outputs.map(({ item }) => ({ item, level: action.levelRequirement })),
+  ),
+  ...MOBS.flatMap((mob) => mob.dropTable.map(({ item }) => ({ item, level: mob.level }))),
+];
+
+test("every input Item is produced by some Action or Drop Table", () => {
+  const produced = new Set(PRODUCERS.map(({ item }) => item));
 
   const unproduced = ACTIONS.flatMap((action) => action.inputs.map((s) => s.item)).filter(
     (item) => !produced.has(item),
@@ -54,10 +64,8 @@ test("every input can be produced at or below the Level of the Action that needs
     action.inputs
       .filter(
         ({ item }) =>
-          !ACTIONS.some(
-            (producer) =>
-              producer.levelRequirement <= action.levelRequirement &&
-              producer.outputs.some((output) => output.item === item),
+          !PRODUCERS.some(
+            (producer) => producer.item === item && producer.level <= action.levelRequirement,
           ),
       )
       .map(({ item }) => `${action.id} needs ${item}`),
@@ -88,6 +96,10 @@ test("each Skill has Actions at every Tier Level", () => {
   expect(levelsFor("fishing")).toEqual([1, 8, 15, 22, 30, 40, 50, 62, 75, 88]);
   expect(levelsFor("woodcutting")).toEqual([1, 10, 15, 22, 30, 45, 60, 75, 90]);
   expect(levelsFor("cooking")).toEqual([1, 8, 15, 22, 30, 40, 50, 62, 75, 88]);
+  expect(levelsFor("fletching")).toEqual([
+    1, 3, 4, 6, 8, 15, 17, 18, 20, 22, 30, 32, 33, 35, 37, 45, 47, 48, 50, 52, 60, 62, 63, 65, 67,
+    75, 77, 78, 80, 82, 90, 92, 93, 95, 97,
+  ]);
   expect(ACTIONS.filter((a) => a.id.startsWith("smelt-")).map((a) => a.levelRequirement)).toEqual([
     1, 10, 15, 22, 30, 45, 60, 75, 90,
   ]);

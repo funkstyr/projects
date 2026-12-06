@@ -190,7 +190,7 @@ _Avoid_: Merge, sync error
 
 ## Future direction
 
-Combat is being designed (phased: core Melee → all Areas with Ranged and Magic → Archetypes → Dungeons and Rarity loot → Duels); it is the sink for cooked food and smithed **Gear**. Duels between players wait on server-owned Save sync, since a local Save can be inflated; their rewards and ranking are undecided. Combat's model is recorded in `docs/adr/0014-idle-rpg-combat-as-expected-value-action.md`. Still to come: a later crafting Skill for silver and gold bars; a later Skill (Firemaking, Fletching or similar) for logs. Until then, these are deliberate dead ends.
+Combat is being designed (phased: core Melee → all Areas with Ranged and Magic → Archetypes → Dungeons and Rarity loot → Duels); it is the sink for cooked food and smithed **Gear**. Duels between players wait on server-owned Save sync, since a local Save can be inflated; their rewards and ranking are undecided. Combat's model is recorded in `docs/adr/0014-idle-rpg-combat-as-expected-value-action.md`. Fletching is the first sink for logs and hides: each Tier's arrows, a bow cut from the log Woodcutting reaches at that Tier, and leathers studded with the Tier's bar. Bows and arrows wait on Ranged combat. Still to come: a later crafting Skill (Jewelcrafting) for silver and gold bars, which stay deliberate dead ends until then.
 
 ## Flagged ambiguities
 

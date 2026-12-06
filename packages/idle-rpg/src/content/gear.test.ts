@@ -44,9 +44,9 @@ test("worn pieces have Armour and need their Tier's Level in Defence", () => {
   });
 });
 
-test("each slot's Gear gets strictly better with every Tier", () => {
+test("each slot's smithed Gear gets strictly better with every Tier", () => {
   for (const slot of EQUIPMENT_SLOTS) {
-    const stats = GEAR.filter((gear) => gear.slot === slot).map(
+    const stats = GEAR.filter((gear) => gear.slot === slot && !gear.item.includes("-studded-")).map(
       (gear) => (gear.power.melee ?? 0) + gear.armour,
     );
 
@@ -64,4 +64,16 @@ test("ores, bars and Food are not Gear", () => {
   expect(gearOf("copper-ore")).toBeNull();
   expect(gearOf("bronze-bar")).toBeNull();
   expect(gearOf("cooked-shrimp")).toBeNull();
+});
+
+test("each leather piece gets strictly better with every Tier", () => {
+  for (const piece of ["cowl", "body", "chaps"]) {
+    const stats = GEAR.filter((gear) => gear.item.endsWith(`-studded-${piece}`)).map(
+      (gear) => (gear.power.ranged ?? 0) + gear.armour,
+    );
+
+    expect(stats).toHaveLength(7);
+    expect(stats).toEqual(stats.toSorted((a, b) => a - b));
+    expect(new Set(stats).size).toBe(7);
+  }
 });

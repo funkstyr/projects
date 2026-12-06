@@ -1,3 +1,4 @@
+import type { BowWood, LeatherPiece } from "./fletching";
 import type { ItemId } from "./items";
 import type { SkillId } from "./skills";
 import type { BarMetal, Metal, SmithedPiece } from "./smithing";
@@ -44,7 +45,10 @@ export type ActionId =
   | "chop-ironbark"
   | "chop-starwood"
   | `smelt-${BarMetal}-bar`
-  | `smith-${Metal}-${SmithedPiece}`;
+  | `smith-${Metal}-${SmithedPiece}`
+  | `fletch-${Metal}-arrows`
+  | `fletch-${BowWood}-bow`
+  | `fletch-${Metal}-studded-${LeatherPiece}`;
 
 export type ItemStack = { item: ItemId; count: number };
 

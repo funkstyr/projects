@@ -19,7 +19,12 @@ export type Glyph =
   | "anglerfish"
   | "log"
   | "bones"
-  | "hide";
+  | "hide"
+  | "arrows"
+  | "bow"
+  | "cowl"
+  | "chaps"
+  | "body";
 
 // How an Item is drawn: a Glyph tinted with its material or species colour,
 // with steam over it once cooked.
@@ -158,4 +163,39 @@ export const ITEM_ICONS: Readonly<Record<ItemId, ItemIconSpec>> = {
   "starwood-log": raw("log", "#7e9ce8"),
   bones: raw("bones", "#ece3cf"),
   hide: raw("hide", "#9a6a3e"),
+  "bronze-arrows": raw("arrows", METAL.bronze),
+  "oak-bow": raw("bow", "#9a6a3c"),
+  "bronze-studded-cowl": raw("cowl", METAL.bronze),
+  "bronze-studded-chaps": raw("chaps", METAL.bronze),
+  "bronze-studded-body": raw("body", METAL.bronze),
+  "iron-arrows": raw("arrows", METAL.iron),
+  "maple-bow": raw("bow", "#c0562f"),
+  "iron-studded-cowl": raw("cowl", METAL.iron),
+  "iron-studded-chaps": raw("chaps", METAL.iron),
+  "iron-studded-body": raw("body", METAL.iron),
+  "steel-arrows": raw("arrows", METAL.steel),
+  "yew-bow": raw("bow", "#5c3a2e"),
+  "steel-studded-cowl": raw("cowl", METAL.steel),
+  "steel-studded-chaps": raw("chaps", METAL.steel),
+  "steel-studded-body": raw("body", METAL.steel),
+  "mithril-arrows": raw("arrows", METAL.mithril),
+  "redwood-bow": raw("bow", "#a33b2b"),
+  "mithril-studded-cowl": raw("cowl", METAL.mithril),
+  "mithril-studded-chaps": raw("chaps", METAL.mithril),
+  "mithril-studded-body": raw("body", METAL.mithril),
+  "adamant-arrows": raw("arrows", METAL.adamant),
+  "ebony-bow": raw("bow", "#2b2420"),
+  "adamant-studded-cowl": raw("cowl", METAL.adamant),
+  "adamant-studded-chaps": raw("chaps", METAL.adamant),
+  "adamant-studded-body": raw("body", METAL.adamant),
+  "orichalcum-arrows": raw("arrows", METAL.orichalcum),
+  "ironbark-bow": raw("bow", "#6d727a"),
+  "orichalcum-studded-cowl": raw("cowl", METAL.orichalcum),
+  "orichalcum-studded-chaps": raw("chaps", METAL.orichalcum),
+  "orichalcum-studded-body": raw("body", METAL.orichalcum),
+  "starmetal-arrows": raw("arrows", METAL.starmetal),
+  "starwood-bow": raw("bow", "#7e9ce8"),
+  "starmetal-studded-cowl": raw("cowl", METAL.starmetal),
+  "starmetal-studded-chaps": raw("chaps", METAL.starmetal),
+  "starmetal-studded-body": raw("body", METAL.starmetal),
 };
