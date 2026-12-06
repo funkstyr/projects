@@ -2,7 +2,7 @@ import type { JSX } from "react";
 
 import type { GlyphProps } from "./item-glyphs";
 
-// Smithed gear on the same 24×24 grid as item-glyphs.tsx: the metal colour
+// Smithed pieces on the same 24×24 grid as item-glyphs.tsx: the metal colour
 // fills the working part; wooden hafts stay wood.
 
 const WOOD = "#8b5a2b";
