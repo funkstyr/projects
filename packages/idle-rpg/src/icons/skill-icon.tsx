@@ -174,6 +174,17 @@ function RangedGlyph(): JSX.Element {
   );
 }
 
+// A spell burst: a four-pointed star with a smaller spark beside it.
+function MagicGlyph(): JSX.Element {
+  return (
+    <g>
+      <path d="M10 3.5 12 11l7.5 2-7.5 2-2 7.5L8 15l-7.5-2L8 11Z" fill={ARCANE} />
+      <path d="M10 9 10.8 12.2 14 13 10.8 13.8 10 17 9.2 13.8 6 13 9.2 12.2Z" fill="#f4ecff" />
+      <path d="m19 1.5.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9Z" fill={ARCANE} />
+    </g>
+  );
+}
+
 function DefenceGlyph(): JSX.Element {
   return (
     <g>
@@ -202,6 +213,7 @@ const SKILL_GLYPHS: Readonly<Record<SkillId, () => JSX.Element>> = {
   enchanting: EnchantingGlyph,
   melee: MeleeGlyph,
   ranged: RangedGlyph,
+  magic: MagicGlyph,
   defence: DefenceGlyph,
   stamina: StaminaGlyph,
 };

@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 
+import { ammunitionFor } from "./ammunition";
 import { actionsForSkill, getAction } from "./catalog";
 import { gearOf } from "./gear";
 import { MOBS } from "./mobs";
@@ -63,9 +64,14 @@ test("robes are worn Gear with Armour and Magic Power, needing Defence", () => {
   expect(gearOf("oak-leggings")).toMatchObject({ slot: "legs", armour: 1 });
 });
 
-test("staves and runes are not Gear yet", () => {
-  expect(gearOf("oak-staff")).toBeNull();
-  expect(gearOf("bronze-runes")).toBeNull();
+test("every enchanted runes is Magic Ammunition, not Gear", () => {
+  const runes = ENCHANTING.flatMap((action) => action.outputs)
+    .map((output) => output.item)
+    .filter((item) => item.endsWith("-runes"));
+
+  expect(runes).toHaveLength(7);
+  expect(ammunitionFor("magic")).toEqual(runes);
+  expect(runes.map(gearOf)).toEqual(runes.map(() => null));
 });
 
 test("every bronze Mob drops essences, the stronger ones more often", () => {

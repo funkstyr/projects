@@ -1,10 +1,10 @@
 import type { AttackStyle } from "./gear";
 import type { ItemId } from "./items";
 
-// What a Ranged Fight burns, one per attack: each Tier's arrows. Runes join for Magic (#342).
-export type AmmoId = Extract<ItemId, `${string}-arrows`>;
+// What a Ranged or Magic Fight burns, one per attack: each Tier's arrows or runes.
+export type AmmoId = Extract<ItemId, `${string}-arrows` | `${string}-runes`>;
 
-// Every Ammunition, weakest first, as a literal the arktype precompile can read (ADR 0013).
+// Every Ammunition, each style's weakest first, as a literal the arktype precompile can read (ADR 0013).
 export const AMMO_IDS: ReadonlyArray<AmmoId> = [
   "bronze-arrows",
   "iron-arrows",
@@ -13,6 +13,13 @@ export const AMMO_IDS: ReadonlyArray<AmmoId> = [
   "adamant-arrows",
   "orichalcum-arrows",
   "starmetal-arrows",
+  "bronze-runes",
+  "iron-runes",
+  "steel-runes",
+  "mithril-runes",
+  "adamant-runes",
+  "orichalcum-runes",
+  "starmetal-runes",
 ];
 
 // The Attack Style each Ammunition is fired in.
@@ -24,6 +31,13 @@ const AMMO_STYLE: Readonly<Record<AmmoId, AttackStyle>> = {
   "adamant-arrows": "ranged",
   "orichalcum-arrows": "ranged",
   "starmetal-arrows": "ranged",
+  "bronze-runes": "magic",
+  "iron-runes": "magic",
+  "steel-runes": "magic",
+  "mithril-runes": "magic",
+  "adamant-runes": "magic",
+  "orichalcum-runes": "magic",
+  "starmetal-runes": "magic",
 };
 
 export function isAmmoId(id: string): id is AmmoId {

@@ -59,6 +59,5 @@ function enchantAll(metal: Metal): ReadonlyArray<Action> {
   ]);
 }
 
-// Grouped by Tier for the Enchanting sub-tabs. Staves and runes wait on Magic combat; the
-// robes are worn Gear already.
+// Grouped by Tier for the Enchanting sub-tabs. Staves, robes and runes arm Magic combat.
 export const ENCHANTING_ACTIONS: ReadonlyArray<Action> = METALS.flatMap(enchantAll);

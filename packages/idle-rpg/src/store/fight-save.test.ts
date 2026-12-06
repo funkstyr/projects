@@ -168,7 +168,7 @@ test("Ammunition that isn't Ammunition is refused by the snapshot schema", () =>
   expect(() => parseSnapshot(json)).toThrow("Invalid Save snapshot");
 });
 
-test("a Save sealed before Ranged, with a running Fight, loads unchanged as a Melee Fight", () => {
+test("a Save sealed before Ranged and Magic, with a running Fight, loads unchanged as a Melee Fight", () => {
   const store = createSaveStore("pre-ranged");
 
   const save = startFight(
@@ -181,7 +181,11 @@ test("a Save sealed before Ranged, with a running Fight, loads unchanged as a Me
   writeSave(store, emptySave(), save);
 
   const current = snapshotOf(save, readMeta(store));
-  const old = { ...current, skills: current.skills.filter((row) => row.id !== "ranged") };
+
+  const old = {
+    ...current,
+    skills: current.skills.filter((row) => row.id !== "ranged" && row.id !== "magic"),
+  };
 
   replaceSave(store, old);
 
@@ -191,5 +195,5 @@ test("a Save sealed before Ranged, with a running Fight, loads unchanged as a Me
 
   expect(loaded).toEqual(save);
   expect(loaded.activeAction).not.toHaveProperty("ammo");
-  expect(loaded.xp.ranged).toBe(0);
+  expect([loaded.xp.ranged, loaded.xp.magic]).toEqual([0, 0]);
 });

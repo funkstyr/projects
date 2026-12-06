@@ -28,6 +28,19 @@ test("a sword is a main-hand weapon with Power that needs its Tier's Level in Me
   });
 });
 
+test("a staff is a main-hand weapon with Magic Power that needs its Tier's Level in Magic", () => {
+  expect(gearOf("yew-staff")).toEqual({
+    item: "yew-staff",
+    slot: "main-hand",
+    tier: 3,
+    rarity: "common",
+    style: "magic",
+    power: { magic: 12 },
+    armour: 0,
+    requirement: { skill: "magic", level: 30 },
+  });
+});
+
 test("a bow is a main-hand weapon with Ranged Power that needs its Tier's Level in Ranged", () => {
   expect(gearOf("maple-bow")).toEqual({
     item: "maple-bow",
