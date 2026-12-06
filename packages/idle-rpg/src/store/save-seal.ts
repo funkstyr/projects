@@ -62,6 +62,8 @@ function sealText(snapshot: SaveSnapshot): string {
       : stopReason.kind === "out-of"
         ? [stopReason.kind, stopReason.item]
         : [stopReason.kind],
+    // Only when present, so a Save sealed before drops existed keeps its seal.
+    ...(snapshot.dropSeed === undefined ? [] : [[snapshot.dropSeed, snapshot.dropCounter ?? 0]]),
   ]);
 }
 

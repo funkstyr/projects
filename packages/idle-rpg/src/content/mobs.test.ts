@@ -33,3 +33,17 @@ test("only the first Mob can be fought at Level 1", () => {
 
   expect(fightable.map((mob) => mob.name)).toEqual(["Field rat"]);
 });
+
+test("every Mob has a Drop Table, each chance between 0 and 1", () => {
+  const bad = MOBS.filter(
+    (mob) =>
+      mob.dropTable.length === 0 ||
+      mob.dropTable.some((entry) => entry.chance <= 0 || entry.chance > 1 || entry.count < 1),
+  );
+
+  expect(bad.map((mob) => mob.name)).toEqual([]);
+});
+
+test("a Field rat always drops bones", () => {
+  expect(MOBS[0]?.dropTable).toContainEqual({ item: "bones", chance: 1, count: 1 });
+});

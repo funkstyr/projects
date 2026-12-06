@@ -56,7 +56,7 @@ test("restoring replaces the whole Save, including rows the snapshot lacks", () 
 
   fromSnapshot(played, fresh);
 
-  expect(readSave(played)).toEqual(emptySave());
+  expect(readSave(played)).toEqual({ ...emptySave(), dropSeed: fresh.dropSeed });
   expect(readMeta(played).saveId).toBe(fresh.saveId);
 });
 

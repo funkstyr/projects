@@ -17,7 +17,9 @@ export type Glyph =
   | "swordfish"
   | "shark"
   | "anglerfish"
-  | "log";
+  | "log"
+  | "bones"
+  | "hide";
 
 // How an Item is drawn: a Glyph tinted with its material or species colour,
 // with steam over it once cooked.
@@ -154,4 +156,6 @@ export const ITEM_ICONS: Readonly<Record<ItemId, ItemIconSpec>> = {
   "ebony-log": raw("log", "#2b2420"),
   "ironbark-log": raw("log", "#6d727a"),
   "starwood-log": raw("log", "#7e9ce8"),
+  bones: raw("bones", "#ece3cf"),
+  hide: raw("hide", "#9a6a3e"),
 };

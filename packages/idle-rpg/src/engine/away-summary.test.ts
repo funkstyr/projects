@@ -41,18 +41,17 @@ test("the summary carries the Stop Reason when the Action ended while away", () 
   expect(awaySummary(before, after)?.gained).toEqual([{ item: "bronze-bar", count: 6 }]);
 });
 
-test("after a Fight it reports the Food eaten and the XP each Combat Skill earned", () => {
+test("after a Fight it reports the drops gained, the Food eaten and the XP each Combat Skill earned", () => {
   const before = startFight(holding({ "cooked-shrimp": 10 }), "field-rat", "cooked-shrimp", T0);
   const { save: after } = settle(before, T0 + 3 * 6667);
 
-  expect(awaySummary(before, after)).toEqual({
-    gained: [],
-    spent: [{ item: "cooked-shrimp", count: 3 }],
-    xp: [
-      { skill: "melee", xp: 12 },
-      { skill: "defence", xp: 9 },
-      { skill: "stamina", xp: 9 },
-    ],
-    stopReason: null,
-  });
+  const summary = awaySummary(before, after);
+
+  expect(summary?.gained).toContainEqual({ item: "bones", count: 3 });
+  expect(summary?.spent).toEqual([{ item: "cooked-shrimp", count: 3 }]);
+  expect(summary?.xp).toEqual([
+    { skill: "melee", xp: 12 },
+    { skill: "defence", xp: 9 },
+    { skill: "stamina", xp: 9 },
+  ]);
 });

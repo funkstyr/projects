@@ -1,3 +1,5 @@
+import { rollDrops } from "../combat/drop-roll";
+import type { DropTable } from "../combat/drop-roll";
 import { fightPlan } from "../combat/fight-math";
 import type { CombatStats, FightPlan } from "../combat/fight-math";
 import { killXp } from "../combat/kill-xp";
@@ -38,6 +40,10 @@ export type Save = {
   stopReason: StopReason | null;
   // When Completions were last credited; null until the first one.
   lastSettledAt: number | null;
+  // Drop Table rolls come from this seed and counter (ADR 0014): the counter
+  // advances once per kill, so a batch split anywhere rolls the same drops.
+  dropSeed: number;
+  dropCounter: number;
 };
 
 export type SettleResult = {
@@ -60,7 +66,15 @@ const NO_XP: Readonly<Record<SkillId, number>> = {
 };
 
 export function emptySave(): Save {
-  return { xp: NO_XP, items: {}, activeAction: null, stopReason: null, lastSettledAt: null };
+  return {
+    xp: NO_XP,
+    items: {},
+    activeAction: null,
+    stopReason: null,
+    lastSettledAt: null,
+    dropSeed: 0,
+    dropCounter: 0,
+  };
 }
 
 export function startRefusal(save: Save, action: Action): StartRefusal | null {
@@ -162,7 +176,7 @@ export function settle(save: Save, now: number): SettleResult {
   const from = Math.max(active.lastSettledAt, now - OFFLINE_CAP_MS);
 
   let plan = completionPlan(save, active);
-  let { xp, items } = save;
+  let { xp, items, dropCounter } = save;
   let creditedTo = from;
   let completions = 0;
 
@@ -175,11 +189,33 @@ export function settle(save: Save, now: number): SettleResult {
     }
 
     items = addStacks(addStacks(items, plan.inputs, -credited), plan.outputs, credited);
+
+    if (plan.dropTable !== null) {
+      // Tallied first and added once: a 7-day batch can hold half a million kills.
+      const dropped = new Map<ItemId, number>();
+
+      for (let kill = 0; kill < credited; kill++) {
+        const roll = rollDrops(save.dropSeed, dropCounter, plan.dropTable);
+
+        for (const drop of roll.drops) {
+          dropped.set(drop.item, (dropped.get(drop.item) ?? 0) + drop.count);
+        }
+
+        dropCounter = roll.counter;
+      }
+
+      items = addStacks(
+        items,
+        Array.from(dropped, ([item, count]) => ({ item, count })),
+        1,
+      );
+    }
+
     xp = addXp(xp, plan.xp, credited);
     creditedTo += credited * plan.intervalMs;
     completions += credited;
 
-    plan = completionPlan({ ...save, xp, items }, active);
+    plan = completionPlan({ ...save, xp, items, dropCounter }, active);
   }
 
   const short = shortInput(items, plan.inputs);
@@ -195,6 +231,8 @@ export function settle(save: Save, now: number): SettleResult {
       activeAction: short === null ? { ...active, lastSettledAt: creditedTo } : null,
       stopReason: short === null ? save.stopReason : { kind: "out-of", item: short },
       lastSettledAt: completions > 0 ? creditedTo : save.lastSettledAt,
+      dropSeed: save.dropSeed,
+      dropCounter,
     },
     completions,
   };
@@ -206,6 +244,8 @@ type CompletionPlan = {
   inputs: ReadonlyArray<ItemStack>;
   outputs: ReadonlyArray<ItemStack>;
   xp: ReadonlyArray<{ skill: SkillId; xp: number }>;
+  // Rolled once per Completion; only a Fight has one, so gathering and crafting never roll.
+  dropTable: DropTable | null;
 };
 
 function completionPlan(save: Save, active: ActiveAction): CompletionPlan {
@@ -217,6 +257,7 @@ function completionPlan(save: Save, active: ActiveAction): CompletionPlan {
       inputs: foodPerKill === 0 ? [] : [{ item: active.food, count: foodPerKill }],
       outputs: [],
       xp: killXp(getMob(active.mob).xp),
+      dropTable: getMob(active.mob).dropTable,
     };
   }
 
@@ -227,6 +268,7 @@ function completionPlan(save: Save, active: ActiveAction): CompletionPlan {
     inputs: action.inputs,
     outputs: action.outputs,
     xp: [{ skill: action.skill, xp: action.xp }],
+    dropTable: null,
   };
 }
 

@@ -28,6 +28,7 @@ export const SERVER_SAFE_MODULES = {
     "packages/idle-rpg/src/content/**",
     "packages/idle-rpg/src/progression/**",
     // Single files from the combat duck, which also holds the Combat tab's components.
+    "packages/idle-rpg/src/combat/drop-roll.ts",
     "packages/idle-rpg/src/combat/fight-math.ts",
     "packages/idle-rpg/src/combat/kill-xp.ts",
     "packages/workout-timer/src/engine.ts",
