@@ -10,7 +10,7 @@ import { getMob } from "../content/mobs";
 import type { MobId } from "../content/mobs";
 import type { SkillId } from "../content/skills";
 import { bestTool } from "../content/tools";
-import { levelForXp } from "../progression/xp-curve";
+import { levelForXp, MAX_LEVEL, xpForLevel } from "../progression/xp-curve";
 
 type Running = { startedAt: number; lastSettledAt: number };
 
@@ -156,16 +156,31 @@ export function settle(save: Save, now: number): SettleResult {
     return { save, completions: 0 };
   }
 
-  const plan = completionPlan(save, active);
+  // Credited in segments: a Level-up can change a Fight's time to kill and Food per kill,
+  // so the plan is worked out again after each one. One long batch then credits exactly
+  // what many short ones would (ADR 0014); an Action's plan never changes with Levels.
   const from = Math.max(active.lastSettledAt, now - OFFLINE_CAP_MS);
-  const due = Math.max(Math.floor((now - from) / plan.intervalMs), 0);
-  const completions = Math.min(due, affordable(save.items, plan.inputs));
 
-  const items = addStacks(
-    addStacks(save.items, plan.inputs, -completions),
-    plan.outputs,
-    completions,
-  );
+  let plan = completionPlan(save, active);
+  let { xp, items } = save;
+  let creditedTo = from;
+  let completions = 0;
+
+  for (;;) {
+    const due = Math.max(Math.floor((now - creditedTo) / plan.intervalMs), 0);
+    const credited = Math.min(due, affordable(items, plan.inputs), untilLevelUp(xp, plan.xp));
+
+    if (credited === 0) {
+      break;
+    }
+
+    items = addStacks(addStacks(items, plan.inputs, -credited), plan.outputs, credited);
+    xp = addXp(xp, plan.xp, credited);
+    creditedTo += credited * plan.intervalMs;
+    completions += credited;
+
+    plan = completionPlan({ ...save, xp, items }, active);
+  }
 
   const short = shortInput(items, plan.inputs);
 
@@ -173,11 +188,9 @@ export function settle(save: Save, now: number): SettleResult {
     return { save, completions: 0 };
   }
 
-  const creditedTo = from + completions * plan.intervalMs;
-
   return {
     save: {
-      xp: addXp(save.xp, plan.xp, completions),
+      xp,
       items,
       activeAction: short === null ? { ...active, lastSettledAt: creditedTo } : null,
       stopReason: short === null ? save.stopReason : { kind: "out-of", item: short },
@@ -231,6 +244,20 @@ function combatStats(save: Save): CombatStats {
     power: 0,
     armour: 0,
   };
+}
+
+// How many Completions until one of the plan's Skills gains a Level.
+function untilLevelUp(xp: Save["xp"], grants: CompletionPlan["xp"]): number {
+  return Math.min(
+    Number.POSITIVE_INFINITY,
+    ...grants.map(({ skill, xp: perCompletion }) => {
+      const level = levelForXp(xp[skill]);
+
+      return level >= MAX_LEVEL || perCompletion <= 0
+        ? Number.POSITIVE_INFINITY
+        : Math.ceil((xpForLevel(level + 1) - xp[skill]) / perCompletion);
+    }),
+  );
 }
 
 function addXp(xp: Save["xp"], grants: CompletionPlan["xp"], times: number): Save["xp"] {

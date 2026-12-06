@@ -65,7 +65,7 @@ _Avoid_: Welcome back screen, offline report
 ### Combat
 
 **Combat Skill**:
-One of the five **Skills** trained by fighting: **Melee**, **Ranged**, **Magic** (the three attack styles), **Defence** and **Stamina**. Each kill's XP goes mostly to the attack style's Skill, with smaller fixed shares to Defence and Stamina.
+One of the five **Skills** trained by fighting: **Melee**, **Ranged**, **Magic** (the three attack styles), **Defence** and **Stamina**. Each kill's XP splits about evenly between the attack style's Skill, Defence and Stamina (the attack style takes any remainder), so all three train at the pace of a gathering Skill.
 _Avoid_: Combat stat, attribute
 
 **Stamina**:
