@@ -8,7 +8,7 @@ import type { AmmoId } from "../content/ammunition";
 import { FOOD_HEAL, FOOD_IDS, isFoodId } from "../content/food";
 import type { FoodId } from "../content/food";
 import type { EquipmentSlot } from "../content/gear";
-import { ITEM_NAMES } from "../content/items";
+import { ITEM_NAMES } from "../content/item-names";
 import type { ItemId } from "../content/items";
 import { MOBS } from "../content/mobs";
 import type { Mob, MobId } from "../content/mobs";

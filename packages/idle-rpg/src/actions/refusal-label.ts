@@ -1,4 +1,4 @@
-import { ITEM_NAMES } from "../content/items";
+import { ITEM_NAMES } from "../content/item-names";
 import type { StartRefusal } from "../engine/engine";
 
 // Why a Start (or a Fight) is refused, in words.

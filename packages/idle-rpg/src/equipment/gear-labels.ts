@@ -1,5 +1,5 @@
 import type { Gear } from "../content/gear";
-import { ITEM_NAMES } from "../content/items";
+import { ITEM_NAMES } from "../content/item-names";
 import { SKILL_NAMES } from "../content/skills";
 import type { GearChangeRefusal } from "../engine/equipment";
 

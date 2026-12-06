@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@projects/core-ui/card
 
 import type { EquipmentSlot, Gear } from "../content/gear";
 import { SLOT_NAMES } from "../content/gear";
-import { ITEM_NAMES } from "../content/items";
+import { ITEM_NAMES } from "../content/item-names";
 import type { ItemId } from "../content/items";
 import type { GearChangeRefusal } from "../engine/equipment";
 import { ItemIcon } from "../icons/item-icon";
