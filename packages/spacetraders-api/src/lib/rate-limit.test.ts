@@ -202,6 +202,28 @@ describe("rateLimitedFetch while queued", () => {
 });
 
 describe("rateLimitedFetch Retry-After", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("an abort during the Retry-After wait rejects at once and clears the timer", async () => {
+    vi.useFakeTimers();
+    const { base, calls } = scriptedFetch([tooMany("30"), new Response("ok")]);
+    const controller = new AbortController();
+
+    const sent = rateLimitedFetch(base)("https://x.test", { signal: controller.signal });
+    const settled = Promise.allSettled([sent]);
+
+    await vi.advanceTimersByTimeAsync(0);
+    expect(calls).toHaveLength(1);
+
+    controller.abort();
+
+    expect(await settled).toMatchObject([{ status: "rejected", reason: { name: "AbortError" } }]);
+    expect(vi.getTimerCount()).toBe(0);
+    expect(calls).toHaveLength(1);
+  });
+
   it("caps a long Retry-After at 60s", async () => {
     const clock = fakeClock();
     const { base } = scriptedFetch([tooMany("3600"), new Response("ok")]);

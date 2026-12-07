@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 
+import { ALL_CONTRACTS_KEY } from "../contracts/all-contracts-query";
 import { defaultSessionStore, recordCredits, saveAgent } from "../session/session-store";
 import { fixtureFetch, loadFixture } from "../test/fixture-fetch";
 import type { Fixture } from "../test/fixture-fetch";
@@ -213,4 +214,45 @@ it("a failed agent fetch shows its error and Retry", async () => {
 
   expect(alert.textContent).toContain("Could not load your agent: Agent service unavailable.");
   expect(within(alert).getByRole("button", { name: "Retry" })).toBeTruthy();
+});
+
+it("a failed background refetch keeps the loaded contracts", async () => {
+  saveAgent(defaultSessionStore(), agent);
+
+  let failing = false;
+
+  const inner = scenario(activeContracts);
+
+  const down = fixtureFetch([
+    {
+      method: "GET",
+      path: "/my/contracts?page=1&limit=20",
+      status: 500,
+      body: { error: { code: 500, message: "Contracts are down." } },
+    },
+  ]);
+
+  const handler = (input: Parameters<typeof fetch>[0], init?: RequestInit): Promise<Response> =>
+    failing && new Request(input, init).url.includes("/my/contracts")
+      ? down(input, init)
+      : inner(input, init);
+
+  const client = renderSt(
+    <OverviewScreen />,
+    Object.assign(handler, { preconnect: () => undefined }),
+    { retryDelay: 0 },
+  );
+
+  expect(await screen.findByRole("link", { name: /PROCUREMENT/ })).toBeTruthy();
+
+  failing = true;
+  await client.refetchQueries({ queryKey: ALL_CONTRACTS_KEY });
+
+  expect(client.getQueryState(ALL_CONTRACTS_KEY)?.status).toBe("error");
+
+  await waitFor(() => {
+    expect(screen.queryByText(/Could not load your contracts/)).toBeNull();
+  });
+
+  expect(screen.getByRole("link", { name: /PROCUREMENT/ })).toBeTruthy();
 });

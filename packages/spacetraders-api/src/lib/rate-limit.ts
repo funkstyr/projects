@@ -1,4 +1,5 @@
-export type Clock = { now(): number; sleep(ms: number): Promise<void> };
+// sleep(ms, signal) rejects with the signal's reason, its timer cleared, once the signal aborts.
+export type Clock = { now(): number; sleep(ms: number, signal?: AbortSignal): Promise<void> };
 
 type BucketOptions = { perSecond: number; burst: number; clock: Clock };
 
@@ -16,9 +17,25 @@ const MAX_RETRY_MS = 60_000;
 
 const realClock: Clock = {
   now: () => Date.now(),
-  sleep: (ms) =>
-    new Promise((resolve) => {
-      setTimeout(resolve, ms);
+  sleep: (ms, signal) =>
+    new Promise((resolve, reject) => {
+      if (signal?.aborted === true) {
+        reject(signal.reason);
+
+        return;
+      }
+
+      const onAbort = (): void => {
+        clearTimeout(timer);
+        reject(signal?.reason);
+      };
+
+      const timer = setTimeout(() => {
+        signal?.removeEventListener("abort", onAbort);
+        resolve();
+      }, ms);
+
+      signal?.addEventListener("abort", onAbort, { once: true });
     }),
 };
 
@@ -120,7 +137,7 @@ export function rateLimitedFetch(base: typeof fetch, options: FetchOptions = {})
     }
 
     await res.body?.cancel();
-    await clock.sleep(retryAfterMs(res));
+    await clock.sleep(retryAfterMs(res), signal ?? undefined);
 
     return attempt(input, init, retriesLeft - 1);
   }

@@ -415,6 +415,49 @@ describe("MarketPanel trades", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
+  it("a failure belongs to its ship: picking another ship hides it", async () => {
+    saveAgent(defaultSessionStore(), agent);
+
+    // Two ships docked at HQ, each holding 2 FOOD.
+    const shipA = recordedShip("ship-with-food");
+    const shipB: Ship = { ...shipA, symbol: `${SHIP_SYMBOL}-B` };
+
+    const twoDocked: Fixture = [
+      {
+        method: "GET",
+        path: "/my/ships?page=1&limit=20",
+        status: 200,
+        body: { data: [shipA, shipB], meta: { total: 2, page: 1, limit: 20 } },
+      },
+    ];
+
+    renderSt(
+      <WaypointScreen systemSymbol={HQ.systemSymbol} waypointSymbol={HQ.symbol} />,
+      failOnce(
+        loadFixture("error-not-docked"),
+        fixtureFetch(
+          waypointFixture(HQ),
+          loadFixture("market"),
+          loadFixture("my-agent"),
+          twoDocked,
+        ),
+      ),
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: "Sell 2 FOOD" }));
+
+    expect(await within(goodRow("Sell 2 FOOD")).findByRole("alert")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("combobox", { name: "Trading ship" }));
+    fireEvent.click(await screen.findByRole("option", { name: shipB.symbol }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole("alert")).toBeNull();
+    });
+
+    expect(screen.getByRole("button", { name: "Sell 2 FOOD" })).toBeTruthy();
+  });
+
   it("Buy writes the ship's cargo and the agent's credits, and refetches the market", async () => {
     saveAgent(defaultSessionStore(), agent);
 

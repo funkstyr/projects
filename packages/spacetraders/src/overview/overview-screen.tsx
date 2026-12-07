@@ -124,7 +124,8 @@ export function OverviewScreen(): ReactElement {
       <section aria-label="Active contracts" className="flex flex-col gap-2">
         <h2 className="text-sm font-medium">Active contracts</h2>
 
-        {contractsQuery.isError ? (
+        {/* A failed background refetch keeps the contracts already loaded. */}
+        {contractsQuery.isError && contractsQuery.data === undefined ? (
           <p role="alert" className="text-destructive text-sm">
             Could not load your contracts: {apiErrorMessage(contractsQuery.error)}
           </p>
