@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 
 import { defaultSessionStore, recordCredits, saveAgent } from "../session/session-store";
@@ -169,4 +169,48 @@ it("ending the reset countdown refetches SpaceTraders queries and leaves others 
   });
 
   expect(client.getQueryState(["lobby"])?.isInvalidated).toBe(false);
+});
+
+it("a failed contracts fetch says so with the API message, not 'No active contracts'", async () => {
+  saveAgent(defaultSessionStore(), agent);
+
+  const failing: Fixture = [
+    {
+      method: "GET",
+      path: "/my/contracts?page=1&limit=20",
+      status: 500,
+      body: { error: { code: 500, message: "Contracts are down." } },
+    },
+  ];
+
+  // /my/* queries retry anything but a 401: retry at once.
+  renderSt(<OverviewScreen />, scenario(failing), { retryDelay: 0 });
+
+  const section = await screen.findByRole("region", { name: "Active contracts" });
+
+  expect(
+    await within(section).findByText("Could not load your contracts: Contracts are down."),
+  ).toBeTruthy();
+  expect(within(section).queryByText("No active contracts")).toBeNull();
+});
+
+it("a failed agent fetch shows its error and Retry", async () => {
+  saveAgent(defaultSessionStore(), agent);
+
+  const failing: Fixture = [
+    {
+      method: "GET",
+      path: "/my/agent",
+      status: 500,
+      body: { error: { code: 500, message: "Agent service unavailable." } },
+    },
+  ];
+
+  // /my/* queries retry anything but a 401: retry at once.
+  renderSt(<OverviewScreen />, scenario(failing), { retryDelay: 0 });
+
+  const alert = await screen.findByRole("alert");
+
+  expect(alert.textContent).toContain("Could not load your agent: Agent service unavailable.");
+  expect(within(alert).getByRole("button", { name: "Retry" })).toBeTruthy();
 });

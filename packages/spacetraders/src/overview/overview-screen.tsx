@@ -4,7 +4,11 @@ import { useLiveQuery } from "@tanstack/react-db";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { Button } from "@projects/core-ui/button";
-import { getMyAgentOptions, isSpaceTradersQueryKey } from "@projects/spacetraders-api/query";
+import {
+  apiErrorMessage,
+  getMyAgentOptions,
+  isSpaceTradersQueryKey,
+} from "@projects/spacetraders-api/query";
 
 import { allContractsQuery } from "../contracts/all-contracts-query";
 import { StLink } from "../nav/link-context";
@@ -75,7 +79,7 @@ export function OverviewScreen(): ReactElement {
     if (agentQuery.isError) {
       return (
         <div role="alert" className="flex flex-col items-start gap-2 text-sm">
-          <p>Could not load your agent.</p>
+          <p>Could not load your agent: {apiErrorMessage(agentQuery.error)}</p>
 
           <Button type="button" size="sm" onClick={retryAgent}>
             Retry
@@ -120,7 +124,11 @@ export function OverviewScreen(): ReactElement {
       <section aria-label="Active contracts" className="flex flex-col gap-2">
         <h2 className="text-sm font-medium">Active contracts</h2>
 
-        {contracts.length === 0 ? (
+        {contractsQuery.isError ? (
+          <p role="alert" className="text-destructive text-sm">
+            Could not load your contracts: {apiErrorMessage(contractsQuery.error)}
+          </p>
+        ) : contracts.length === 0 ? (
           <p className="text-muted-foreground text-sm">No active contracts</p>
         ) : (
           <ul className="flex flex-col gap-1">
