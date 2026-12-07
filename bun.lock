@@ -31,6 +31,7 @@
         "@projects/config": "workspace:*",
         "@projects/room-protocol": "workspace:*",
         "@types/bun": "catalog:",
+        "arktype": "catalog:",
         "playwright": "catalog:",
       },
     },
