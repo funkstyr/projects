@@ -11,10 +11,13 @@ import { authClient } from "@/lib/auth-client";
 
 import UserMenu from "./user-menu";
 
+// Who the fake server says is signed in: nobody, while `name` is null.
+type FakeSession = { name: string | null };
+
 // better-auth's client captures `fetch` when it is created, so the fake
 // network has to be installed before `auth-client` is imported.
 const network = vi.hoisted(() => {
-  const state = { name: null as string | null };
+  const state: FakeSession = { name: null };
 
   vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new URL(new Request(input, init).url);
