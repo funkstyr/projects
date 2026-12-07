@@ -64,6 +64,35 @@ describe("useCountdown", () => {
     expect(onEnd).toHaveBeenCalledTimes(2);
   });
 
+  it("a new until is measured from the current time, not the last tick", () => {
+    const onEnd = vi.fn<() => void>();
+
+    const { result, rerender } = renderHook(({ until }) => useCountdown(until, onEnd), {
+      initialProps: { until: "2026-01-01T00:00:10Z" },
+    });
+
+    act(() => {
+      vi.advanceTimersByTime(900);
+    });
+
+    rerender({ until: "2026-01-01T00:00:02.900Z" });
+
+    act(() => {
+      vi.advanceTimersByTime(0);
+    });
+
+    expect(result.current.label).toBe("2s");
+
+    rerender({ until: "2026-01-01T00:00:00.500Z" });
+
+    act(() => {
+      vi.advanceTimersByTime(0);
+    });
+
+    expect(result.current.done).toBe(true);
+    expect(onEnd).toHaveBeenCalledTimes(1);
+  });
+
   it("idle when until is undefined", () => {
     const onEnd = vi.fn<() => void>();
     const { result } = renderHook(() => useCountdown(undefined, onEnd));

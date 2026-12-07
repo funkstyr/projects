@@ -1,29 +1,21 @@
 import { useCallback } from "react";
 import type { ReactElement } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 
 import { Button } from "@projects/core-ui/button";
-import { getMyShipOptions, getMyShipsQueryKey } from "@projects/spacetraders-api/query";
+import { getMyShipOptions } from "@projects/spacetraders-api/query";
 
 import { myQuery } from "../session/reset";
 import { CargoTable } from "./cargo-table";
 import { NavPanel } from "./nav-panel";
 import { ShipActions } from "./ship-actions";
 import { ShipMeters } from "./ship-meters";
+import { useArrivalRefetch } from "./use-arrival-refetch";
 
 export function ShipScreen({ shipSymbol }: { shipSymbol: string }): ReactElement {
-  const client = useQueryClient();
+  const shipQuery = useQuery(myQuery(getMyShipOptions({ path: { shipSymbol } })));
 
-  const options = getMyShipOptions({ path: { shipSymbol } });
-  const shipQuery = useQuery(myQuery(options));
-
-  const { queryKey } = options;
-
-  // Arrival changes the ship's nav: fetch it (and the fleet list) once.
-  const refetchShip = useCallback(() => {
-    void client.invalidateQueries({ queryKey });
-    void client.invalidateQueries({ queryKey: getMyShipsQueryKey() });
-  }, [client, queryKey]);
+  const refetchShip = useArrivalRefetch(shipSymbol);
 
   const { refetch } = shipQuery;
 

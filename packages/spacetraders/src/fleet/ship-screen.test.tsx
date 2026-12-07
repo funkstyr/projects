@@ -145,6 +145,95 @@ describe("ship actions", () => {
     vi.useRealTimers();
   });
 
+  it("a server still in transit after arrival is asked once more, then no more", async () => {
+    saveAgent(defaultSessionStore(), agent);
+
+    const ship = recordedShip();
+
+    // Arrived by the client's clock; the server's (behind it) still says in transit.
+    const transit = {
+      ...ship,
+      nav: {
+        ...ship.nav,
+        status: "IN_TRANSIT" as const,
+        route: { ...ship.nav.route, arrival: new Date(Date.now() - 1000).toISOString() },
+      },
+    };
+
+    const answers = [transit, transit, withStatus(ship, "IN_ORBIT"), withStatus(ship, "DOCKED")];
+
+    const spy = spyFetch(
+      Object.assign(
+        (input: Parameters<typeof fetch>[0], init?: RequestInit) => {
+          const served = answers[Math.min(spy.count("GET", SHIP_PATH), answers.length) - 1];
+
+          return fixtureFetch(shipFixture(served ?? transit))(input, init);
+        },
+        { preconnect: () => undefined },
+      ),
+    );
+
+    renderSt(<ShipScreen shipSymbol={SHIP_SYMBOL} />, spy.fetch);
+
+    await waitFor(() => {
+      expect(spy.count("GET", SHIP_PATH)).toBe(2);
+    });
+
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+
+    expect(await screen.findByText("In orbit")).toBeTruthy();
+    expect(spy.count("GET", SHIP_PATH)).toBe(3);
+
+    act(() => {
+      vi.advanceTimersByTime(10_000);
+    });
+
+    expect(spy.count("GET", SHIP_PATH)).toBe(3);
+  });
+
+  it("asks once more at most when the server stays in transit", async () => {
+    saveAgent(defaultSessionStore(), agent);
+
+    const ship = recordedShip();
+
+    const transit = {
+      ...ship,
+      nav: {
+        ...ship.nav,
+        status: "IN_TRANSIT" as const,
+        route: { ...ship.nav.route, arrival: new Date(Date.now() - 1000).toISOString() },
+      },
+    };
+
+    const spy = spyFetch(fixtureFetch(shipFixture(transit)));
+
+    renderSt(<ShipScreen shipSymbol={SHIP_SYMBOL} />, spy.fetch);
+
+    await waitFor(() => {
+      expect(spy.count("GET", SHIP_PATH)).toBe(2);
+    });
+
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+
+    await waitFor(() => {
+      expect(spy.count("GET", SHIP_PATH)).toBe(3);
+    });
+
+    act(() => {
+      vi.advanceTimersByTime(10_000);
+    });
+
+    await new Promise((resolve) => {
+      setTimeout(resolve, 20);
+    });
+
+    expect(spy.count("GET", SHIP_PATH)).toBe(3);
+  });
+
   it("navigate shows arrival countdown and refetches once on arrival", async () => {
     vi.setSystemTime(Date.parse("2026-12-07T17:54:30Z"));
     saveAgent(defaultSessionStore(), agent);

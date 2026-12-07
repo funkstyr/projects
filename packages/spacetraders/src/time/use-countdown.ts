@@ -8,6 +8,7 @@ const TICK_MS = 1000;
 
 export function useCountdown(until: string | undefined, onEnd: () => void): Countdown {
   const [now, setNow] = useState(() => Date.now());
+
   const onEndRef = useRef(onEnd);
   const firedFor = useRef<string | undefined>(undefined);
 
@@ -23,11 +24,17 @@ export function useCountdown(until: string | undefined, onEnd: () => void): Coun
       return undefined;
     }
 
-    const timer = setInterval(() => {
+    const tick = () => {
       setNow(Date.now());
-    }, TICK_MS);
+    };
+
+    // A new `until` counts from the current time at once, not from the last tick (up to a
+    // second old). A stale `now` only overstates what's left, so a `done` countdown is done.
+    const first = setTimeout(tick, 0);
+    const timer = setInterval(tick, TICK_MS);
 
     return () => {
+      clearTimeout(first);
       clearInterval(timer);
     };
   }, [until, done]);

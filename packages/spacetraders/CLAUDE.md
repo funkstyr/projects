@@ -55,7 +55,8 @@ src/
 ├── contracts/contract-labels.ts     # contractStatus (open/accepted/fulfilled), STATUS_LABELS, allDelivered
 ├── contracts/use-contract-mutation.ts # useContractMutation: writes the returned contract into its caches, agent into /my/agent, cargo into the ship; apiErrorMessage on failure
 ├── contracts/contracts.test.tsx     # Contracts list, accept, deliver picker and clamp, deliver/fulfil cache writes and failures against fixtures
-├── fleet/ship-screen.tsx            # ShipScreen({ shipSymbol }): nav panel, actions, fuel/cargo meters, cargo table; arrival refetches the ship once
+├── fleet/ship-screen.tsx            # ShipScreen({ shipSymbol }): nav panel, actions, fuel/cargo meters, cargo table; arrival refetches the ship (useArrivalRefetch)
+├── fleet/use-arrival-refetch.ts     # useArrivalRefetch: on arrival refetch the ship and fleet; still in transit (client clock ahead) → once more after 2s, no more
 ├── fleet/nav-panel.tsx              # Status, location, flight mode, arrival countdown while in transit
 ├── fleet/ship-meters.tsx            # Fuel and cargo as core-ui Meters with current/capacity
 ├── fleet/cargo-table.tsx            # The ship's hold in a DataTable; the docked waypoint's market (Market panel's key); sell/jettison mutations, failure shown above it
@@ -72,7 +73,7 @@ src/
 ├── fleet/ship-labels.ts             # Status labels, amountOf ("current/capacity")
 ├── fleet/waypoint-link.tsx          # StLink to a waypoint by system and waypoint symbol
 ├── fleet/fleet-screen.test.tsx      # Fleet pages, filters and row links against fixtures
-├── fleet/ship-screen.test.tsx       # Ship details and actions (arrival refetch, extract cooldown, inline errors, cargo sell clamp) against fixtures
+├── fleet/ship-screen.test.tsx       # Ship details and actions (arrival refetch and its one retry, extract cooldown, inline errors, cargo sell clamp) against fixtures
 ├── test/render-st.tsx               # renderSt(ui, fetch): fresh QueryClient + provider; empties the session store after each test
 ├── test/fixture-fetch.ts            # fixtureFetch(...scenarios) serves recorded API responses (last match wins); loadFixture(name) reads fixtures/<name>.json
 ├── test/fixture-fetch.test.ts       # fixtureFetch behavior
