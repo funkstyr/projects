@@ -57,10 +57,10 @@ const LINKS = [
   { to: "/dashboard", label: "Dashboard" },
   { to: "/ai", label: "AI Chat" },
   { to: "/chat", label: "Chat" },
-  { to: "/timer", label: "Workouts" },
   { to: "/idle", label: "Idle" },
-  { to: "/tic-tac-toe", label: "Tic-tac-toe" },
   { to: "/royalty", label: "Royalty" },
+  { to: "/tic-tac-toe", label: "Tic-tac-toe" },
+  { to: "/timer", label: "Workouts" },
 ] as const;
 
 // Reached from the user menu, not the sections, but named in a phone's header all the same.
