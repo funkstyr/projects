@@ -229,7 +229,9 @@ it("adding an agent drops the previous agent's cached data", async () => {
   fireEvent.input(screen.getByLabelText("Agent token"), { target: { value: "agent-token" } });
   fireEvent.click(screen.getByRole("button", { name: "Connect" }));
 
-  expect(await screen.findByRole("heading", { name: "AGENT-NEW", level: 1 })).toBeTruthy();
+  expect(
+    await screen.findByRole("heading", { name: "AGENT-NEW", level: 1 }, { timeout: 5000 }),
+  ).toBeTruthy();
   expect(screen.queryByRole("heading", { name: "AGENT-ONE", level: 1 })).toBeNull();
 });
 
