@@ -14,6 +14,8 @@ const LINKS = [
 
 const HOME = { to: "/", label: "Projects" } as const;
 
+const PAGES = [{ to: "/account", label: "Account" }] as const;
+
 const NAV = { home: HOME, links: LINKS };
 
 const SIGNED_IN = <span>Signed in</span>;
@@ -47,6 +49,34 @@ describe("NavHeader", () => {
     expect(
       within(menu).getByRole("menuitem", { name: "Workouts" }).getAttribute("aria-current"),
     ).toBeNull();
+  });
+
+  it("names the page's section where a phone shows a title", async () => {
+    await renderInRouter(() => <NavHeader home={HOME} links={LINKS} />, "/royalty/m");
+
+    expect(screen.getByText("Royalty", { selector: "[data-page-name]" })).toBeTruthy();
+  });
+
+  it("names a page that isn't a section, from `pages`", async () => {
+    await renderInRouter(() => <NavHeader home={HOME} links={LINKS} pages={PAGES} />, "/account");
+
+    expect(screen.getByText("Account", { selector: "[data-page-name]" })).toBeTruthy();
+  });
+
+  it("names no page on the home page, where home is the title", async () => {
+    await renderInRouter(() => <NavHeader home={HOME} links={LINKS} />);
+
+    expect(document.querySelector("[data-page-name]")).toBeNull();
+  });
+
+  it("keeps home in the menu", async () => {
+    await renderInRouter(() => <NavHeader home={HOME} links={LINKS} />, "/royalty/m");
+
+    fireEvent.click(screen.getByRole("button", { name: "Sections" }));
+
+    const menu = await screen.findByRole("menu");
+
+    expect(within(menu).getByRole("menuitem", { name: "Projects" }).getAttribute("href")).toBe("/");
   });
 
   it("shows the app's own controls at the end", async () => {

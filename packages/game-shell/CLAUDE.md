@@ -21,8 +21,9 @@ src/
 ├── timer-page.tsx            # TimerPage: workout timer, screen kept in the URL
 ├── idle-page.tsx             # IdlePage: idle RPG (client-only)
 ├── app-shell.tsx             # AppShell({ nav }): skip link, theme, site header over main, toaster, ui-sdk agent; hands game headers the site nav
-├── nav-header.tsx            # NavHeader({ home, links, trailing }): primary nav (current page underlined), theme toggle (unexported)
-├── nav-menu.tsx              # NavMenu: the sections (and `home`, for a game header) as a menu below `sm` (unexported)
+├── nav-current.ts            # isCurrent / isHome / selectPathname: which section or page a path is in (unexported)
+├── nav-header.tsx            # NavHeader({ home, links, pages, trailing }): primary nav (current page underlined), theme toggle; below `sm` the current section's or `pages` entry's name in home's place (unexported)
+├── nav-menu.tsx              # NavMenu: home and the sections as a menu below `sm` (unexported)
 ├── projects-grid.tsx         # ProjectsGrid: the home-page launcher, one card per game or tool
 ├── launcher/                 # project-card.tsx, project-art.tsx (ProjectsGrid's cards and SVG art)
 ├── rooms-unavailable.tsx     # "Online play isn't available here" (unexported)

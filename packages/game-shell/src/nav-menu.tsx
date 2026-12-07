@@ -4,25 +4,14 @@ import { CheckIcon, MenuIcon } from "lucide-react";
 
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@projects/core-ui/menu";
 
+import { isCurrent, isHome, selectPathname } from "./nav-current";
 import type { NavLink } from "./nav-header";
 
 type NavMenuProps = {
-  // Listed first and current only on itself, when the bar has no home link of its own.
+  // Listed first and current only on itself.
   home?: NavLink;
   links: ReadonlyArray<NavLink>;
 };
-
-const selectPathname = (state: { location: { pathname: string } }): string =>
-  state.location.pathname;
-
-function isCurrent(pathname: string, to: string): boolean {
-  return pathname === to || pathname.startsWith(`${to}/`);
-}
-
-// Home is current only on itself: every path is under it.
-function isHome(pathname: string, to: string): boolean {
-  return pathname === to || `${pathname}/` === to;
-}
 
 // The sections on narrow screens, where they don't fit in a row: a menu
 // button that opens a sheet of links, the current one checked.

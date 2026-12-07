@@ -15,6 +15,7 @@ import {
   openedSockets,
 } from "@projects/config/fake-websocket";
 import type { KnownEvent } from "@projects/room-protocol/kinds";
+import { orpc } from "@/utils/orpc";
 
 import { ChatRoom } from "./chat-room";
 
@@ -110,6 +111,43 @@ describe("ChatRoom", () => {
 
     expect(within(sheet).getByText("(you)")).toBeTruthy();
     expect(within(sheet).getByText("+ 2 watching")).toBeTruthy();
+  });
+
+  it("names the Room as the Room list does, and says nothing of a live connection", async () => {
+    await openRoom(snapshot({}));
+
+    expect(await screen.findByText("hello room")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Room chat1" })).toBeTruthy();
+    expect(screen.queryByText("open")).toBeNull();
+    expect(screen.queryByText("Live")).toBeNull();
+  });
+
+  it("names a named Room by its name, from the Room list", async () => {
+    queryClient.setQueryData(orpc.room.list.queryOptions().queryKey, [
+      {
+        slug: "chat1",
+        kind: "chat",
+        name: "Friday night",
+        memberCount: 2,
+        lastEventAt: null,
+        mySlotIndex: 0,
+      },
+    ]);
+
+    await openRoom(snapshot({}));
+
+    expect(await screen.findByRole("heading", { name: "Friday night" })).toBeTruthy();
+
+    queryClient.removeQueries({ queryKey: orpc.room.list.queryOptions().queryKey });
+  });
+
+  it("shows the connection when the socket drops", async () => {
+    await openRoom(snapshot({}));
+
+    await screen.findByText("hello room");
+    act(() => latestSocket().drop());
+
+    expect(await screen.findByText("Reconnecting…")).toBeTruthy();
   });
 
   it("asks an anonymous Spectator to sign in to send", async () => {

@@ -11,6 +11,8 @@ import {
   DialogTitle,
 } from "@projects/core-ui/dialog";
 
+import { roomName } from "./room-name";
+
 type CappedMembership = {
   slug: string;
   name: string | null;
@@ -78,7 +80,7 @@ function CapMembershipRow({
 }: CapMembershipRowProps): React.ReactElement {
   const handleClick = useCallback(() => onLeave(membership.slug), [onLeave, membership.slug]);
 
-  const name = membership.name ?? `Room ${membership.slug.slice(0, 6)}`;
+  const name = roomName(membership);
 
   return (
     <li className="flex items-center justify-between gap-3 rounded-none border px-3 py-2">

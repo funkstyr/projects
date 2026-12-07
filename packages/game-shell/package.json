@@ -106,6 +106,7 @@
   },
   "unexported": [
     "src/game-routes.ts",
+    "src/nav-current.ts",
     "src/nav-header.tsx",
     "src/nav-menu.tsx",
     "src/rooms-unavailable.tsx",
