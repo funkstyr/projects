@@ -7,6 +7,9 @@ export const SPACETRADERS_BASE_URL = "https://api.spacetraders.io/v2";
 
 const FALLBACK_MESSAGE = "Something went wrong talking to SpaceTraders.";
 
+// A non-JSON body is shown only when it reads as a short message, not a gateway's HTML page.
+const MAX_TEXT_MESSAGE = 200;
+
 export type ConfigureOptions = {
   getToken: () => string | undefined;
   fetch?: typeof fetch;
@@ -59,7 +62,7 @@ export function configureSpaceTraders(options: ConfigureOptions): void {
       return new SpaceTradersApiError(response.status, error.error);
     }
 
-    if (isErrorText(error)) {
+    if (isErrorText(error) && error.length <= MAX_TEXT_MESSAGE && !error.includes("<")) {
       return new SpaceTradersApiError(response.status, { message: error });
     }
 

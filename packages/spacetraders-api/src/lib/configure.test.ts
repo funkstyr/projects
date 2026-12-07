@@ -179,6 +179,20 @@ describe("error interceptor", () => {
     expect(apiErrorMessage(error)).toBe("Bad Gateway");
   });
 
+  it("a gateway's HTML page becomes the generic message", async () => {
+    const page = "<html><body><h1>502 Bad Gateway</h1></body></html>";
+    const error = await failing(() => new Response(page, { status: 502 }));
+
+    expect(apiErrorStatus(error)).toBe(502);
+    expect(apiErrorMessage(error)).toBe("Something went wrong talking to SpaceTraders.");
+  });
+
+  it("a long text body becomes the generic message", async () => {
+    const error = await failing(() => new Response("x".repeat(201), { status: 503 }));
+
+    expect(apiErrorMessage(error)).toBe("Something went wrong talking to SpaceTraders.");
+  });
+
   it("registers once however often it is configured", async () => {
     await failing(() => jsonResponse(401, body));
     const error = await failing(() => jsonResponse(401, body));
