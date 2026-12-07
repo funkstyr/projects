@@ -26,9 +26,12 @@
     "@projects/core-ui": "workspace:*",
     "@projects/local-store": "workspace:*",
     "@projects/spacetraders-api": "workspace:*",
+    "@tanstack/charts": "catalog:",
     "@tanstack/react-db": "catalog:",
     "@tanstack/react-query": "catalog:",
-    "arktype": "catalog:"
+    "@tanstack/react-table": "catalog:",
+    "arktype": "catalog:",
+    "lucide-react": "catalog:"
   },
   "devDependencies": {
     "@projects/config": "workspace:*",

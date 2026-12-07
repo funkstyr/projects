@@ -1,5 +1,7 @@
 {
   "extends": "@projects/config/tsconfig.react-lib.json",
+  // ui/data-table.tsx infers its column types from the table library's feature builder (tableFeatures), so exported types cannot be annotated twice.
+  "compilerOptions": { "isolatedDeclarations": false },
   // src/test holds test helpers (they read fixtures with node:fs); they are type-checked by src/tsconfig.json, not built.
   "exclude": [
     "${configDir}/dist",

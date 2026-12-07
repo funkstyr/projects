@@ -1,1 +1,24 @@
 @source "./**/*.tsx";
+
+/* dataviz categorical palette, light and dark steps (fixed order, never cycled). */
+:root {
+  --st-series-1: #257de0;
+  --st-series-2: #f47230;
+  --st-series-3: #00b894;
+  --st-series-4: #f2a600;
+  --st-series-5: #ee7fac;
+  --st-series-6: #008a17;
+  --st-series-7: #6a4ce2;
+  --st-series-8: #ec4647;
+}
+
+.dark {
+  --st-series-1: #338ced;
+  --st-series-2: #e76624;
+  --st-series-3: #00a888;
+  --st-series-4: #d28e05;
+  --st-series-5: #e24d8b;
+  --st-series-6: #0aac23;
+  --st-series-7: #9887ef;
+  --st-series-8: #eb6263;
+}
