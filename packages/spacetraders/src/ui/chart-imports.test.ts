@@ -21,12 +21,12 @@ const FILES = sourceFiles(SRC).map((path) => ({
   text: readFileSync(path, "utf8"),
 }));
 
-// A value import (not `import type`) of the charts library.
-const CHARTS_VALUE_IMPORT = /^import (?!type )[^;]*from "@tanstack\/charts[^"]*";/m;
+// A value import or re-export (not `import type` / `export type`) of the charts library.
+const CHARTS_VALUE_IMPORT = /^(?:import|export) (?!type )[^;]*from "@tanstack\/charts[^"]*";/m;
 
-// Static value imports of a plot module (`import { X } from "./x-plot"`); `import type` is erased
-// and `import("./x-plot")` is the lazy load.
-const STATIC_PLOT_IMPORT = /^import (?!type )[^;]*from "[^"]*-plot";/m;
+// Static value imports or re-exports of a plot module (`import { X } from "./x-plot"`); `import
+// type` is erased and `import("./x-plot")` is the lazy load.
+const STATIC_PLOT_IMPORT = /^(?:import|export) (?!type )[^;]*from "[^"]*-plot";/m;
 
 test("only plot modules import the charts library", () => {
   const importers = FILES.filter((file) => CHARTS_VALUE_IMPORT.test(file.text)).map(
@@ -43,4 +43,14 @@ test("plot modules are only loaded with a dynamic import, so the charts library 
   );
 
   expect(staticImporters).toEqual([]);
+});
+
+test("the guards catch re-exports as well as imports, and let type-only ones through", () => {
+  expect(CHARTS_VALUE_IMPORT.test('export { Chart } from "@tanstack/charts/react";')).toBe(true);
+  expect(CHARTS_VALUE_IMPORT.test('export * from "@tanstack/charts";')).toBe(true);
+  expect(CHARTS_VALUE_IMPORT.test('export type { ChartPoint } from "@tanstack/charts";')).toBe(
+    false,
+  );
+  expect(STATIC_PLOT_IMPORT.test('export { SpreadPlot } from "./spread-plot";')).toBe(true);
+  expect(STATIC_PLOT_IMPORT.test('import type { Spread } from "./spread-plot";')).toBe(false);
 });

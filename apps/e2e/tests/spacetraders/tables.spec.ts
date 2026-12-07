@@ -1,7 +1,7 @@
 import { expect } from "@playwright/test";
 
 import { expectNoSeriousA11yViolations } from "../a11y";
-import { replayFixtures, test } from "./replay";
+import { AGENT_SYMBOL, replayFixtures, test } from "./replay";
 
 // The recorded system: 94 waypoints over five pages, 7 planets and 11 moons among them.
 test("filter waypoints by two types, reload to the same filter, then clear it", async ({
@@ -41,24 +41,30 @@ test("filter waypoints by two types, reload to the same filter, then clear it", 
   await expect(page).not.toHaveURL(/wp\.type/);
 });
 
-test("a fleet search narrows the table and Back restores it", async ({ page }) => {
-  await replayFixtures(page, ["status", "my-agent", "my-ships"]);
+test("a fleet search narrows the table and survives opening a ship and coming Back", async ({
+  page,
+}) => {
+  await replayFixtures(page, ["status", "my-agent", "my-ships", "ship", "market"]);
 
   await page.goto("spacetraders/fleet");
 
   const table = page.getByRole("table");
+  const search = page.getByRole("searchbox", { name: "Search ships" });
 
-  await expect(table.getByRole("link", { name: /-1$/ })).toBeVisible();
+  await expect(table.getByRole("link", { name: `${AGENT_SYMBOL}-2` })).toBeVisible();
 
-  const shipCount = await table.getByRole("row").count();
+  await search.fill("command");
 
-  await page.getByRole("button", { name: /^SATELLITE \d+$/ }).click();
+  await expect(page).toHaveURL(/[?&]fleet\.q=command(&|$)/);
+  await expect(table.getByRole("link", { name: `${AGENT_SYMBOL}-2` })).toHaveCount(0);
 
-  await expect(page).toHaveURL(/fleet\.role=SATELLITE/);
-  await expect(table.getByRole("link", { name: /-1$/ })).toHaveCount(0);
+  await table.getByRole("link", { name: `${AGENT_SYMBOL}-1` }).click();
+
+  await expect(page.getByRole("heading", { name: `${AGENT_SYMBOL}-1`, level: 1 })).toBeVisible();
 
   await page.goBack();
 
-  await expect(page).not.toHaveURL(/fleet\.role/);
-  await expect(table.getByRole("row")).toHaveCount(shipCount);
+  await expect(search).toHaveValue("command");
+  await expect(page.getByRole("status").filter({ hasText: / of 2$/ })).toHaveText("1 of 2");
+  await expect(table.getByRole("link", { name: `${AGENT_SYMBOL}-2` })).toHaveCount(0);
 });

@@ -43,14 +43,16 @@ src/
 ├── ui/table-url-state.test.ts       # Parse, ignore and drop; patch shapes
 ├── ui/use-table-url-state.ts        # useTableUrlState: a table's state from SearchContext (with urlKey) or memory; typing replaces, other changes push
 ├── ui/use-facets.ts                 # useFacets: chosen values the data has, column filters, chip options with faceted counts
-├── ui/search-box.tsx                # SearchBox: debounced (200ms) commit, Clear search
+├── ui/search-box.tsx                # SearchBox: debounced (200ms) commit, keys typed while it lands kept, Back / Clear all replace the text; Clear search
+├── ui/search-box.test.tsx           # Debounce, a key typed mid-commit, an outside change (fake timers)
 ├── ui/facet-chips.tsx               # FacetChips: a fieldset of toggle chips "VALUE count" (44px on coarse pointers, wrapping)
 ├── ui/active-filters.tsx            # ActiveFilters: "n of total" (<output>, polite), Remove chips, Clear all
 ├── ui/table-pager.tsx               # TablePager: Previous / "Page n of m" / Next
 ├── ui/sort-control.tsx              # SortControl: the phones' sort select and direction button
 ├── ui/table-features.ts             # DataTable's table features (sorting, filtering, global filter, faceting, visibility, pagination), StColumn, columnHelper()
-├── ui/plot-fallback.tsx             # PlotFallback: a lazy chart's placeholder at the chart's aspect ratio (Suspense fallback)
-├── ui/chart-imports.test.ts         # Only *-plot modules import @tanstack/charts, and only through import()
+├── ui/plot-slot.tsx                 # PlotSlot: a lazy chart's box at its aspect ratio while loading, "Chart unavailable" there if it fails (error boundary)
+├── ui/plot-slot.test.tsx            # Loading then the chart; a rejected chunk shows "Chart unavailable" and the rest stays
+├── ui/chart-imports.test.ts         # Only *-plot modules import or re-export @tanstack/charts, and only through import()
 ├── ui/series-colors.ts              # SERIES_COLORS: the categorical palette's CSS variables, fixed order
 ├── ui/fetch-all-pages.ts            # fetchAllPages(fetchPage): page from 1, limit 20, concatenated until meta.total
 ├── ui/public-query.ts               # publicQuery(generated *Options()): queryFn ?? skipToken, silent, for public (non-/my) queries; SILENT, STATIC_STALE_MS (1h, waypoints)
@@ -130,8 +132,8 @@ Domain code lives in duck folders under `src/`; `spacetraders-app.tsx` is the on
 - API types come from `@projects/spacetraders-api/query`; never hand-write them.
 - `SPACETRADERS_ACCOUNT_TOKEN` is for scripts only. It lives in the gitignored `packages/spacetraders/.env` (see `.env.example`) and never reaches the browser bundle.
 - Hosts must pass `navigate` (their router's navigate, basepath included) to `SpaceTradersProvider`: chart-mark clicks use it, and a full page load would drop the QueryClient and refetch every all-pages list.
-- Hosts pass `search` (the route's query params, only string and number values) and `setSearch(patch, { replace })`. A DataTable with a `urlKey` keeps `<urlKey>.q`, `.sort` (`id` / `-id`), `.page` (from 2) and `.<facetId>` (comma-joined) there; keys of a table on the same page must differ. Bad values are ignored, never rewritten.
-- `@tanstack/charts` is imported only by `*-plot.tsx` modules, each loaded with `React.lazy` behind a `PlotFallback` of the chart's aspect ratio (`ui/chart-imports.test.ts` enforces it), so the library is its own chunk.
+- Hosts pass `search` (the route's query params, only string and number values) and `setSearch(patch, { replace })`. A DataTable with a `urlKey` keeps `<urlKey>.q`, `.sort` (`id` / `-id`), `.page` (from 2) and `.<facetId>` (comma-joined) there (the host merges patches into its raw search, so other params survive); keys of a table on the same page must differ. Bad values are ignored, never rewritten.
+- `@tanstack/charts` is imported only by `*-plot.tsx` modules, each loaded with `React.lazy` inside a `PlotSlot` (the chart's aspect ratio while loading; "Chart unavailable" if the chunk fails) (`ui/chart-imports.test.ts` enforces it), so the library is its own chunk.
 - Every SpaceTraders query is `meta: { silent: true }` (`myQuery`, `publicQuery`, `useAllPages`, `SILENT`): each screen shows its own errors, so the host's app-wide error toast skips them. A new query keeps that.
 - Switching, connecting, disconnecting or forgetting the active agent removes every SpaceTraders query (`isSpaceTradersQueryKey`) and leaves other queries alone; forgetting another agent keeps them.
 

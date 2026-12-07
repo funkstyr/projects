@@ -1,11 +1,11 @@
-import { Suspense, lazy, useCallback, useMemo } from "react";
+import { lazy, useCallback, useMemo } from "react";
 import type { CSSProperties, ReactElement } from "react";
 
 import type { Ship, Waypoint } from "@projects/spacetraders-api/query";
 
 import { useStNavigate } from "../nav/link-context";
 import { ChartFrame } from "../ui/chart-frame";
-import { PlotFallback } from "../ui/plot-fallback";
+import { PlotSlot } from "../ui/plot-slot";
 import { SERIES_COLORS } from "../ui/series-colors";
 import { MAP_GROUPS, shipPoints, waypointSeries } from "./map-points";
 import type { MapGroup } from "./map-points";
@@ -16,9 +16,6 @@ const SystemMapPlot = lazy(() =>
 
 const SHIP_STROKE = "var(--foreground)";
 const SHIP_SWATCH: CSSProperties = { borderColor: SHIP_STROKE };
-
-// Same size as the chart, so nothing jumps when the charts chunk arrives.
-const PLOT_FALLBACK = <PlotFallback aspectRatio={1.5} />;
 
 function groupColor(group: MapGroup): string {
   return SERIES_COLORS[MAP_GROUPS.indexOf(group)] ?? "";
@@ -49,7 +46,7 @@ export function SystemMap({ systemSymbol, waypoints, ships }: SystemMapProps): R
 
   return (
     <ChartFrame title={title} description={description}>
-      <Suspense fallback={PLOT_FALLBACK}>
+      <PlotSlot aspectRatio={1.5}>
         <SystemMapPlot
           series={series}
           shipMarks={shipMarks}
@@ -59,7 +56,7 @@ export function SystemMap({ systemSymbol, waypoints, ships }: SystemMapProps): R
           description={description}
           onOpen={open}
         />
-      </Suspense>
+      </PlotSlot>
 
       <ul
         aria-label="Legend"

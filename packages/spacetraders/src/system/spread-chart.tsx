@@ -1,10 +1,10 @@
-import { Suspense, lazy, useMemo } from "react";
+import { lazy, useMemo } from "react";
 import type { ReactElement } from "react";
 
 import type { MarketTradeGood } from "@projects/spacetraders-api/query";
 
 import { ChartFrame } from "../ui/chart-frame";
-import { PlotFallback } from "../ui/plot-fallback";
+import { PlotSlot } from "../ui/plot-slot";
 import { SERIES_COLORS } from "../ui/series-colors";
 import type { Spread } from "./spread-plot";
 
@@ -14,9 +14,6 @@ const SpreadPlot = lazy(() =>
 
 const BAR_COLOR = SERIES_COLORS[0] ?? "";
 const TITLE = "Price spread per good";
-
-// Same size as the chart, so nothing jumps when the charts chunk arrives.
-const PLOT_FALLBACK = <PlotFallback aspectRatio={3} />;
 
 // sellPrice - purchasePrice: what a unit bought here and sold straight back would make (or lose).
 function spreads(goods: ReadonlyArray<MarketTradeGood>): Array<Spread> {
@@ -34,9 +31,9 @@ export function SpreadChart({ goods }: { goods: ReadonlyArray<MarketTradeGood> }
 
   return (
     <ChartFrame title={TITLE} description={description}>
-      <Suspense fallback={PLOT_FALLBACK}>
+      <PlotSlot aspectRatio={3}>
         <SpreadPlot rows={rows} color={BAR_COLOR} title={TITLE} description={description} />
-      </Suspense>
+      </PlotSlot>
     </ChartFrame>
   );
 }
