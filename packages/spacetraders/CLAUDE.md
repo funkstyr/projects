@@ -53,8 +53,10 @@ src/
 ├── system/spread-chart.tsx          # TanStack Charts bars of sellPrice - purchasePrice per good in a ChartFrame
 ├── system/shipyard-panel.tsx        # Ship types and prices (prices only while a ship is here), Buy: writes the agent, refetches fleet and shipyard
 ├── system/system.test.tsx           # System paging (429 retried), server-side type filter, row links; market buy/sell, per-good trade errors, shipyard only for SHIPYARD, ship purchase
-├── contracts/contracts-screen.tsx   # ContractsScreen: every contract (all pages) in a DataTable with a status filter; rows link to the contract
-├── contracts/contract-screen.tsx    # ContractScreen({ contractId }): terms, Accept, Fulfil (once all goods are delivered)
+├── contracts/contracts-screen.tsx   # ContractsScreen: every contract (all pages) in a DataTable with a status filter (deadline: local date, sorted by the ISO value); rows link to the contract
+├── time/format-deadline.ts          # formatDeadline(iso, { withTime?, timeZone? }): the local date (and time) via Intl, browser zone by default
+├── time/format-deadline.test.ts     # Local date, not UTC; time on request
+├── contracts/contract-screen.tsx    # ContractScreen({ contractId }): terms (deadline in local date and time), Accept, Fulfil (once all goods are delivered)
 ├── contracts/delivery-terms.tsx     # One core-ui Meter per good: unitsFulfilled/unitsRequired
 ├── contracts/deliver-actions.tsx    # Per good, a Deliver button per ship docked at the destination holding the good
 ├── contracts/all-contracts-query.ts # allContractsQuery(): GET /my/contracts across every page, keyed under getContracts
