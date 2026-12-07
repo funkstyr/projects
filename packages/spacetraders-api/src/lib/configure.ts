@@ -18,13 +18,13 @@ export function configureSpaceTraders(options: ConfigureOptions): void {
   });
 }
 
-export type ApiErrorShape = {
+type SpaceTradersErrorBody = {
   error?: { message?: string; code?: number };
   code?: number;
   status?: number;
 };
 
-export type ApiErrorInput = Error | ApiErrorShape | null | undefined;
+type ApiErrorInput = Error | SpaceTradersErrorBody | null | undefined;
 
 export function apiErrorMessage(error: ApiErrorInput): string {
   if (error instanceof Error) {
@@ -45,7 +45,7 @@ export function apiErrorCode(error: ApiErrorInput): number | undefined {
 }
 
 export function isSpaceTradersQueryKey(key: ReadonlyArray<unknown>): boolean {
-  const first: { baseUrl?: string } | undefined = key[0];
+  const first = key[0];
 
-  return first?.baseUrl === SPACETRADERS_BASE_URL;
+  return first instanceof Object && "baseUrl" in first && first.baseUrl === SPACETRADERS_BASE_URL;
 }
