@@ -1,0 +1,19 @@
+import { getMyShips, getMyShipsQueryKey } from "@projects/spacetraders-api/query";
+import type { Ship } from "@projects/spacetraders-api/query";
+
+import { myQuery } from "../session/reset";
+import { fetchAllPages } from "./fetch-all-pages";
+
+// Every ship across all pages of GET /my/ships. Keyed under getMyShips, so invalidating
+// getMyShipsQueryKey() refetches it.
+export function allShipsQuery() {
+  return myQuery({
+    queryKey: [...getMyShipsQueryKey(), "all-pages"] as const,
+    queryFn: ({ signal }: { signal: AbortSignal }): Promise<Array<Ship>> =>
+      fetchAllPages(async (page, limit) => {
+        const { data } = await getMyShips({ query: { page, limit }, signal, throwOnError: true });
+
+        return data;
+      }),
+  });
+}

@@ -7,7 +7,7 @@ SpaceTraders client game: session store (account and agent tokens in the browser
 ```
 src/
 ├── tsconfig.json                    # src/ with its tests, for the linter, editors and check-types' second pass (@projects/config/tsconfig.src.json)
-├── spacetraders-app.tsx             # Only top-level entry (subpath-exported): re-exports SpaceTradersProvider, SessionGate, StLink, href, session hooks
+├── spacetraders-app.tsx             # Only top-level entry (subpath-exported): re-exports SpaceTradersProvider, SessionGate, StLink, href, session hooks, OverviewScreen, FleetScreen, ShipScreen
 ├── session/session-store.ts         # TanStack DB collections: spacetraders:account, :agents, :active, :credits; saveAgent, forgetAgent, recordCredits (newest 500 per agent), defaultSessionStore
 ├── session/session-store.test.ts    # Store behavior against memoryStorage()
 ├── nav/paths.ts                     # StPath union + href(): every route under /spacetraders, symbols URI-encoded
@@ -22,9 +22,22 @@ src/
 ├── overview/credits-chart.tsx       # TanStack Charts line of credit samples in a ChartFrame, with a text legend
 ├── overview/use-record-credits.ts   # One credit sample per agent fetch (keyed on dataUpdatedAt)
 ├── overview/overview-screen.test.tsx # Overview against fixtures
+├── fleet/fleet-screen.tsx           # FleetScreen: every ship (all pages) in a DataTable with role/status/system filters; rows link to the ship
+├── fleet/fleet-filters.ts           # Fleet filters (role, status, system) and shipHref
+├── fleet/all-ships-query.ts         # allShipsQuery(): GET /my/ships across every page, keyed under getMyShips
+├── fleet/fetch-all-pages.ts         # fetchAllPages(fetchPage): page from 1, limit 20, concatenated until meta.total
+├── fleet/ship-screen.tsx            # ShipScreen({ shipSymbol }): nav panel, fuel/cargo meters, cargo table; arrival refetches the ship once
+├── fleet/nav-panel.tsx              # Status, location, flight mode, arrival countdown while in transit
+├── fleet/ship-meters.tsx            # Fuel and cargo as core-ui Meters with current/capacity
+├── fleet/cargo-table.tsx            # The ship's hold in a DataTable
+├── fleet/ship-labels.ts             # Status labels, amountOf ("current/capacity")
+├── fleet/waypoint-link.tsx          # StLink to a waypoint by system and waypoint symbol
+├── fleet/fleet-screen.test.tsx      # Fleet pages, filters and row links against fixtures
+├── fleet/ship-screen.test.tsx       # Ship details against fixtures
 ├── test/render-st.tsx               # renderSt(ui, fetch): fresh QueryClient + provider; empties the session store after each test
 ├── test/fixture-fetch.ts            # fixtureFetch(...scenarios) serves recorded API responses (last match wins); loadFixture(name) reads fixtures/<name>.json
 ├── test/fixture-fetch.test.ts       # fixtureFetch behavior
+├── test/ship-fixtures.ts            # recordedShips (typed fixture data), withStatus
 └── styles.css                       # Tailwind @source for the package (exported as ./styles.css)
 ```
 
