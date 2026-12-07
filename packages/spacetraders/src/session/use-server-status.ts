@@ -3,6 +3,8 @@ import { skipToken, useQuery } from "@tanstack/react-query";
 import { getStatusOptions } from "@projects/spacetraders-api/query";
 import type { GetStatusResponse } from "@projects/spacetraders-api/query";
 
+import { SILENT } from "../ui/public-query";
+
 const STALE_MS = 5 * 60 * 1000;
 
 type ServerStatus = {
@@ -18,6 +20,7 @@ export function useServerStatus(): ServerStatus {
     queryKey: options.queryKey,
     queryFn: options.queryFn ?? skipToken,
     staleTime: STALE_MS,
+    meta: SILENT,
   });
 
   return {

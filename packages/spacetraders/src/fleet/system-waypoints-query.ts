@@ -6,6 +6,7 @@ import type {
 } from "@projects/spacetraders-api/query";
 
 import { fetchAllPages } from "../ui/fetch-all-pages";
+import { SILENT, STATIC_STALE_MS } from "../ui/public-query";
 
 // Server-side filters of the waypoints list.
 export type WaypointFilter = Pick<NonNullable<GetSystemWaypointsData["query"]>, "type" | "traits">;
@@ -38,12 +39,15 @@ export async function fetchWaypointsPage(
   return data;
 }
 
-// Every waypoint of a system across all pages, keyed under getSystemWaypoints for that system.
+// Every waypoint of a system across all pages, keyed under getSystemWaypoints for that system;
+// waypoints don't change within a reset.
 export function systemWaypointsQuery(systemSymbol: string, enabled: boolean) {
   return {
     queryKey: systemWaypointsKey(systemSymbol),
     queryFn: ({ signal }: { signal: AbortSignal }): Promise<Array<Waypoint>> =>
       fetchAllPages((page, limit) => fetchWaypointsPage(systemSymbol, {}, page, limit, signal)),
     enabled,
+    staleTime: STATIC_STALE_MS,
+    meta: SILENT,
   };
 }

@@ -28,7 +28,8 @@
     "check-gen": "bun run generate && git diff --exit-code src/gen spec && test -z \"$(git status --porcelain -- src/gen spec)\""
   },
   "dependencies": {
-    "@tanstack/react-query": "catalog:"
+    "@tanstack/react-query": "catalog:",
+    "arktype": "catalog:"
   },
   "devDependencies": {
     "@hey-api/openapi-ts": "catalog:",

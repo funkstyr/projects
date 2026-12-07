@@ -11,6 +11,7 @@ import type { WaypointFilter } from "../fleet/system-waypoints-query";
 import { href } from "../nav/paths";
 import { DataTable } from "../ui/data-table";
 import { FilterBar } from "../ui/filter-bar";
+import { STATIC_STALE_MS } from "../ui/public-query";
 import { columnHelper } from "../ui/table-features";
 import { useAllPages } from "../ui/use-all-pages";
 import { shipsAt } from "./map-points";
@@ -46,7 +47,11 @@ function useWaypoints(systemSymbol: string, filter: WaypointFilter) {
     [systemSymbol, filter],
   );
 
-  return useAllPages<Waypoint>(fetchPage, systemWaypointsKey(systemSymbol, filter));
+  return useAllPages<Waypoint>(
+    fetchPage,
+    systemWaypointsKey(systemSymbol, filter),
+    STATIC_STALE_MS,
+  );
 }
 
 const NO_FILTER: WaypointFilter = {};

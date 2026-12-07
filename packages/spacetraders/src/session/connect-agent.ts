@@ -1,5 +1,3 @@
-import { type } from "arktype";
-
 import {
   apiErrorMessage,
   apiErrorStatus,
@@ -28,11 +26,6 @@ export function isValidCallsign(callsign: string): boolean {
   return CALLSIGN.test(callsign);
 }
 
-const apiErrorSchema = type({
-  "status?": "number",
-  "error?": { "message?": "string", "code?": "number" },
-});
-
 export type ConnectResult = { ok: true; agent: AgentRow } | { ok: false; message: string };
 
 // Runs one connect attempt; a thrown API error becomes a message for the form.
@@ -40,21 +33,16 @@ async function attempt(run: () => Promise<AgentRow>): Promise<ConnectResult> {
   try {
     return { ok: true, agent: await run() };
   } catch (error) {
-    if (error instanceof Error) {
-      return { ok: false, message: apiErrorMessage(error) };
-    }
-
-    const body = apiErrorSchema(error);
-
-    if (body instanceof type.errors) {
+    // The SDK throws a SpaceTradersApiError; anything else (offline) is an Error or unknown.
+    if (!(error instanceof Error)) {
       return { ok: false, message: apiErrorMessage(undefined) };
     }
 
-    if (apiErrorStatus(body) === UNAUTHORIZED) {
+    if (apiErrorStatus(error) === UNAUTHORIZED) {
       return { ok: false, message: "That token was not accepted" };
     }
 
-    return { ok: false, message: apiErrorMessage(body) };
+    return { ok: false, message: apiErrorMessage(error) };
   }
 }
 

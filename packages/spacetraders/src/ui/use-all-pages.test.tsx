@@ -7,9 +7,9 @@ import { useAllPages } from "./use-all-pages";
 
 const TOTAL = 45;
 
-function wrapper({ children }: { children: ReactNode }): ReactNode {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
+function wrapper({ children }: { children: ReactNode }): ReactNode {
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
 
@@ -33,4 +33,17 @@ it("useAllPages fetches every page in order", async () => {
 
   expect(asked).toEqual(["1/20", "2/20", "3/20"]);
   expect(result.current.data).toEqual(Array.from({ length: TOTAL }, (_, i) => i));
+});
+
+it("useAllPages queries are silent: each screen shows its own error", async () => {
+  const { result } = renderHook(
+    () => useAllPages(() => Promise.reject(new Error("down")), ["failing"]),
+    { wrapper },
+  );
+
+  await waitFor(() => {
+    expect(result.current.isError).toBe(true);
+  });
+
+  expect(client.getQueryCache().find({ queryKey: ["failing"] })?.meta).toEqual({ silent: true });
 });

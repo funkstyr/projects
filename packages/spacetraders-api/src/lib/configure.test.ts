@@ -8,7 +8,9 @@ import {
   apiErrorStatus,
   configureSpaceTraders,
   isSpaceTradersQueryKey,
+  SpaceTradersApiError,
 } from "./configure";
+import type { ConfigureOptions } from "./configure";
 
 function recordingFetch() {
   const requests: Array<Request> = [];
@@ -106,13 +108,21 @@ describe("apiErrorStatus", () => {
   });
 });
 
-type ErrorBody = { error: { code: number; message: string } };
-
 type Thrown = Parameters<typeof apiErrorStatus>[0];
 
-async function failing(response: () => Response): Promise<Thrown> {
+async function failing(
+  response: () => Response,
+  onUnauthorized?: (request: Request) => void,
+): Promise<Thrown> {
   const fake: typeof fetch = () => Promise.resolve(response());
-  configureSpaceTraders({ getToken: () => undefined, fetch: fake });
+
+  const options: ConfigureOptions = { getToken: () => "agent-token", fetch: fake };
+
+  if (onUnauthorized !== undefined) {
+    options.onUnauthorized = onUnauthorized;
+  }
+
+  configureSpaceTraders(options);
 
   let thrown: Thrown;
 
@@ -125,7 +135,12 @@ async function failing(response: () => Response): Promise<Thrown> {
   return thrown;
 }
 
-function jsonResponse(status: number, body: ErrorBody): Response {
+// message is a number only to test an unreadable body.
+type ResponseBody = {
+  error: { code: number; message: string | number; data?: Record<string, string> };
+};
+
+function jsonResponse(status: number, body: ResponseBody): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: { "content-type": "application/json" },
@@ -135,6 +150,18 @@ function jsonResponse(status: number, body: ErrorBody): Response {
 describe("error interceptor", () => {
   const recorded = "Failed to parse token. Token is missing or empty.";
   const body = { error: { code: 4100, message: recorded } };
+
+  it("throws an Error carrying the API message, status and code", async () => {
+    const error = await failing(() =>
+      jsonResponse(404, { error: { code: 404, message: "Agent not found." } }),
+    );
+
+    expect(error).toBeInstanceOf(SpaceTradersApiError);
+    expect(error).toBeInstanceOf(Error);
+    expect(error instanceof Error && error.message).toBe("Agent not found.");
+    expect(apiErrorStatus(error)).toBe(404);
+    expect(apiErrorCode(error)).toBe(404);
+  });
 
   it("attaches the HTTP status to a JSON error body", async () => {
     const error = await failing(() => jsonResponse(401, body));
@@ -156,6 +183,42 @@ describe("error interceptor", () => {
     await failing(() => jsonResponse(401, body));
     const error = await failing(() => jsonResponse(401, body));
 
-    expect(error).toEqual({ ...body, status: 401 });
+    expect(error).toMatchObject({ status: 401, code: 4100, message: recorded, data: undefined });
+  });
+
+  it("keeps the body's error data", async () => {
+    const data = { shipSymbol: "S-1" };
+    const error = await failing(() => jsonResponse(400, { error: { ...body.error, data } }));
+
+    expect(error).toMatchObject({ status: 400, data });
+  });
+
+  it("an unreadable body still throws with the status", async () => {
+    const error = await failing(() => jsonResponse(500, { error: { code: 1, message: 2 } }));
+
+    expect(apiErrorStatus(error)).toBe(500);
+    expect(apiErrorMessage(error)).toBe("Something went wrong talking to SpaceTraders.");
+  });
+
+  it("reports a 401 with the request that drew it", async () => {
+    const unauthorized: Array<string | null> = [];
+
+    await failing(
+      () => jsonResponse(401, body),
+      (request) => unauthorized.push(request.headers.get("authorization")),
+    );
+
+    expect(unauthorized).toEqual(["Bearer agent-token"]);
+  });
+
+  it("does not report other failures as unauthorized", async () => {
+    const unauthorized: Array<Request> = [];
+
+    await failing(
+      () => jsonResponse(400, { error: { code: 4214, message: "Ship is not docked" } }),
+      (request) => unauthorized.push(request),
+    );
+
+    expect(unauthorized).toEqual([]);
   });
 });

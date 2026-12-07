@@ -6,9 +6,7 @@ import { browserPreset } from "@projects/config/tsdown";
 export default browserPreset({
   outputOptions: {
     codeSplitting: {
-      groups: [
-        { name: "session-schemas", test: /src[\\/]session[\\/](session-store|connect-agent)\.ts$/ },
-      ],
+      groups: [{ name: "session-schemas", test: /src[\\/]session[\\/]session-store\.ts$/ }],
     },
   },
 });

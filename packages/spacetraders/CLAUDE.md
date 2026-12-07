@@ -15,10 +15,10 @@ src/
 ├── nav/use-hq-system.test.tsx      # HQ system from the my-agent fixture
 ├── nav/link-contexts.tsx            # RenderLink (host router's link) and Navigate (host navigate, for chart-mark clicks) types and their contexts
 ├── nav/link-context.tsx             # StLink, useStNavigate
-├── session/spacetraders-provider.tsx # configureSpaceTraders once (active agent's token) + link and navigate contexts (renderLink and navigate are both required: hosts pass their router's link and navigate); needs a QueryClientProvider above
+├── session/spacetraders-provider.tsx # configureSpaceTraders once (active agent's token; a 401 for that token marks the agent wiped and refetches status) + link and navigate contexts (renderLink and navigate are both required: hosts pass their router's link and navigate); needs a QueryClientProvider above
 ├── session/connect-agent.ts         # Validate an agent token (GET /my/agent) or register (account token as Bearer for that call only); callsign rule
 ├── session/connect-screen.tsx       # Agent-token form and register form (account token prefilled, Forget)
-├── session/session-gate.tsx         # ConnectScreen / wiped notice / children by agentState
+├── session/session-gate.tsx         # ConnectScreen / wiped notice (names the server's newer reset date, else "the last reset") / children by agentState
 ├── session/activate-agent.ts        # Switch / forget an agent and drop only SpaceTraders queries from the QueryClient
 ├── session/use-session.ts           # useSession (live), useActivateAgent, useForget
 ├── overview/overview-screen.tsx     # OverviewScreen: agent, HQ link, credits, active contracts, reset countdown
@@ -31,8 +31,8 @@ src/
 ├── ui/table-features.ts             # DataTable's table features (sorting), StColumn, columnHelper()
 ├── ui/series-colors.ts              # SERIES_COLORS: the categorical palette's CSS variables, fixed order
 ├── ui/fetch-all-pages.ts            # fetchAllPages(fetchPage): page from 1, limit 20, concatenated until meta.total
-├── ui/public-query.ts               # publicQuery(generated *Options()): queryFn ?? skipToken for public (non-/my) queries
-├── ui/use-all-pages.ts              # useAllPages(fetchPage, key): fetchAllPages as one query (public lists; /my/* use myQuery)
+├── ui/public-query.ts               # publicQuery(generated *Options()): queryFn ?? skipToken, silent, for public (non-/my) queries; SILENT, STATIC_STALE_MS (1h, waypoints)
+├── ui/use-all-pages.ts              # useAllPages(fetchPage, key, staleTime?): fetchAllPages as one silent query (public lists; /my/* use myQuery)
 ├── ui/use-all-pages.test.tsx        # Pages fetched in order and concatenated
 ├── system/system-screen.tsx         # SystemScreen({ systemSymbol }): map, type/trait filters (server-side), waypoints table with ships here
 ├── system/system-map.tsx            # TanStack Charts scatter of waypoints by type group, your ships as rings, HTML legend; a mark click opens the waypoint
@@ -84,7 +84,7 @@ src/
 
 `fixtures/sell.json` and `fixtures/ship-with-food.json` are a hand-built pair, not recorded (the HQ market doesn't buy what the starting ship mines): use them together. `ship-with-food` is `ship` holding 2 FOOD; `sell` sells those 2 FOOD at the recorded market price and leaves the hold empty (agent credits = `my-agent` credits + totalPrice). Credits in other fixtures come from separate recordings and don't chain across files. `accountId` and `token` fields are scrubbed to `"<scrubbed>"`.
 
-Domain code lives in duck folders under `src/`; `spacetraders-app.tsx` is the one top-level file. `tsdown.config.ts` puts the modules that define arktype Types (`session-store.ts`, `connect-agent.ts`) in their own `session-schemas` chunk: the apps' arktype precompile (ADR 0013) refuses reads like `path.to` in a compiled module that imports arktype. A new module that imports arktype joins that group.
+Domain code lives in duck folders under `src/`; `spacetraders-app.tsx` is the one top-level file. `tsdown.config.ts` puts the module that defines arktype Types (`session-store.ts`) in its own `session-schemas` chunk: the apps' arktype precompile (ADR 0013) refuses reads like `path.to` in a compiled module that imports arktype. A new module that imports arktype joins that group.
 
 ## Subpath exports
 
@@ -95,6 +95,7 @@ Domain code lives in duck folders under `src/`; `spacetraders-app.tsx` is the on
 - API types come from `@projects/spacetraders-api/query`; never hand-write them.
 - `SPACETRADERS_ACCOUNT_TOKEN` is for scripts only. It lives in the gitignored `packages/spacetraders/.env` (see `.env.example`) and never reaches the browser bundle.
 - Hosts must pass `navigate` (their router's navigate, basepath included) to `SpaceTradersProvider`: chart-mark clicks use it, and a full page load would drop the QueryClient and refetch every all-pages list.
+- Every SpaceTraders query is `meta: { silent: true }` (`myQuery`, `publicQuery`, `useAllPages`, `SILENT`): each screen shows its own errors, so the host's app-wide error toast skips them. A new query keeps that.
 - Switching or forgetting an agent removes every SpaceTraders query (`isSpaceTradersQueryKey`) and leaves other queries alone.
 
 ## Commands

@@ -114,3 +114,27 @@ describe("AgentScreen", () => {
     await screen.findByText("This is your active agent");
   });
 });
+
+describe("AgentScreen errors", () => {
+  it("a missing agent fails with the API message, silently for the host's toast", async () => {
+    const missing: Fixture = [
+      {
+        method: "GET",
+        path: "/agents/NOPE",
+        status: 404,
+        body: { error: { code: 404, message: "Agent NOPE not found." } },
+      },
+    ];
+
+    const client = renderSt(<AgentScreen agentSymbol="NOPE" />, fixtureFetch(missing));
+
+    expect(await screen.findByText("Could not load NOPE.")).toBeTruthy();
+
+    const queries = client.getQueryCache().getAll();
+    const error = queries[0]?.state.error;
+
+    expect(error).toBeInstanceOf(Error);
+    expect(error?.message).toBe("Agent NOPE not found.");
+    expect(queries.every((query) => query.meta?.["silent"] === true)).toBe(true);
+  });
+});

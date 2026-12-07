@@ -1,4 +1,6 @@
 import { client } from "../gen/client.gen";
+import { errorBodySchema, errorTextSchema } from "./error-body";
+import type { ErrorBody } from "./error-body";
 import { rateLimitedFetch } from "./rate-limit";
 
 export const SPACETRADERS_BASE_URL = "https://api.spacetraders.io/v2";
@@ -8,32 +10,65 @@ const FALLBACK_MESSAGE = "Something went wrong talking to SpaceTraders.";
 export type ConfigureOptions = {
   getToken: () => string | undefined;
   fetch?: typeof fetch;
+  // Called with the request whenever the API answers HTTP 401 (a token the reset invalidated).
+  onUnauthorized?: (request: Request) => void;
 };
 
-let statusInterceptorId: number | undefined;
+const UNAUTHORIZED = 401;
+
+// What every failed SpaceTraders call throws: the HTTP status, the body's game code and
+// message (or the body text), and the body's `error.data`.
+export class SpaceTradersApiError extends Error {
+  override readonly name = "SpaceTradersApiError";
+
+  readonly status: number;
+
+  readonly code: number | undefined;
+
+  readonly data: object | undefined;
+
+  constructor(status: number, body: ErrorBody["error"] | undefined) {
+    super(body === undefined || body.message === "" ? FALLBACK_MESSAGE : body.message);
+    this.status = status;
+    this.code = body?.code;
+    this.data = body?.data;
+  }
+}
+
+let current: ConfigureOptions | undefined;
+
+let errorInterceptorId: number | undefined;
 
 export function configureSpaceTraders(options: ConfigureOptions): void {
-  // The fetch client throws the parsed body, which has no HTTP status. Add the
-  // status, and wrap a non-JSON body, so callers can tell a 401 from a 4xxx game
-  // code. Registered once: the client is a module singleton.
-  statusInterceptorId ??= client.interceptors.error.use((error, response) => {
+  current = options;
+
+  // The fetch client throws the parsed body (a plain object, or the text of a non-JSON body),
+  // which has no HTTP status. Throw a SpaceTradersApiError instead, so callers can tell a 401
+  // from a 4xxx game code and error toasts get a message. Registered once: the client is a
+  // module singleton.
+  errorInterceptorId ??= client.interceptors.error.use((error, response, request) => {
     if (response === undefined) {
       return error;
     }
 
-    if (error instanceof Object) {
-      return Object.assign({}, error, { status: response.status });
+    if (response.status === UNAUTHORIZED && request !== undefined) {
+      current?.onUnauthorized?.(request);
     }
 
-    return {
-      error: { message: [error].join(""), code: undefined },
-      status: response.status,
-    };
+    if (errorBodySchema.allows(error)) {
+      return new SpaceTradersApiError(response.status, error.error);
+    }
+
+    if (errorTextSchema.allows(error)) {
+      return new SpaceTradersApiError(response.status, { message: error });
+    }
+
+    return new SpaceTradersApiError(response.status, undefined);
   });
 
   client.setConfig({
     baseUrl: SPACETRADERS_BASE_URL,
-    auth: () => options.getToken(),
+    auth: () => current?.getToken(),
     fetch: rateLimitedFetch(options.fetch ?? globalThis.fetch),
   });
 }
@@ -57,6 +92,10 @@ export function apiErrorMessage(error: ApiErrorInput): string {
 }
 
 export function apiErrorCode(error: ApiErrorInput): number | undefined {
+  if (error instanceof SpaceTradersApiError) {
+    return error.code;
+  }
+
   if (error instanceof Error) {
     return undefined;
   }
@@ -65,6 +104,10 @@ export function apiErrorCode(error: ApiErrorInput): number | undefined {
 }
 
 export function apiErrorStatus(error: ApiErrorInput): number | undefined {
+  if (error instanceof SpaceTradersApiError) {
+    return error.status;
+  }
+
   if (error instanceof Error) {
     return undefined;
   }

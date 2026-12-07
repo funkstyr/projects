@@ -8,6 +8,7 @@ export {
   apiErrorMessage,
   apiErrorStatus,
   configureSpaceTraders,
+  SpaceTradersApiError,
   isSpaceTradersQueryKey,
   type ConfigureOptions,
 } from "./lib/configure";

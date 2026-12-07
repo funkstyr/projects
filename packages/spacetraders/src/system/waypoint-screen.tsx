@@ -7,7 +7,7 @@ import { getWaypointOptions } from "@projects/spacetraders-api/query";
 
 import { StLink } from "../nav/link-context";
 import type { StPath } from "../nav/paths";
-import { publicQuery } from "../ui/public-query";
+import { STATIC_STALE_MS, publicQuery } from "../ui/public-query";
 import { MarketPanel } from "./market-panel";
 import { ShipyardPanel } from "./shipyard-panel";
 
@@ -18,9 +18,10 @@ export function WaypointScreen({
   systemSymbol,
   waypointSymbol,
 }: WaypointScreenProps): ReactElement {
-  const waypointQuery = useQuery(
-    publicQuery(getWaypointOptions({ path: { systemSymbol, waypointSymbol } })),
-  );
+  const waypointQuery = useQuery({
+    ...publicQuery(getWaypointOptions({ path: { systemSymbol, waypointSymbol } })),
+    staleTime: STATIC_STALE_MS,
+  });
 
   const systemPath = useMemo((): StPath => ({ to: "system", systemSymbol }), [systemSymbol]);
 

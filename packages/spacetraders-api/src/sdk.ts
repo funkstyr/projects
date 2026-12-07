@@ -6,5 +6,6 @@ export {
   apiErrorMessage,
   apiErrorStatus,
   configureSpaceTraders,
+  SpaceTradersApiError,
   type ConfigureOptions,
 } from "./lib/configure";

@@ -1,8 +1,13 @@
-import { screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 
+import { getMyShips } from "@projects/spacetraders-api/query";
+
+import { ShipScreen } from "../fleet/ship-screen";
 import { fixtureFetch, loadFixture } from "../test/fixture-fetch";
+import type { Fixture } from "../test/fixture-fetch";
 import { renderSt } from "../test/render-st";
+import { SHIP_PATH, SHIP_SYMBOL } from "../test/ship-fixtures";
 import { SessionGate } from "./session-gate";
 import { defaultSessionStore, saveAgent } from "./session-store";
 
@@ -32,12 +37,19 @@ it("a wiped agent shows the wiped notice with a register button", async () => {
 it("an active agent renders the children", async () => {
   saveAgent(defaultSessionStore(), agent);
 
-  renderSt(
+  const client = renderSt(
     <SessionGate>inside</SessionGate>,
     fixtureFetch(loadFixture("status"), loadFixture("my-agent")),
   );
 
   expect(await screen.findByText("inside")).toBeTruthy();
+
+  const silent = client
+    .getQueryCache()
+    .getAll()
+    .map((query) => query.meta?.["silent"]);
+
+  expect(silent).toEqual([true, true]);
 });
 
 it("a mid-session 401 shows the wiped notice and asks /my/agent once", async () => {
@@ -68,4 +80,65 @@ it("a mid-session 401 shows the wiped notice and asks /my/agent once", async () 
 
   expect(myAgentCalls).toHaveLength(1);
   expect(screen.queryByText("inside")).toBeNull();
+});
+
+const unauthorized = { error: { code: 4100, message: "Token reset date does not match." } };
+
+function rejected(method: string, path: string): Fixture {
+  return [{ method, path, status: 401, body: unauthorized }];
+}
+
+it("a 401 on a ship query shows the wiped notice for the last reset", async () => {
+  saveAgent(defaultSessionStore(), agent);
+
+  renderSt(
+    <SessionGate>
+      <ShipScreen shipSymbol={SHIP_SYMBOL} />
+    </SessionGate>,
+    fixtureFetch(loadFixture("status"), loadFixture("my-agent"), rejected("GET", SHIP_PATH)),
+  );
+
+  expect(
+    await screen.findByText("Your agent PRJ-FX-XDKL258 was wiped in the last reset."),
+  ).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Register a new agent" })).toBeTruthy();
+});
+
+it("a 401 on a ship action shows the wiped notice", async () => {
+  saveAgent(defaultSessionStore(), agent);
+
+  renderSt(
+    <SessionGate>
+      <ShipScreen shipSymbol={SHIP_SYMBOL} />
+    </SessionGate>,
+    fixtureFetch(
+      loadFixture("status"),
+      loadFixture("my-agent"),
+      loadFixture("ship"),
+      rejected("POST", `${SHIP_PATH}/orbit`),
+    ),
+  );
+
+  fireEvent.click(await screen.findByRole("button", { name: "Orbit" }));
+
+  expect(await screen.findByText(/Your agent PRJ-FX-XDKL258 was wiped/)).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Register a new agent" })).toBeTruthy();
+});
+
+it("a 401 for another token (connecting a new agent) leaves the active agent alone", async () => {
+  saveAgent(defaultSessionStore(), agent);
+
+  renderSt(
+    <SessionGate>inside</SessionGate>,
+    fixtureFetch(loadFixture("status"), loadFixture("my-agent"), rejected("GET", "/my/ships")),
+  );
+
+  expect(await screen.findByText("inside")).toBeTruthy();
+
+  await expect(getMyShips({ auth: "someone-else" })).rejects.toThrow(
+    "Token reset date does not match.",
+  );
+
+  expect(screen.getByText("inside")).toBeTruthy();
+  expect(defaultSessionStore().agents.get(agent.id)?.wiped).toBe(false);
 });

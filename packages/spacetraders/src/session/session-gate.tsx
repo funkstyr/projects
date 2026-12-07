@@ -25,6 +25,12 @@ export function SessionGate({ children }: { children: ReactNode }): ReactElement
 
   const state = agentState(agent, resetDate, error);
 
+  // A server reset date past the agent's names the reset; a 401 alone doesn't say which.
+  const reset =
+    agent !== undefined && resetDate !== undefined && resetDate > agent.resetDate
+      ? `the ${resetDate} reset`
+      : "the last reset";
+
   if (agent === undefined || state === "none") {
     return <ConnectScreen />;
   }
@@ -33,7 +39,7 @@ export function SessionGate({ children }: { children: ReactNode }): ReactElement
     return (
       <div className="mx-auto flex max-w-md flex-col gap-3 p-4">
         <p role="alert">
-          Your agent {agent.id} was wiped in the {resetDate ?? agent.resetDate} reset.
+          Your agent {agent.id} was wiped in {reset}.
         </p>
 
         <Button type="button" onClick={registerAnother}>
