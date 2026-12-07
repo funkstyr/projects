@@ -5,7 +5,7 @@ import {
   createRootRoute,
   createRouter,
 } from "@tanstack/react-router";
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -94,11 +94,22 @@ describe("ChatRoom", () => {
     await openRoom(snapshot({ spectatorCount: 2 }));
 
     expect(await screen.findByText("hello room")).toBeTruthy();
-    expect(screen.getByText("Members (2)")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Members (2)" })).toBeTruthy();
     expect(screen.getByText("(you)")).toBeTruthy();
-    expect(screen.getByLabelText("offline")).toBeTruthy();
+    expect(screen.getByText("(offline)")).toBeTruthy();
     expect(screen.getByText("+ 2 watching")).toBeTruthy();
     expect(screen.getByLabelText("Message")).toBeTruthy();
+  });
+
+  it("opens the Members in a sheet from the Room's header", async () => {
+    await openRoom(snapshot({ spectatorCount: 2 }));
+
+    fireEvent.click(await screen.findByRole("button", { name: "Members (2)" }));
+
+    const sheet = await screen.findByRole("dialog", { name: "Members (2)" });
+
+    expect(within(sheet).getByText("(you)")).toBeTruthy();
+    expect(within(sheet).getByText("+ 2 watching")).toBeTruthy();
   });
 
   it("asks an anonymous Spectator to sign in to send", async () => {
