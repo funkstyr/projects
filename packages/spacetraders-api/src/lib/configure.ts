@@ -1,5 +1,5 @@
 import { client } from "../gen/client.gen";
-import { errorBodySchema, errorTextSchema } from "./error-body";
+import { isErrorBody, isErrorText } from "./error-body";
 import type { ErrorBody } from "./error-body";
 import { rateLimitedFetch } from "./rate-limit";
 
@@ -55,11 +55,11 @@ export function configureSpaceTraders(options: ConfigureOptions): void {
       current?.onUnauthorized?.(request);
     }
 
-    if (errorBodySchema.allows(error)) {
+    if (isErrorBody(error)) {
       return new SpaceTradersApiError(response.status, error.error);
     }
 
-    if (errorTextSchema.allows(error)) {
+    if (isErrorText(error)) {
       return new SpaceTradersApiError(response.status, { message: error });
     }
 
