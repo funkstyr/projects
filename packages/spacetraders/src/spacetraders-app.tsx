@@ -25,3 +25,7 @@ export { ContractScreen } from "./contracts/contract-screen";
 export { SystemScreen } from "./system/system-screen";
 
 export { WaypointScreen } from "./system/waypoint-screen";
+
+export { AgentsScreen } from "./agents/agents-screen";
+
+export { AgentScreen } from "./agents/agent-screen";

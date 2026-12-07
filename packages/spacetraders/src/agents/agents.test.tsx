@@ -1,0 +1,116 @@
+import { fireEvent, screen, within } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+
+import type { Agent } from "@projects/spacetraders-api/query";
+
+import { defaultSessionStore, saveAgent } from "../session/session-store";
+import { fixtureFetch, loadFixture } from "../test/fixture-fetch";
+import type { Fixture } from "../test/fixture-fetch";
+import { renderSt } from "../test/render-st";
+import { spyFetch } from "../test/spy-fetch";
+import { AgentScreen } from "./agent-screen";
+import { AgentsScreen } from "./agents-screen";
+import { LeaderboardChart } from "./leaderboard-chart";
+
+const TOTAL = 139;
+
+const page2Agent: Agent = {
+  symbol: "PAGE2-AGENT",
+  headquarters: "X1-P2-A1",
+  credits: 42,
+  startingFaction: "VOID",
+  shipCount: 7,
+};
+
+const page2: Fixture = [
+  {
+    method: "GET",
+    path: "/agents?page=2&limit=20",
+    status: 200,
+    body: { data: [page2Agent], meta: { total: TOTAL, page: 2, limit: 20 } },
+  },
+];
+
+function button(name: string): HTMLButtonElement {
+  return screen.getByRole<HTMLButtonElement>("button", { name });
+}
+
+function firstColumn(): Array<string> {
+  return within(screen.getByRole("table"))
+    .getAllByRole("row")
+    .slice(1)
+    .map((row) => within(row).getAllByRole("cell")[0]?.textContent ?? "");
+}
+
+describe("AgentsScreen", () => {
+  it("shows page 1 and requests page 2 on Next", async () => {
+    const spy = spyFetch(fixtureFetch(loadFixture("status"), loadFixture("agents-page-1"), page2));
+
+    renderSt(<AgentsScreen />, spy.fetch);
+
+    await screen.findByText("7YLER");
+
+    expect(button("Previous").disabled).toBe(true);
+    expect(firstColumn()).toHaveLength(20);
+
+    fireEvent.click(button("Next"));
+
+    await screen.findByText("PAGE2-AGENT");
+
+    expect(spy.count("GET", "/agents")).toBe(2);
+    expect(button("Next").disabled).toBe(false);
+    expect(button("Previous").disabled).toBe(false);
+    expect(screen.getByRole("link", { name: "PAGE2-AGENT" }).getAttribute("href")).toBe(
+      "/spacetraders/agents/PAGE2-AGENT",
+    );
+  });
+
+  it("disables Next on the last page", async () => {
+    const last: Fixture = [
+      {
+        method: "GET",
+        path: "/agents?page=1&limit=20",
+        status: 200,
+        body: { data: [page2Agent], meta: { total: 20, page: 1, limit: 20 } },
+      },
+    ];
+
+    renderSt(<AgentsScreen />, fixtureFetch(loadFixture("status"), last));
+
+    await screen.findByText("PAGE2-AGENT");
+
+    expect(button("Next").disabled).toBe(true);
+  });
+
+  it("leaderboard chart reads the status leaderboards (no /agents paging)", async () => {
+    const spy = spyFetch(fixtureFetch(loadFixture("status")));
+
+    renderSt(<LeaderboardChart />, spy.fetch);
+
+    await screen.findByRole("img", { name: "Most credits" });
+    await screen.findByText("TIPTAP: 98,726,229");
+
+    expect(spy.count("GET", "/agents")).toBe(0);
+  });
+});
+
+describe("AgentScreen", () => {
+  it("shows the agent and says when it is yours", async () => {
+    saveAgent(defaultSessionStore(), {
+      id: "PRJ-FX-XDKL258",
+      token: "t",
+      resetDate: "2026-12-06",
+      wiped: false,
+    });
+
+    renderSt(<AgentScreen agentSymbol="PRJ-FX-XDKL258" />, fixtureFetch(loadFixture("agent")));
+
+    await screen.findByText("176,457");
+
+    expect(screen.getByText("COSMIC")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "X1-DG43-A1" }).getAttribute("href")).toBe(
+      "/spacetraders/systems/X1-DG43/X1-DG43-A1",
+    );
+    await screen.findByText("This is your active agent");
+  });
+});
