@@ -1,16 +1,22 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import type { Ship } from "@projects/spacetraders-api/query";
 
 import { defaultSessionStore, saveAgent } from "../session/session-store";
-import { fixtureFetch } from "../test/fixture-fetch";
+import { fixtureFetch, loadFixture } from "../test/fixture-fetch";
 import type { Fixture } from "../test/fixture-fetch";
 import { renderSt } from "../test/render-st";
-import { recordedShips } from "../test/ship-fixtures";
+import { recordedShip, recordedShips } from "../test/ship-fixtures";
 import { spyFetch } from "../test/spy-fetch";
-import { syntheticWaypoints, waypointPages } from "../test/waypoint-fixtures";
+import {
+  recordedWaypoint,
+  syntheticWaypoints,
+  waypointFixture,
+  waypointPages,
+} from "../test/waypoint-fixtures";
 import { SystemScreen } from "./system-screen";
+import { WaypointScreen } from "./waypoint-screen";
 
 const agent = { id: "PRJ-FX-XDKL258", token: "t", resetDate: "2026-12-06", wiped: false };
 
@@ -132,5 +138,86 @@ describe("SystemScreen", () => {
     const row = link.closest("tr");
 
     expect(row === null ? null : within(row).getByRole("cell", { name: "1" })).toBeTruthy();
+  });
+});
+
+// The recorded fleet with the first ship holding 2 FOOD, docked at the HQ market (X1-DG43-A1).
+const fleetWithFood: Fixture = [
+  {
+    method: "GET",
+    path: "/my/ships?page=1&limit=20",
+    status: 200,
+    body: {
+      data: [recordedShip("ship-with-food"), ...recordedShips().slice(1)],
+      meta: { total: 2, page: 1, limit: 20 },
+    },
+  },
+];
+
+const HQ = recordedWaypoint();
+
+// The recorded shipyard's waypoint: HQ's data under A2's symbol, a SHIPYARD and nothing else.
+const shipyardWaypoint = {
+  ...HQ,
+  symbol: "X1-DG43-A2",
+  traits: [{ symbol: "SHIPYARD" as const, name: "Shipyard", description: "Ships for sale." }],
+};
+
+describe("WaypointScreen", () => {
+  it("market sell uses a docked ship and updates credits", async () => {
+    saveAgent(defaultSessionStore(), agent);
+
+    renderSt(
+      <WaypointScreen systemSymbol={HQ.systemSymbol} waypointSymbol={HQ.symbol} />,
+      fixtureFetch(
+        waypointFixture(HQ),
+        loadFixture("market"),
+        loadFixture("my-agent"),
+        fleetWithFood,
+        loadFixture("ship-with-food"),
+        loadFixture("sell"),
+      ),
+    );
+
+    expect(await screen.findByText("175,000")).toBeTruthy();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Sell 2 FOOD" }));
+
+    expect(await screen.findByText("179,262")).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("shipyard panel only for SHIPYARD waypoints", async () => {
+    saveAgent(defaultSessionStore(), agent);
+
+    renderSt(
+      <WaypointScreen systemSymbol={HQ.systemSymbol} waypointSymbol={HQ.symbol} />,
+      fixtureFetch(
+        waypointFixture(HQ),
+        loadFixture("market"),
+        loadFixture("my-agent"),
+        fleetWithFood,
+      ),
+    );
+
+    expect(await screen.findByRole("region", { name: "Market" })).toBeTruthy();
+    expect(screen.queryByRole("region", { name: "Shipyard" })).toBeNull();
+
+    cleanup();
+
+    renderSt(
+      <WaypointScreen systemSymbol={HQ.systemSymbol} waypointSymbol={shipyardWaypoint.symbol} />,
+      fixtureFetch(
+        waypointFixture(shipyardWaypoint),
+        loadFixture("shipyard"),
+        loadFixture("my-agent"),
+        fleetWithFood,
+      ),
+    );
+
+    const shipyard = await screen.findByRole("region", { name: "Shipyard" });
+
+    expect(await within(shipyard).findByText("SHIP_PROBE")).toBeTruthy();
+    expect(screen.queryByRole("region", { name: "Market" })).toBeNull();
   });
 });

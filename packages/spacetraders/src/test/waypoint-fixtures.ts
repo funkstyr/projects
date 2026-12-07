@@ -16,7 +16,7 @@ function isWaypointBody(body: unknown): body is { data: Waypoint } {
 }
 
 // The recorded waypoint (`waypoint` fixture: X1-DG43-A1, a PLANET with a MARKETPLACE).
-function recordedWaypoint(): Waypoint {
+export function recordedWaypoint(): Waypoint {
   const body = loadFixture("waypoint")[0]?.body;
 
   if (!isWaypointBody(body)) {
@@ -24,6 +24,17 @@ function recordedWaypoint(): Waypoint {
   }
 
   return body.data;
+}
+
+export function waypointFixture(waypoint: Waypoint): Fixture {
+  return [
+    {
+      method: "GET",
+      path: `/systems/${waypoint.systemSymbol}/waypoints/${waypoint.symbol}`,
+      status: 200,
+      body: { data: waypoint },
+    },
+  ];
 }
 
 // `count` waypoints of a made-up system, every third one a MOON, the rest PLANETs.

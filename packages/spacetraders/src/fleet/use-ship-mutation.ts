@@ -21,6 +21,7 @@ import type {
 } from "@projects/spacetraders-api/query";
 
 import { myQuery } from "../session/reset";
+import { ALL_SHIPS_KEY } from "./all-ships-query";
 
 // What ship actions return: the parts of the ship they changed, and the agent when credits moved.
 type ShipPatch = {
@@ -54,8 +55,8 @@ function patchShip(ship: Ship, patch: ShipPatch): Ship {
 }
 
 // Runs a generated ship mutation. Success writes the returned nav, fuel, cargo and cooldown
-// into the ship's cache (no refetch) and the returned agent into /my/agent; failure leaves
-// the cache alone.
+// into the ship's cache and its fleet-list entry (no refetch of the ship) and the returned agent
+// into /my/agent; failure leaves the caches alone.
 export function useShipMutation<TData extends { data: ShipPatch }, TVariables>(
   shipSymbol: string,
   mutation: UseMutationOptions<TData, DefaultError, TVariables>,
@@ -85,6 +86,11 @@ export function useShipMutation<TData extends { data: ShipPatch }, TVariables>(
     onSuccess: ({ data }) => {
       client.setQueryData<GetMyShipResponse>(shipKey, (old) =>
         old === undefined ? old : { data: patchShip(old.data, data) },
+      );
+
+      // The fleet list (pickers read it) shows the change before its refetch lands.
+      client.setQueryData<Array<Ship>>(ALL_SHIPS_KEY, (old) =>
+        old?.map((ship) => (ship.symbol === shipSymbol ? patchShip(ship, data) : ship)),
       );
 
       if (data.agent !== undefined) {
