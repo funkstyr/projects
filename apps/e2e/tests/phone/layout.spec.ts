@@ -26,6 +26,16 @@ test.describe("expectTapTargets", () => {
     );
   });
 
+  test("measures a link", async ({ page }) => {
+    await page.setContent(`
+      <nav><a href="#fleet" style="display: inline-flex; height: 20px">Fleet</a></nav>
+    `);
+
+    await expect(expectTapTargets(page.locator("body"), "a small link")).rejects.toThrow(
+      /Fleet\W+ \d+x20/,
+    );
+  });
+
   test("skips a visually hidden input inside a visible label", async ({ page }) => {
     await page.setContent(`
       <label style="display: block; width: 200px; height: 48px">

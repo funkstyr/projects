@@ -80,7 +80,7 @@ export async function expectTapTargets(scope: Locator, context: string) {
 
   const small = await scope
     .locator(
-      "button, [role=option], [role=radio], [role=tab], [role=menuitem], input:not([type=radio], [type=checkbox], [type=hidden])",
+      "a[href], button, [role=option], [role=radio], [role=tab], [role=menuitem], input:not([type=radio], [type=checkbox], [type=hidden])",
     )
     .evaluateAll(
       (controls, min) =>
