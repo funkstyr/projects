@@ -4,6 +4,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderHook, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 
+import { getMyAgentOptions } from "@projects/spacetraders-api/query";
+
 import { agentState, myQuery, retryUnlessUnauthorized } from "./reset";
 import type { AgentRow } from "./session-store";
 import { useServerStatus } from "./use-server-status";
@@ -58,13 +60,6 @@ it("a retry predicate never retries 401", () => {
   expect(retryUnlessUnauthorized(2, serverError)).toBe(false);
 });
 
-it("myQuery marks queries silent and applies the retry predicate", () => {
-  const options = myQuery({ queryKey: ["x"] });
-
-  expect(options.meta).toEqual({ silent: true });
-  expect(options.retry).toBe(retryUnlessUnauthorized);
-});
-
 it("useServerStatus maps GET / to resetDate, nextReset and leaderboards", async () => {
   const body = {
     status: "ok",
@@ -93,4 +88,15 @@ it("useServerStatus maps GET / to resetDate, nextReset and leaderboards", async 
   await waitFor(() => expect(result.current.resetDate).toBe("2026-12-01"));
   expect(result.current.nextReset).toBe("2026-12-08T00:00:00Z");
   expect(result.current.leaderboards?.mostCredits).toEqual([]);
+});
+
+it("myQuery keeps the generated queryKey and marks the query silent", () => {
+  const generated = getMyAgentOptions();
+  const options = myQuery(generated, { enabled: false });
+
+  expect(options.queryKey).toEqual(generated.queryKey);
+  expect(options.meta).toEqual({ silent: true });
+  expect(options.retry).toBe(retryUnlessUnauthorized);
+  expect(options.enabled).toBe(false);
+  expect(options.queryFn).toBeTypeOf("function");
 });

@@ -1,3 +1,5 @@
+import { skipToken } from "@tanstack/react-query";
+
 import { apiErrorStatus } from "@projects/spacetraders-api/query";
 
 import type { AgentRow } from "./session-store";
@@ -39,10 +41,18 @@ export function retryUnlessUnauthorized(failureCount: number, error: ApiError): 
   return apiErrorStatus(error) !== UNAUTHORIZED && failureCount < MAX_RETRIES;
 }
 
-// Defaults for /my/* queries: no retry on 401, and `silent` so the app-wide
-// QueryCache onError skips its toast (a 401 is shown as the wiped state).
-export function myQuery<const T extends object>(
+// Defaults for /my/* queries, from a generated `*Options()` result: no retry on 401, and `silent`
+// so the app-wide QueryCache onError skips its toast (a 401 is shown as the wiped state).
+// A missing queryFn becomes skipToken, which satisfies exactOptionalPropertyTypes.
+export function myQuery<const T extends { queryFn?: unknown }>(
   options: T,
-): T & { retry: typeof retryUnlessUnauthorized; meta: { silent: true } } {
-  return { ...options, retry: retryUnlessUnauthorized, meta: { silent: true } };
+  extras?: { enabled?: boolean },
+) {
+  return {
+    ...options,
+    ...extras,
+    queryFn: options.queryFn ?? skipToken,
+    retry: retryUnlessUnauthorized,
+    meta: { silent: true } as const,
+  };
 }

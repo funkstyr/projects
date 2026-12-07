@@ -33,3 +33,8 @@ export function href(path: StPath): string {
       return `${ROOT}/agents/${encodeURIComponent(path.agentSymbol)}`;
   }
 }
+
+// A waypoint symbol is `<sector>-<system>-<waypoint>`; the API gives an agent's HQ no system field.
+export function systemOfWaypoint(waypointSymbol: string): string {
+  return waypointSymbol.split("-").slice(0, 2).join("-");
+}

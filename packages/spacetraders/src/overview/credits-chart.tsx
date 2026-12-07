@@ -8,6 +8,8 @@ import { scaleUtc } from "@tanstack/charts/scales/time";
 import type { CreditSample } from "../session/session-store";
 import { ChartFrame, SERIES_COLORS } from "../ui/chart-frame";
 
+const SERIES_COLOR = SERIES_COLORS[0] ?? "";
+const SWATCH_STYLE = { background: SERIES_COLOR };
 const TITLE = "Credits over time";
 
 type Point = { at: Date; credits: number };
@@ -28,9 +30,7 @@ export function CreditsChart({ samples }: { samples: ReadonlyArray<CreditSample>
   const definition = useMemo(
     () =>
       defineChart({
-        marks: [
-          lineY(points, { x: "at", y: "credits", points: true, stroke: SERIES_COLORS[0] ?? "" }),
-        ],
+        marks: [lineY(points, { x: "at", y: "credits", points: true, stroke: SERIES_COLOR })],
         scales: {
           x: { scale: scaleUtc },
           y: { scale: scaleLinear, nice: true, grid: true, axis: { label: "Credits" } },
@@ -54,7 +54,7 @@ export function CreditsChart({ samples }: { samples: ReadonlyArray<CreditSample>
       />
 
       <p className="text-muted-foreground flex items-center gap-2 text-xs">
-        <span aria-hidden="true" className="inline-block h-0.5 w-4 bg-(--st-series-1)" />
+        <span aria-hidden="true" className="inline-block h-0.5 w-4" style={SWATCH_STYLE} />
         Credits: {first?.credits.toLocaleString("en-US")} to {last?.credits.toLocaleString("en-US")}
       </p>
     </ChartFrame>

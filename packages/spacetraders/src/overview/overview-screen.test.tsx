@@ -1,5 +1,5 @@
 import { screen, waitFor } from "@testing-library/react";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 
 import { defaultSessionStore, recordCredits, saveAgent } from "../session/session-store";
 import { fixtureFetch, loadFixture } from "../test/fixture-fetch";
@@ -115,4 +115,47 @@ it("shows the reset countdown", async () => {
   renderSt(<OverviewScreen />, scenario());
 
   expect(await screen.findByText(/^Next reset in \d+h \d{2}m$/)).toBeTruthy();
+});
+
+it("ending the reset countdown refetches SpaceTraders queries and leaves others alone", async () => {
+  saveAgent(defaultSessionStore(), agent);
+
+  const status: Fixture = [
+    {
+      method: "GET",
+      path: "/",
+      status: 200,
+      body: {
+        status: "ok",
+        version: "v2",
+        resetDate: "2026-12-06",
+        description: "",
+        stats: { agents: 1, ships: 1, systems: 1, waypoints: 1 },
+        leaderboards: { mostCredits: [], mostSubmittedCharts: [] },
+        serverResets: { next: "2020-01-01T00:00:00Z", frequency: "weekly" },
+        announcements: [],
+        links: [],
+      },
+    },
+  ];
+
+  const real = scenario(status);
+
+  const spy = Object.assign(
+    vi.fn((input: Parameters<typeof fetch>[0], init?: RequestInit) => real(input, init)),
+    { preconnect: () => undefined },
+  );
+
+  const client = renderSt(<OverviewScreen />, spy);
+
+  client.setQueryData(["lobby"], 1);
+
+  const agentCalls = (): number =>
+    spy.mock.calls.filter(([input]) => new Request(input).url.endsWith("/my/agent")).length;
+
+  await waitFor(() => {
+    expect(agentCalls()).toBe(2);
+  });
+
+  expect(client.getQueryState(["lobby"])?.isInvalidated).toBe(false);
 });

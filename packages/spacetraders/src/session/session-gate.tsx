@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 import type { ReactElement, ReactNode } from "react";
-import { skipToken, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 
 import { Button } from "@projects/core-ui/button";
 import { getMyAgentOptions } from "@projects/spacetraders-api/query";
@@ -15,15 +15,7 @@ export function SessionGate({ children }: { children: ReactNode }): ReactElement
   const { resetDate } = useServerStatus();
   const forget = useForget();
 
-  const options = getMyAgentOptions();
-
-  const { error } = useQuery(
-    myQuery({
-      queryKey: options.queryKey,
-      queryFn: options.queryFn ?? skipToken,
-      enabled: agent !== undefined,
-    }),
-  );
+  const { error } = useQuery(myQuery(getMyAgentOptions(), { enabled: agent !== undefined }));
 
   const registerAnother = useCallback(() => {
     if (agent !== undefined) {

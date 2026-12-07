@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { href } from "./paths";
+import { href, systemOfWaypoint } from "./paths";
 import type { StPath } from "./paths";
 
 const cases: Array<[StPath, string]> = [
@@ -26,4 +26,8 @@ describe("href", () => {
   it("encodes symbols", () => {
     expect(href({ to: "ship", shipSymbol: "a/b c" })).toBe("/spacetraders/fleet/a%2Fb%20c");
   });
+});
+
+it("systemOfWaypoint takes the sector and system parts", () => {
+  expect(systemOfWaypoint("X1-DG43-A1")).toBe("X1-DG43");
 });

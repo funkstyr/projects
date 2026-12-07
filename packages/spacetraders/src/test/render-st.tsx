@@ -18,7 +18,7 @@ export function renderSt(
   ui: ReactNode,
   fetchImpl: typeof fetch,
   queries: { retryDelay?: number } = {},
-): void {
+): QueryClient {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, ...queries } } });
 
   render(
@@ -28,6 +28,8 @@ export function renderSt(
       </SpaceTradersProvider>
     </QueryClientProvider>,
   );
+
+  return client;
 }
 
 afterEach(() => {

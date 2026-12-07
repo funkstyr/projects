@@ -1,11 +1,17 @@
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import type { ReactElement } from "react";
 import { useLiveQuery } from "@tanstack/react-db";
-import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { getContractsOptions, getMyAgentOptions } from "@projects/spacetraders-api/query";
+import { Button } from "@projects/core-ui/button";
+import {
+  getContractsOptions,
+  getMyAgentOptions,
+  isSpaceTradersQueryKey,
+} from "@projects/spacetraders-api/query";
 
 import { StLink } from "../nav/link-context";
+import { systemOfWaypoint } from "../nav/paths";
 import type { StPath } from "../nav/paths";
 import { myQuery } from "../session/reset";
 import { defaultSessionStore } from "../session/session-store";
@@ -15,11 +21,6 @@ import { CreditsChart } from "./credits-chart";
 import { useRecordCredits } from "./use-record-credits";
 
 const MIN_CHART_SAMPLES = 2;
-
-// A waypoint symbol is `<sector>-<system>-<waypoint>`; the API gives the agent no system field.
-function systemOf(waypointSymbol: string): string {
-  return waypointSymbol.split("-").slice(0, 2).join("-");
-}
 
 function ContractLink({ id, label }: { id: string; label: string }): ReactElement {
   const path = useMemo((): StPath => ({ to: "contract", contractId: id }), [id]);
@@ -31,24 +32,13 @@ export function OverviewScreen(): ReactElement {
   const client = useQueryClient();
   const store = defaultSessionStore();
 
-  const agentOptions = getMyAgentOptions();
-  const contractsOptions = getContractsOptions();
-
-  const agentQuery = useQuery(
-    myQuery({ queryKey: agentOptions.queryKey, queryFn: agentOptions.queryFn ?? skipToken }),
-  );
-
-  const contractsQuery = useQuery(
-    myQuery({
-      queryKey: contractsOptions.queryKey,
-      queryFn: contractsOptions.queryFn ?? skipToken,
-    }),
-  );
+  const agentQuery = useQuery(myQuery(getMyAgentOptions()));
+  const contractsQuery = useQuery(myQuery(getContractsOptions()));
 
   const { nextReset } = useServerStatus();
 
   const countdown = useCountdown(nextReset, () => {
-    void client.invalidateQueries();
+    void client.invalidateQueries({ predicate: (query) => isSpaceTradersQueryKey(query.queryKey) });
   });
 
   const agent = agentQuery.data?.data;
@@ -66,19 +56,37 @@ export function OverviewScreen(): ReactElement {
     (contract) => contract.accepted && !contract.fulfilled,
   );
 
+  const { refetch } = agentQuery;
+
+  const retryAgent = useCallback(() => {
+    void refetch();
+  }, [refetch]);
+
   const hqPath = useMemo(
     (): StPath | undefined =>
       agent === undefined
         ? undefined
         : {
             to: "waypoint",
-            systemSymbol: systemOf(agent.headquarters),
+            systemSymbol: systemOfWaypoint(agent.headquarters),
             waypointSymbol: agent.headquarters,
           },
     [agent],
   );
 
   if (agent === undefined || hqPath === undefined) {
+    if (agentQuery.isError) {
+      return (
+        <div role="alert" className="flex flex-col items-start gap-2 text-sm">
+          <p>Could not load your agent.</p>
+
+          <Button type="button" size="sm" onClick={retryAgent}>
+            Retry
+          </Button>
+        </div>
+      );
+    }
+
     return <p className="text-muted-foreground text-sm">Loading agent...</p>;
   }
 
