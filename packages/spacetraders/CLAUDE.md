@@ -40,17 +40,18 @@ src/
 ├── ui/use-all-pages.test.tsx        # Pages fetched in order and concatenated
 ├── system/system-screen.tsx         # SystemScreen({ systemSymbol }): map, type/trait filters (server-side), waypoints table with ships here
 ├── system/system-map.tsx            # TanStack Charts scatter of waypoints by type group, your ships as rings, HTML legend; a mark click opens the waypoint
+├── system/system-map.test.tsx       # A mark click navigates to its waypoint
 ├── system/map-points.ts             # MAP_GROUPS (fixed colour order, 8 incl. Other), waypointSeries, shipPoints, shipsAt
 ├── system/waypoint-filters.ts       # Type/trait filter options from the system, apiFilter (values to API query)
 ├── system/waypoint-screen.tsx       # WaypointScreen({ systemSymbol, waypointSymbol }): type, traits; MarketPanel (MARKETPLACE), ShipyardPanel (SHIPYARD)
 ├── system/market-panel.tsx          # Goods table, credits, docked-ship picker, spread chart
-├── system/market-actions.tsx        # Per-good Buy (free hold) / Sell (the ship's stack), each clamped to the trade volume; handlers via MarketHandlersContext
+├── system/market-actions.tsx        # Per-good Buy (free hold) / Sell (the ship's stack), each clamped to the trade volume, and that good's last trade failure; handlers via MarketHandlersContext
 ├── system/trade-units.ts            # tradeUnits(ship, good): Buy/Sell units, each at most the good's trade volume
 ├── system/market-handlers.ts        # Trade, MarketHandlersContext + useMarketHandlers (the goods table's cells reach the trading ship; throws outside a provider)
-├── system/use-market-trade.ts       # purchaseCargo/sellCargo through useShipMutation; market refetched after a trade
+├── system/use-market-trade.ts       # purchaseCargo/sellCargo through useShipMutation; market refetched after a trade; failures kept per ship and good (errorFor) until that good's next success
 ├── system/spread-chart.tsx          # TanStack Charts bars of sellPrice - purchasePrice per good in a ChartFrame
 ├── system/shipyard-panel.tsx        # Ship types and prices (prices only while a ship is here), Buy: writes the agent, refetches fleet and shipyard
-├── system/system.test.tsx           # System paging (429 retried), server-side type filter, row links; market sell, shipyard only for SHIPYARD
+├── system/system.test.tsx           # System paging (429 retried), server-side type filter, row links; market buy/sell, per-good trade errors, shipyard only for SHIPYARD, ship purchase
 ├── contracts/contracts-screen.tsx   # ContractsScreen: every contract (all pages) in a DataTable with a status filter; rows link to the contract
 ├── contracts/contract-screen.tsx    # ContractScreen({ contractId }): terms, Accept, Fulfil (once all goods are delivered)
 ├── contracts/delivery-terms.tsx     # One core-ui Meter per good: unitsFulfilled/unitsRequired

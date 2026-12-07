@@ -64,7 +64,7 @@ export function MarketPanel({ systemSymbol, waypointSymbol }: MarketPanelProps):
 
   const ship = docked.find((candidate) => candidate.symbol === picked) ?? docked[0];
 
-  const { handlers, errorMessage } = useMarketTrade(systemSymbol, waypointSymbol, ship);
+  const handlers = useMarketTrade(systemSymbol, waypointSymbol, ship);
 
   const goods = market.data?.data.tradeGoods ?? NO_GOODS;
   const credits = agent.data?.data.credits;
@@ -81,12 +81,6 @@ export function MarketPanel({ systemSymbol, waypointSymbol }: MarketPanelProps):
         <p className="text-muted-foreground text-xs">Dock a ship here to trade.</p>
       ) : (
         <ShipPicker ships={docked} value={ship?.symbol ?? null} onChange={setPicked} />
-      )}
-
-      {errorMessage === undefined ? null : (
-        <p role="alert" className="text-destructive text-xs">
-          {errorMessage}
-        </p>
       )}
 
       {market.isError ? (

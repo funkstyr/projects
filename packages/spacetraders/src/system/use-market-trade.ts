@@ -1,7 +1,8 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
 import {
+  apiErrorMessage,
   getMarketQueryKey,
   purchaseCargoMutation,
   sellCargoMutation,
@@ -9,25 +10,21 @@ import {
 import type { Ship } from "@projects/spacetraders-api/query";
 
 import { useShipMutation } from "../fleet/use-ship-mutation";
-import type { Trade } from "./market-handlers";
+import type { MarketHandlers, Trade } from "./market-handlers";
 
-type MarketTrade = {
-  handlers: {
-    ship: Ship | undefined;
-    busy: boolean;
-    onBuy: (trade: Trade) => void;
-    onSell: (trade: Trade) => void;
-  };
-  errorMessage: string | undefined;
-};
+// A failure belongs to the ship that traded and the good it traded.
+function failureKey(shipSymbol: string, good: string): string {
+  return `${shipSymbol}/${good}`;
+}
 
 // Buy and sell with `ship` at this market. The ship's cargo and the agent's credits come from
-// the response (useShipMutation); the market refetches, since a trade moves its prices.
+// the response (useShipMutation); the market refetches, since a trade moves its prices. A failed
+// trade's message is kept per good (errorFor) until that good's next trade succeeds.
 export function useMarketTrade(
   systemSymbol: string,
   waypointSymbol: string,
   ship: Ship | undefined,
-): MarketTrade {
+): MarketHandlers {
   const client = useQueryClient();
 
   const shipSymbol = ship?.symbol ?? "";
@@ -36,11 +33,39 @@ export function useMarketTrade(
 
   const sell = useShipMutation(shipSymbol, sellCargoMutation());
 
-  const refetchMarket = useCallback(() => {
-    void client.invalidateQueries({
-      queryKey: getMarketQueryKey({ path: { systemSymbol, waypointSymbol } }),
-    });
-  }, [client, systemSymbol, waypointSymbol]);
+  const [failures, setFailures] = useState<ReadonlyMap<string, string>>(new Map());
+
+  const settle = useCallback(
+    (good: string, error: Error | null) => {
+      setFailures((old) => {
+        const next = new Map(old);
+        const key = failureKey(shipSymbol, good);
+
+        if (error === null) {
+          next.delete(key);
+        } else {
+          next.set(key, apiErrorMessage(error));
+        }
+
+        return next;
+      });
+    },
+    [shipSymbol],
+  );
+
+  const callbacks = useCallback(
+    (good: string) => ({
+      onSuccess: () => {
+        settle(good, null);
+
+        void client.invalidateQueries({
+          queryKey: getMarketQueryKey({ path: { systemSymbol, waypointSymbol } }),
+        });
+      },
+      onError: (error: Error) => settle(good, error),
+    }),
+    [client, settle, systemSymbol, waypointSymbol],
+  );
 
   const { mutate: mutateBuy } = buy;
 
@@ -48,9 +73,9 @@ export function useMarketTrade(
     ({ good, units }: Trade) =>
       mutateBuy(
         { path: { shipSymbol }, body: { symbol: good.symbol, units } },
-        { onSuccess: refetchMarket },
+        callbacks(good.symbol),
       ),
-    [mutateBuy, refetchMarket, shipSymbol],
+    [callbacks, mutateBuy, shipSymbol],
   );
 
   const { mutate: mutateSell } = sell;
@@ -59,14 +84,20 @@ export function useMarketTrade(
     ({ good, units }: Trade) =>
       mutateSell(
         { path: { shipSymbol }, body: { symbol: good.symbol, units } },
-        { onSuccess: refetchMarket },
+        callbacks(good.symbol),
       ),
-    [mutateSell, refetchMarket, shipSymbol],
+    [callbacks, mutateSell, shipSymbol],
   );
 
   const busy = buy.isPending || sell.isPending;
 
-  const handlers = useMemo(() => ({ ship, busy, onBuy, onSell }), [busy, onBuy, onSell, ship]);
+  const errorFor = useCallback(
+    (good: string) => failures.get(failureKey(shipSymbol, good)),
+    [failures, shipSymbol],
+  );
 
-  return { handlers, errorMessage: buy.errorMessage ?? sell.errorMessage };
+  return useMemo(
+    () => ({ ship, busy, onBuy, onSell, errorFor }),
+    [busy, errorFor, onBuy, onSell, ship],
+  );
 }
