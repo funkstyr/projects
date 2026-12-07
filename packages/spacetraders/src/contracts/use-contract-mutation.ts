@@ -17,9 +17,11 @@ import type {
   GetContractsResponse,
   GetMyAgentResponse,
   GetMyShipResponse,
+  Ship,
   ShipCargo,
 } from "@projects/spacetraders-api/query";
 
+import { ALL_SHIPS_KEY } from "../fleet/all-ships-query";
 import { ALL_CONTRACTS_KEY } from "./all-contracts-query";
 
 // What contract actions return: the contract, plus the agent when credits moved and the ship's
@@ -83,6 +85,9 @@ export function useContractMutation<
       if (cargo !== undefined && shipSymbol !== undefined) {
         client.setQueryData<GetMyShipResponse>(getMyShipQueryKey({ path: { shipSymbol } }), (old) =>
           old === undefined ? old : { data: { ...old.data, cargo } },
+        );
+        client.setQueryData<Array<Ship>>(ALL_SHIPS_KEY, (old) =>
+          old?.map((ship) => (ship.symbol === shipSymbol ? { ...ship, cargo } : ship)),
         );
         void client.invalidateQueries({ queryKey: getMyShipsQueryKey() });
       }

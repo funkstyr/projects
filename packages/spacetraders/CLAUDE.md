@@ -33,7 +33,7 @@ src/
 ├── contracts/all-contracts-query.ts # allContractsQuery(): GET /my/contracts across every page, keyed under getContracts
 ├── contracts/contract-labels.ts     # contractStatus (open/accepted/fulfilled), STATUS_LABELS, allDelivered
 ├── contracts/use-contract-mutation.ts # useContractMutation: writes the returned contract into its caches, agent into /my/agent, cargo into the ship; apiErrorMessage on failure
-├── contracts/contracts.test.tsx     # Contracts list, accept, deliver ship picker, deliver and fulfil against fixtures
+├── contracts/contracts.test.tsx     # Contracts list, accept, deliver picker and clamp, deliver/fulfil cache writes and failures against fixtures
 ├── fleet/ship-screen.tsx            # ShipScreen({ shipSymbol }): nav panel, actions, fuel/cargo meters, cargo table; arrival refetches the ship once
 ├── fleet/nav-panel.tsx              # Status, location, flight mode, arrival countdown while in transit
 ├── fleet/ship-meters.tsx            # Fuel and cargo as core-ui Meters with current/capacity

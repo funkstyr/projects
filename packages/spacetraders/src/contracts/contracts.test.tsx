@@ -1,12 +1,20 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { expect, it } from "vitest";
 
-import { getMyAgentQueryKey } from "@projects/spacetraders-api/query";
+import {
+  getContractQueryKey,
+  getContractsQueryKey,
+  getMyAgentQueryKey,
+  getMyShipQueryKey,
+} from "@projects/spacetraders-api/query";
 import type {
   Contract,
   DeliverContractResponse,
   FulfillContractResponse,
+  GetContractResponse,
+  GetContractsResponse,
   GetMyAgentResponse,
+  GetMyShipResponse,
   Ship,
 } from "@projects/spacetraders-api/query";
 
@@ -15,6 +23,7 @@ import { fixtureFetch, loadFixture } from "../test/fixture-fetch";
 import type { Fixture } from "../test/fixture-fetch";
 import { renderSt } from "../test/render-st";
 import { recordedShip, withStatus } from "../test/ship-fixtures";
+import { ALL_CONTRACTS_KEY } from "./all-contracts-query";
 import { ContractScreen } from "./contract-screen";
 import { ContractsScreen } from "./contracts-screen";
 
@@ -182,20 +191,195 @@ it("deliver lists only ships docked at the destination holding the good", async 
   expect(screen.queryByRole("button", { name: /SHIP-ELSEWHERE/ })).toBeNull();
 });
 
-it("deliver updates the meter, then fulfil pays out", async () => {
+function shipsFixture(ships: Array<Ship>): Fixture {
+  return [
+    {
+      method: "GET",
+      path: "/my/ships?page=1&limit=20",
+      status: 200,
+      body: { data: ships, meta: { total: ships.length, page: 1, limit: 20 } },
+    },
+  ];
+}
+
+function loadedShip(units: number): Ship {
+  const base = recordedShip();
+
+  return {
+    ...shipAt(base, "SHIP-OK", DESTINATION, "DOCKED"),
+    cargo: { ...base.cargo, units, inventory: [{ ...copper, units }] },
+  };
+}
+
+function postFails(action: string, message: string): Fixture {
+  return [
+    {
+      method: "POST",
+      path: `/my/contracts/${CONTRACT_ID}/${action}`,
+      status: 400,
+      body: { error: { code: 4500, message } },
+    },
+  ];
+}
+
+// Wraps a fetch to record the body of each request to `path`.
+type Recorded = { fetch: typeof fetch; bodies: Array<unknown> };
+
+function recordBodies(inner: typeof fetch, path: string): Recorded {
+  const bodies: Array<unknown> = [];
+
+  const handler = async (
+    input: Parameters<typeof fetch>[0],
+    init?: RequestInit,
+  ): Promise<Response> => {
+    const request = new Request(input, init);
+
+    if (request.method === "POST" && new URL(request.url).pathname.endsWith(path)) {
+      bodies.push(JSON.parse(await request.clone().text()));
+    }
+
+    return inner(input, init);
+  };
+
+  return { fetch: Object.assign(handler, { preconnect: () => undefined }), bodies };
+}
+
+it("deliver sends only the remaining units when the ship holds more", async () => {
   saveAgent(defaultSessionStore(), agent);
 
-  const base = recordedShip();
-  const loaded = { ...base.cargo, units: 12, inventory: [copper] };
-  const ship = { ...shipAt(base, "SHIP-OK", DESTINATION, "DOCKED"), cargo: loaded };
+  const almost = withDelivery(starting, DESTINATION, 50);
 
+  const recorded = recordBodies(
+    fixtureFetch(
+      contractFixture(almost),
+      shipsFixture([loadedShip(12)]),
+      postFails("deliver", "x"),
+    ),
+    "/deliver",
+  );
+
+  renderSt(<ContractScreen contractId={CONTRACT_ID} />, recorded.fetch);
+
+  fireEvent.click(await screen.findByRole("button", { name: "Deliver 5 COPPER_ORE from SHIP-OK" }));
+
+  await waitFor(() => {
+    expect(recorded.bodies).toHaveLength(1);
+  });
+
+  expect(recorded.bodies[0]).toEqual({
+    shipSymbol: "SHIP-OK",
+    tradeSymbol: "COPPER_ORE",
+    units: 5,
+  });
+});
+
+it("deliver writes the contract and the ship's cargo into the caches", async () => {
+  saveAgent(defaultSessionStore(), agent);
+
+  const ship = loadedShip(12);
   const accepted = withDelivery(starting, DESTINATION, 0);
-  const delivered = withDelivery(starting, DESTINATION, 55);
-  const settled = { ...delivered, fulfilled: true };
+  const delivered = withDelivery(starting, DESTINATION, 12);
 
   const deliverBody: DeliverContractResponse = {
-    data: { contract: delivered, cargo: { ...loaded, units: 0, inventory: [] } },
+    data: { contract: delivered, cargo: { ...ship.cargo, units: 0, inventory: [] } },
   };
+
+  const client = renderSt(
+    <ContractScreen contractId={CONTRACT_ID} />,
+    fixtureFetch(contractFixture(accepted), shipsFixture([ship]), [
+      {
+        method: "POST",
+        path: `/my/contracts/${CONTRACT_ID}/deliver`,
+        status: 200,
+        body: deliverBody,
+      },
+    ]),
+  );
+
+  const shipKey = getMyShipQueryKey({ path: { shipSymbol: ship.symbol } });
+
+  client.setQueryData<GetMyShipResponse>(shipKey, { data: ship });
+  client.setQueryData<GetContractsResponse>(getContractsQueryKey(), {
+    data: [accepted],
+    meta: { total: 1, page: 1, limit: 20 },
+  });
+  client.setQueryData<Array<Contract>>(ALL_CONTRACTS_KEY, [accepted]);
+
+  fireEvent.click(await screen.findByRole("button", { name: /SHIP-OK/ }));
+
+  await waitFor(() => {
+    expect(screen.getByRole("meter", { name: "COPPER_ORE" }).getAttribute("aria-valuenow")).toBe(
+      "12",
+    );
+  });
+
+  expect(client.getQueryData<GetContractsResponse>(getContractsQueryKey())?.data).toEqual([
+    delivered,
+  ]);
+  expect(client.getQueryData<Array<Contract>>(ALL_CONTRACTS_KEY)).toEqual([delivered]);
+  expect(client.getQueryData<GetMyShipResponse>(shipKey)?.data.cargo.units).toBe(0);
+});
+
+it("a failed deliver shows the API message and leaves the caches untouched", async () => {
+  saveAgent(defaultSessionStore(), agent);
+
+  const ship = loadedShip(12);
+  const accepted = withDelivery(starting, DESTINATION, 0);
+
+  const client = renderSt(
+    <ContractScreen contractId={CONTRACT_ID} />,
+    fixtureFetch(
+      contractFixture(accepted),
+      shipsFixture([ship]),
+      postFails("deliver", "Ship is not at the destination."),
+    ),
+  );
+
+  const shipKey = getMyShipQueryKey({ path: { shipSymbol: ship.symbol } });
+  const shipData: GetMyShipResponse = { data: ship };
+
+  client.setQueryData<GetMyShipResponse>(shipKey, shipData);
+
+  const contractKey = getContractQueryKey({ path: { contractId: CONTRACT_ID } });
+
+  fireEvent.click(await screen.findByRole("button", { name: /SHIP-OK/ }));
+
+  const before = client.getQueryData<GetContractResponse>(contractKey);
+
+  expect(await screen.findByText("Ship is not at the destination.")).toBeTruthy();
+  expect(client.getQueryData<GetMyShipResponse>(shipKey)).toBe(shipData);
+  expect(client.getQueryData<GetContractResponse>(contractKey)).toBe(before);
+});
+
+it("a failed fulfil shows the API message and leaves the contract cache untouched", async () => {
+  saveAgent(defaultSessionStore(), agent);
+
+  const delivered = withDelivery(starting, DESTINATION, 55);
+
+  const client = renderSt(
+    <ContractScreen contractId={CONTRACT_ID} />,
+    fixtureFetch(
+      contractFixture(delivered),
+      shipsFixture([]),
+      postFails("fulfill", "Contract terms not met."),
+    ),
+  );
+
+  const contractKey = getContractQueryKey({ path: { contractId: CONTRACT_ID } });
+
+  fireEvent.click(await screen.findByRole("button", { name: "Fulfil" }));
+
+  const before = client.getQueryData<GetContractResponse>(contractKey);
+
+  expect(await screen.findByText("Contract terms not met.")).toBeTruthy();
+  expect(client.getQueryData<GetContractResponse>(contractKey)).toBe(before);
+  expect(client.getQueryData<GetMyAgentResponse>(getMyAgentQueryKey())).toBeUndefined();
+});
+
+it("deliver then fulfil pays out", async () => {
+  saveAgent(defaultSessionStore(), agent);
+
+  const settled = { ...withDelivery(starting, DESTINATION, 55), fulfilled: true };
 
   const fulfillBody: FulfillContractResponse = {
     data: {
@@ -213,19 +397,7 @@ it("deliver updates the meter, then fulfil pays out", async () => {
 
   const client = renderSt(
     <ContractScreen contractId={CONTRACT_ID} />,
-    fixtureFetch(contractFixture(accepted), [
-      {
-        method: "GET",
-        path: "/my/ships?page=1&limit=20",
-        status: 200,
-        body: { data: [ship], meta: { total: 1, page: 1, limit: 20 } },
-      },
-      {
-        method: "POST",
-        path: `/my/contracts/${CONTRACT_ID}/deliver`,
-        status: 200,
-        body: deliverBody,
-      },
+    fixtureFetch(contractFixture(withDelivery(starting, DESTINATION, 55)), shipsFixture([]), [
       {
         method: "POST",
         path: `/my/contracts/${CONTRACT_ID}/fulfill`,
@@ -235,20 +407,7 @@ it("deliver updates the meter, then fulfil pays out", async () => {
     ]),
   );
 
-  expect((await screen.findByRole("button", { name: "Fulfil" })).hasAttribute("disabled")).toBe(
-    true,
-  );
-  expect(screen.getByRole("meter", { name: "COPPER_ORE" }).getAttribute("aria-valuenow")).toBe("0");
-
-  fireEvent.click(await screen.findByRole("button", { name: /SHIP-OK/ }));
-
-  await waitFor(() => {
-    expect(screen.getByRole("meter", { name: "COPPER_ORE" }).getAttribute("aria-valuenow")).toBe(
-      "55",
-    );
-  });
-
-  fireEvent.click(screen.getByRole("button", { name: "Fulfil" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Fulfil" }));
 
   expect(await screen.findByText("Fulfilled")).toBeTruthy();
   expect(client.getQueryData<GetMyAgentResponse>(getMyAgentQueryKey())?.data.credits).toBe(200_000);
