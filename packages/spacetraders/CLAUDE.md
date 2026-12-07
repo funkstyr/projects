@@ -19,7 +19,7 @@ src/
 
 `fixtures/*.json` (outside `src/`) are recorded live API scenarios, `{ method, path, status, body }[]`, tokens scrubbed. `scripts/record-fixtures.ts` (`bun --filter @projects/spacetraders record-fixtures`) re-records them: it registers a public test agent with `SPACETRADERS_ACCOUNT_TOKEN`, plays a real session (minutes of game time) and skips steps it can't complete.
 
-`fixtures/sell.json` is hand-built, not recorded (the HQ market doesn't buy what the starting ship mines): it sells 2 FOOD at the recorded market price, with agent credits = `my-agent` credits + totalPrice, per the spec's sell response. `accountId` and `token` fields are scrubbed to `"<scrubbed>"`.
+`fixtures/sell.json` and `fixtures/ship-with-food.json` are a hand-built pair, not recorded (the HQ market doesn't buy what the starting ship mines): use them together. `ship-with-food` is `ship` holding 2 FOOD; `sell` sells those 2 FOOD at the recorded market price and leaves the hold empty (agent credits = `my-agent` credits + totalPrice). Credits in other fixtures come from separate recordings and don't chain across files. `accountId` and `token` fields are scrubbed to `"<scrubbed>"`.
 
 Domain code lives in duck folders under `src/`; `spacetraders-app.tsx` is the one top-level file.
 

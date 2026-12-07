@@ -43,12 +43,27 @@ describe("fixtureFetch", () => {
     expect(res.status).toBe(401);
   });
 
-  it("serves the hand-built sell scenario for the recorded ship", async () => {
-    const res = await fixtureFetch(loadFixture("sell"))(
-      "https://api.spacetraders.io/v2/my/ships/PRJ-FX-XDKL258-1/sell",
-      { method: "POST" },
+  it("chains the hand-built ship-with-food and sell scenarios consistently", async () => {
+    const fetcher = fixtureFetch(
+      loadFixture("my-agent"),
+      loadFixture("ship-with-food"),
+      loadFixture("sell"),
     );
 
-    expect(res.status).toBe(201);
+    const base = "https://api.spacetraders.io/v2";
+    const ship = "/my/ships/PRJ-FX-XDKL258-1";
+
+    const before = await (await fetcher(`${base}${ship}`)).json();
+    const myAgent = await (await fetcher(`${base}/my/agent`)).json();
+    const sold = await (await fetcher(`${base}${ship}/sell`, { method: "POST" })).json();
+    const { transaction } = sold.data;
+
+    expect(before.data.cargo.inventory).toEqual([
+      expect.objectContaining({ symbol: "FOOD", units: 2 }),
+    ]);
+    expect(transaction.units).toBe(2);
+    expect(transaction.totalPrice).toBe(transaction.units * transaction.pricePerUnit);
+    expect(sold.data.agent.credits - myAgent.data.credits).toBe(transaction.totalPrice);
+    expect(sold.data.cargo).toMatchObject({ units: 0, inventory: [] });
   });
 });
