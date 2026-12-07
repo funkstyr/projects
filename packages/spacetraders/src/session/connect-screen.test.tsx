@@ -166,3 +166,13 @@ it("another register error is a form-level alert, not a Callsign error", async (
   expect(screen.getByLabelText("Callsign").getAttribute("aria-invalid")).not.toBe("true");
   expect(defaultSessionStore().agents.toArray).toEqual([]);
 });
+
+it("links to my.spacetraders.io for an account token, in a new tab", () => {
+  renderSt(<ConnectScreen />, fixtureFetch());
+
+  const link = screen.getByRole("link", { name: /get an account token/i });
+
+  expect(link.getAttribute("href")).toBe("https://my.spacetraders.io/");
+  expect(link.getAttribute("target")).toBe("_blank");
+  expect(link.getAttribute("rel")).toBe("noreferrer");
+});
