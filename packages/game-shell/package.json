@@ -113,6 +113,7 @@
     "src/game-routes.ts",
     "src/nav-current.ts",
     "src/nav-header.tsx",
+    "src/nav-menu-popup.tsx",
     "src/nav-menu.tsx",
     "src/rooms-unavailable.tsx",
     "src/use-next-room.ts"
