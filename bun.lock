@@ -478,6 +478,32 @@
         "tailwindcss": "catalog:",
       },
     },
+    "packages/spacetraders": {
+      "name": "@projects/spacetraders",
+      "version": "0.0.0",
+      "dependencies": {
+        "@projects/local-store": "workspace:*",
+        "@projects/spacetraders-api": "workspace:*",
+        "@tanstack/react-db": "catalog:",
+        "@tanstack/react-query": "catalog:",
+        "arktype": "catalog:",
+      },
+      "devDependencies": {
+        "@projects/config": "workspace:*",
+        "@types/react": "catalog:",
+        "@types/react-dom": "catalog:",
+        "@vitest/coverage-v8": "catalog:",
+        "jsdom": "catalog:",
+        "tsdown": "catalog:",
+        "typescript": "catalog:",
+        "vitest": "catalog:",
+      },
+      "peerDependencies": {
+        "react": "catalog:",
+        "react-dom": "catalog:",
+        "tailwindcss": "catalog:",
+      },
+    },
     "packages/spacetraders-api": {
       "name": "@projects/spacetraders-api",
       "version": "0.0.0",
@@ -1407,6 +1433,8 @@
     "@projects/room-server": ["@projects/room-server@workspace:packages/room-server"],
 
     "@projects/royalty": ["@projects/royalty@workspace:packages/royalty"],
+
+    "@projects/spacetraders": ["@projects/spacetraders@workspace:packages/spacetraders"],
 
     "@projects/spacetraders-api": ["@projects/spacetraders-api@workspace:packages/spacetraders-api"],
 
