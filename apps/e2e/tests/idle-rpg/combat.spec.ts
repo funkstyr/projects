@@ -70,3 +70,38 @@ test("equip a sword, fight a Field rat, level Melee, get its bones, and come bac
   await expect(summary).toContainText(/−\d+ Cooked shrimp/);
   await expect(summary).toContainText(/\+\d+ Bones/);
 });
+
+// With an oak bow a Level 1 player shoots a Field rat dead in 2857 ms, firing two arrows
+// (src/combat/fight-math.ts: one per 2.4 s attack), so four bronze arrows last two kills.
+const BOW_RAT_KILL_MS = 2857;
+const ARROWS = 4;
+
+test("equip a bow, pick arrows, shoot Field rats, and stop out of arrows", async ({ page }) => {
+  await seedSave(page, { items: { "oak-bow": 1, "bronze-arrows": ARROWS, "cooked-shrimp": 60 } });
+
+  await page.clock.install({ time: T0 });
+
+  await page.goto("idle");
+
+  await page.getByRole("tab", { name: /^Combat/ }).click();
+  await page.getByRole("button", { name: "Equip Oak bow" }).click();
+
+  await page.getByRole("combobox", { name: "Ammunition" }).click();
+  await page.getByRole("option", { name: /^Bronze arrows/ }).click();
+
+  await page.getByRole("button", { name: "Fight Field rat" }).click();
+
+  await expect(
+    page.getByRole("progressbar", { name: "Active Action: Fight Field rat" }),
+  ).toBeVisible();
+
+  await page.clock.runFor(2 * BOW_RAT_KILL_MS + 1000);
+
+  await expect(page.getByRole("status").filter({ hasText: "Out of bronze arrows" })).toBeVisible();
+  await expect(page.getByRole("meter", { name: "Bones in inventory" })).toHaveAttribute(
+    "aria-valuenow",
+    "2",
+  );
+  await expect(page.getByRole("meter", { name: "Ranged level" })).toBeVisible();
+  await expect(page.getByRole("meter", { name: "Bronze arrows in inventory" })).toHaveCount(0);
+});
