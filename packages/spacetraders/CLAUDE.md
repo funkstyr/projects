@@ -15,7 +15,9 @@ src/
 ├── nav/use-hq-system.test.tsx      # HQ system from the my-agent fixture
 ├── nav/link-contexts.tsx            # RenderLink (host router's link) and Navigate (host navigate, for chart-mark clicks) types and their contexts
 ├── nav/link-context.tsx             # StLink, useStNavigate
-├── session/spacetraders-provider.tsx # configureSpaceTraders once (active agent's token; a 401 for that token marks the agent wiped and refetches status) + link and navigate contexts (renderLink and navigate are both required: hosts pass their router's link and navigate); needs a QueryClientProvider above
+├── nav/search-context.ts            # The host's query-param seam: SearchParams (string | number values), SearchPatch, SetSearch, SearchContext, applySearchPatch
+├── nav/search-context.test.ts       # A patch sets and removes keys
+├── session/spacetraders-provider.tsx # configureSpaceTraders once (active agent's token; a 401 for that token marks the agent wiped and refetches status) + link, navigate and search contexts (renderLink, navigate, search and setSearch are all required: hosts pass their router's link, navigate and query params); needs a QueryClientProvider above
 ├── session/connect-agent.ts         # Validate an agent token (GET /my/agent) or register (account token as Bearer for that call only); callsign rule; a failure says whether it is about the callsign (4109/4110/4111/422)
 ├── session/connect-screen.tsx       # Agent-token form and register form (a saved account token is used, shown only as its last 4 characters, with Forget; else a field); success goes through connectAgent; a register failure shows on Callsign when about the callsign, else as a form alert
 ├── session/session-gate.tsx         # ConnectScreen / wiped notice (names the server's newer reset date, else "the last reset") / children by agentState; "Switch agent" (to Account) when another usable agent is saved; `ungated` (the Account screen) replaces Connect / the notice; no /my/agent for an agent flagged wiped or older than the server's reset
@@ -30,10 +32,23 @@ src/
 ├── overview/credits-plot.tsx        # TanStack Charts line of the samples (lazy chunk: only *-plot modules import @tanstack/charts)
 ├── overview/use-record-credits.ts   # One credit sample per agent fetch (keyed on dataUpdatedAt)
 ├── overview/overview-screen.test.tsx # Overview against fixtures
-├── fleet/fleet-screen.tsx           # FleetScreen: every ship (all pages) in a DataTable with role/status/system filters; rows link to the ship
-├── fleet/fleet-filters.ts           # Fleet filters (role, status, system) and shipHref
+├── fleet/fleet-screen.tsx           # FleetScreen: every ship (all pages) in a DataTable (URL key `fleet`) with search and role/status/system facets; rows link to the ship
+├── fleet/fleet-filters.ts           # FLEET_FACETS (role, status, system), fleetSearch, shipHref
 ├── fleet/all-ships-query.ts         # allShipsQuery(): GET /my/ships across every page, keyed under getMyShips
-├── ui/table-features.ts             # DataTable's table features (sorting), StColumn, columnHelper()
+├── ui/data-table.tsx                # DataTable: search box, facet chips with counts, active filters + "n of total", sortable headers (sm+) / SortControl (phones), 20-row pages; state in the URL under `urlKey` (else in memory)
+├── ui/data-table.test.tsx           # Search, facet counts and multi-select, clear all, header sort, paging and its reset, URL round trip, bad URL values
+├── ui/table-grid.tsx                # The <table>: header sort buttons with aria-sort, phone card rows, row links
+├── ui/table-columns.ts              # Facet type; hidden search/facet columns (filterColumns), facetValues, sortableColumnIds
+├── ui/table-url-state.ts            # readTableState (defensive parse of `<key>.q/.sort/.page/.<facet>`) and the patches that write them (every change but paging returns to page 1)
+├── ui/table-url-state.test.ts       # Parse, ignore and drop; patch shapes
+├── ui/use-table-url-state.ts        # useTableUrlState: a table's state from SearchContext (with urlKey) or memory; typing replaces, other changes push
+├── ui/use-facets.ts                 # useFacets: chosen values the data has, column filters, chip options with faceted counts
+├── ui/search-box.tsx                # SearchBox: debounced (200ms) commit, Clear search
+├── ui/facet-chips.tsx               # FacetChips: a fieldset of toggle chips "VALUE count" (44px on coarse pointers, wrapping)
+├── ui/active-filters.tsx            # ActiveFilters: "n of total" (<output>, polite), Remove chips, Clear all
+├── ui/table-pager.tsx               # TablePager: Previous / "Page n of m" / Next
+├── ui/sort-control.tsx              # SortControl: the phones' sort select and direction button
+├── ui/table-features.ts             # DataTable's table features (sorting, filtering, global filter, faceting, visibility, pagination), StColumn, columnHelper()
 ├── ui/plot-fallback.tsx             # PlotFallback: a lazy chart's placeholder at the chart's aspect ratio (Suspense fallback)
 ├── ui/chart-imports.test.ts         # Only *-plot modules import @tanstack/charts, and only through import()
 ├── ui/series-colors.ts              # SERIES_COLORS: the categorical palette's CSS variables, fixed order
@@ -42,14 +57,15 @@ src/
 ├── ui/not-found.ts                  # isNotFound (HTTP 404) and retryUnlessNotFound: a 404 is an answer, not retried
 ├── ui/use-all-pages.ts              # useAllPages(fetchPage, key, staleTime?): fetchAllPages as one silent query (public lists; /my/* use myQuery)
 ├── ui/use-all-pages.test.tsx        # Pages fetched in order and concatenated
-├── system/system-screen.tsx         # SystemScreen({ systemSymbol }): map, type/trait filters (server-side), waypoints table with ships here
+├── system/system-screen.tsx         # SystemScreen({ systemSymbol }): map (every waypoint, unfiltered), waypoints table (URL key `wp`) with search and type/trait facets on the client, ships here
 ├── system/system-map.tsx            # Map frame and HTML legend; the scatter (system-map-plot) loads lazily; a mark click opens the waypoint
 ├── system/system-map-plot.tsx       # TanStack Charts scatter of waypoints by type group, your ships as rings (lazy chunk)
 ├── system/system-map.test.tsx       # A mark click navigates to its waypoint
 ├── system/map-points.ts             # MAP_GROUPS (fixed colour order, 8 incl. Other), waypointSeries, shipPoints, shipsAt
-├── system/waypoint-filters.ts       # Type/trait filter options from the system, apiFilter (values to API query)
+├── system/waypoint-filters.ts       # waypointFacets (type, trait with trait names), waypointSearch, WaypointRow
 ├── system/waypoint-screen.tsx       # WaypointScreen({ systemSymbol, waypointSymbol }): type, traits; MarketPanel (MARKETPLACE), ShipyardPanel (SHIPYARD)
-├── system/market-panel.tsx          # Goods table, credits, docked-ship picker, spread chart
+├── system/market-panel.tsx          # Goods table (URL key `goods`), credits, docked-ship picker, spread chart
+├── system/market-filters.ts         # MARKET_FACETS (supply, trade type), goodSearch
 ├── system/market-actions.tsx        # Per-good Buy (free hold) / Sell (the ship's stack), each clamped to the trade volume, and that good's last trade failure; handlers via MarketHandlersContext
 ├── system/trade-units.ts            # tradeUnits(ship, good): Buy/Sell units, each at most the good's trade volume
 ├── system/market-handlers.ts        # Trade, MarketHandlersContext + useMarketHandlers (the goods table's cells reach the trading ship; throws outside a provider)
@@ -57,8 +73,8 @@ src/
 ├── system/spread-chart.tsx          # sellPrice - purchasePrice per good in a ChartFrame; the bars (spread-plot) load lazily
 ├── system/spread-plot.tsx           # TanStack Charts bars of the spreads (lazy chunk)
 ├── system/shipyard-panel.tsx        # Ship types and prices (prices only while a ship is here), Buy: writes the agent, refetches fleet and shipyard
-├── system/system.test.tsx           # System paging (429 retried), server-side type filter, row links; market buy/sell, per-good trade errors, shipyard only for SHIPYARD, ship purchase
-├── contracts/contracts-screen.tsx   # ContractsScreen: every contract (all pages) in a DataTable with a status filter (deadline: local date, sorted by the ISO value); rows link to the contract
+├── system/system.test.tsx           # System paging (429 retried), client-side type chips and URL state, row links; market goods chips; market buy/sell, per-good trade errors, shipyard only for SHIPYARD, ship purchase
+├── contracts/contracts-screen.tsx   # ContractsScreen: every contract (all pages) in a DataTable (URL key `contracts`) with search and status/type/faction facets (deadline: local date, sorted by the ISO value); rows link to the contract
 ├── time/format-deadline.ts          # formatDeadline(iso, { withTime?, timeZone? }): the local date (and time) via Intl, browser zone by default
 ├── time/format-deadline.test.ts     # Local date, not UTC; time on request
 ├── contracts/contract-screen.tsx    # ContractScreen({ contractId }): terms (deadline in local date and time), Accept, Fulfil (once all goods are delivered)
@@ -81,14 +97,14 @@ src/
 ├── fleet/action-button.tsx          # A ship action button with its error inline
 ├── fleet/navigate-dialog.tsx        # Dialog: pick a waypoint in the ship's system, navigate
 ├── fleet/flight-mode-select.tsx     # Flight mode Select (patchShipNav)
-├── fleet/system-waypoints-query.ts  # systemWaypointsKey / fetchWaypointsPage (server-side type/traits filter); every waypoint of a system for the navigate picker
+├── fleet/system-waypoints-query.ts  # systemWaypointsKey / fetchWaypointsPage; every waypoint of a system (System screen, navigate picker)
 ├── fleet/use-ship-mutation.ts       # useShipMutation: writes returned nav/fuel/cargo/cooldown into the ship cache and its fleet-list entry, agent into /my/agent; apiErrorMessage on failure, cleared on a status change or another success
 ├── fleet/use-ship-mutation.test.tsx # Cache writes without refetch; failure leaves the cache
 ├── fleet/ship-labels.ts             # Status labels, amountOf ("current/capacity")
 ├── fleet/waypoint-link.tsx          # StLink to a waypoint by system and waypoint symbol
-├── fleet/fleet-screen.test.tsx      # Fleet pages, filters and row links against fixtures
+├── fleet/fleet-screen.test.tsx      # Fleet pages, status chips and URL state, search, row links against fixtures
 ├── fleet/ship-screen.test.tsx       # Ship details and actions (arrival refetch and its one retry, extract cooldown, inline errors, cargo sell clamp) against fixtures
-├── test/render-st.tsx               # renderSt(ui, fetch): fresh QueryClient + provider
+├── test/render-st.tsx               # renderSt(ui, fetch, { search, onSearch }): fresh QueryClient + provider, the URL search kept in memory (onSearch sees each change)
 ├── test/setup.ts                   # vitest setup file: DOM cleanup and an empty session store after every test
 ├── test/fixture-fetch.ts            # fixtureFetch(...scenarios) serves recorded API responses (last match wins); loadFixture(name) reads fixtures/<name>.json
 ├── test/fixture-fetch.test.ts       # fixtureFetch behavior
@@ -114,6 +130,8 @@ Domain code lives in duck folders under `src/`; `spacetraders-app.tsx` is the on
 - API types come from `@projects/spacetraders-api/query`; never hand-write them.
 - `SPACETRADERS_ACCOUNT_TOKEN` is for scripts only. It lives in the gitignored `packages/spacetraders/.env` (see `.env.example`) and never reaches the browser bundle.
 - Hosts must pass `navigate` (their router's navigate, basepath included) to `SpaceTradersProvider`: chart-mark clicks use it, and a full page load would drop the QueryClient and refetch every all-pages list.
+- Hosts pass `search` (the route's query params, only string and number values) and `setSearch(patch, { replace })`. A DataTable with a `urlKey` keeps `<urlKey>.q`, `.sort` (`id` / `-id`), `.page` (from 2) and `.<facetId>` (comma-joined) there; keys of a table on the same page must differ. Bad values are ignored, never rewritten.
+- `@tanstack/charts` is imported only by `*-plot.tsx` modules, each loaded with `React.lazy` behind a `PlotFallback` of the chart's aspect ratio (`ui/chart-imports.test.ts` enforces it), so the library is its own chunk.
 - Every SpaceTraders query is `meta: { silent: true }` (`myQuery`, `publicQuery`, `useAllPages`, `SILENT`): each screen shows its own errors, so the host's app-wide error toast skips them. A new query keeps that.
 - Switching, connecting, disconnecting or forgetting the active agent removes every SpaceTraders query (`isSpaceTradersQueryKey`) and leaves other queries alone; forgetting another agent keeps them.
 

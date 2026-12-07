@@ -1,103 +1,122 @@
-import { use, useCallback, useMemo, useState } from "react";
-import type { ReactElement, ReactNode } from "react";
-import { useTable } from "@tanstack/react-table";
-import type { Column, SortingState } from "@tanstack/react-table";
-import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon } from "lucide-react";
+import { useCallback, useMemo } from "react";
+import type { ReactElement } from "react";
+import { filterFn_includesString, functionalUpdate, useTable } from "@tanstack/react-table";
+import type { SortingState, Updater } from "@tanstack/react-table";
 
-import { cn } from "@projects/core-ui/utils";
-
-import { LinkContext } from "../nav/link-contexts";
-import { ALL, FilterBar } from "./filter-bar";
-import type { Filter } from "./filter-bar";
+import { ActiveFilters } from "./active-filters";
+import type { ActiveFilter } from "./active-filters";
+import { FacetChips } from "./facet-chips";
+import { SearchBox } from "./search-box";
 import { SortControl } from "./sort-control";
-import type { SortState } from "./sort-control";
+import {
+  SEARCH_COLUMN,
+  facetColumnId,
+  filterColumns,
+  isFilterColumn,
+  sortableColumnIds,
+} from "./table-columns";
+import type { Facet } from "./table-columns";
 import { features } from "./table-features";
-import type { StColumn, StFeatures } from "./table-features";
+import type { StColumn } from "./table-features";
+import { TableGrid, columnLabel } from "./table-grid";
+import { TablePager } from "./table-pager";
+import { useFacets } from "./use-facets";
+import { useTableUrlState } from "./use-table-url-state";
 
-export type { Filter } from "./filter-bar";
+export type { Facet } from "./table-columns";
+
+const PAGE_SIZE = 20;
+
+const NO_FACETS: ReadonlyArray<never> = [];
+
+const NO_VALUES: ReadonlyArray<string> = [];
 
 type DataTableProps<T extends object> = {
   data: ReadonlyArray<T>;
   columns: Array<StColumn<T>>;
   emptyText: string;
   getRowHref?: (row: T) => string;
-  filters?: ReadonlyArray<Filter<T>>;
+  // What the rows are ("ships"), for the search box: "Search ships".
+  name?: string;
+  // Keeps search, facets, sort and page in the URL under `<urlKey>.*` (else in memory).
+  urlKey?: string;
+  // The text the search box matches (any of these, case-insensitive); no search box without it.
+  search?: (row: T) => ReadonlyArray<string>;
+  facets?: ReadonlyArray<Facet<T>>;
 };
-
-function ariaSort(sorted: false | "asc" | "desc"): "none" | "ascending" | "descending" {
-  if (sorted === "asc") {
-    return "ascending";
-  }
-
-  if (sorted === "desc") {
-    return "descending";
-  }
-
-  return "none";
-}
-
-function SortIcon({ sorted }: { sorted: false | "asc" | "desc" }): ReactElement {
-  if (sorted === "asc") {
-    return <ArrowUpIcon aria-hidden="true" className="size-3" />;
-  }
-
-  if (sorted === "desc") {
-    return <ArrowDownIcon aria-hidden="true" className="size-3" />;
-  }
-
-  return <ArrowUpDownIcon aria-hidden="true" className="size-3 opacity-40" />;
-}
-
-// A column's readable name: its string header, else its id.
-function columnLabel<T extends object>(column: Column<StFeatures, T>): string {
-  const header = column.columnDef.header;
-
-  // oxlint-disable-next-line anti-slop/no-runtime-typeof -- narrowing the library's string-or-render header
-  return typeof header === "string" ? header : column.id;
-}
-
-function HrefLink({ href, children }: { href: string; children: ReactNode }): ReactElement {
-  const renderLink = use(LinkContext);
-
-  return renderLink({ href, className: "underline-offset-2 hover:underline", children });
-}
 
 export function DataTable<T extends object>({
   data,
   columns,
   emptyText,
   getRowHref,
-  filters,
+  name = "rows",
+  urlKey,
+  search,
+  facets = NO_FACETS,
 }: DataTableProps<T>): ReactElement {
-  const [values, setValues] = useState<Record<string, string>>({});
+  const allColumns = useMemo(
+    () => [...columns, ...filterColumns(facets, search)],
+    [columns, facets, search],
+  );
 
-  const rows = useMemo(
+  const facetIds = useMemo(() => facets.map((facet) => facet.id), [facets]);
+
+  const sortIds = useMemo(() => sortableColumnIds(columns), [columns]);
+
+  const [urlState, actions] = useTableUrlState(urlKey, { facetIds, sortIds });
+
+  const { chosen, columnFilters, optionsOf } = useFacets(data, facets, urlState.facets);
+
+  const sorting = useMemo<SortingState>(
+    () => (urlState.sort === null ? [] : [urlState.sort]),
+    [urlState.sort],
+  );
+
+  const columnVisibility = useMemo(
     () =>
-      data.filter((row) =>
-        (filters ?? []).every((filter) => {
-          const value = values[filter.id] ?? ALL;
-
-          return value === ALL || filter.match(row, value);
-        }),
+      Object.fromEntries(
+        allColumns.flatMap((column) =>
+          column.id !== undefined && isFilterColumn(column.id) ? [[column.id, false]] : [],
+        ),
       ),
-    [data, filters, values],
+    [allColumns],
   );
 
-  const setFilter = useCallback(
-    (id: string, value: string) => setValues((prev) => ({ ...prev, [id]: value })),
-    [],
-  );
+  const { setSort } = actions;
 
-  const [sorting, setSorting] = useState<SortingState>([]);
+  const onSortingChange = useCallback(
+    (updater: Updater<SortingState>) => setSort(functionalUpdate(updater, sorting)[0] ?? null),
+    [setSort, sorting],
+  );
 
   const table = useTable({
     features,
-    columns,
-    data: rows,
+    columns: allColumns,
+    data,
     sortDescFirst: false,
-    state: { sorting },
-    onSortingChange: setSorting,
+    autoResetPageIndex: false,
+    globalFilterFn: filterFn_includesString,
+    getColumnCanGlobalFilter: (column) => column.id === SEARCH_COLUMN,
+    state: {
+      sorting,
+      columnFilters,
+      globalFilter: urlState.query,
+      columnVisibility,
+      pagination: { pageIndex: urlState.page - 1, pageSize: PAGE_SIZE },
+    },
+    onSortingChange,
   });
+
+  // A page past the end (a stale or edited URL) shows page 1.
+  const shown = table.getFilteredRowModel().rows.length;
+  const pageCount = Math.max(1, Math.ceil(shown / PAGE_SIZE));
+  const page = urlState.page <= pageCount ? urlState.page : 1;
+
+  const bodyRows =
+    page === urlState.page
+      ? table.getRowModel().rows
+      : table.getPrePaginatedRowModel().rows.slice(0, PAGE_SIZE);
 
   const sortOptions = useMemo(
     () =>
@@ -108,92 +127,80 @@ export function DataTable<T extends object>({
     [table],
   );
 
-  const sort = useMemo<SortState>(() => {
-    const first = sorting[0];
+  const active = useMemo<Array<ActiveFilter>>(() => {
+    const facetFilters = facets.flatMap((facet) =>
+      (chosen[facet.id] ?? []).map((value) => ({
+        facetId: facet.id,
+        value,
+        label: `${facet.label}: ${facet.valueLabel?.(value) ?? value}`,
+      })),
+    );
 
-    return first === undefined ? null : { id: first.id, desc: first.desc };
-  }, [sorting]);
+    return urlState.query === ""
+      ? facetFilters
+      : [
+          { facetId: null, value: urlState.query, label: `Search: ${urlState.query}` },
+          ...facetFilters,
+        ];
+  }, [facets, chosen, urlState.query]);
 
-  const applySort = useCallback((next: SortState) => setSorting(next === null ? [] : [next]), []);
+  const { setQuery, setFacet, setPage, clearFilters } = actions;
 
-  const headerGroups = table.getHeaderGroups();
-  const bodyRows = table.getRowModel().rows;
+  const removeFilter = useCallback(
+    (filter: ActiveFilter) => {
+      if (filter.facetId === null) {
+        setQuery("");
+      } else {
+        setFacet(
+          filter.facetId,
+          (chosen[filter.facetId] ?? []).filter((value) => value !== filter.value),
+        );
+      }
+    },
+    [setQuery, setFacet, chosen],
+  );
+
+  const filtering = search !== undefined || facets.length > 0;
 
   return (
-    <div className="flex flex-col gap-3">
-      {filters !== undefined && filters.length > 0 ? (
-        <FilterBar filters={filters} values={values} onChange={setFilter} />
+    <div className="flex min-w-0 flex-col gap-3">
+      {search === undefined ? null : (
+        <SearchBox name={name} value={urlState.query} onCommit={setQuery} />
+      )}
+
+      {facets.map((facet) => {
+        const options = optionsOf(facet, table.getColumn(facetColumnId(facet.id)));
+
+        // A facet with no values in the data (still loading, or empty) has no chips to show.
+        return options.length === 0 ? null : (
+          <FacetChips
+            key={facet.id}
+            id={facet.id}
+            label={facet.label}
+            options={options}
+            chosen={chosen[facet.id] ?? NO_VALUES}
+            onChange={setFacet}
+          />
+        );
+      })}
+
+      {filtering ? (
+        <ActiveFilters
+          filters={active}
+          shown={shown}
+          total={data.length}
+          onRemove={removeFilter}
+          onClearAll={clearFilters}
+        />
       ) : null}
 
-      <SortControl options={sortOptions} sort={sort} onSort={applySort} />
+      <SortControl options={sortOptions} sort={urlState.sort} onSort={setSort} />
 
-      <table className="block w-full text-left text-xs sm:table">
-        <thead className="hidden sm:table-header-group">
-          {headerGroups.map((group) => (
-            <tr key={group.id}>
-              {group.headers.map((header) => {
-                const sorted = header.column.getIsSorted();
-
-                return (
-                  <th
-                    key={header.id}
-                    scope="col"
-                    aria-sort={ariaSort(sorted)}
-                    className="border-b px-2 py-1.5 font-medium"
-                  >
-                    <button
-                      type="button"
-                      aria-label={`Sort by ${columnLabel(header.column)}`}
-                      className="inline-flex items-center gap-1"
-                      onClick={header.column.getToggleSortingHandler()}
-                    >
-                      <table.FlexRender header={header} />
-
-                      <SortIcon sorted={sorted} />
-                    </button>
-                  </th>
-                );
-              })}
-            </tr>
-          ))}
-        </thead>
-
-        <tbody className="block sm:table-row-group">
-          {bodyRows.map((row) => {
-            const href = getRowHref?.(row.original);
-
-            return (
-              <tr
-                key={row.id}
-                className="mb-2 block border p-2 sm:mb-0 sm:table-row sm:border-0 sm:border-b sm:p-0"
-              >
-                {row.getAllCells().map((cell, index) => {
-                  return (
-                    <td
-                      key={cell.id}
-                      data-label={columnLabel(cell.column)}
-                      className={cn(
-                        "flex justify-between gap-2 py-0.5 sm:table-cell sm:px-2 sm:py-1.5",
-                        "before:text-muted-foreground before:content-[attr(data-label)] sm:before:hidden",
-                      )}
-                    >
-                      {index === 0 && href !== undefined ? (
-                        <HrefLink href={href}>
-                          <table.FlexRender cell={cell} />
-                        </HrefLink>
-                      ) : (
-                        <table.FlexRender cell={cell} />
-                      )}
-                    </td>
-                  );
-                })}
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+      <TableGrid table={table} rows={bodyRows} getRowHref={getRowHref} />
 
       {bodyRows.length === 0 ? <p className="text-muted-foreground text-xs">{emptyText}</p> : null}
+
+      {pageCount > 1 ? <TablePager page={page} pageCount={pageCount} onPage={setPage} /> : null}
     </div>
   );
 }

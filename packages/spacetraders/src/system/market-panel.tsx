@@ -18,6 +18,7 @@ import { DataTable } from "../ui/data-table";
 import { publicQuery } from "../ui/public-query";
 import { columnHelper } from "../ui/table-features";
 import { MarketActions } from "./market-actions";
+import { MARKET_FACETS, goodSearch } from "./market-filters";
 import { MarketHandlersContext } from "./market-handlers";
 import { SpreadChart } from "./spread-chart";
 import { useMarketTrade } from "./use-market-trade";
@@ -94,6 +95,10 @@ export function MarketPanel({ systemSymbol, waypointSymbol }: MarketPanelProps):
           data={goods}
           columns={COLUMNS}
           emptyText="Prices show while one of your ships is here"
+          name="goods"
+          urlKey="goods"
+          search={goodSearch}
+          facets={MARKET_FACETS}
         />
       </MarketHandlersContext>
 

@@ -2,6 +2,10 @@ export { StLink, useStNavigate } from "./nav/link-context";
 
 export type { Navigate, RenderLink } from "./nav/link-contexts";
 
+export { applySearchPatch } from "./nav/search-context";
+
+export type { SearchParams, SearchPatch, SetSearch } from "./nav/search-context";
+
 export { href } from "./nav/paths";
 
 export type { StPath } from "./nav/paths";

@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from "react";
+import { useCallback } from "react";
 import type { ReactElement } from "react";
 import { useQuery } from "@tanstack/react-query";
 
@@ -8,7 +8,7 @@ import type { Ship } from "@projects/spacetraders-api/query";
 import { DataTable } from "../ui/data-table";
 import { columnHelper } from "../ui/table-features";
 import { allShipsQuery } from "./all-ships-query";
-import { fleetFilters, shipHref } from "./fleet-filters";
+import { FLEET_FACETS, fleetSearch, shipHref } from "./fleet-filters";
 import { STATUS_LABELS, amountOf } from "./ship-labels";
 import { WaypointLink } from "./waypoint-link";
 
@@ -43,8 +43,6 @@ export function FleetScreen(): ReactElement {
 
   const ships = shipsQuery.data;
 
-  const filters = useMemo(() => fleetFilters(ships ?? []), [ships]);
-
   const { refetch } = shipsQuery;
 
   const retry = useCallback(() => {
@@ -76,7 +74,10 @@ export function FleetScreen(): ReactElement {
         columns={FLEET_COLUMNS}
         emptyText="No ships"
         getRowHref={shipHref}
-        filters={filters}
+        name="ships"
+        urlKey="fleet"
+        search={fleetSearch}
+        facets={FLEET_FACETS}
       />
     </section>
   );

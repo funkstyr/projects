@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { useStNavigate } from "@projects/spacetraders/spacetraders-app";
@@ -7,6 +7,7 @@ import { useStNavigate } from "@projects/spacetraders/spacetraders-app";
 import {
   RouterLink,
   SpaceTradersAccountPage,
+  SpaceTradersFleetPage,
   SpaceTradersLayout,
   SpaceTradersOverviewPage,
 } from "./spacetraders-page";
@@ -31,9 +32,29 @@ const AGENT = {
   },
 };
 
-function bodyFor(pathname: string): typeof STATUS | typeof AGENT | undefined {
+// Two ships, one docked and one in orbit: just the fields the fleet table reads.
+function ship(symbol: string, role: string, status: string) {
+  return {
+    symbol,
+    registration: { name: symbol, factionSymbol: "COSMIC", role },
+    nav: { systemSymbol: "X1-DG43", waypointSymbol: "X1-DG43-A1", status, flightMode: "CRUISE" },
+    fuel: { current: 10, capacity: 100 },
+    cargo: { units: 0, capacity: 40, inventory: [] },
+  };
+}
+
+const SHIPS = {
+  data: [ship("AGENT-1-1", "COMMAND", "DOCKED"), ship("AGENT-1-2", "SATELLITE", "IN_ORBIT")],
+  meta: { total: 2, page: 1, limit: 20 },
+};
+
+function bodyFor(pathname: string): typeof STATUS | typeof AGENT | typeof SHIPS | undefined {
   if (pathname === "/v2/") {
     return STATUS;
+  }
+
+  if (pathname === "/v2/my/ships") {
+    return SHIPS;
   }
 
   return pathname === "/v2/my/agent" ? AGENT : undefined;
@@ -207,4 +228,46 @@ it("renderLink produces router links with basepath", async () => {
   expect(screen.getByRole("link", { name: "Fleet" }).getAttribute("href")).toBe(
     "/projects/spacetraders/fleet",
   );
+});
+
+function renderFleet(path: string): ReturnType<typeof renderInRouter> {
+  saveAgentRow("AGENT-1", false, true);
+
+  return renderInRouter(
+    () => (
+      <SpaceTradersLayout>
+        <SpaceTradersFleetPage />
+      </SpaceTradersLayout>
+    ),
+    path,
+    "/projects",
+  );
+}
+
+// The ship symbol in each row's first cell.
+function fleetRows(): Array<string> {
+  return within(screen.getByRole("table"))
+    .getAllByRole("row")
+    .slice(1)
+    .map((row) => within(row).getAllByRole("cell")[0]?.textContent ?? "");
+}
+
+it("a filtered URL renders the table filtered", async () => {
+  await renderFleet("/projects/spacetraders/fleet?fleet.status=IN_ORBIT");
+
+  expect(await screen.findByRole("button", { name: "Remove Status: In orbit" })).toBeTruthy();
+  expect(fleetRows()).toEqual(["AGENT-1-2"]);
+});
+
+it("a chip writes the filter to the URL", async () => {
+  const router = await renderFleet("/projects/spacetraders/fleet");
+
+  const status = await screen.findByRole("group", { name: "Status" });
+
+  fireEvent.click(within(status).getByRole("button", { name: "Docked 1" }));
+
+  await waitFor(() => expect(router.state.location.search).toEqual({ "fleet.status": "DOCKED" }));
+
+  expect(router.history.location.search).toBe("?fleet.status=DOCKED");
+  expect(fleetRows()).toEqual(["AGENT-1-1"]);
 });

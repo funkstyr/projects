@@ -1,57 +1,40 @@
 import type { Waypoint } from "@projects/spacetraders-api/query";
 
-import type { WaypointFilter } from "../fleet/system-waypoints-query";
-import { ALL } from "../ui/filter-bar";
-import type { Filter } from "../ui/filter-bar";
+import type { Facet } from "../ui/data-table";
 
 export type WaypointRow = { waypoint: Waypoint; shipsHere: number };
 
-function optionsOf(values: ReadonlyArray<string>): Array<{ value: string; label: string }> {
-  return [...new Set(values)].toSorted().map((value) => ({ value, label: value }));
+// A trait's name from its symbol (chips show "Marketplace", the URL keeps MARKETPLACE).
+function traitNames(waypoints: ReadonlyArray<Waypoint>): ReadonlyMap<string, string> {
+  return new Map(
+    waypoints.flatMap((waypoint) => waypoint.traits.map((trait) => [trait.symbol, trait.name])),
+  );
 }
 
-// Type and trait filters; their options are what the (unfiltered) system holds.
-export function waypointFilters(waypoints: ReadonlyArray<Waypoint>): Array<Filter<WaypointRow>> {
+// Type and trait chips over the whole system (every page is fetched for the map), counted on the
+// client: one request per system, not one per filter.
+export function waypointFacets(waypoints: ReadonlyArray<Waypoint>): Array<Facet<WaypointRow>> {
+  const names = traitNames(waypoints);
+
   return [
-    {
-      id: "type",
-      label: "Type",
-      options: optionsOf(waypoints.map((waypoint) => waypoint.type)),
-      match: (row, value) => row.waypoint.type === value,
-    },
+    { id: "type", label: "Type", values: (row) => [row.waypoint.type] },
     {
       id: "trait",
       label: "Trait",
-      options: optionsOf(waypoints.flatMap((waypoint) => waypoint.traits.map((t) => t.symbol))),
-      match: (row, value) => row.waypoint.traits.some((trait) => trait.symbol === value),
+      values: (row) => row.waypoint.traits.map((trait) => trait.symbol),
+      valueLabel: (symbol) => names.get(symbol) ?? symbol,
     },
   ];
 }
 
-// The chosen filter values as API query parameters (the values come from the waypoints' own
-// types and traits, so they are looked up there rather than cast).
-export function apiFilter(
-  waypoints: ReadonlyArray<Waypoint>,
-  values: Readonly<Record<string, string>>,
-): WaypointFilter {
-  const filter: WaypointFilter = {};
+// What the waypoints' search box matches.
+export function waypointSearch(row: WaypointRow): ReadonlyArray<string> {
+  const { waypoint } = row;
 
-  const typeValue = values["type"] ?? ALL;
-  const type = waypoints.find((waypoint) => waypoint.type === typeValue)?.type;
-
-  if (type !== undefined) {
-    filter.type = type;
-  }
-
-  const traitValue = values["trait"] ?? ALL;
-
-  const trait = waypoints
-    .flatMap((waypoint) => waypoint.traits)
-    .find((candidate) => candidate.symbol === traitValue)?.symbol;
-
-  if (trait !== undefined) {
-    filter.traits = trait;
-  }
-
-  return filter;
+  return [
+    waypoint.symbol,
+    waypoint.type,
+    ...waypoint.traits.flatMap((trait) => [trait.symbol, trait.name]),
+    waypoint.faction?.symbol ?? "",
+  ];
 }
