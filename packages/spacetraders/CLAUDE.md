@@ -7,12 +7,12 @@ SpaceTraders client game: session store (account and agent tokens in the browser
 ```
 src/
 ├── tsconfig.json                    # src/ with its tests, for the linter, editors and check-types' second pass (@projects/config/tsconfig.src.json)
-├── spacetraders-app.tsx             # Only top-level entry (subpath-exported): re-exports SpaceTradersProvider, SessionGate, StLink, href, session hooks, OverviewScreen, FleetScreen, ShipScreen, ContractsScreen, ContractScreen
+├── spacetraders-app.tsx             # Only top-level entry (subpath-exported): re-exports SpaceTradersProvider, SessionGate, StLink, href, session hooks, OverviewScreen, FleetScreen, ShipScreen, ContractsScreen, ContractScreen, SystemScreen
 ├── session/session-store.ts         # TanStack DB collections: spacetraders:account, :agents, :active, :credits; saveAgent, forgetAgent, recordCredits (newest 500 per agent), defaultSessionStore
 ├── session/session-store.test.ts    # Store behavior against memoryStorage()
 ├── nav/paths.ts                     # StPath union + href(): every route under /spacetraders, symbols URI-encoded
-├── nav/link-context.tsx             # RenderLink (host router's link) in context; StLink
-├── session/spacetraders-provider.tsx # configureSpaceTraders once (active agent's token) + link context; needs a QueryClientProvider above
+├── nav/link-context.tsx             # RenderLink (host router's link) and Navigate (host navigate, for chart-mark clicks) in context; StLink, useStNavigate
+├── session/spacetraders-provider.tsx # configureSpaceTraders once (active agent's token) + link and navigate contexts; needs a QueryClientProvider above
 ├── session/connect-agent.ts         # Validate an agent token (GET /my/agent) or register (account token as Bearer for that call only); callsign rule
 ├── session/connect-screen.tsx       # Agent-token form and register form (account token prefilled, Forget)
 ├── session/session-gate.tsx         # ConnectScreen / wiped notice / children by agentState
@@ -26,6 +26,13 @@ src/
 ├── fleet/fleet-filters.ts           # Fleet filters (role, status, system) and shipHref
 ├── fleet/all-ships-query.ts         # allShipsQuery(): GET /my/ships across every page, keyed under getMyShips
 ├── ui/fetch-all-pages.ts            # fetchAllPages(fetchPage): page from 1, limit 20, concatenated until meta.total
+├── ui/use-all-pages.ts              # useAllPages(fetchPage, key): fetchAllPages as one query (public lists; /my/* use myQuery)
+├── ui/use-all-pages.test.tsx        # Pages fetched in order and concatenated
+├── system/system-screen.tsx         # SystemScreen({ systemSymbol }): map, type/trait filters (server-side), waypoints table with ships here
+├── system/system-map.tsx            # TanStack Charts scatter of waypoints by type group, your ships as rings, HTML legend; a mark click opens the waypoint
+├── system/map-points.ts             # MAP_GROUPS (fixed colour order, 8 incl. Other), waypointSeries, shipPoints, shipsAt
+├── system/waypoint-filters.ts       # Type/trait filter options from the system, apiFilter (values to API query)
+├── system/system.test.tsx           # System paging (429 retried), server-side type filter, row links
 ├── contracts/contracts-screen.tsx   # ContractsScreen: every contract (all pages) in a DataTable with a status filter; rows link to the contract
 ├── contracts/contract-screen.tsx    # ContractScreen({ contractId }): terms, Accept, Fulfil (once all goods are delivered)
 ├── contracts/delivery-terms.tsx     # One core-ui Meter per good: unitsFulfilled/unitsRequired
@@ -43,7 +50,7 @@ src/
 ├── fleet/action-button.tsx          # A ship action button with its error inline
 ├── fleet/navigate-dialog.tsx        # Dialog: pick a waypoint in the ship's system, navigate
 ├── fleet/flight-mode-select.tsx     # Flight mode Select (patchShipNav)
-├── fleet/system-waypoints-query.ts  # Every waypoint of a system (all pages), for the navigate picker
+├── fleet/system-waypoints-query.ts  # systemWaypointsKey / fetchWaypointsPage (server-side type/traits filter); every waypoint of a system for the navigate picker
 ├── fleet/use-ship-mutation.ts       # useShipMutation: writes returned nav/fuel/cargo/cooldown into the ship cache and agent into /my/agent; apiErrorMessage on failure, cleared on a status change or another success
 ├── fleet/use-ship-mutation.test.tsx # Cache writes without refetch; failure leaves the cache
 ├── fleet/ship-labels.ts             # Status labels, amountOf ("current/capacity")
@@ -55,6 +62,7 @@ src/
 ├── test/fixture-fetch.test.ts       # fixtureFetch behavior
 ├── test/ship-fixtures.ts            # recordedShip / recordedShips (typed fixture data), shipFixture, withStatus
 ├── test/spy-fetch.ts                # spyFetch(fetch): counts requests by method and path
+├── test/waypoint-fixtures.ts        # syntheticWaypoints(system, n), waypointPages (paged list fixture)
 └── styles.css                       # Tailwind @source for the package (exported as ./styles.css)
 ```
 

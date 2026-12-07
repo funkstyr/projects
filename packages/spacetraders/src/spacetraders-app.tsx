@@ -1,6 +1,6 @@
 export { StLink } from "./nav/link-context";
 
-export type { RenderLink } from "./nav/link-context";
+export type { Navigate, RenderLink } from "./nav/link-context";
 
 export { href } from "./nav/paths";
 
@@ -21,3 +21,5 @@ export { ShipScreen } from "./fleet/ship-screen";
 export { ContractsScreen } from "./contracts/contracts-screen";
 
 export { ContractScreen } from "./contracts/contract-screen";
+
+export { SystemScreen } from "./system/system-screen";
