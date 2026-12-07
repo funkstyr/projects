@@ -1,8 +1,10 @@
 import { describe, expect, test } from "bun:test";
 
 import {
+  entryProblem,
   htmlEntryAssets,
   initialLoadAssets,
+  normalizeBase,
   startManifestEntryAssets,
   staticImports,
   toDistPath,
@@ -76,5 +78,41 @@ describe("initialLoadAssets", () => {
     expect(
       initialLoadAssets(["assets/index.js", "assets/index.css"], (path) => imports.get(path) ?? []),
     ).toEqual(["assets/index.js", "assets/index.css", "assets/shared.js", "assets/react.js"]);
+  });
+});
+
+describe("normalizeBase", () => {
+  test("reads VITE_BASE_PATH as apps/static's vite.config.ts does", () => {
+    expect(normalizeBase("projects")).toBe("/projects/");
+    expect(normalizeBase("/projects")).toBe("/projects/");
+    expect(normalizeBase("/projects/")).toBe("/projects/");
+    expect(normalizeBase("/")).toBe("/");
+    expect(normalizeBase("")).toBe("/");
+  });
+});
+
+// A base that doesn't match the hrefs, or a TanStack Start manifest that changed shape, would
+// otherwise measure a 0 kB initial load: a big shrink that passes the budget.
+describe("entryProblem", () => {
+  test("accepts an entry with a script and a stylesheet", () => {
+    expect(entryProblem("static", ["assets/index-a1.js", "assets/index-b2.css"])).toBeUndefined();
+  });
+
+  test("says when the entry couldn't be found at all", () => {
+    expect(entryProblem("web", undefined)).toBe(
+      "web: found no entry assets (index.html or TanStack Start's manifest) to measure the initial load",
+    );
+  });
+
+  test("says when the entry has no script or no stylesheet", () => {
+    expect(entryProblem("static", [])).toBe(
+      "static: the initial load has no entry script and no stylesheet",
+    );
+    expect(entryProblem("static", ["assets/index-b2.css"])).toBe(
+      "static: the initial load has no entry script",
+    );
+    expect(entryProblem("web", ["assets/index-a1.js"])).toBe(
+      "web: the initial load has no stylesheet",
+    );
   });
 });

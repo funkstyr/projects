@@ -84,6 +84,36 @@ export function initialLoadAssets(
   return [...seen];
 }
 
+/** A Vite base as apps/static's `vite.config.ts` reads `VITE_BASE_PATH`: one slash each side. */
+export function normalizeBase(base: string): string {
+  const trimmed = base.replaceAll(/^\/+|\/+$/g, "");
+
+  return trimmed === "" ? "/" : `/${trimmed}/`;
+}
+
+/**
+ * Why an app's entry assets can't be measured, or undefined when they can. Every app's first
+ * visit loads a script and a stylesheet; finding neither means the base or TanStack Start's
+ * manifest changed, and measuring nothing would pass the budget as a 0 kB initial load.
+ */
+export function entryProblem(
+  app: string,
+  entries: ReadonlyArray<string> | undefined,
+): string | undefined {
+  if (entries === undefined) {
+    return `${app}: found no entry assets (index.html or TanStack Start's manifest) to measure the initial load`;
+  }
+
+  const missing = [
+    entries.some((path) => path.endsWith(".js")) ? [] : ["entry script"],
+    entries.some((path) => path.endsWith(".css")) ? [] : ["stylesheet"],
+  ].flat();
+
+  return missing.length === 0
+    ? undefined
+    : `${app}: the initial load has no ${missing.join(" and no ")}`;
+}
+
 function unique(values: ReadonlyArray<string>): Array<string> {
   return [...new Set(values)];
 }

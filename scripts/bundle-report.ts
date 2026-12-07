@@ -26,15 +26,17 @@ import { z } from "zod";
 import { assetKey, initialLoad, kb, renderBundleSection } from "./bundle-size";
 import type { AppSizes, BundleRecord, BundleSizes, InitialSizes } from "./bundle-size";
 import {
+  entryProblem,
   htmlEntryAssets,
   initialLoadAssets,
+  normalizeBase,
   startManifestEntryAssets,
   staticImports,
 } from "./initial-load";
 import { writeQualityFile } from "./quality-section";
 
 // apps/static's Vite base (vite.config.ts), which its index.html hrefs start with.
-const STATIC_BASE = process.env["VITE_BASE_PATH"] ?? "/projects/";
+const STATIC_BASE = normalizeBase(process.env["VITE_BASE_PATH"] ?? "/projects/");
 
 // TanStack Start writes the client's per-route assets into the server build.
 const START_MANIFEST = new Bun.Glob("apps/web/dist/server/assets/_tanstack-start-manifest_v-*.js");
@@ -135,11 +137,13 @@ const APPS = [
 
 type App = (typeof APPS)[number];
 
-const measureInitial = async ({ dir, entryAssets }: App): Promise<AppSizes | undefined> => {
+// Only for a built app: a missing or partial entry fails the run rather than measuring 0 kB.
+const measureInitial = async ({ app, dir, entryAssets }: App): Promise<AppSizes> => {
   const entries = await entryAssets();
+  const problem = entryProblem(app, entries);
 
-  if (entries === undefined) {
-    return undefined;
+  if (problem !== undefined || entries === undefined) {
+    throw new Error(problem);
   }
 
   const code = new Map(
@@ -156,23 +160,30 @@ const measureInitial = async ({ dir, entryAssets }: App): Promise<AppSizes | und
 };
 
 const measured = await Promise.all(
-  APPS.map(async (app) => [app.app, await measure(app.dir), await measureInitial(app)] as const),
+  APPS.map(async (app) => {
+    const sizes = await measure(app.dir);
+
+    return Object.keys(sizes).length === 0
+      ? []
+      : [[app.app, sizes, await measureInitial(app)] as const];
+  }),
 );
 
-const built = measured.filter(([, sizes]) => Object.keys(sizes).length > 0);
+const built = measured.flat();
 
 const current: BundleRecord = {
   sizes: Object.fromEntries(built.map(([app, sizes]) => [app, sizes])) satisfies BundleSizes,
   initial: Object.fromEntries(
-    built.flatMap(([app, , initial]) => (initial === undefined ? [] : [[app, initial]])),
+    built.map(([app, , initial]) => [app, initial]),
   ) satisfies InitialSizes,
 };
 
 for (const [app, sizes, initial] of built) {
   const total = Object.values(sizes).reduce((a, b) => a + b, 0);
-  const first = initial === undefined ? "" : `, ${kb(initialLoad(initial))} initial load`;
 
-  console.log(`${app}: ${kb(total)} gzipped across ${Object.keys(sizes).length} assets${first}`);
+  console.log(
+    `${app}: ${kb(total)} gzipped across ${Object.keys(sizes).length} assets, ${kb(initialLoad(initial))} initial load`,
+  );
 }
 
 if (process.env["BUNDLE_SIZES"]) {
