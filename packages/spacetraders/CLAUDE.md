@@ -26,18 +26,27 @@ src/
 ├── fleet/fleet-filters.ts           # Fleet filters (role, status, system) and shipHref
 ├── fleet/all-ships-query.ts         # allShipsQuery(): GET /my/ships across every page, keyed under getMyShips
 ├── fleet/fetch-all-pages.ts         # fetchAllPages(fetchPage): page from 1, limit 20, concatenated until meta.total
-├── fleet/ship-screen.tsx            # ShipScreen({ shipSymbol }): nav panel, fuel/cargo meters, cargo table; arrival refetches the ship once
+├── fleet/ship-screen.tsx            # ShipScreen({ shipSymbol }): nav panel, actions, fuel/cargo meters, cargo table; arrival refetches the ship once
 ├── fleet/nav-panel.tsx              # Status, location, flight mode, arrival countdown while in transit
 ├── fleet/ship-meters.tsx            # Fuel and cargo as core-ui Meters with current/capacity
-├── fleet/cargo-table.tsx            # The ship's hold in a DataTable
+├── fleet/cargo-table.tsx            # The ship's hold in a DataTable; sell/jettison mutations, failure shown above it
+├── fleet/cargo-actions.tsx          # Per-row Sell (docked only) and confirmed Jettison; handlers via CargoHandlersContext
+├── fleet/ship-actions.tsx           # Orbit/Dock/Navigate/Extract (cooldown countdown)/Refuel, enabled by nav status
+├── fleet/action-button.tsx          # A ship action button with its error inline
+├── fleet/navigate-dialog.tsx        # Dialog: pick a waypoint in the ship's system, navigate
+├── fleet/flight-mode-select.tsx     # Flight mode Select (patchShipNav)
+├── fleet/system-waypoints-query.ts  # Every waypoint of a system (all pages), for the navigate picker
+├── fleet/use-ship-mutation.ts       # useShipMutation: writes returned nav/fuel/cargo/cooldown into the ship cache and agent into /my/agent; apiErrorMessage on failure
+├── fleet/use-ship-mutation.test.tsx # Cache writes without refetch; failure leaves the cache
 ├── fleet/ship-labels.ts             # Status labels, amountOf ("current/capacity")
 ├── fleet/waypoint-link.tsx          # StLink to a waypoint by system and waypoint symbol
 ├── fleet/fleet-screen.test.tsx      # Fleet pages, filters and row links against fixtures
-├── fleet/ship-screen.test.tsx       # Ship details against fixtures
+├── fleet/ship-screen.test.tsx       # Ship details and actions (arrival refetch, extract cooldown, inline errors) against fixtures
 ├── test/render-st.tsx               # renderSt(ui, fetch): fresh QueryClient + provider; empties the session store after each test
 ├── test/fixture-fetch.ts            # fixtureFetch(...scenarios) serves recorded API responses (last match wins); loadFixture(name) reads fixtures/<name>.json
 ├── test/fixture-fetch.test.ts       # fixtureFetch behavior
-├── test/ship-fixtures.ts            # recordedShips (typed fixture data), withStatus
+├── test/ship-fixtures.ts            # recordedShip / recordedShips (typed fixture data), shipFixture, withStatus
+├── test/spy-fetch.ts                # spyFetch(fetch): counts requests by method and path
 └── styles.css                       # Tailwind @source for the package (exported as ./styles.css)
 ```
 

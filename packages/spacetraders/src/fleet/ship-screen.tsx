@@ -8,6 +8,7 @@ import { getMyShipOptions, getMyShipsQueryKey } from "@projects/spacetraders-api
 import { myQuery } from "../session/reset";
 import { CargoTable } from "./cargo-table";
 import { NavPanel } from "./nav-panel";
+import { ShipActions } from "./ship-actions";
 import { ShipMeters } from "./ship-meters";
 
 export function ShipScreen({ shipSymbol }: { shipSymbol: string }): ReactElement {
@@ -58,9 +59,11 @@ export function ShipScreen({ shipSymbol }: { shipSymbol: string }): ReactElement
 
       <NavPanel ship={ship} onArrive={refetchShip} />
 
+      <ShipActions ship={ship} />
+
       <ShipMeters ship={ship} />
 
-      <CargoTable inventory={ship.cargo.inventory} />
+      <CargoTable ship={ship} />
     </section>
   );
 }
