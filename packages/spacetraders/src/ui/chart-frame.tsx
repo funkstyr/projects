@@ -1,6 +1,4 @@
 import type { ReactElement, ReactNode } from "react";
-import { Chart } from "@tanstack/charts/react";
-import type { ChartDefinition } from "@tanstack/charts/react";
 
 import { cn } from "@projects/core-ui/utils";
 
@@ -16,24 +14,20 @@ export const SERIES_COLORS: ReadonlyArray<string> = [
   "var(--st-series-8)",
 ];
 
-type ChartFrameProps<T> = {
+type ChartFrameProps = {
   title: string;
   description: string;
-  definition: ChartDefinition<T>;
-  aspectRatio?: number;
   className?: string;
-  // A table view of the same data, for readers who cannot use the plot.
-  children?: ReactNode;
+  // The chart itself (<Chart> or <CanvasChart>, given the same title/description as ariaLabel/ariaDescription).
+  children: ReactNode;
 };
 
-export function ChartFrame<T>({
+export function ChartFrame({
   title,
   description,
-  definition,
-  aspectRatio = 16 / 9,
   className,
   children,
-}: ChartFrameProps<T>): ReactElement {
+}: ChartFrameProps): ReactElement {
   return (
     <figure aria-label={title} className={cn("flex flex-col gap-2", className)}>
       <figcaption className="flex flex-col">
@@ -41,14 +35,6 @@ export function ChartFrame<T>({
 
         <span className="text-muted-foreground text-xs">{description}</span>
       </figcaption>
-
-      <Chart
-        definition={definition}
-        ariaLabel={title}
-        ariaDescription={description}
-        aspectRatio={aspectRatio}
-        initialWidth={480}
-      />
 
       {children}
     </figure>

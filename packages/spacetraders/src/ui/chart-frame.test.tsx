@@ -1,4 +1,5 @@
 import { barY, defineChart } from "@tanstack/charts";
+import { Chart } from "@tanstack/charts/react";
 import { scaleBand } from "@tanstack/charts/scales/band";
 import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { scaleOrdinal } from "@tanstack/charts/scales/ordinal";
@@ -24,7 +25,15 @@ const noFetch = fixtureFetch(loadFixture("status"));
 
 test("ChartFrame exposes its title as the accessible name", () => {
   renderSt(
-    <ChartFrame title="Credits by ship" description="Two ships" definition={DEFINITION} />,
+    <ChartFrame title="Credits by ship" description="Two ships">
+      <Chart
+        definition={DEFINITION}
+        ariaLabel="Credits by ship"
+        ariaDescription="Two ships"
+        aspectRatio={2}
+        initialWidth={480}
+      />
+    </ChartFrame>,
     noFetch,
   );
 

@@ -105,3 +105,22 @@ test("rows link via getRowHref", () => {
   expect(link.getAttribute("href")).toBe("/spacetraders/fleet/A-1");
   expect(screen.getAllByRole("link")).toHaveLength(3);
 });
+
+test("the mobile sort control orders rows and flips direction", () => {
+  renderSt(<DataTable data={SHIPS} columns={COLUMNS} emptyText="No ships" />, noFetch);
+
+  fireEvent.click(screen.getByRole("combobox", { name: "Sort by" }));
+  fireEvent.click(screen.getByRole("option", { name: "Fuel" }));
+
+  expect(symbols()).toEqual(["B-2", "C-3", "A-1"]);
+
+  fireEvent.click(screen.getByRole("button", { name: "Sort ascending" }));
+
+  expect(symbols()).toEqual(["A-1", "C-3", "B-2"]);
+});
+
+test("header sort buttons are named by the header text", () => {
+  renderSt(<DataTable data={SHIPS} columns={COLUMNS} emptyText="No ships" />, noFetch);
+
+  expect(screen.getByRole("button", { name: "Sort by Fuel" })).toBeTruthy();
+});

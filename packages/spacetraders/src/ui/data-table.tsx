@@ -10,7 +10,7 @@ import {
   tableFeatures,
   useTable,
 } from "@tanstack/react-table";
-import type { ColumnDef, ColumnHelper } from "@tanstack/react-table";
+import type { Column, ColumnDef, ColumnHelper, SortingState } from "@tanstack/react-table";
 import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon } from "lucide-react";
 
 import { cn } from "@projects/core-ui/utils";
@@ -18,6 +18,8 @@ import { cn } from "@projects/core-ui/utils";
 import { LinkContext } from "../nav/link-context";
 import { ALL, FilterBar } from "./filter-bar";
 import type { Filter } from "./filter-bar";
+import { SortControl } from "./sort-control";
+import type { SortState } from "./sort-control";
 
 export type { Filter } from "./filter-bar";
 
@@ -73,6 +75,14 @@ function SortIcon({ sorted }: { sorted: false | "asc" | "desc" }): ReactElement 
   return <ArrowUpDownIcon aria-hidden="true" className="size-3 opacity-40" />;
 }
 
+// A column's readable name: its string header, else its id.
+function columnLabel<T extends object>(column: Column<StFeatures, T>): string {
+  const header = column.columnDef.header;
+
+  // oxlint-disable-next-line anti-slop/no-runtime-typeof -- narrowing the library's string-or-render header
+  return typeof header === "string" ? header : column.id;
+}
+
 function HrefLink({ href, children }: { href: string; children: ReactNode }): ReactElement {
   const renderLink = use(LinkContext);
 
@@ -105,7 +115,33 @@ export function DataTable<T extends object>({
     [],
   );
 
-  const table = useTable({ features, columns, data: rows, sortDescFirst: false });
+  const [sorting, setSorting] = useState<SortingState>([]);
+
+  const table = useTable({
+    features,
+    columns,
+    data: rows,
+    sortDescFirst: false,
+    state: { sorting },
+    onSortingChange: setSorting,
+  });
+
+  const sortOptions = useMemo(
+    () =>
+      table
+        .getAllLeafColumns()
+        .filter((column) => column.getCanSort())
+        .map((column) => ({ value: column.id, label: columnLabel(column) })),
+    [table],
+  );
+
+  const sort = useMemo<SortState>(() => {
+    const first = sorting[0];
+
+    return first === undefined ? null : { id: first.id, desc: first.desc };
+  }, [sorting]);
+
+  const applySort = useCallback((next: SortState) => setSorting(next === null ? [] : [next]), []);
 
   const headerGroups = table.getHeaderGroups();
   const bodyRows = table.getRowModel().rows;
@@ -116,8 +152,10 @@ export function DataTable<T extends object>({
         <FilterBar filters={filters} values={values} onChange={setFilter} />
       ) : null}
 
+      <SortControl options={sortOptions} sort={sort} onSort={applySort} />
+
       <table className="block w-full text-left text-xs sm:table">
-        <thead className="sr-only sm:not-sr-only sm:table-header-group">
+        <thead className="hidden sm:table-header-group">
           {headerGroups.map((group) => (
             <tr key={group.id}>
               {group.headers.map((header) => {
@@ -132,7 +170,7 @@ export function DataTable<T extends object>({
                   >
                     <button
                       type="button"
-                      aria-label={`Sort by ${header.column.id}`}
+                      aria-label={`Sort by ${columnLabel(header.column)}`}
                       className="inline-flex items-center gap-1"
                       onClick={header.column.getToggleSortingHandler()}
                     >
@@ -160,10 +198,10 @@ export function DataTable<T extends object>({
                   return (
                     <td
                       key={cell.id}
-                      data-label={cell.column.id}
+                      data-label={columnLabel(cell.column)}
                       className={cn(
                         "flex justify-between gap-2 py-0.5 sm:table-cell sm:px-2 sm:py-1.5",
-                        "before:text-muted-foreground before:capitalize before:content-[attr(data-label)] sm:before:hidden",
+                        "before:text-muted-foreground before:content-[attr(data-label)] sm:before:hidden",
                       )}
                     >
                       {index === 0 && href !== undefined ? (
