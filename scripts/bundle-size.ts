@@ -11,6 +11,16 @@ export type AppSizes = Record<string, number>;
 /** One entry per app, e.g. `static` or `web`. */
 export type BundleSizes = Record<string, AppSizes>;
 
+/**
+ * Per app, the gzipped assets a first visit downloads before it can paint
+ * (scripts/initial-load.ts), measured file by file: several chunks can share
+ * an unhashed name, so they can't be looked up in the app's sizes.
+ */
+export type InitialSizes = Record<string, AppSizes>;
+
+/** What CI records for a build: every asset's size, and the initial load's. */
+export type BundleRecord = { sizes: BundleSizes; initial: InitialSizes };
+
 export type AssetChange = { asset: string; before: number; after: number };
 
 export type AppComparison = {
@@ -27,6 +37,9 @@ const LISTED_CHANGE_BYTES = KB;
 
 /** An app's gzipped JS may grow this much against main before `check` fails. */
 export const BUDGET_BYTES = 10 * KB;
+
+/** An app's initial load (entry JS, CSS and preloads) may grow this much against main. */
+export const INITIAL_BUDGET_BYTES = 5 * KB;
 
 /** The label that accepts growth past the budget. */
 export const BUNDLE_OK_LABEL = "bundle-ok";
@@ -47,6 +60,11 @@ const sum = (sizes: AppSizes, ext: string): number =>
   Object.entries(sizes)
     .filter(([asset]) => asset.endsWith(ext))
     .reduce((total, [, bytes]) => total + bytes, 0);
+
+/** The gzipped bytes of an initial load. */
+export function initialLoad(sizes: AppSizes): number {
+  return Object.values(sizes).reduce((total, bytes) => total + bytes, 0);
+}
 
 export function compareApp(app: string, before: AppSizes, after: AppSizes): AppComparison {
   const assets = [...new Set([...Object.keys(before), ...Object.keys(after)])];
@@ -103,6 +121,62 @@ export function overBudget(apps: ReadonlyArray<AppComparison>): Array<BudgetOver
   });
 }
 
+export type InitialChange = { app: string; before: number | undefined; after: number };
+
+function compareInitial(
+  base: BundleRecord | undefined,
+  current: BundleRecord,
+): Array<InitialChange> {
+  return Object.keys(current.initial)
+    .toSorted()
+    .map((app) => {
+      const before = base?.initial[app];
+
+      return {
+        app,
+        before: before === undefined ? undefined : initialLoad(before),
+        after: initialLoad(current.initial[app] ?? {}),
+      };
+    });
+}
+
+/** Apps whose initial load grew past its budget against main. */
+function initialOverBudget(changes: ReadonlyArray<InitialChange>): Array<InitialChange> {
+  return changes.filter(
+    ({ before, after }) => before !== undefined && after - before > INITIAL_BUDGET_BYTES,
+  );
+}
+
+function initialLine(changes: ReadonlyArray<InitialChange>): string {
+  const apps = changes.map(
+    ({ app, before, after }) =>
+      `${app} ${kb(after)} (${before === undefined ? "new" : signedKb(after - before)})`,
+  );
+
+  return `Initial load (entry JS, CSS and preloads): ${apps.join(", ")}.`;
+}
+
+function initialOverrunLine(
+  { app, before = 0, after }: InitialChange,
+  bundleOk: boolean,
+  baseIsPrBase: boolean,
+): string {
+  const over = `**${app}** initial load grew ${kb(after - before)}, over the ${kb(INITIAL_BUDGET_BYTES)} budget`;
+
+  if (bundleOk) {
+    return `${WARN} ${over}. Accepted with the \`${BUNDLE_OK_LABEL}\` label.`;
+  }
+
+  if (!baseIsPrBase) {
+    return `${WARN} ${over}, compared with an older main run. Re-run \`check\` once main's CI finishes.`;
+  }
+
+  return (
+    `${FAIL} ${over}. Load what the first paint doesn't need lazily; if the growth is intended, ` +
+    `add the \`${BUNDLE_OK_LABEL}\` label and re-run the \`build\` job.`
+  );
+}
+
 function grewNoticeably(js: { before: number; after: number }): boolean {
   return js.before > 0 && growth(js) / js.before > WARN_GROWTH_RATIO;
 }
@@ -142,9 +216,9 @@ function overrunLine(
 }
 
 export type BundleInput = {
-  /** main's sizes; undefined when main has no recorded sizes yet. */
-  base: BundleSizes | undefined;
-  current: BundleSizes;
+  /** main's record; undefined when main has none yet. Its `initial` is empty for an older one. */
+  base: BundleRecord | undefined;
+  current: BundleRecord;
   /** Whether the PR carries the `bundle-ok` label. */
   bundleOk: boolean;
   /**
@@ -164,21 +238,28 @@ export function renderBundleSection({
   bundleOk,
   baseIsPrBase,
 }: BundleInput): Section {
+  const initial = compareInitial(base, current);
+  const initialNow = initial.length > 0 ? [initialLine(initial)] : [];
+
   if (base === undefined) {
-    const totals = Object.entries(current).map(
+    const totals = Object.entries(current.sizes).map(
       ([app, sizes]) => `${app} ${kb(sum(sizes, ".js"))} JS, ${kb(sum(sizes, ".css"))} CSS`,
     );
 
     return section("pass", "no base", [
-      `**Bundle**: no sizes recorded for main yet. Gzipped now: ${totals.join("; ")}.`,
+      [
+        `**Bundle**: no sizes recorded for main yet. Gzipped now: ${totals.join("; ")}.`,
+        ...initialNow,
+      ].join(" "),
     ]);
   }
 
-  const apps = Object.keys(current)
+  const apps = Object.keys(current.sizes)
     .toSorted()
-    .map((app) => compareApp(app, base[app] ?? {}, current[app] ?? {}));
+    .map((app) => compareApp(app, base.sizes[app] ?? {}, current.sizes[app] ?? {}));
 
   const overruns = overBudget(apps);
+  const initialOverruns = initialOverBudget(initial);
   const noticeable = apps.some((a) => grewNoticeably(a.js));
   const detail = signedKb(apps.reduce((total, a) => total + growth(a.js), 0));
   const changes = apps.flatMap((a) => a.changes.map((c) => changeRow(a.app, c)));
@@ -191,6 +272,7 @@ export function renderBundleSection({
 
   const notes = [
     ...overruns.map((o) => overrunLine(o, bundleOk, baseIsPrBase)),
+    ...initialOverruns.map((o) => initialOverrunLine(o, bundleOk, baseIsPrBase)),
     ...(overruns.length === 0 && noticeable
       ? [
           `${WARN} JS grew by more than ${WARN_GROWTH_RATIO * 100}%: is there a dependency that should load lazily?`,
@@ -200,7 +282,7 @@ export function renderBundleSection({
 
   let status: Status = "pass";
 
-  if (overruns.length > 0) {
+  if (overruns.length > 0 || initialOverruns.length > 0) {
     status = bundleOk || !baseIsPrBase ? "warn" : "fail";
   } else if (noticeable) {
     status = "warn";
@@ -210,12 +292,16 @@ export function renderBundleSection({
   // can still add up past the budget or the warning.
   if (changes.length === 0 && notes.length === 0) {
     return section("pass", detail, [
-      `**Bundle** (gzipped JS): ${jsNow}. No asset changed by 1 kB or more against main.`,
+      [
+        `**Bundle** (gzipped JS): ${jsNow}.`,
+        ...initialNow,
+        "No asset changed by 1 kB or more against main.",
+      ].join(" "),
     ]);
   }
 
   return section(status, detail, [
-    `**Bundle** (gzipped, vs main): ${totals.join("; ")}.`,
+    [`**Bundle** (gzipped, vs main): ${totals.join("; ")}.`, ...initialNow].join(" "),
     ...(changes.length > 0
       ? ["", "| app | asset | main | this PR | change |", "| --- | --- | ---: | ---: | ---: |"]
       : []),

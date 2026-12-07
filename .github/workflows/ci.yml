@@ -129,9 +129,11 @@ jobs:
           path: .bundle-main
           github-token: ${{ github.token }}
 
-      # Gzipped JS and CSS of apps/static and apps/web's client. On main the
-      # sizes become an artifact; on a PR they're compared with main's, and
-      # an app's JS growing more than 10 kB fails here unless the PR has the
+      # Gzipped JS and CSS of apps/static and apps/web's client, and each
+      # app's initial load (entry JS, CSS and preloads). On main the sizes
+      # become an artifact; on a PR they're compared with main's, and an
+      # app's JS growing more than 10 kB, or its initial load more than
+      # 5 kB, fails here unless the PR has the
       # `bundle-ok` label (read now, so re-running the job picks a new label
       # up). Against a baseline a merge behind (BUNDLE_BASE_EXACT=false) the
       # budget only warns: that growth isn't all this PR's.

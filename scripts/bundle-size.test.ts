@@ -1,7 +1,14 @@
 import { describe, expect, test } from "bun:test";
 
-import { assetKey, compareApp, overBudget, renderBundleSection, signedKb } from "./bundle-size";
-import type { BundleSizes } from "./bundle-size";
+import {
+  assetKey,
+  compareApp,
+  initialLoad,
+  overBudget,
+  renderBundleSection,
+  signedKb,
+} from "./bundle-size";
+import type { BundleSizes, InitialSizes } from "./bundle-size";
 
 const KB = 1024;
 
@@ -43,7 +50,14 @@ const render = (
   current: BundleSizes,
   bundleOk = false,
   baseIsPrBase = true,
-) => renderBundleSection({ base, current, bundleOk, baseIsPrBase });
+  initial: { base?: InitialSizes; current?: InitialSizes } = {},
+) =>
+  renderBundleSection({
+    base: base === undefined ? undefined : { sizes: base, initial: initial.base ?? {} },
+    current: { sizes: current, initial: initial.current ?? {} },
+    bundleOk,
+    baseIsPrBase,
+  });
 
 describe("renderBundleSection", () => {
   test("says there's nothing to compare when main has no sizes", () => {
@@ -166,5 +180,88 @@ describe("the bundle budget", () => {
 
     expect(section.status).toBe("warn");
     expect(section.body).toContain("Accepted with the `bundle-ok` label.");
+  });
+});
+
+describe("initialLoad", () => {
+  test("adds up the gzipped size of the assets a first visit downloads", () => {
+    expect(initialLoad({ "assets/index.js": 80 * KB, "assets/index.css": 15 * KB })).toBe(95 * KB);
+  });
+});
+
+// One app's record: an entry, its CSS, and a lazy chunk.
+const initialRecord = (entry: number, lazy = 300 * KB) => ({
+  sizes: {
+    static: { "assets/index.js": entry, "assets/index.css": 15 * KB, "assets/lazy.js": lazy },
+  },
+  initial: { static: { "assets/index.js": entry, "assets/index.css": 15 * KB } },
+});
+
+const renderInitial = (
+  base: ReturnType<typeof initialRecord>,
+  current: ReturnType<typeof initialRecord>,
+  bundleOk = false,
+) =>
+  render(base.sizes, current.sizes, bundleOk, true, {
+    base: base.initial,
+    current: current.initial,
+  });
+
+describe("the initial-load budget", () => {
+  test("reports each app's initial load beside its change from main", () => {
+    const section = renderInitial(initialRecord(80 * KB), initialRecord(78 * KB));
+
+    expect(section.status).toBe("pass");
+    expect(section.body).toContain(
+      "Initial load (entry JS, CSS and preloads): static 93.0 kB (▼2.0 kB)",
+    );
+  });
+
+  test("says there's no initial load to compare when main didn't record one", () => {
+    const current = initialRecord(80 * KB);
+    const section = render(current.sizes, current.sizes, false, true, { current: current.initial });
+
+    expect(section.body).toContain(
+      "Initial load (entry JS, CSS and preloads): static 95.0 kB (new)",
+    );
+  });
+
+  test("allows exactly 5 kB of growth", () => {
+    expect(renderInitial(initialRecord(80 * KB), initialRecord(85 * KB)).body).not.toContain("❌");
+  });
+
+  // Moving 6 kB from a lazy chunk into the entry keeps the app's JS flat, but
+  // every first visit now downloads it.
+  test("fails when the initial load grows past 5 kB, even when the app's JS doesn't", () => {
+    const section = renderInitial(initialRecord(80 * KB), initialRecord(86 * KB, 294 * KB));
+
+    expect(section.status).toBe("fail");
+    expect(section.body).toContain(
+      "❌ **static** initial load grew 6.0 kB, over the 5.0 kB budget. Load what the first paint doesn't need lazily;",
+    );
+    expect(section.body).toContain("add the `bundle-ok` label");
+  });
+
+  test("counts a chunk the entry newly preloads", () => {
+    const base = initialRecord(80 * KB);
+    const current = initialRecord(80 * KB);
+    const preloaded = { static: { ...current.initial.static, "assets/lazy.js": 300 * KB } };
+
+    const section = render(base.sizes, current.sizes, false, true, {
+      base: base.initial,
+      current: preloaded,
+    });
+
+    expect(section.status).toBe("fail");
+    expect(section.body).toContain("**static** initial load grew 300.0 kB");
+  });
+
+  test("only warns with bundle-ok", () => {
+    const section = renderInitial(initialRecord(80 * KB), initialRecord(90 * KB), true);
+
+    expect(section.status).toBe("warn");
+    expect(section.body).toContain(
+      "⚠️ **static** initial load grew 10.0 kB, over the 5.0 kB budget. Accepted with the `bundle-ok` label.",
+    );
   });
 });
