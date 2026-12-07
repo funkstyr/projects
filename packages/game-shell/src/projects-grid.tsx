@@ -4,7 +4,13 @@ import { buttonVariants } from "@projects/core-ui/button-variants";
 import { CardFooter } from "@projects/core-ui/card";
 import { cn } from "@projects/core-ui/utils";
 
-import { IdleRpgArt, RoyaltyArt, TicTacToeArt, WorkoutTimerArt } from "./launcher/project-art";
+import {
+  IdleRpgArt,
+  RoyaltyArt,
+  SpaceTradersArt,
+  TicTacToeArt,
+  WorkoutTimerArt,
+} from "./launcher/project-art";
 import { ProjectCard, ProjectHero, ProjectInfo } from "./launcher/project-card";
 
 type ProjectsGridProps = {
@@ -22,6 +28,7 @@ const TIC_TAC_TOE_TAGS = ["Game", "Vs. bot", "Quick play"] as const;
 const ROYALTY_TAGS = ["Card game", "4 players", "Spectate"] as const;
 const TIMER_TAGS = ["Fitness", "Intervals", "Offline"] as const;
 const IDLE_TAGS = ["Idle", "Skilling", "Saves locally"] as const;
+const SPACETRADERS_TAGS = ["Game", "Live API", "Your own agent"] as const;
 
 // The launcher both apps' home pages show: one card per game or tool.
 export function ProjectsGrid({ showWatchMode = false }: ProjectsGridProps): React.ReactElement {
@@ -97,6 +104,22 @@ export function ProjectsGrid({ showWatchMode = false }: ProjectsGridProps): Reac
         <CardFooter className="mt-auto">
           <Link to="/timer" search={TIMER_SEARCH} className={OPEN_LINK_CLASS}>
             Open Workout Timer
+          </Link>
+        </CardFooter>
+      </ProjectCard>
+
+      <ProjectCard>
+        <ProjectHero className="bg-linear-to-br from-indigo-500/20 to-slate-700/30">
+          <SpaceTradersArt />
+        </ProjectHero>
+
+        <ProjectInfo title="SpaceTraders" tags={SPACETRADERS_TAGS}>
+          {"Fly ships, trade and mine in SpaceTraders' live universe with your own agent."}
+        </ProjectInfo>
+
+        <CardFooter className="mt-auto">
+          <Link to="/spacetraders" className={OPEN_LINK_CLASS}>
+            Open SpaceTraders
           </Link>
         </CardFooter>
       </ProjectCard>

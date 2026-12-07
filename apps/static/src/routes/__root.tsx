@@ -11,6 +11,7 @@ const LINKS = [
   { to: "/royalty", label: "Royalty" },
   { to: "/tic-tac-toe", label: "Tic-tac-toe" },
   { to: "/timer", label: "Workouts" },
+  { to: "/spacetraders", label: "SpaceTraders" },
 ] as const;
 
 const NAV = { home: HOME, links: LINKS };

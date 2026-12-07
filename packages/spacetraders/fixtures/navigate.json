@@ -1,0 +1,44 @@
+[
+  {
+    "method": "POST",
+    "path": "/my/ships/PRJ-FX-XDKL258-1/navigate",
+    "status": 200,
+    "body": {
+      "data": {
+        "nav": {
+          "systemSymbol": "X1-DG43",
+          "waypointSymbol": "X1-DG43-BE5F",
+          "route": {
+            "destination": {
+              "symbol": "X1-DG43-BE5F",
+              "type": "ENGINEERED_ASTEROID",
+              "systemSymbol": "X1-DG43",
+              "x": 13,
+              "y": 25
+            },
+            "origin": {
+              "symbol": "X1-DG43-A1",
+              "type": "PLANET",
+              "systemSymbol": "X1-DG43",
+              "x": 20,
+              "y": -18
+            },
+            "departureTime": "2026-12-07T17:54:26.069Z",
+            "arrival": "2026-12-07T17:55:12.069Z"
+          },
+          "status": "IN_TRANSIT",
+          "flightMode": "CRUISE"
+        },
+        "fuel": {
+          "current": 356,
+          "capacity": 400,
+          "consumed": {
+            "amount": 44,
+            "timestamp": "2026-12-07T17:54:26.078Z"
+          }
+        },
+        "events": []
+      }
+    }
+  }
+]

@@ -28,6 +28,8 @@ projects/
     ├── room-protocol/   # arktype schemas for Room intents/events + limits
     ├── room-server/     # Room actor, registry, presence, WS upgrade
     ├── royalty/         # Card-game engine + React UI
+    ├── spacetraders-api/ # Hey API client generated from the SpaceTraders OpenAPI spec
+    ├── spacetraders/    # SpaceTraders game UI: session, overview, fleet, ships, contracts, systems, markets, agents
     ├── tic-tac-toe/     # Game engine + React UI
     └── workout-timer/   # Timer engine + React UI
 ```
@@ -66,6 +68,7 @@ All run from the repo root. They fan out via Turbo.
 | `bun check:ark`                                                         | `ark check` (ADR 0013) in web, static, rooms-worker: arktype definitions their builds can't precompile. Needs built packages                      |
 | `bun check:skills`                                                      | Report skills that moved upstream: hashes each `skills-vendored.json` / `skills-lock.json` folder at HEAD (`gh api`). Exits 0; not in `check`     |
 | `bun lint:workflows`                                                    | actionlint + zizmor over `.github/` (accepted findings: `.github/zizmor.yml`). Skips a tool not installed; CI installs both                       |
+| `bun check:spacetraders-gen`                                            | Regenerate `packages/spacetraders-api/src/gen` from the bundled spec and fail on any diff                                                         |
 | `bun check:exports`                                                     | Fail if a package's `exports` and its build disagree (`house-style`)                                                                              |
 | `bun knip`                                                              | Unused files, exports, and dependencies (`knip.jsonc`)                                                                                            |
 | `bun run coverage`                                                      | Vitest v8 coverage; fails on a package under the 60% floor (or below its baseline if already under it) or a changed file under the floor          |

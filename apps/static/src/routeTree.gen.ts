@@ -12,15 +12,26 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as IdleRouteImport } from './routes/idle'
 import { Route as RoyaltyRouteImport } from './routes/royalty'
+import { Route as SpacetradersRouteImport } from './routes/spacetraders'
 import { Route as TicTacToeRouteImport } from './routes/tic-tac-toe'
 import { Route as TimerRouteImport } from './routes/timer'
 import { Route as RoyaltyIndexRouteImport } from './routes/royalty.index'
 import { Route as RoyaltyWatchRouteImport } from './routes/royalty.watch'
+import { Route as SpacetradersIndexRouteImport } from './routes/spacetraders.index'
+import { Route as SpacetradersAccountRouteImport } from './routes/spacetraders.account'
 import { Route as TicTacToeIndexRouteImport } from './routes/tic-tac-toe.index'
 import { Route as RoyaltyMIndexRouteImport } from './routes/royalty.m.index'
 import { Route as RoyaltyMSlugRouteImport } from './routes/royalty.m.$slug'
+import { Route as SpacetradersAgentsIndexRouteImport } from './routes/spacetraders.agents.index'
+import { Route as SpacetradersAgentsAgentSymbolRouteImport } from './routes/spacetraders.agents.$agentSymbol'
+import { Route as SpacetradersContractsIndexRouteImport } from './routes/spacetraders.contracts.index'
+import { Route as SpacetradersContractsContractIdRouteImport } from './routes/spacetraders.contracts.$contractId'
+import { Route as SpacetradersFleetIndexRouteImport } from './routes/spacetraders.fleet.index'
+import { Route as SpacetradersFleetShipSymbolRouteImport } from './routes/spacetraders.fleet.$shipSymbol'
 import { Route as TicTacToeMIndexRouteImport } from './routes/tic-tac-toe.m.index'
 import { Route as TicTacToeMSlugRouteImport } from './routes/tic-tac-toe.m.$slug'
+import { Route as SpacetradersSystemsSystemSymbolIndexRouteImport } from './routes/spacetraders.systems.$systemSymbol.index'
+import { Route as SpacetradersSystemsSystemSymbolWaypointSymbolRouteImport } from './routes/spacetraders.systems.$systemSymbol.$waypointSymbol'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -35,6 +46,11 @@ const IdleRoute = IdleRouteImport.update({
 const RoyaltyRoute = RoyaltyRouteImport.update({
   id: '/royalty',
   path: '/royalty',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SpacetradersRoute = SpacetradersRouteImport.update({
+  id: '/spacetraders',
+  path: '/spacetraders',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TicTacToeRoute = TicTacToeRouteImport.update({
@@ -57,6 +73,16 @@ const RoyaltyWatchRoute = RoyaltyWatchRouteImport.update({
   path: '/watch',
   getParentRoute: () => RoyaltyRoute,
 } as any)
+const SpacetradersIndexRoute = SpacetradersIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SpacetradersRoute,
+} as any)
+const SpacetradersAccountRoute = SpacetradersAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => SpacetradersRoute,
+} as any)
 const TicTacToeIndexRoute = TicTacToeIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -72,6 +98,40 @@ const RoyaltyMSlugRoute = RoyaltyMSlugRouteImport.update({
   path: '/m/$slug',
   getParentRoute: () => RoyaltyRoute,
 } as any)
+const SpacetradersAgentsIndexRoute = SpacetradersAgentsIndexRouteImport.update({
+  id: '/agents/',
+  path: '/agents/',
+  getParentRoute: () => SpacetradersRoute,
+} as any)
+const SpacetradersAgentsAgentSymbolRoute =
+  SpacetradersAgentsAgentSymbolRouteImport.update({
+    id: '/agents/$agentSymbol',
+    path: '/agents/$agentSymbol',
+    getParentRoute: () => SpacetradersRoute,
+  } as any)
+const SpacetradersContractsIndexRoute =
+  SpacetradersContractsIndexRouteImport.update({
+    id: '/contracts/',
+    path: '/contracts/',
+    getParentRoute: () => SpacetradersRoute,
+  } as any)
+const SpacetradersContractsContractIdRoute =
+  SpacetradersContractsContractIdRouteImport.update({
+    id: '/contracts/$contractId',
+    path: '/contracts/$contractId',
+    getParentRoute: () => SpacetradersRoute,
+  } as any)
+const SpacetradersFleetIndexRoute = SpacetradersFleetIndexRouteImport.update({
+  id: '/fleet/',
+  path: '/fleet/',
+  getParentRoute: () => SpacetradersRoute,
+} as any)
+const SpacetradersFleetShipSymbolRoute =
+  SpacetradersFleetShipSymbolRouteImport.update({
+    id: '/fleet/$shipSymbol',
+    path: '/fleet/$shipSymbol',
+    getParentRoute: () => SpacetradersRoute,
+  } as any)
 const TicTacToeMIndexRoute = TicTacToeMIndexRouteImport.update({
   id: '/m/',
   path: '/m/',
@@ -82,47 +142,91 @@ const TicTacToeMSlugRoute = TicTacToeMSlugRouteImport.update({
   path: '/m/$slug',
   getParentRoute: () => TicTacToeRoute,
 } as any)
+const SpacetradersSystemsSystemSymbolIndexRoute =
+  SpacetradersSystemsSystemSymbolIndexRouteImport.update({
+    id: '/systems/$systemSymbol/',
+    path: '/systems/$systemSymbol/',
+    getParentRoute: () => SpacetradersRoute,
+  } as any)
+const SpacetradersSystemsSystemSymbolWaypointSymbolRoute =
+  SpacetradersSystemsSystemSymbolWaypointSymbolRouteImport.update({
+    id: '/systems/$systemSymbol/$waypointSymbol',
+    path: '/systems/$systemSymbol/$waypointSymbol',
+    getParentRoute: () => SpacetradersRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/idle': typeof IdleRoute
   '/royalty': typeof RoyaltyRouteWithChildren
+  '/spacetraders': typeof SpacetradersRouteWithChildren
   '/tic-tac-toe': typeof TicTacToeRouteWithChildren
   '/timer': typeof TimerRoute
   '/royalty/watch': typeof RoyaltyWatchRoute
+  '/spacetraders/account': typeof SpacetradersAccountRoute
   '/royalty/': typeof RoyaltyIndexRoute
+  '/spacetraders/': typeof SpacetradersIndexRoute
   '/tic-tac-toe/': typeof TicTacToeIndexRoute
   '/royalty/m/$slug': typeof RoyaltyMSlugRoute
+  '/spacetraders/agents/$agentSymbol': typeof SpacetradersAgentsAgentSymbolRoute
+  '/spacetraders/contracts/$contractId': typeof SpacetradersContractsContractIdRoute
+  '/spacetraders/fleet/$shipSymbol': typeof SpacetradersFleetShipSymbolRoute
   '/tic-tac-toe/m/$slug': typeof TicTacToeMSlugRoute
   '/royalty/m/': typeof RoyaltyMIndexRoute
+  '/spacetraders/agents/': typeof SpacetradersAgentsIndexRoute
+  '/spacetraders/contracts/': typeof SpacetradersContractsIndexRoute
+  '/spacetraders/fleet/': typeof SpacetradersFleetIndexRoute
   '/tic-tac-toe/m/': typeof TicTacToeMIndexRoute
+  '/spacetraders/systems/$systemSymbol/$waypointSymbol': typeof SpacetradersSystemsSystemSymbolWaypointSymbolRoute
+  '/spacetraders/systems/$systemSymbol/': typeof SpacetradersSystemsSystemSymbolIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/idle': typeof IdleRoute
   '/timer': typeof TimerRoute
   '/royalty/watch': typeof RoyaltyWatchRoute
+  '/spacetraders/account': typeof SpacetradersAccountRoute
   '/royalty': typeof RoyaltyIndexRoute
+  '/spacetraders': typeof SpacetradersIndexRoute
   '/tic-tac-toe': typeof TicTacToeIndexRoute
   '/royalty/m/$slug': typeof RoyaltyMSlugRoute
+  '/spacetraders/agents/$agentSymbol': typeof SpacetradersAgentsAgentSymbolRoute
+  '/spacetraders/contracts/$contractId': typeof SpacetradersContractsContractIdRoute
+  '/spacetraders/fleet/$shipSymbol': typeof SpacetradersFleetShipSymbolRoute
   '/tic-tac-toe/m/$slug': typeof TicTacToeMSlugRoute
   '/royalty/m': typeof RoyaltyMIndexRoute
+  '/spacetraders/agents': typeof SpacetradersAgentsIndexRoute
+  '/spacetraders/contracts': typeof SpacetradersContractsIndexRoute
+  '/spacetraders/fleet': typeof SpacetradersFleetIndexRoute
   '/tic-tac-toe/m': typeof TicTacToeMIndexRoute
+  '/spacetraders/systems/$systemSymbol/$waypointSymbol': typeof SpacetradersSystemsSystemSymbolWaypointSymbolRoute
+  '/spacetraders/systems/$systemSymbol': typeof SpacetradersSystemsSystemSymbolIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/idle': typeof IdleRoute
   '/royalty': typeof RoyaltyRouteWithChildren
+  '/spacetraders': typeof SpacetradersRouteWithChildren
   '/tic-tac-toe': typeof TicTacToeRouteWithChildren
   '/timer': typeof TimerRoute
   '/royalty/watch': typeof RoyaltyWatchRoute
+  '/spacetraders/account': typeof SpacetradersAccountRoute
   '/royalty/': typeof RoyaltyIndexRoute
+  '/spacetraders/': typeof SpacetradersIndexRoute
   '/tic-tac-toe/': typeof TicTacToeIndexRoute
   '/royalty/m/$slug': typeof RoyaltyMSlugRoute
+  '/spacetraders/agents/$agentSymbol': typeof SpacetradersAgentsAgentSymbolRoute
+  '/spacetraders/contracts/$contractId': typeof SpacetradersContractsContractIdRoute
+  '/spacetraders/fleet/$shipSymbol': typeof SpacetradersFleetShipSymbolRoute
   '/tic-tac-toe/m/$slug': typeof TicTacToeMSlugRoute
   '/royalty/m/': typeof RoyaltyMIndexRoute
+  '/spacetraders/agents/': typeof SpacetradersAgentsIndexRoute
+  '/spacetraders/contracts/': typeof SpacetradersContractsIndexRoute
+  '/spacetraders/fleet/': typeof SpacetradersFleetIndexRoute
   '/tic-tac-toe/m/': typeof TicTacToeMIndexRoute
+  '/spacetraders/systems/$systemSymbol/$waypointSymbol': typeof SpacetradersSystemsSystemSymbolWaypointSymbolRoute
+  '/spacetraders/systems/$systemSymbol/': typeof SpacetradersSystemsSystemSymbolIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -130,47 +234,80 @@ export interface FileRouteTypes {
     | '/'
     | '/idle'
     | '/royalty'
+    | '/spacetraders'
     | '/tic-tac-toe'
     | '/timer'
     | '/royalty/watch'
+    | '/spacetraders/account'
     | '/royalty/'
+    | '/spacetraders/'
     | '/tic-tac-toe/'
     | '/royalty/m/$slug'
+    | '/spacetraders/agents/$agentSymbol'
+    | '/spacetraders/contracts/$contractId'
+    | '/spacetraders/fleet/$shipSymbol'
     | '/tic-tac-toe/m/$slug'
     | '/royalty/m/'
+    | '/spacetraders/agents/'
+    | '/spacetraders/contracts/'
+    | '/spacetraders/fleet/'
     | '/tic-tac-toe/m/'
+    | '/spacetraders/systems/$systemSymbol/$waypointSymbol'
+    | '/spacetraders/systems/$systemSymbol/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/idle'
     | '/timer'
     | '/royalty/watch'
+    | '/spacetraders/account'
     | '/royalty'
+    | '/spacetraders'
     | '/tic-tac-toe'
     | '/royalty/m/$slug'
+    | '/spacetraders/agents/$agentSymbol'
+    | '/spacetraders/contracts/$contractId'
+    | '/spacetraders/fleet/$shipSymbol'
     | '/tic-tac-toe/m/$slug'
     | '/royalty/m'
+    | '/spacetraders/agents'
+    | '/spacetraders/contracts'
+    | '/spacetraders/fleet'
     | '/tic-tac-toe/m'
+    | '/spacetraders/systems/$systemSymbol/$waypointSymbol'
+    | '/spacetraders/systems/$systemSymbol'
   id:
     | '__root__'
     | '/'
     | '/idle'
     | '/royalty'
+    | '/spacetraders'
     | '/tic-tac-toe'
     | '/timer'
     | '/royalty/watch'
+    | '/spacetraders/account'
     | '/royalty/'
+    | '/spacetraders/'
     | '/tic-tac-toe/'
     | '/royalty/m/$slug'
+    | '/spacetraders/agents/$agentSymbol'
+    | '/spacetraders/contracts/$contractId'
+    | '/spacetraders/fleet/$shipSymbol'
     | '/tic-tac-toe/m/$slug'
     | '/royalty/m/'
+    | '/spacetraders/agents/'
+    | '/spacetraders/contracts/'
+    | '/spacetraders/fleet/'
     | '/tic-tac-toe/m/'
+    | '/spacetraders/systems/$systemSymbol/$waypointSymbol'
+    | '/spacetraders/systems/$systemSymbol/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   IdleRoute: typeof IdleRoute
   RoyaltyRoute: typeof RoyaltyRouteWithChildren
+  SpacetradersRoute: typeof SpacetradersRouteWithChildren
   TicTacToeRoute: typeof TicTacToeRouteWithChildren
   TimerRoute: typeof TimerRoute
 }
@@ -196,6 +333,13 @@ declare module '@tanstack/react-router' {
       path: '/royalty'
       fullPath: '/royalty'
       preLoaderRoute: typeof RoyaltyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/spacetraders': {
+      id: '/spacetraders'
+      path: '/spacetraders'
+      fullPath: '/spacetraders'
+      preLoaderRoute: typeof SpacetradersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/tic-tac-toe': {
@@ -226,6 +370,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RoyaltyWatchRouteImport
       parentRoute: typeof RoyaltyRoute
     }
+    '/spacetraders/': {
+      id: '/spacetraders/'
+      path: '/'
+      fullPath: '/spacetraders/'
+      preLoaderRoute: typeof SpacetradersIndexRouteImport
+      parentRoute: typeof SpacetradersRoute
+    }
+    '/spacetraders/account': {
+      id: '/spacetraders/account'
+      path: '/account'
+      fullPath: '/spacetraders/account'
+      preLoaderRoute: typeof SpacetradersAccountRouteImport
+      parentRoute: typeof SpacetradersRoute
+    }
     '/tic-tac-toe/': {
       id: '/tic-tac-toe/'
       path: '/'
@@ -247,6 +405,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RoyaltyMSlugRouteImport
       parentRoute: typeof RoyaltyRoute
     }
+    '/spacetraders/agents/': {
+      id: '/spacetraders/agents/'
+      path: '/agents'
+      fullPath: '/spacetraders/agents/'
+      preLoaderRoute: typeof SpacetradersAgentsIndexRouteImport
+      parentRoute: typeof SpacetradersRoute
+    }
+    '/spacetraders/agents/$agentSymbol': {
+      id: '/spacetraders/agents/$agentSymbol'
+      path: '/agents/$agentSymbol'
+      fullPath: '/spacetraders/agents/$agentSymbol'
+      preLoaderRoute: typeof SpacetradersAgentsAgentSymbolRouteImport
+      parentRoute: typeof SpacetradersRoute
+    }
+    '/spacetraders/contracts/': {
+      id: '/spacetraders/contracts/'
+      path: '/contracts'
+      fullPath: '/spacetraders/contracts/'
+      preLoaderRoute: typeof SpacetradersContractsIndexRouteImport
+      parentRoute: typeof SpacetradersRoute
+    }
+    '/spacetraders/contracts/$contractId': {
+      id: '/spacetraders/contracts/$contractId'
+      path: '/contracts/$contractId'
+      fullPath: '/spacetraders/contracts/$contractId'
+      preLoaderRoute: typeof SpacetradersContractsContractIdRouteImport
+      parentRoute: typeof SpacetradersRoute
+    }
+    '/spacetraders/fleet/': {
+      id: '/spacetraders/fleet/'
+      path: '/fleet'
+      fullPath: '/spacetraders/fleet/'
+      preLoaderRoute: typeof SpacetradersFleetIndexRouteImport
+      parentRoute: typeof SpacetradersRoute
+    }
+    '/spacetraders/fleet/$shipSymbol': {
+      id: '/spacetraders/fleet/$shipSymbol'
+      path: '/fleet/$shipSymbol'
+      fullPath: '/spacetraders/fleet/$shipSymbol'
+      preLoaderRoute: typeof SpacetradersFleetShipSymbolRouteImport
+      parentRoute: typeof SpacetradersRoute
+    }
     '/tic-tac-toe/m/': {
       id: '/tic-tac-toe/m/'
       path: '/m'
@@ -260,6 +460,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/tic-tac-toe/m/$slug'
       preLoaderRoute: typeof TicTacToeMSlugRouteImport
       parentRoute: typeof TicTacToeRoute
+    }
+    '/spacetraders/systems/$systemSymbol/': {
+      id: '/spacetraders/systems/$systemSymbol/'
+      path: '/systems/$systemSymbol'
+      fullPath: '/spacetraders/systems/$systemSymbol/'
+      preLoaderRoute: typeof SpacetradersSystemsSystemSymbolIndexRouteImport
+      parentRoute: typeof SpacetradersRoute
+    }
+    '/spacetraders/systems/$systemSymbol/$waypointSymbol': {
+      id: '/spacetraders/systems/$systemSymbol/$waypointSymbol'
+      path: '/systems/$systemSymbol/$waypointSymbol'
+      fullPath: '/spacetraders/systems/$systemSymbol/$waypointSymbol'
+      preLoaderRoute: typeof SpacetradersSystemsSystemSymbolWaypointSymbolRouteImport
+      parentRoute: typeof SpacetradersRoute
     }
   }
 }
@@ -281,6 +495,38 @@ const RoyaltyRouteChildren: RoyaltyRouteChildren = {
 const RoyaltyRouteWithChildren =
   RoyaltyRoute._addFileChildren(RoyaltyRouteChildren)
 
+interface SpacetradersRouteChildren {
+  SpacetradersAccountRoute: typeof SpacetradersAccountRoute
+  SpacetradersIndexRoute: typeof SpacetradersIndexRoute
+  SpacetradersAgentsAgentSymbolRoute: typeof SpacetradersAgentsAgentSymbolRoute
+  SpacetradersContractsContractIdRoute: typeof SpacetradersContractsContractIdRoute
+  SpacetradersFleetShipSymbolRoute: typeof SpacetradersFleetShipSymbolRoute
+  SpacetradersAgentsIndexRoute: typeof SpacetradersAgentsIndexRoute
+  SpacetradersContractsIndexRoute: typeof SpacetradersContractsIndexRoute
+  SpacetradersFleetIndexRoute: typeof SpacetradersFleetIndexRoute
+  SpacetradersSystemsSystemSymbolWaypointSymbolRoute: typeof SpacetradersSystemsSystemSymbolWaypointSymbolRoute
+  SpacetradersSystemsSystemSymbolIndexRoute: typeof SpacetradersSystemsSystemSymbolIndexRoute
+}
+
+const SpacetradersRouteChildren: SpacetradersRouteChildren = {
+  SpacetradersAccountRoute: SpacetradersAccountRoute,
+  SpacetradersIndexRoute: SpacetradersIndexRoute,
+  SpacetradersAgentsAgentSymbolRoute: SpacetradersAgentsAgentSymbolRoute,
+  SpacetradersContractsContractIdRoute: SpacetradersContractsContractIdRoute,
+  SpacetradersFleetShipSymbolRoute: SpacetradersFleetShipSymbolRoute,
+  SpacetradersAgentsIndexRoute: SpacetradersAgentsIndexRoute,
+  SpacetradersContractsIndexRoute: SpacetradersContractsIndexRoute,
+  SpacetradersFleetIndexRoute: SpacetradersFleetIndexRoute,
+  SpacetradersSystemsSystemSymbolWaypointSymbolRoute:
+    SpacetradersSystemsSystemSymbolWaypointSymbolRoute,
+  SpacetradersSystemsSystemSymbolIndexRoute:
+    SpacetradersSystemsSystemSymbolIndexRoute,
+}
+
+const SpacetradersRouteWithChildren = SpacetradersRoute._addFileChildren(
+  SpacetradersRouteChildren,
+)
+
 interface TicTacToeRouteChildren {
   TicTacToeIndexRoute: typeof TicTacToeIndexRoute
   TicTacToeMSlugRoute: typeof TicTacToeMSlugRoute
@@ -301,6 +547,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   IdleRoute: IdleRoute,
   RoyaltyRoute: RoyaltyRouteWithChildren,
+  SpacetradersRoute: SpacetradersRouteWithChildren,
   TicTacToeRoute: TicTacToeRouteWithChildren,
   TimerRoute: TimerRoute,
 }

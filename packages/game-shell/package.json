@@ -64,6 +64,10 @@
       "types": "./dist/use-document-title.d.ts",
       "import": "./dist/use-document-title.js"
     },
+    "./spacetraders-page": {
+      "types": "./dist/spacetraders-page.d.ts",
+      "import": "./dist/spacetraders-page.js"
+    },
     "./styles.css": "./src/styles.css"
   },
   "scripts": {
@@ -79,6 +83,7 @@
     "@projects/room-client": "workspace:*",
     "@projects/room-protocol": "workspace:*",
     "@projects/royalty": "workspace:*",
+    "@projects/spacetraders": "workspace:*",
     "@projects/tic-tac-toe": "workspace:*",
     "@projects/workout-timer": "workspace:*",
     "arktype": "catalog:"

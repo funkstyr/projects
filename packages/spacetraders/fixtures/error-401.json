@@ -1,0 +1,14 @@
+[
+  {
+    "method": "GET",
+    "path": "/my/agent",
+    "status": 401,
+    "body": {
+      "error": {
+        "code": 4100,
+        "message": "Failed to parse token. Token is missing or empty.",
+        "requestId": "01a251a4-83ce-769f-914e-321b587d70f7"
+      }
+    }
+  }
+]

@@ -5,4 +5,5 @@
 @import "@projects/royalty/styles.css";
 @import "@projects/room-client/styles.css";
 @import "@projects/game-shell/styles.css";
+@import "@projects/spacetraders/styles.css";
 @source "../node_modules/streamdown/dist/*.js";

@@ -1,0 +1,38 @@
+[
+  {
+    "method": "POST",
+    "path": "/my/ships/PRJ-FX-XDKL258-1/extract",
+    "status": 201,
+    "body": {
+      "data": {
+        "extraction": {
+          "shipSymbol": "PRJ-FX-XDKL258-1",
+          "yield": {
+            "symbol": "COPPER_ORE",
+            "units": 3
+          }
+        },
+        "cooldown": {
+          "shipSymbol": "PRJ-FX-XDKL258-1",
+          "totalSeconds": 80,
+          "remainingSeconds": 79,
+          "expiration": "2026-12-07T17:56:33.700Z"
+        },
+        "cargo": {
+          "capacity": 40,
+          "units": 3,
+          "inventory": [
+            {
+              "symbol": "COPPER_ORE",
+              "name": "Copper Ore",
+              "description": "A valuable ore used in the production of copper and other alloys. Copper ore is an essential component in the production of electronic components and wiring.",
+              "units": 3
+            }
+          ]
+        },
+        "events": [],
+        "modifiers": []
+      }
+    }
+  }
+]

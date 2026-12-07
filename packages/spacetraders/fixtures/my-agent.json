@@ -1,0 +1,17 @@
+[
+  {
+    "method": "GET",
+    "path": "/my/agent",
+    "status": 200,
+    "body": {
+      "data": {
+        "accountId": "<scrubbed>",
+        "symbol": "PRJ-FX-XDKL258",
+        "headquarters": "X1-DG43-A1",
+        "credits": 175000,
+        "startingFaction": "COSMIC",
+        "shipCount": 2
+      }
+    }
+  }
+]

@@ -34,4 +34,18 @@ export const SERVER_SAFE_MODULES = {
     "packages/idle-rpg/src/combat/kill-xp.ts",
     "packages/workout-timer/src/engine.ts",
   ],
+  // @projects/spacetraders-api's `./sdk` entry (server, scripts): the generated SDK and
+  // the hand-written client wrappers, with no React or @tanstack/react-query.
+  sdk: [
+    "packages/spacetraders-api/src/sdk.ts",
+    "packages/spacetraders-api/src/lib/configure.ts",
+    "packages/spacetraders-api/src/lib/error-body.ts",
+    "packages/spacetraders-api/src/lib/rate-limit.ts",
+    "packages/spacetraders-api/src/gen/index.ts",
+    "packages/spacetraders-api/src/gen/client.gen.ts",
+    "packages/spacetraders-api/src/gen/sdk.gen.ts",
+    "packages/spacetraders-api/src/gen/types.gen.ts",
+    "packages/spacetraders-api/src/gen/client/**",
+    "packages/spacetraders-api/src/gen/core/**",
+  ],
 } as const;

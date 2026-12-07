@@ -1,0 +1,27 @@
+@source "./**/*.tsx";
+
+/* dataviz categorical palette, light and dark steps (fixed order, never cycled).
+   Validated with the dataviz validator against the card surface (light #fff, dark ~#2b2928):
+   all checks pass; series 2, 3, 4 and 5 sit below 3:1 on light, so charts must also identify
+   series by labels, legend or a table view, never by colour alone. */
+:root {
+  --st-series-1: #257de0;
+  --st-series-2: #f47230;
+  --st-series-3: #00b894;
+  --st-series-4: #f2a600;
+  --st-series-5: #ee7fac;
+  --st-series-6: #008a17;
+  --st-series-7: #6a4ce2;
+  --st-series-8: #ec4647;
+}
+
+.dark {
+  --st-series-1: #338ced;
+  --st-series-2: #e76624;
+  --st-series-3: #00a888;
+  --st-series-4: #d28e05;
+  --st-series-5: #e24d8b;
+  --st-series-6: #0aac23;
+  --st-series-7: #9887ef;
+  --st-series-8: #eb6263;
+}

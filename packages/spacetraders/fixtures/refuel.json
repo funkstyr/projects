@@ -1,0 +1,37 @@
+[
+  {
+    "method": "POST",
+    "path": "/my/ships/PRJ-FX-XDKL258-1/refuel",
+    "status": 200,
+    "body": {
+      "data": {
+        "agent": {
+          "accountId": "<scrubbed>",
+          "symbol": "PRJ-FX-XDKL258",
+          "headquarters": "X1-DG43-A1",
+          "credits": 174926,
+          "startingFaction": "COSMIC",
+          "shipCount": 2
+        },
+        "fuel": {
+          "current": 313,
+          "capacity": 400,
+          "consumed": {
+            "amount": 44,
+            "timestamp": "2026-12-07T17:55:13.952Z"
+          }
+        },
+        "transaction": {
+          "waypointSymbol": "X1-DG43-A1",
+          "shipSymbol": "PRJ-FX-XDKL258-1",
+          "tradeSymbol": "FUEL",
+          "type": "PURCHASE",
+          "units": 1,
+          "pricePerUnit": 74,
+          "totalPrice": 74,
+          "timestamp": "2026-12-07T17:56:02.119Z"
+        }
+      }
+    }
+  }
+]

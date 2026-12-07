@@ -20,6 +20,8 @@ src/
 ├── royalty-page.tsx          # RoyaltyPage: vs three bots, link to online play when there's a backend
 ├── timer-page.tsx            # TimerPage: workout timer, screen kept in the URL
 ├── idle-page.tsx             # IdlePage: idle RPG (client-only)
+├── spacetraders-page.tsx     # SpaceTradersLayout (client-only: provider with the router's Link and navigate, SessionGate, sub-nav; on /spacetraders/account the page is SessionGate's `ungated` content, so Account shows with no agent active or a wiped one) and one SpaceTraders*Page per route; RouterLink (the renderLink)
+├── spacetraders/             # sub-nav.tsx: Overview, Fleet, Contracts, System (the agent's HQ system, once known), Agents, Account
 ├── app-shell.tsx             # AppShell({ nav }): skip link, theme, site header over main, toaster, ui-sdk agent; hands game headers the site nav
 ├── nav-current.ts            # isCurrent / isHome / selectPathname: which section or page a path is in (unexported)
 ├── nav-header.tsx            # NavHeader({ home, links, pages, trailing }): primary nav (current page underlined), theme toggle; below `sm` the current section's or `pages` entry's name in home's place (unexported)
@@ -35,7 +37,7 @@ src/
 
 ## Subpath exports
 
-`./app-shell`, `./room-backend`, `./room-search`, `./open-room-page`, `./tic-tac-toe-room-page`, `./royalty-room-page`, `./tic-tac-toe-page`, `./tic-tac-toe-search`, `./royalty-page`, `./timer-page`, `./timer-search`, `./idle-page`, `./projects-grid`, `./use-document-title`, `./styles.css`.
+`./app-shell`, `./room-backend`, `./room-search`, `./open-room-page`, `./tic-tac-toe-room-page`, `./royalty-room-page`, `./tic-tac-toe-page`, `./tic-tac-toe-search`, `./royalty-page`, `./timer-page`, `./timer-search`, `./idle-page`, `./spacetraders-page`, `./projects-grid`, `./use-document-title`, `./styles.css`.
 
 ## Commands
 
@@ -48,7 +50,7 @@ src/
 
 ## Conventions
 
-- **One header bar on a phone's game pages.** `AppShell` takes the site's `nav` (home, sections, the app's `trailing` controls) and renders `NavHeader`; it also provides core-ui's `SiteNavProvider` (the sections menu with home, and the theme toggle) to the page. Every game page renders core-ui's `GameHeader` (Royalty and tic-tac-toe inside their packages; Idle RPG and the timer from `IdlePage` / `TimerPage`), and below 640px `styles.css` hides the `[data-site-header]` while a `[data-game-header]` is on the page. The app's `trailing` controls (web's user menu) aren't in that bar.
+- **One header bar on a phone's game pages.** `AppShell` takes the site's `nav` (home, sections, the app's `trailing` controls) and renders `NavHeader`; it also provides core-ui's `SiteNavProvider` (the sections menu with home, and the theme toggle) to the page. Every game page renders core-ui's `GameHeader` (Royalty and tic-tac-toe inside their packages; Idle RPG, the timer and SpaceTraders from `IdlePage` / `TimerPage` / `SpaceTradersLayout`), and below 640px `styles.css` hides the `[data-site-header]` while a `[data-game-header]` is on the page. The app's `trailing` controls (web's user menu) aren't in that bar.
 - **Never reads env or app code.** Apps build their `RoomBackend` (from `VITE_ROOM_HOST`, or the web app's oRPC client) and pass it in; `undefined` means the build has no online play.
 - **`chat` marks a backend whose game Rooms carry chat, and who sends it**: `"members"` on the Bun server, `"seated"` for guest Rooms (only a guest holding a Seat). `RoyaltyRoomPage` then shows the Room's chat (`@projects/room-client/chat-panel`) beside the Table, under the play log, on the same socket. For `"seated"` the Table says who the guest is (a guest Room sends no Room snapshot), and a guest without a Seat gets the input disabled with "Take a Seat to chat". Tic-tac-toe pages show no chat.
 - **`lobby` undefined hides Lobby UI.** Visibility, Quick match and Open games only render when the backend has a Lobby (guest Rooms). The Bun server has none yet.

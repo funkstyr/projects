@@ -1,0 +1,43 @@
+[
+  {
+    "method": "POST",
+    "path": "/my/contracts/cmxdkl2mg9x4tv86yynth31g2/accept",
+    "status": 200,
+    "body": {
+      "data": {
+        "contract": {
+          "id": "cmxdkl2mg9x4tv86yynth31g2",
+          "factionSymbol": "COSMIC",
+          "type": "PROCUREMENT",
+          "terms": {
+            "deadline": "2026-12-14T17:54:22.982Z",
+            "payment": {
+              "onAccepted": 1531,
+              "onFulfilled": 9698
+            },
+            "deliver": [
+              {
+                "tradeSymbol": "COPPER_ORE",
+                "destinationSymbol": "X1-DG43-H54",
+                "unitsRequired": 55,
+                "unitsFulfilled": 0
+              }
+            ]
+          },
+          "accepted": true,
+          "fulfilled": false,
+          "expiration": "2026-12-08T17:54:22.982Z",
+          "deadlineToAccept": "2026-12-08T17:54:22.982Z"
+        },
+        "agent": {
+          "accountId": "<scrubbed>",
+          "symbol": "PRJ-FX-XDKL258",
+          "headquarters": "X1-DG43-A1",
+          "credits": 176457,
+          "startingFaction": "COSMIC",
+          "shipCount": 2
+        }
+      }
+    }
+  }
+]

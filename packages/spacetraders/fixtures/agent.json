@@ -1,0 +1,16 @@
+[
+  {
+    "method": "GET",
+    "path": "/agents/PRJ-FX-XDKL258",
+    "status": 200,
+    "body": {
+      "data": {
+        "symbol": "PRJ-FX-XDKL258",
+        "headquarters": "X1-DG43-A1",
+        "credits": 176457,
+        "startingFaction": "COSMIC",
+        "shipCount": 2
+      }
+    }
+  }
+]

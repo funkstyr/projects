@@ -1,0 +1,17 @@
+[
+  {
+    "method": "POST",
+    "path": "/my/ships/PRJ-FX-XDKL258-1/sell",
+    "status": 400,
+    "body": {
+      "error": {
+        "code": 4244,
+        "message": "Ship action failed. Ship is not currently docked at X1-DG43-A1.",
+        "data": {
+          "waypointSymbol": "X1-DG43-A1"
+        },
+        "requestId": "01a251a4-8307-778e-bfea-6191dbf408a5"
+      }
+    }
+  }
+]

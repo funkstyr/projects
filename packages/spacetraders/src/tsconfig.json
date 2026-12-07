@@ -1,0 +1,4 @@
+{
+  "extends": ["../tsconfig.json", "@projects/config/tsconfig.src.json"],
+  "compilerOptions": { "types": ["react", "react-dom", "bun"] }
+}
