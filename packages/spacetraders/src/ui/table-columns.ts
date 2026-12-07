@@ -1,4 +1,4 @@
-import type { FilterFn } from "@tanstack/react-table";
+import type { Column, FilterFn, Row } from "@tanstack/react-table";
 
 import type { StColumn, StFeatures } from "./table-features";
 
@@ -19,10 +19,17 @@ export function facetColumnId(facetId: string): string {
   return `_facet_${facetId}`;
 }
 
-// A row passes when it has any of the chosen values.
+function toSet(values: ReadonlyArray<string>): ReadonlySet<string> {
+  return new Set(values);
+}
+
+// A row passes when it has any of the chosen values (made a set once per filtering, not per row).
 function anyOf<T extends object>(): FilterFn<StFeatures, T> {
-  return (row, columnId, chosen: ReadonlyArray<string>) =>
-    row.getUniqueValues<string>(columnId).some((value) => chosen.includes(value));
+  return Object.assign(
+    (row: Row<StFeatures, T>, columnId: string, chosen: ReadonlySet<string>) =>
+      row.getUniqueValues<string>(columnId).some((value) => chosen.has(value)),
+    { resolveFilterValue: toSet },
+  );
 }
 
 // The hidden columns that carry a table's search text and facet values.
@@ -81,4 +88,12 @@ export function sortableColumnIds<T extends object>(
 
     return "accessorFn" in column && column.id !== undefined ? [column.id] : [];
   });
+}
+
+// A column's readable name: its string header, else its id.
+export function columnLabel<T extends object>(column: Column<StFeatures, T>): string {
+  const header = column.columnDef.header;
+
+  // oxlint-disable-next-line anti-slop/no-runtime-typeof -- narrowing the library's string-or-render header
+  return typeof header === "string" ? header : column.id;
 }

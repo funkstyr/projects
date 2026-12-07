@@ -1,11 +1,12 @@
 import { use } from "react";
 import type { ReactElement, ReactNode } from "react";
-import type { Column, ReactTable, Row } from "@tanstack/react-table";
+import type { ReactTable, Row } from "@tanstack/react-table";
 import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon } from "lucide-react";
 
 import { cn } from "@projects/core-ui/utils";
 
 import { LinkContext } from "../nav/link-contexts";
+import { columnLabel } from "./table-columns";
 import type { StFeatures } from "./table-features";
 
 function ariaSort(sorted: false | "asc" | "desc"): "none" | "ascending" | "descending" {
@@ -30,14 +31,6 @@ function SortIcon({ sorted }: { sorted: false | "asc" | "desc" }): ReactElement 
   }
 
   return <ArrowUpDownIcon aria-hidden="true" className="size-3 opacity-40" />;
-}
-
-// A column's readable name: its string header, else its id.
-export function columnLabel<T extends object>(column: Column<StFeatures, T>): string {
-  const header = column.columnDef.header;
-
-  // oxlint-disable-next-line anti-slop/no-runtime-typeof -- narrowing the library's string-or-render header
-  return typeof header === "string" ? header : column.id;
 }
 
 function HrefLink({ href, children }: { href: string; children: ReactNode }): ReactElement {

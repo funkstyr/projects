@@ -32,9 +32,9 @@ export function useFacets<T extends object>(
     () =>
       Object.fromEntries(
         facets.map((facet) => {
-          const values = known.get(facet.id) ?? [];
+          const values = new Set(known.get(facet.id));
 
-          return [facet.id, (fromUrl[facet.id] ?? []).filter((value) => values.includes(value))];
+          return [facet.id, (fromUrl[facet.id] ?? []).filter((value) => values.has(value))];
         }),
       ),
     [facets, known, fromUrl],

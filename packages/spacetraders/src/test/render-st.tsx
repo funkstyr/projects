@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render } from "@testing-library/react";
@@ -47,15 +47,17 @@ function TestHost({
 }: HostProps): ReactElement {
   const [search, setSearchState] = useState(initialSearch);
 
+  // The latest search, so consecutive patches in one event build on each other.
+  const latest = useRef(initialSearch);
+
   const setSearch = useCallback(
-    (patch: SearchPatch, options: { replace: boolean }) =>
-      setSearchState((previous) => {
-        const next = applySearchPatch(previous, patch);
+    (patch: SearchPatch, options: { replace: boolean }) => {
+      const next = applySearchPatch(latest.current, patch);
 
-        onSearch?.(next, options);
-
-        return next;
-      }),
+      latest.current = next;
+      setSearchState(next);
+      onSearch?.(next, options);
+    },
     [onSearch],
   );
 

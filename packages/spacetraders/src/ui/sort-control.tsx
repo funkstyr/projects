@@ -13,7 +13,7 @@ import {
 
 type SortOption = { value: string; label: string };
 
-export type SortState = { id: string; desc: boolean } | null;
+type SortState = { id: string; desc: boolean } | null;
 
 const NONE = "none";
 

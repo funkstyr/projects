@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useState } from "react";
 import type { ChangeEvent, ReactElement } from "react";
 import { SearchIcon, XIcon } from "lucide-react";
 
@@ -26,15 +26,17 @@ export function SearchBox({ name, value, onCommit }: SearchBoxProps): ReactEleme
   const editing = draft?.base === value;
   const text = editing ? draft.text : value;
 
+  const commit = useEffectEvent((query: string) => onCommit(query));
+
   useEffect(() => {
     if (!editing || draft.text === value) {
       return undefined;
     }
 
-    const timer = setTimeout(() => onCommit(draft.text), DEBOUNCE_MS);
+    const timer = setTimeout(() => commit(draft.text), DEBOUNCE_MS);
 
     return () => clearTimeout(timer);
-  }, [editing, draft, value, onCommit]);
+  }, [editing, draft, value]);
 
   const change = useCallback(
     (event: ChangeEvent<HTMLInputElement>) => setDraft({ text: event.target.value, base: value }),

@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import type { ReactElement } from "react";
 
 import { Toggle } from "@projects/core-ui/toggle";
@@ -57,6 +57,8 @@ export function FacetChips({
     [id, chosen, onChange],
   );
 
+  const pressed = useMemo(() => new Set(chosen), [chosen]);
+
   return (
     <fieldset className="m-0 min-w-0 border-0 p-0">
       <legend className="text-muted-foreground mb-1 p-0 text-xs">{label}</legend>
@@ -68,7 +70,7 @@ export function FacetChips({
             value={option.value}
             label={option.label}
             count={option.count}
-            pressed={chosen.includes(option.value)}
+            pressed={pressed.has(option.value)}
             onToggle={toggle}
           />
         ))}

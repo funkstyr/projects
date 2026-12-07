@@ -10,6 +10,7 @@ import { SearchBox } from "./search-box";
 import { SortControl } from "./sort-control";
 import {
   SEARCH_COLUMN,
+  columnLabel,
   facetColumnId,
   filterColumns,
   isFilterColumn,
@@ -18,7 +19,7 @@ import {
 import type { Facet } from "./table-columns";
 import { features } from "./table-features";
 import type { StColumn } from "./table-features";
-import { TableGrid, columnLabel } from "./table-grid";
+import { TableGrid } from "./table-grid";
 import { TablePager } from "./table-pager";
 import { useFacets } from "./use-facets";
 import { useTableUrlState } from "./use-table-url-state";
