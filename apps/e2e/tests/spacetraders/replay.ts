@@ -5,8 +5,8 @@ import type { Type } from "arktype";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-// One recorded exchange, as packages/spacetraders/fixtures/*.json store it (record-fixtures).
-export type FixtureEntry = { method: string; path: string; status: number; body: unknown };
+import { findEntry } from "./fixture-match";
+import type { FixtureEntry } from "./fixture-match";
 
 const fixtureSchema: Type<Array<FixtureEntry>> = type({
   method: "string",
@@ -20,7 +20,6 @@ const FIXTURES = fileURLToPath(
 );
 
 const API = "https://api.spacetraders.io/v2";
-const API_PREFIX = "/v2";
 const LOCAL_HOSTS: ReadonlySet<string> = new Set(["localhost", "127.0.0.1"]);
 
 // The recorded agent: fixtures' tokens are scrubbed, so any token stands in for its own.
@@ -39,29 +38,6 @@ function loadFixture(name: string): Array<FixtureEntry> {
 // A fixture's first response body, checked against `schema`. Keys the schema doesn't name stay.
 export function fixtureBody<T extends Type>(name: string, schema: T): T["infer"] {
   return schema.assert(loadFixture(name)[0]?.body);
-}
-
-// `GET /my/agent`, `GET /agents?page=1&limit=20`: the path after /v2, with its query.
-function requestKey(method: string, url: URL): string {
-  const path = url.pathname.startsWith(API_PREFIX)
-    ? url.pathname.slice(API_PREFIX.length)
-    : url.pathname;
-
-  return `${method} ${path}${url.search}`;
-}
-
-// Mirrors fixtureFetch: method and path (query included), the last match wins. A fixture recorded
-// without a query also answers its path with any query (list pages: `?page=1&limit=20`).
-function findEntry(entries: ReadonlyArray<FixtureEntry>, method: string, url: URL) {
-  const key = requestKey(method, url);
-  const bare = requestKey(method, new URL(url.pathname, url.origin));
-
-  return (
-    entries.findLast((entry) => `${entry.method} ${entry.path}` === key) ??
-    entries.findLast(
-      (entry) => !entry.path.includes("?") && `${entry.method} ${entry.path}` === bare,
-    )
-  );
 }
 
 // Serves `entries` for api.spacetraders.io. A later call's entries win over earlier ones (as a
