@@ -28,17 +28,17 @@ export function ProjectsGrid({ showWatchMode = false }: ProjectsGridProps): Reac
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
       <ProjectCard>
-        <ProjectHero className="bg-linear-to-br from-sky-500/15 to-indigo-500/25">
-          <TicTacToeArt />
+        <ProjectHero className="bg-linear-to-br from-violet-500/15 to-stone-500/25">
+          <IdleRpgArt />
         </ProjectHero>
 
-        <ProjectInfo title="Tic-Tac-Toe" tags={TIC_TAC_TOE_TAGS}>
-          Classic tic-tac-toe against a configurable-difficulty bot.
+        <ProjectInfo title="Idle RPG" tags={IDLE_TAGS}>
+          Idle skilling game: mine, smith, fish and cook. Progress continues while you are away.
         </ProjectInfo>
 
         <CardFooter className="mt-auto">
-          <Link to="/tic-tac-toe" search={TIC_TAC_TOE_SEARCH} className={OPEN_LINK_CLASS}>
-            Open Tic-Tac-Toe
+          <Link to="/idle" className={OPEN_LINK_CLASS}>
+            Open Idle RPG
           </Link>
         </CardFooter>
       </ProjectCard>
@@ -70,6 +70,22 @@ export function ProjectsGrid({ showWatchMode = false }: ProjectsGridProps): Reac
       </ProjectCard>
 
       <ProjectCard>
+        <ProjectHero className="bg-linear-to-br from-sky-500/15 to-indigo-500/25">
+          <TicTacToeArt />
+        </ProjectHero>
+
+        <ProjectInfo title="Tic-Tac-Toe" tags={TIC_TAC_TOE_TAGS}>
+          Classic tic-tac-toe against a configurable-difficulty bot.
+        </ProjectInfo>
+
+        <CardFooter className="mt-auto">
+          <Link to="/tic-tac-toe" search={TIC_TAC_TOE_SEARCH} className={OPEN_LINK_CLASS}>
+            Open Tic-Tac-Toe
+          </Link>
+        </CardFooter>
+      </ProjectCard>
+
+      <ProjectCard>
         <ProjectHero className="bg-linear-to-br from-emerald-500/15 to-teal-500/25">
           <WorkoutTimerArt />
         </ProjectHero>
@@ -81,22 +97,6 @@ export function ProjectsGrid({ showWatchMode = false }: ProjectsGridProps): Reac
         <CardFooter className="mt-auto">
           <Link to="/timer" search={TIMER_SEARCH} className={OPEN_LINK_CLASS}>
             Open Workout Timer
-          </Link>
-        </CardFooter>
-      </ProjectCard>
-
-      <ProjectCard>
-        <ProjectHero className="bg-linear-to-br from-violet-500/15 to-stone-500/25">
-          <IdleRpgArt />
-        </ProjectHero>
-
-        <ProjectInfo title="Idle RPG" tags={IDLE_TAGS}>
-          Idle skilling game: mine, smith, fish and cook. Progress continues while you are away.
-        </ProjectInfo>
-
-        <CardFooter className="mt-auto">
-          <Link to="/idle" className={OPEN_LINK_CLASS}>
-            Open Idle RPG
           </Link>
         </CardFooter>
       </ProjectCard>
