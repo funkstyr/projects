@@ -70,6 +70,7 @@ test("open a ship, orbit, navigate, see the arrival countdown", async ({ page })
     "status",
     "my-agent",
     "ship",
+    "market",
     "orbit",
     "system-waypoints",
     "navigate",
@@ -128,7 +129,7 @@ test("a 401 shows the wiped notice and no toast", async ({ page }) => {
 
   await expect(
     page.getByRole("alert").filter({ hasText: `Your agent ${AGENT_SYMBOL} was wiped` }),
-  ).toHaveText(`Your agent ${AGENT_SYMBOL} was wiped in the 2026-12-06 reset.`);
+  ).toHaveText(`Your agent ${AGENT_SYMBOL} was wiped in the last reset.`);
   await expect(page.getByRole("button", { name: "Register a new agent" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Notifications" })).toHaveCount(0);
 });
