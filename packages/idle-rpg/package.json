@@ -48,6 +48,7 @@
   },
   "unexported": [
     "src/format.ts",
+    "src/tab-strip.ts",
     "src/use-idle-game.ts",
     "src/use-now.ts"
   ]
