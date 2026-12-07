@@ -4,8 +4,8 @@ import type { ReactElement, ReactNode } from "react";
 import { configureSpaceTraders } from "@projects/spacetraders-api/query";
 import type { ConfigureOptions } from "@projects/spacetraders-api/query";
 
-import { LinkContext, NavigateContext } from "../nav/link-context";
-import type { Navigate, RenderLink } from "../nav/link-context";
+import { LinkContext, NavigateContext } from "../nav/link-contexts";
+import type { Navigate, RenderLink } from "../nav/link-contexts";
 import { activeAgent, defaultSessionStore } from "./session-store";
 
 type ProviderProps = {

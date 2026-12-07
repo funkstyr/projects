@@ -14,10 +14,11 @@ import { Toaster } from "@projects/core-ui/toaster";
 
 // Renders `Page` at every path of an in-memory router, so a test can follow
 // where the page navigates (`router.state.location`) without the app's
-// route tree.
+// route tree. `basepath` stands in for the static app's `/projects/`.
 export async function renderInRouter(
   Page: () => React.ReactElement,
   path = "/",
+  basepath = "/",
 ): Promise<AnyRouter> {
   const rootRoute = createRootRoute({ component: Outlet });
 
@@ -26,6 +27,7 @@ export async function renderInRouter(
   const router = createRouter({
     routeTree: rootRoute.addChildren([pageRoute]),
     history: createMemoryHistory({ initialEntries: [path] }),
+    basepath,
   });
 
   await act(async () => {

@@ -7,8 +7,9 @@ import { getAgentsOptions } from "@projects/spacetraders-api/query";
 import type { Agent } from "@projects/spacetraders-api/query";
 
 import { href } from "../nav/paths";
-import { DataTable, columnHelper } from "../ui/data-table";
+import { DataTable } from "../ui/data-table";
 import { publicQuery } from "../ui/public-query";
+import { columnHelper } from "../ui/table-features";
 import { HqLink } from "./hq-link";
 import { LeaderboardChart } from "./leaderboard-chart";
 

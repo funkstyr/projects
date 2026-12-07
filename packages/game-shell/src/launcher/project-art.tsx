@@ -182,3 +182,52 @@ export function IdleRpgArt(): JSX.Element {
     </svg>
   );
 }
+
+const STARS = [
+  { cx: 40, cy: 30, r: 1.5 },
+  { cx: 92, cy: 150, r: 1 },
+  { cx: 150, cy: 22, r: 1.2 },
+  { cx: 268, cy: 40, r: 1.5 },
+  { cx: 290, cy: 140, r: 1 },
+  { cx: 60, cy: 96, r: 1 },
+] as const;
+
+export function SpaceTradersArt(): JSX.Element {
+  return (
+    <svg {...SVG_PROPS}>
+      {STARS.map(({ cx, cy, r }) => (
+        <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={r} fill="currentColor" opacity="0.5" />
+      ))}
+
+      <ellipse
+        cx="160"
+        cy="92"
+        rx="110"
+        ry="42"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeDasharray="6 8"
+        opacity="0.3"
+      />
+
+      <circle cx="160" cy="92" r="30" fill="#6366f1" />
+      <path d="M134 80 Q160 72 186 82" stroke="#a5b4fc" strokeWidth="4" fill="none" />
+      <ellipse
+        cx="160"
+        cy="92"
+        rx="48"
+        ry="10"
+        fill="none"
+        stroke="#f59e0b"
+        strokeWidth="4"
+        transform="rotate(-15 160 92)"
+      />
+
+      <g transform="translate(252 74) rotate(60)">
+        <path d="M0 -14 L9 10 L0 5 L-9 10 Z" fill="#0ea5e9" stroke="#0369a1" strokeWidth="2" />
+        <path d="M-3 10 L0 20 L3 10 Z" fill="#f97316" />
+      </g>
+    </svg>
+  );
+}

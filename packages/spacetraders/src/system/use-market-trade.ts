@@ -9,7 +9,7 @@ import {
 import type { Ship } from "@projects/spacetraders-api/query";
 
 import { useShipMutation } from "../fleet/use-ship-mutation";
-import type { Trade } from "./market-actions";
+import type { Trade } from "./market-handlers";
 
 type MarketTrade = {
   handlers: {

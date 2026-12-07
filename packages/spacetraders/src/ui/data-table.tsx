@@ -1,47 +1,20 @@
 import { use, useCallback, useMemo, useState } from "react";
 import type { ReactElement, ReactNode } from "react";
-import {
-  createColumnHelper,
-  createSortedRowModel,
-  rowSortingFeature,
-  sortFn_alphanumeric,
-  sortFn_basic,
-  sortFn_datetime,
-  tableFeatures,
-  useTable,
-} from "@tanstack/react-table";
-import type { Column, ColumnDef, ColumnHelper, SortingState } from "@tanstack/react-table";
+import { useTable } from "@tanstack/react-table";
+import type { Column, SortingState } from "@tanstack/react-table";
 import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon } from "lucide-react";
 
 import { cn } from "@projects/core-ui/utils";
 
-import { LinkContext } from "../nav/link-context";
+import { LinkContext } from "../nav/link-contexts";
 import { ALL, FilterBar } from "./filter-bar";
 import type { Filter } from "./filter-bar";
 import { SortControl } from "./sort-control";
 import type { SortState } from "./sort-control";
+import { features } from "./table-features";
+import type { StColumn, StFeatures } from "./table-features";
 
 export type { Filter } from "./filter-bar";
-
-const features = tableFeatures({
-  rowSortingFeature,
-  sortedRowModel: createSortedRowModel(),
-  sortFns: {
-    alphanumeric: sortFn_alphanumeric,
-    basic: sortFn_basic,
-    datetime: sortFn_datetime,
-  },
-});
-
-type StFeatures = typeof features;
-
-// Cell values differ per column, so the value type is open (as in the table library's own helper).
-// oxlint-disable-next-line typescript/no-explicit-any
-type StColumn<T extends object> = ColumnDef<StFeatures, T, any>;
-
-export function columnHelper<T extends object>(): ColumnHelper<StFeatures, T> {
-  return createColumnHelper<StFeatures, T>();
-}
 
 type DataTableProps<T extends object> = {
   data: ReadonlyArray<T>;

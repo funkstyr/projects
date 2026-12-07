@@ -1,10 +1,12 @@
 export { StLink } from "./nav/link-context";
 
-export type { Navigate, RenderLink } from "./nav/link-context";
+export type { Navigate, RenderLink } from "./nav/link-contexts";
 
 export { href } from "./nav/paths";
 
 export type { StPath } from "./nav/paths";
+
+export { useHqSystem } from "./nav/use-hq-system";
 
 export { SessionGate } from "./session/session-gate";
 

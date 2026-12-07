@@ -8,9 +8,15 @@ import type { AppRouter } from "@projects/api/routers/index";
 import { toast } from "@projects/core-ui/toast";
 import { env } from "@projects/env/web";
 
+import { isSilentQuery } from "./silent-query";
+
 export const queryClient = new QueryClient({
   queryCache: new QueryCache({
     onError: (error, query) => {
+      if (isSilentQuery(query)) {
+        return;
+      }
+
       toast.error(`Error: ${error.message}`, {
         action: {
           label: "retry",

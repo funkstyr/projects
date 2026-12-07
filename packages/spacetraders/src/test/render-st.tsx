@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, vi } from "vitest";
 
-import type { RenderLink } from "../nav/link-context";
+import type { RenderLink } from "../nav/link-contexts";
 import { defaultSessionStore, forgetAccount, forgetAgent } from "../session/session-store";
 import { SpaceTradersProvider } from "../session/spacetraders-provider";
 

@@ -9,7 +9,8 @@ import { tooltip } from "@tanstack/charts/tooltip";
 import type { Ship, Waypoint } from "@projects/spacetraders-api/query";
 
 import { useStNavigate } from "../nav/link-context";
-import { ChartFrame, SERIES_COLORS } from "../ui/chart-frame";
+import { ChartFrame } from "../ui/chart-frame";
+import { SERIES_COLORS } from "../ui/series-colors";
 import { MAP_GROUPS, shipPoints, waypointSeries } from "./map-points";
 import type { MapGroup, MapPoint } from "./map-points";
 

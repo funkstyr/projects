@@ -3,8 +3,9 @@ import { expect, test } from "vitest";
 
 import { fixtureFetch, loadFixture } from "../test/fixture-fetch";
 import { renderSt } from "../test/render-st";
-import { DataTable, columnHelper } from "./data-table";
+import { DataTable } from "./data-table";
 import type { Filter } from "./data-table";
+import { columnHelper } from "./table-features";
 
 type Ship = { symbol: string; role: string; fuel: number };
 

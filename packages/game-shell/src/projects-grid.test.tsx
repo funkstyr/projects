@@ -17,6 +17,9 @@ test("opens each game and tool at the path both apps mount", async () => {
     "/timer?view=list",
   );
   expect(screen.getByRole("link", { name: "Open Idle RPG" }).getAttribute("href")).toBe("/idle");
+  expect(screen.getByRole("link", { name: "Open SpaceTraders" }).getAttribute("href")).toBe(
+    "/spacetraders",
+  );
 });
 
 test("tags each card for a quick read of what it is", async () => {
@@ -24,6 +27,9 @@ test("tags each card for a quick read of what it is", async () => {
 
   expect(screen.getByRole("list", { name: "Royalty tags" }).textContent).toBe(
     "Card game4 playersSpectate",
+  );
+  expect(screen.getByRole("list", { name: "SpaceTraders tags" }).textContent).toBe(
+    "GameLive APIYour own agent",
   );
 });
 

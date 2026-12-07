@@ -4,8 +4,10 @@ import type { ReactElement } from "react";
 import { jettisonMutation, sellCargoMutation } from "@projects/spacetraders-api/query";
 import type { Ship, ShipCargoItem } from "@projects/spacetraders-api/query";
 
-import { DataTable, columnHelper } from "../ui/data-table";
-import { CargoActions, CargoHandlersContext } from "./cargo-actions";
+import { DataTable } from "../ui/data-table";
+import { columnHelper } from "../ui/table-features";
+import { CargoActions } from "./cargo-actions";
+import { CargoHandlersContext } from "./cargo-handlers";
 import { useShipMutation } from "./use-ship-mutation";
 
 const helper = columnHelper<ShipCargoItem>();

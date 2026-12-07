@@ -7,11 +7,14 @@ SpaceTraders client game: session store (account and agent tokens in the browser
 ```
 src/
 ├── tsconfig.json                    # src/ with its tests, for the linter, editors and check-types' second pass (@projects/config/tsconfig.src.json)
-├── spacetraders-app.tsx             # Only top-level entry (subpath-exported): re-exports SpaceTradersProvider, SessionGate, StLink, href, session hooks, OverviewScreen, FleetScreen, ShipScreen, ContractsScreen, ContractScreen, SystemScreen, WaypointScreen
+├── spacetraders-app.tsx             # Only top-level entry (subpath-exported): re-exports SpaceTradersProvider, SessionGate, StLink, href, useHqSystem, session hooks, OverviewScreen, FleetScreen, ShipScreen, ContractsScreen, ContractScreen, SystemScreen, WaypointScreen, AgentsScreen, AgentScreen
 ├── session/session-store.ts         # TanStack DB collections: spacetraders:account, :agents, :active, :credits; saveAgent, forgetAgent, recordCredits (newest 500 per agent), defaultSessionStore
 ├── session/session-store.test.ts    # Store behavior against memoryStorage()
 ├── nav/paths.ts                     # StPath union + href(): every route under /spacetraders, symbols URI-encoded
-├── nav/link-context.tsx             # RenderLink (host router's link) and Navigate (host navigate, for chart-mark clicks) in context; StLink, useStNavigate
+├── nav/use-hq-system.ts            # useHqSystem: the active agent's HQ system (host sub-nav), undefined until /my/agent answers
+├── nav/use-hq-system.test.tsx      # HQ system from the my-agent fixture
+├── nav/link-contexts.tsx            # RenderLink (host router's link) and Navigate (host navigate, for chart-mark clicks) types and their contexts
+├── nav/link-context.tsx             # StLink, useStNavigate
 ├── session/spacetraders-provider.tsx # configureSpaceTraders once (active agent's token) + link and navigate contexts (renderLink and navigate are both required: hosts pass their router's link and navigate); needs a QueryClientProvider above
 ├── session/connect-agent.ts         # Validate an agent token (GET /my/agent) or register (account token as Bearer for that call only); callsign rule
 ├── session/connect-screen.tsx       # Agent-token form and register form (account token prefilled, Forget)
@@ -25,6 +28,8 @@ src/
 ├── fleet/fleet-screen.tsx           # FleetScreen: every ship (all pages) in a DataTable with role/status/system filters; rows link to the ship
 ├── fleet/fleet-filters.ts           # Fleet filters (role, status, system) and shipHref
 ├── fleet/all-ships-query.ts         # allShipsQuery(): GET /my/ships across every page, keyed under getMyShips
+├── ui/table-features.ts             # DataTable's table features (sorting), StColumn, columnHelper()
+├── ui/series-colors.ts              # SERIES_COLORS: the categorical palette's CSS variables, fixed order
 ├── ui/fetch-all-pages.ts            # fetchAllPages(fetchPage): page from 1, limit 20, concatenated until meta.total
 ├── ui/public-query.ts               # publicQuery(generated *Options()): queryFn ?? skipToken for public (non-/my) queries
 ├── ui/use-all-pages.ts              # useAllPages(fetchPage, key): fetchAllPages as one query (public lists; /my/* use myQuery)
@@ -36,6 +41,7 @@ src/
 ├── system/waypoint-screen.tsx       # WaypointScreen({ systemSymbol, waypointSymbol }): type, traits; MarketPanel (MARKETPLACE), ShipyardPanel (SHIPYARD)
 ├── system/market-panel.tsx          # Goods table, credits, docked-ship picker, spread chart
 ├── system/market-actions.tsx        # Per-good Buy (free hold) / Sell (the ship's stack), each clamped to the trade volume; handlers via MarketHandlersContext
+├── system/market-handlers.ts        # Trade, MarketHandlersContext (the goods table's cells reach the trading ship)
 ├── system/use-market-trade.ts       # purchaseCargo/sellCargo through useShipMutation; market refetched after a trade
 ├── system/spread-chart.tsx          # TanStack Charts bars of sellPrice - purchasePrice per good in a ChartFrame
 ├── system/shipyard-panel.tsx        # Ship types and prices (prices only while a ship is here), Buy: writes the agent, refetches fleet and shipyard
@@ -53,6 +59,7 @@ src/
 ├── fleet/ship-meters.tsx            # Fuel and cargo as core-ui Meters with current/capacity
 ├── fleet/cargo-table.tsx            # The ship's hold in a DataTable; sell/jettison mutations, failure shown above it
 ├── fleet/cargo-actions.tsx          # Per-row Sell (docked only) and confirmed Jettison; handlers via CargoHandlersContext
+├── fleet/cargo-handlers.ts          # CargoHandlersContext (the cargo table's cells reach the ship's state)
 ├── fleet/ship-actions.tsx           # Orbit/Dock/Navigate/Extract (cooldown countdown)/Refuel, enabled by nav status
 ├── fleet/action-button.tsx          # A ship action button with its error inline
 ├── fleet/navigate-dialog.tsx        # Dialog: pick a waypoint in the ship's system, navigate
@@ -77,7 +84,7 @@ src/
 
 `fixtures/sell.json` and `fixtures/ship-with-food.json` are a hand-built pair, not recorded (the HQ market doesn't buy what the starting ship mines): use them together. `ship-with-food` is `ship` holding 2 FOOD; `sell` sells those 2 FOOD at the recorded market price and leaves the hold empty (agent credits = `my-agent` credits + totalPrice). Credits in other fixtures come from separate recordings and don't chain across files. `accountId` and `token` fields are scrubbed to `"<scrubbed>"`.
 
-Domain code lives in duck folders under `src/`; `spacetraders-app.tsx` is the one top-level file.
+Domain code lives in duck folders under `src/`; `spacetraders-app.tsx` is the one top-level file. `tsdown.config.ts` puts the modules that define arktype Types (`session-store.ts`, `connect-agent.ts`) in their own `session-schemas` chunk: the apps' arktype precompile (ADR 0013) refuses reads like `path.to` in a compiled module that imports arktype. A new module that imports arktype joins that group.
 
 ## Subpath exports
 

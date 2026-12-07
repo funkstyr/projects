@@ -1,26 +1,11 @@
-import { createContext, use, useCallback } from "react";
-import type { Context, ReactElement } from "react";
+import { use, useCallback } from "react";
+import type { ReactElement } from "react";
 
 import { Button } from "@projects/core-ui/button";
 import type { MarketTradeGood, Ship } from "@projects/spacetraders-api/query";
 
-export type Trade = { good: MarketTradeGood; units: number };
-
-type MarketHandlers = {
-  // The docked ship trading here, if any.
-  ship: Ship | undefined;
-  busy: boolean;
-  onBuy: (trade: Trade) => void;
-  onSell: (trade: Trade) => void;
-};
-
-// The goods table's cells are defined once, outside render; the trading ship reaches them here.
-export const MarketHandlersContext: Context<MarketHandlers> = createContext<MarketHandlers>({
-  ship: undefined,
-  busy: true,
-  onBuy: () => undefined,
-  onSell: () => undefined,
-});
+import { MarketHandlersContext } from "./market-handlers";
+import type { Trade } from "./market-handlers";
 
 type TradeUnits = { buy: number; sell: number };
 

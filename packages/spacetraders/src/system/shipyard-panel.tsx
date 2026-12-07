@@ -13,8 +13,9 @@ import {
 } from "@projects/spacetraders-api/query";
 import type { GetMyAgentResponse, ShipType } from "@projects/spacetraders-api/query";
 
-import { DataTable, columnHelper } from "../ui/data-table";
+import { DataTable } from "../ui/data-table";
 import { publicQuery } from "../ui/public-query";
+import { columnHelper } from "../ui/table-features";
 
 // A type sold here; name and price are known only while one of your ships is here.
 type ShipOffer = { type: ShipType; name: string | undefined; price: number | undefined };

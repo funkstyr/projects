@@ -8,7 +8,8 @@ import { expect, test } from "vitest";
 
 import { fixtureFetch, loadFixture } from "../test/fixture-fetch";
 import { renderSt } from "../test/render-st";
-import { ChartFrame, SERIES_COLORS } from "./chart-frame";
+import { ChartFrame } from "./chart-frame";
+import { SERIES_COLORS } from "./series-colors";
 
 const DATA = [
   { id: "a", label: "A", value: 3 },

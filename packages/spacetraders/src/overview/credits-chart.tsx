@@ -6,7 +6,8 @@ import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { scaleUtc } from "@tanstack/charts/scales/time";
 
 import type { CreditSample } from "../session/session-store";
-import { ChartFrame, SERIES_COLORS } from "../ui/chart-frame";
+import { ChartFrame } from "../ui/chart-frame";
+import { SERIES_COLORS } from "../ui/series-colors";
 
 const SERIES_COLOR = SERIES_COLORS[0] ?? "";
 const SWATCH_STYLE = { background: SERIES_COLOR };

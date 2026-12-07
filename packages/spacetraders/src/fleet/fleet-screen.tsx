@@ -5,7 +5,8 @@ import { useQuery } from "@tanstack/react-query";
 import { Button } from "@projects/core-ui/button";
 import type { Ship } from "@projects/spacetraders-api/query";
 
-import { DataTable, columnHelper } from "../ui/data-table";
+import { DataTable } from "../ui/data-table";
+import { columnHelper } from "../ui/table-features";
 import { allShipsQuery } from "./all-ships-query";
 import { fleetFilters, shipHref } from "./fleet-filters";
 import { STATUS_LABELS, amountOf } from "./ship-labels";

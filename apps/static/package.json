@@ -17,6 +17,7 @@
     "@projects/idle-rpg": "workspace:*",
     "@projects/room-client": "workspace:*",
     "@projects/royalty": "workspace:*",
+    "@projects/spacetraders": "workspace:*",
     "@projects/tic-tac-toe": "workspace:*",
     "@projects/workout-timer": "workspace:*",
     "@tailwindcss/vite": "^4.3.5",

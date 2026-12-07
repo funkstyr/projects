@@ -14,9 +14,11 @@ import type { MarketTradeGood, Ship } from "@projects/spacetraders-api/query";
 
 import { allShipsQuery } from "../fleet/all-ships-query";
 import { myQuery } from "../session/reset";
-import { DataTable, columnHelper } from "../ui/data-table";
+import { DataTable } from "../ui/data-table";
 import { publicQuery } from "../ui/public-query";
-import { MarketActions, MarketHandlersContext } from "./market-actions";
+import { columnHelper } from "../ui/table-features";
+import { MarketActions } from "./market-actions";
+import { MarketHandlersContext } from "./market-handlers";
 import { SpreadChart } from "./spread-chart";
 import { useMarketTrade } from "./use-market-trade";
 

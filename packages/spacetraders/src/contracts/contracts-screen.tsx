@@ -6,8 +6,9 @@ import { Button } from "@projects/core-ui/button";
 import type { Contract } from "@projects/spacetraders-api/query";
 
 import { href } from "../nav/paths";
-import { DataTable, columnHelper } from "../ui/data-table";
+import { DataTable } from "../ui/data-table";
 import type { Filter } from "../ui/data-table";
+import { columnHelper } from "../ui/table-features";
 import { allContractsQuery } from "./all-contracts-query";
 import { STATUS_LABELS, contractStatus } from "./contract-labels";
 

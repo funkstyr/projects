@@ -1,5 +1,5 @@
-import { createContext, use, useCallback } from "react";
-import type { Context, ReactElement } from "react";
+import { use, useCallback } from "react";
+import type { ReactElement } from "react";
 
 import {
   AlertDialog,
@@ -14,20 +14,7 @@ import {
 import { Button } from "@projects/core-ui/button";
 import type { ShipCargoItem } from "@projects/spacetraders-api/query";
 
-type CargoHandlers = {
-  canSell: boolean;
-  busy: boolean;
-  onSell: (item: ShipCargoItem) => void;
-  onJettison: (item: ShipCargoItem) => void;
-};
-
-// The table's cells are defined once, outside render; the ship's state reaches them here.
-export const CargoHandlersContext: Context<CargoHandlers> = createContext<CargoHandlers>({
-  canSell: false,
-  busy: true,
-  onSell: () => undefined,
-  onJettison: () => undefined,
-});
+import { CargoHandlersContext } from "./cargo-handlers";
 
 // Sell a whole stack at the docked market, or jettison it after a confirm (it is gone for good).
 export function CargoActions({ item }: { item: ShipCargoItem }): ReactElement {

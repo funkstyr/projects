@@ -8,7 +8,8 @@ import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { tooltip } from "@tanstack/charts/tooltip";
 
 import { useServerStatus } from "../session/use-server-status";
-import { ChartFrame, SERIES_COLORS } from "../ui/chart-frame";
+import { ChartFrame } from "../ui/chart-frame";
+import { SERIES_COLORS } from "../ui/series-colors";
 
 const BAR_COLOR = SERIES_COLORS[0] ?? "";
 const TITLE = "Most credits";
