@@ -27,7 +27,10 @@ export function NavPanel({ ship, onArrive }: NavPanelProps): ReactElement {
         {` (${nav.flightMode})`}
       </p>
 
-      {arrival === undefined ? null : <p>Arrives in {countdown.label}</p>}
+      {/* Past the arrival the server's status still reads in transit until the refetch lands. */}
+      {arrival === undefined ? null : (
+        <p>{countdown.done ? "Arrived" : `Arrives in ${countdown.label}`}</p>
+      )}
     </section>
   );
 }

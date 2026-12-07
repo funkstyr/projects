@@ -1,4 +1,4 @@
-import { act, fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { getMyShipQueryKey } from "@projects/spacetraders-api/query";
@@ -43,6 +43,95 @@ it("shows nav status, fuel and cargo meters, and the cargo hold", async () => {
   const waypoint = screen.getByRole("link", { name: "X1-DG43-A1" });
 
   expect(waypoint.getAttribute("href")).toBe("/spacetraders/systems/X1-DG43/X1-DG43-A1");
+});
+
+it("a cached in-transit ship past its arrival shows Arrived and refetches once", async () => {
+  saveAgent(defaultSessionStore(), agent);
+
+  const ship = recordedShip();
+  const landed = withStatus(ship, "IN_ORBIT");
+
+  const transit = {
+    ...ship,
+    nav: {
+      ...ship.nav,
+      status: "IN_TRANSIT" as const,
+      route: { ...ship.nav.route, arrival: "2020-01-01T00:00:00Z" },
+    },
+  };
+
+  const first = fixtureFetch(shipFixture(transit));
+  const later = fixtureFetch(shipFixture(landed));
+
+  // The refetch is held until the test lets it through, to see the screen in between.
+  const { promise: gate, resolve: openGate } = Promise.withResolvers<void>();
+
+  const spy = spyFetch(
+    Object.assign(
+      async (input: Parameters<typeof fetch>[0], init?: RequestInit) => {
+        if (spy.count("GET", SHIP_PATH) <= 1) {
+          return first(input, init);
+        }
+
+        await gate;
+
+        return later(input, init);
+      },
+      { preconnect: () => undefined },
+    ),
+  );
+
+  renderSt(<ShipScreen shipSymbol={SHIP_SYMBOL} />, spy.fetch);
+
+  expect(await screen.findByText("Arrived")).toBeTruthy();
+  expect(screen.queryByText(/Arrives in/)).toBeNull();
+  expect(screen.getByText("In transit")).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Dock" }).hasAttribute("disabled")).toBe(true);
+
+  await waitFor(() => {
+    expect(spy.count("GET", SHIP_PATH)).toBe(2);
+  });
+
+  openGate();
+
+  expect(await screen.findByText("In orbit")).toBeTruthy();
+  expect(screen.queryByText("Arrived")).toBeNull();
+
+  await new Promise((resolve) => {
+    setTimeout(resolve, 50);
+  });
+
+  expect(spy.count("GET", SHIP_PATH)).toBe(2);
+});
+
+it("an action's error clears once another action succeeds", async () => {
+  saveAgent(defaultSessionStore(), agent);
+
+  const orbitFails = [
+    {
+      method: "POST",
+      path: `${SHIP_PATH}/orbit`,
+      status: 400,
+      body: { error: { code: 4000, message: "Orbit refused." } },
+    },
+  ];
+
+  renderSt(
+    <ShipScreen shipSymbol={SHIP_SYMBOL} />,
+    fixtureFetch(loadFixture("ship"), orbitFails, loadFixture("refuel")),
+  );
+
+  fireEvent.click(await screen.findByRole("button", { name: "Orbit" }));
+
+  expect(await screen.findByText("Orbit refused.")).toBeTruthy();
+
+  fireEvent.click(screen.getByRole("button", { name: "Refuel" }));
+
+  await waitFor(() => {
+    expect(screen.queryByText("Orbit refused.")).toBeNull();
+  });
+
+  expect(screen.getByText("313/400")).toBeTruthy();
 });
 
 describe("ship actions", () => {

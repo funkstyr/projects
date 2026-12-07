@@ -49,7 +49,22 @@ export function NavigateDialog({ ship, disabled }: NavigateDialogProps): ReactEl
     [waypointsQuery.data, waypointSymbol],
   );
 
-  const { mutate, isPending, errorMessage } = useShipMutation(shipSymbol, navigateShipMutation());
+  const { mutate, reset, isPending, errorMessage } = useShipMutation(
+    shipSymbol,
+    navigateShipMutation(),
+  );
+
+  // A new attempt starts clean: no error left from the last time the dialog was open.
+  const changeOpen = useCallback(
+    (next: boolean) => {
+      if (next) {
+        reset();
+      }
+
+      setOpen(next);
+    },
+    [reset],
+  );
 
   const go = useCallback(() => {
     if (destination === null) {
@@ -63,7 +78,7 @@ export function NavigateDialog({ ship, disabled }: NavigateDialogProps): ReactEl
   }, [destination, mutate, shipSymbol]);
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={changeOpen}>
       <DialogTrigger size="sm" disabled={disabled}>
         Navigate
       </DialogTrigger>

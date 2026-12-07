@@ -36,7 +36,7 @@ src/
 ├── fleet/navigate-dialog.tsx        # Dialog: pick a waypoint in the ship's system, navigate
 ├── fleet/flight-mode-select.tsx     # Flight mode Select (patchShipNav)
 ├── fleet/system-waypoints-query.ts  # Every waypoint of a system (all pages), for the navigate picker
-├── fleet/use-ship-mutation.ts       # useShipMutation: writes returned nav/fuel/cargo/cooldown into the ship cache and agent into /my/agent; apiErrorMessage on failure
+├── fleet/use-ship-mutation.ts       # useShipMutation: writes returned nav/fuel/cargo/cooldown into the ship cache and agent into /my/agent; apiErrorMessage on failure, cleared on a status change or another success
 ├── fleet/use-ship-mutation.test.tsx # Cache writes without refetch; failure leaves the cache
 ├── fleet/ship-labels.ts             # Status labels, amountOf ("current/capacity")
 ├── fleet/waypoint-link.tsx          # StLink to a waypoint by system and waypoint symbol
