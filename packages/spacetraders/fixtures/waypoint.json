@@ -1,0 +1,74 @@
+[
+  {
+    "method": "GET",
+    "path": "/systems/X1-DG43/waypoints/X1-DG43-A1",
+    "status": 200,
+    "body": {
+      "data": {
+        "symbol": "X1-DG43-A1",
+        "type": "PLANET",
+        "systemSymbol": "X1-DG43",
+        "x": 20,
+        "y": -18,
+        "orbitals": [
+          {
+            "symbol": "X1-DG43-A2"
+          },
+          {
+            "symbol": "X1-DG43-A3"
+          },
+          {
+            "symbol": "X1-DG43-A4"
+          }
+        ],
+        "traits": [
+          {
+            "symbol": "FROZEN",
+            "name": "Frozen",
+            "description": "An ice-covered world with frigid temperatures, providing unique research opportunities and resources such as ice water, ammonia ice, and other frozen compounds."
+          },
+          {
+            "symbol": "OUTPOST",
+            "name": "Outpost",
+            "description": "A small, remote settlement providing essential services and a safe haven for travelers passing through."
+          },
+          {
+            "symbol": "DRY_SEABEDS",
+            "name": "Dry Seabeds",
+            "description": "Vast, desolate landscapes that once held oceans, now exposing the remnants of ancient marine life and providing opportunities for the discovery of valuable resources."
+          },
+          {
+            "symbol": "FOSSILS",
+            "name": "Fossils",
+            "description": "A waypoint rich in the remains of ancient life, offering a valuable window into the past and the potential for scientific discovery."
+          },
+          {
+            "symbol": "DIVERSE_LIFE",
+            "name": "Diverse Life",
+            "description": "A waypoint teeming with a wide variety of life forms, providing ample opportunities for scientific research, trade, and even tourism."
+          },
+          {
+            "symbol": "SALT_FLATS",
+            "name": "Salt Flats",
+            "description": "Expansive, barren plains covered in a thick layer of salt, offering unique opportunities for resource extraction, scientific research, and other activities."
+          },
+          {
+            "symbol": "MARKETPLACE",
+            "name": "Marketplace",
+            "description": "A thriving center of commerce where traders from across the galaxy gather to buy, sell, and exchange goods."
+          }
+        ],
+        "isUnderConstruction": false,
+        "faction": {
+          "symbol": "COSMIC"
+        },
+        "modifiers": [],
+        "chart": {
+          "waypointSymbol": "X1-DG43-A1",
+          "submittedBy": "COSMIC",
+          "submittedOn": "2026-12-06T13:02:32.517Z"
+        }
+      }
+    }
+  }
+]

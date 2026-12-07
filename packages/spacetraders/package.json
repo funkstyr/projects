@@ -19,7 +19,8 @@
     "build": "tsdown",
     "check-types": "tsc --build && tsc --noEmit -p src",
     "test": "vitest run",
-    "coverage": "vitest run --coverage"
+    "coverage": "vitest run --coverage",
+    "record-fixtures": "bun scripts/record-fixtures.ts"
   },
   "dependencies": {
     "@projects/local-store": "workspace:*",

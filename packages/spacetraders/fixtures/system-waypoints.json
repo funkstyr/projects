@@ -1,0 +1,3218 @@
+[
+  {
+    "method": "GET",
+    "path": "/systems/X1-DG43/waypoints?page=1&limit=20",
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "symbol": "X1-DG43-A1",
+          "type": "PLANET",
+          "systemSymbol": "X1-DG43",
+          "x": 20,
+          "y": -18,
+          "orbitals": [
+            {
+              "symbol": "X1-DG43-A2"
+            },
+            {
+              "symbol": "X1-DG43-A3"
+            },
+            {
+              "symbol": "X1-DG43-A4"
+            }
+          ],
+          "traits": [
+            {
+              "symbol": "FROZEN",
+              "name": "Frozen",
+              "description": "An ice-covered world with frigid temperatures, providing unique research opportunities and resources such as ice water, ammonia ice, and other frozen compounds."
+            },
+            {
+              "symbol": "OUTPOST",
+              "name": "Outpost",
+              "description": "A small, remote settlement providing essential services and a safe haven for travelers passing through."
+            },
+            {
+              "symbol": "DRY_SEABEDS",
+              "name": "Dry Seabeds",
+              "description": "Vast, desolate landscapes that once held oceans, now exposing the remnants of ancient marine life and providing opportunities for the discovery of valuable resources."
+            },
+            {
+              "symbol": "FOSSILS",
+              "name": "Fossils",
+              "description": "A waypoint rich in the remains of ancient life, offering a valuable window into the past and the potential for scientific discovery."
+            },
+            {
+              "symbol": "DIVERSE_LIFE",
+              "name": "Diverse Life",
+              "description": "A waypoint teeming with a wide variety of life forms, providing ample opportunities for scientific research, trade, and even tourism."
+            },
+            {
+              "symbol": "SALT_FLATS",
+              "name": "Salt Flats",
+              "description": "Expansive, barren plains covered in a thick layer of salt, offering unique opportunities for resource extraction, scientific research, and other activities."
+            },
+            {
+              "symbol": "MARKETPLACE",
+              "name": "Marketplace",
+              "description": "A thriving center of commerce where traders from across the galaxy gather to buy, sell, and exchange goods."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-A1",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-BE5F",
+          "type": "ENGINEERED_ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": 13,
+          "y": 25,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "COMMON_METAL_DEPOSITS",
+              "name": "Common Metal Deposits",
+              "description": "A waypoint rich in common metal ores like iron, copper, and aluminum, essential for construction and manufacturing."
+            },
+            {
+              "symbol": "STRIPPED",
+              "name": "Stripped",
+              "description": "A location that has been over-mined or over-harvested, resulting in depleted resources and barren landscapes."
+            },
+            {
+              "symbol": "MARKETPLACE",
+              "name": "Marketplace",
+              "description": "A thriving center of commerce where traders from across the galaxy gather to buy, sell, and exchange goods."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-BE5F",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-B6",
+          "type": "FUEL_STATION",
+          "systemSymbol": "X1-DG43",
+          "x": 15,
+          "y": -191,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "MARKETPLACE",
+              "name": "Marketplace",
+              "description": "A thriving center of commerce where traders from across the galaxy gather to buy, sell, and exchange goods."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-B6",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-B7",
+          "type": "ASTEROID_BASE",
+          "systemSymbol": "X1-DG43",
+          "x": 46,
+          "y": -343,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "HOLLOWED_INTERIOR",
+              "name": "Hollowed Interior",
+              "description": "A location with large hollow spaces beneath its surface, providing unique opportunities for subterranean construction and resource extraction, but also posing risks of structural instability."
+            },
+            {
+              "symbol": "OUTPOST",
+              "name": "Outpost",
+              "description": "A small, remote settlement providing essential services and a safe haven for travelers passing through."
+            },
+            {
+              "symbol": "MARKETPLACE",
+              "name": "Marketplace",
+              "description": "A thriving center of commerce where traders from across the galaxy gather to buy, sell, and exchange goods."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-B7",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-B8",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": 180,
+          "y": -303,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "MINERAL_DEPOSITS",
+              "name": "Mineral Deposits",
+              "description": "Abundant mineral resources, attracting mining operations and providing valuable materials such as silicon crystals and quartz sand for various industries."
+            },
+            {
+              "symbol": "DEEP_CRATERS",
+              "name": "Deep Craters",
+              "description": "Marked by deep, expansive craters, potentially formed by ancient meteor impacts. These formations may offer hidden resources but also pose challenges for mobility and construction."
+            },
+            {
+              "symbol": "MICRO_GRAVITY_ANOMALIES",
+              "name": "Micro-Gravity Anomalies",
+              "description": "Unpredictable gravity fields, making navigation and construction particularly challenging. These anomalies may also yield unique scientific research opportunities."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-B8",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-B9",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": 300,
+          "y": -111,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "COMMON_METAL_DEPOSITS",
+              "name": "Common Metal Deposits",
+              "description": "A waypoint rich in common metal ores like iron, copper, and aluminum, essential for construction and manufacturing."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-B9",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-B10",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": 283,
+          "y": -234,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "COMMON_METAL_DEPOSITS",
+              "name": "Common Metal Deposits",
+              "description": "A waypoint rich in common metal ores like iron, copper, and aluminum, essential for construction and manufacturing."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-B10",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-B11",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": 178,
+          "y": -271,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "MINERAL_DEPOSITS",
+              "name": "Mineral Deposits",
+              "description": "Abundant mineral resources, attracting mining operations and providing valuable materials such as silicon crystals and quartz sand for various industries."
+            },
+            {
+              "symbol": "RADIOACTIVE",
+              "name": "Radioactive",
+              "description": "A hazardous location with elevated levels of radiation, requiring specialized equipment and shielding for safe habitation and exploration."
+            },
+            {
+              "symbol": "DEEP_CRATERS",
+              "name": "Deep Craters",
+              "description": "Marked by deep, expansive craters, potentially formed by ancient meteor impacts. These formations may offer hidden resources but also pose challenges for mobility and construction."
+            },
+            {
+              "symbol": "EXPLOSIVE_GASES",
+              "name": "Explosive Gases",
+              "description": "A volatile environment filled with highly reactive gases, posing a constant risk to those who venture too close and offering opportunities for harvesting valuable materials such as hydrocarbons."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-B11",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-B12",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": 201,
+          "y": -263,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "COMMON_METAL_DEPOSITS",
+              "name": "Common Metal Deposits",
+              "description": "A waypoint rich in common metal ores like iron, copper, and aluminum, essential for construction and manufacturing."
+            },
+            {
+              "symbol": "MICRO_GRAVITY_ANOMALIES",
+              "name": "Micro-Gravity Anomalies",
+              "description": "Unpredictable gravity fields, making navigation and construction particularly challenging. These anomalies may also yield unique scientific research opportunities."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-B12",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-B13",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": 342,
+          "y": -114,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "COMMON_METAL_DEPOSITS",
+              "name": "Common Metal Deposits",
+              "description": "A waypoint rich in common metal ores like iron, copper, and aluminum, essential for construction and manufacturing."
+            },
+            {
+              "symbol": "DEEP_CRATERS",
+              "name": "Deep Craters",
+              "description": "Marked by deep, expansive craters, potentially formed by ancient meteor impacts. These formations may offer hidden resources but also pose challenges for mobility and construction."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-B13",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-B14",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": 286,
+          "y": -152,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "MINERAL_DEPOSITS",
+              "name": "Mineral Deposits",
+              "description": "Abundant mineral resources, attracting mining operations and providing valuable materials such as silicon crystals and quartz sand for various industries."
+            },
+            {
+              "symbol": "EXPLOSIVE_GASES",
+              "name": "Explosive Gases",
+              "description": "A volatile environment filled with highly reactive gases, posing a constant risk to those who venture too close and offering opportunities for harvesting valuable materials such as hydrocarbons."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-B14",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-B15",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": 304,
+          "y": 191,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "COMMON_METAL_DEPOSITS",
+              "name": "Common Metal Deposits",
+              "description": "A waypoint rich in common metal ores like iron, copper, and aluminum, essential for construction and manufacturing."
+            },
+            {
+              "symbol": "DEEP_CRATERS",
+              "name": "Deep Craters",
+              "description": "Marked by deep, expansive craters, potentially formed by ancient meteor impacts. These formations may offer hidden resources but also pose challenges for mobility and construction."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-B15",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-B16",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": 307,
+          "y": 105,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "COMMON_METAL_DEPOSITS",
+              "name": "Common Metal Deposits",
+              "description": "A waypoint rich in common metal ores like iron, copper, and aluminum, essential for construction and manufacturing."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-B16",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-B17",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": 294,
+          "y": 250,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "COMMON_METAL_DEPOSITS",
+              "name": "Common Metal Deposits",
+              "description": "A waypoint rich in common metal ores like iron, copper, and aluminum, essential for construction and manufacturing."
+            },
+            {
+              "symbol": "DEEP_CRATERS",
+              "name": "Deep Craters",
+              "description": "Marked by deep, expansive craters, potentially formed by ancient meteor impacts. These formations may offer hidden resources but also pose challenges for mobility and construction."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-B17",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-B18",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": 113,
+          "y": 321,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "MINERAL_DEPOSITS",
+              "name": "Mineral Deposits",
+              "description": "Abundant mineral resources, attracting mining operations and providing valuable materials such as silicon crystals and quartz sand for various industries."
+            },
+            {
+              "symbol": "RADIOACTIVE",
+              "name": "Radioactive",
+              "description": "A hazardous location with elevated levels of radiation, requiring specialized equipment and shielding for safe habitation and exploration."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-B18",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-B19",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": 239,
+          "y": 289,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "MINERAL_DEPOSITS",
+              "name": "Mineral Deposits",
+              "description": "Abundant mineral resources, attracting mining operations and providing valuable materials such as silicon crystals and quartz sand for various industries."
+            },
+            {
+              "symbol": "EXPLOSIVE_GASES",
+              "name": "Explosive Gases",
+              "description": "A volatile environment filled with highly reactive gases, posing a constant risk to those who venture too close and offering opportunities for harvesting valuable materials such as hydrocarbons."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-B19",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-B20",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": 133,
+          "y": 314,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "RARE_METAL_DEPOSITS",
+              "name": "Rare Metal Deposits",
+              "description": "A treasure trove of scarce metal ores such as uranite and meritium, highly sought after for their unique properties and uses."
+            },
+            {
+              "symbol": "MICRO_GRAVITY_ANOMALIES",
+              "name": "Micro-Gravity Anomalies",
+              "description": "Unpredictable gravity fields, making navigation and construction particularly challenging. These anomalies may also yield unique scientific research opportunities."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-B20",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-B21",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": -5,
+          "y": 381,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "COMMON_METAL_DEPOSITS",
+              "name": "Common Metal Deposits",
+              "description": "A waypoint rich in common metal ores like iron, copper, and aluminum, essential for construction and manufacturing."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-B21",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-B22",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": 128,
+          "y": 297,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "COMMON_METAL_DEPOSITS",
+              "name": "Common Metal Deposits",
+              "description": "A waypoint rich in common metal ores like iron, copper, and aluminum, essential for construction and manufacturing."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-B22",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-B23",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": -77,
+          "y": 374,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "MINERAL_DEPOSITS",
+              "name": "Mineral Deposits",
+              "description": "Abundant mineral resources, attracting mining operations and providing valuable materials such as silicon crystals and quartz sand for various industries."
+            },
+            {
+              "symbol": "DEBRIS_CLUSTER",
+              "name": "Debris Cluster",
+              "description": "A region filled with hazardous debris and remnants of celestial bodies or man-made objects, requiring advanced navigational capabilities for ships passing through."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-B23",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        }
+      ],
+      "meta": {
+        "total": 94,
+        "page": 1,
+        "limit": 20
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/systems/X1-DG43/waypoints?page=2&limit=20",
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "symbol": "X1-DG43-B24",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": -53,
+          "y": 310,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "COMMON_METAL_DEPOSITS",
+              "name": "Common Metal Deposits",
+              "description": "A waypoint rich in common metal ores like iron, copper, and aluminum, essential for construction and manufacturing."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-B24",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-B25",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": -367,
+          "y": 105,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "COMMON_METAL_DEPOSITS",
+              "name": "Common Metal Deposits",
+              "description": "A waypoint rich in common metal ores like iron, copper, and aluminum, essential for construction and manufacturing."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-B25",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-B26",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": -367,
+          "y": -1,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "COMMON_METAL_DEPOSITS",
+              "name": "Common Metal Deposits",
+              "description": "A waypoint rich in common metal ores like iron, copper, and aluminum, essential for construction and manufacturing."
+            },
+            {
+              "symbol": "EXPLOSIVE_GASES",
+              "name": "Explosive Gases",
+              "description": "A volatile environment filled with highly reactive gases, posing a constant risk to those who venture too close and offering opportunities for harvesting valuable materials such as hydrocarbons."
+            },
+            {
+              "symbol": "SHALLOW_CRATERS",
+              "name": "Shallow Craters",
+              "description": "Numerous shallow craters, offering easier access to sub-surface resources but also creating an uneven terrain that can complicate land-based activities."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-B26",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-B27",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": -334,
+          "y": 160,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "COMMON_METAL_DEPOSITS",
+              "name": "Common Metal Deposits",
+              "description": "A waypoint rich in common metal ores like iron, copper, and aluminum, essential for construction and manufacturing."
+            },
+            {
+              "symbol": "DEEP_CRATERS",
+              "name": "Deep Craters",
+              "description": "Marked by deep, expansive craters, potentially formed by ancient meteor impacts. These formations may offer hidden resources but also pose challenges for mobility and construction."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-B27",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-B28",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": -374,
+          "y": 71,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "MINERAL_DEPOSITS",
+              "name": "Mineral Deposits",
+              "description": "Abundant mineral resources, attracting mining operations and providing valuable materials such as silicon crystals and quartz sand for various industries."
+            },
+            {
+              "symbol": "EXPLOSIVE_GASES",
+              "name": "Explosive Gases",
+              "description": "A volatile environment filled with highly reactive gases, posing a constant risk to those who venture too close and offering opportunities for harvesting valuable materials such as hydrocarbons."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-B28",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-B29",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": -267,
+          "y": 161,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "COMMON_METAL_DEPOSITS",
+              "name": "Common Metal Deposits",
+              "description": "A waypoint rich in common metal ores like iron, copper, and aluminum, essential for construction and manufacturing."
+            },
+            {
+              "symbol": "DEEP_CRATERS",
+              "name": "Deep Craters",
+              "description": "Marked by deep, expansive craters, potentially formed by ancient meteor impacts. These formations may offer hidden resources but also pose challenges for mobility and construction."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-B29",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-B30",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": -305,
+          "y": -179,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "COMMON_METAL_DEPOSITS",
+              "name": "Common Metal Deposits",
+              "description": "A waypoint rich in common metal ores like iron, copper, and aluminum, essential for construction and manufacturing."
+            },
+            {
+              "symbol": "SHALLOW_CRATERS",
+              "name": "Shallow Craters",
+              "description": "Numerous shallow craters, offering easier access to sub-surface resources but also creating an uneven terrain that can complicate land-based activities."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-B30",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-B31",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": -216,
+          "y": -253,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "MINERAL_DEPOSITS",
+              "name": "Mineral Deposits",
+              "description": "Abundant mineral resources, attracting mining operations and providing valuable materials such as silicon crystals and quartz sand for various industries."
+            },
+            {
+              "symbol": "DEEP_CRATERS",
+              "name": "Deep Craters",
+              "description": "Marked by deep, expansive craters, potentially formed by ancient meteor impacts. These formations may offer hidden resources but also pose challenges for mobility and construction."
+            },
+            {
+              "symbol": "SHALLOW_CRATERS",
+              "name": "Shallow Craters",
+              "description": "Numerous shallow craters, offering easier access to sub-surface resources but also creating an uneven terrain that can complicate land-based activities."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-B31",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-B32",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": -285,
+          "y": -145,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "MINERAL_DEPOSITS",
+              "name": "Mineral Deposits",
+              "description": "Abundant mineral resources, attracting mining operations and providing valuable materials such as silicon crystals and quartz sand for various industries."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-B32",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-B33",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": -250,
+          "y": -238,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "MINERAL_DEPOSITS",
+              "name": "Mineral Deposits",
+              "description": "Abundant mineral resources, attracting mining operations and providing valuable materials such as silicon crystals and quartz sand for various industries."
+            },
+            {
+              "symbol": "EXPLOSIVE_GASES",
+              "name": "Explosive Gases",
+              "description": "A volatile environment filled with highly reactive gases, posing a constant risk to those who venture too close and offering opportunities for harvesting valuable materials such as hydrocarbons."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-B33",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-B34",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": -52,
+          "y": -383,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "COMMON_METAL_DEPOSITS",
+              "name": "Common Metal Deposits",
+              "description": "A waypoint rich in common metal ores like iron, copper, and aluminum, essential for construction and manufacturing."
+            },
+            {
+              "symbol": "EXPLOSIVE_GASES",
+              "name": "Explosive Gases",
+              "description": "A volatile environment filled with highly reactive gases, posing a constant risk to those who venture too close and offering opportunities for harvesting valuable materials such as hydrocarbons."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-B34",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-B35",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": -66,
+          "y": -302,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "COMMON_METAL_DEPOSITS",
+              "name": "Common Metal Deposits",
+              "description": "A waypoint rich in common metal ores like iron, copper, and aluminum, essential for construction and manufacturing."
+            },
+            {
+              "symbol": "DEEP_CRATERS",
+              "name": "Deep Craters",
+              "description": "Marked by deep, expansive craters, potentially formed by ancient meteor impacts. These formations may offer hidden resources but also pose challenges for mobility and construction."
+            },
+            {
+              "symbol": "SHALLOW_CRATERS",
+              "name": "Shallow Craters",
+              "description": "Numerous shallow craters, offering easier access to sub-surface resources but also creating an uneven terrain that can complicate land-based activities."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-B35",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-B36",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": -44,
+          "y": -320,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "MINERAL_DEPOSITS",
+              "name": "Mineral Deposits",
+              "description": "Abundant mineral resources, attracting mining operations and providing valuable materials such as silicon crystals and quartz sand for various industries."
+            },
+            {
+              "symbol": "DEEP_CRATERS",
+              "name": "Deep Craters",
+              "description": "Marked by deep, expansive craters, potentially formed by ancient meteor impacts. These formations may offer hidden resources but also pose challenges for mobility and construction."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-B36",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-B37",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": -127,
+          "y": -317,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "COMMON_METAL_DEPOSITS",
+              "name": "Common Metal Deposits",
+              "description": "A waypoint rich in common metal ores like iron, copper, and aluminum, essential for construction and manufacturing."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-B37",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-B38",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": 160,
+          "y": -274,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "COMMON_METAL_DEPOSITS",
+              "name": "Common Metal Deposits",
+              "description": "A waypoint rich in common metal ores like iron, copper, and aluminum, essential for construction and manufacturing."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-B38",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-B39",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": 221,
+          "y": -244,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "PRECIOUS_METAL_DEPOSITS",
+              "name": "Precious Metal Deposits",
+              "description": "A source of valuable metals like gold, silver, and platinum, as well as their ores, prized for their rarity, beauty, and various applications."
+            },
+            {
+              "symbol": "SHALLOW_CRATERS",
+              "name": "Shallow Craters",
+              "description": "Numerous shallow craters, offering easier access to sub-surface resources but also creating an uneven terrain that can complicate land-based activities."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-B39",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-C40",
+          "type": "GAS_GIANT",
+          "systemSymbol": "X1-DG43",
+          "x": -105,
+          "y": 116,
+          "orbitals": [
+            {
+              "symbol": "X1-DG43-C41"
+            }
+          ],
+          "traits": [],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-C40",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-C42",
+          "type": "FUEL_STATION",
+          "systemSymbol": "X1-DG43",
+          "x": -78,
+          "y": 86,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "MARKETPLACE",
+              "name": "Marketplace",
+              "description": "A thriving center of commerce where traders from across the galaxy gather to buy, sell, and exchange goods."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-C42",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-D43",
+          "type": "PLANET",
+          "systemSymbol": "X1-DG43",
+          "x": 84,
+          "y": 21,
+          "orbitals": [
+            {
+              "symbol": "X1-DG43-D44"
+            }
+          ],
+          "traits": [
+            {
+              "symbol": "FROZEN",
+              "name": "Frozen",
+              "description": "An ice-covered world with frigid temperatures, providing unique research opportunities and resources such as ice water, ammonia ice, and other frozen compounds."
+            },
+            {
+              "symbol": "OUTPOST",
+              "name": "Outpost",
+              "description": "A small, remote settlement providing essential services and a safe haven for travelers passing through."
+            },
+            {
+              "symbol": "DRY_SEABEDS",
+              "name": "Dry Seabeds",
+              "description": "Vast, desolate landscapes that once held oceans, now exposing the remnants of ancient marine life and providing opportunities for the discovery of valuable resources."
+            },
+            {
+              "symbol": "FOSSILS",
+              "name": "Fossils",
+              "description": "A waypoint rich in the remains of ancient life, offering a valuable window into the past and the potential for scientific discovery."
+            },
+            {
+              "symbol": "SALT_FLATS",
+              "name": "Salt Flats",
+              "description": "Expansive, barren plains covered in a thick layer of salt, offering unique opportunities for resource extraction, scientific research, and other activities."
+            },
+            {
+              "symbol": "INDUSTRIAL",
+              "name": "Industrial",
+              "description": "A waypoint dominated by factories, refineries, and other heavy industries, often accompanied by pollution and a bustling workforce."
+            },
+            {
+              "symbol": "MARKETPLACE",
+              "name": "Marketplace",
+              "description": "A thriving center of commerce where traders from across the galaxy gather to buy, sell, and exchange goods."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-D43",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-E45",
+          "type": "PLANET",
+          "systemSymbol": "X1-DG43",
+          "x": -54,
+          "y": -11,
+          "orbitals": [
+            {
+              "symbol": "X1-DG43-E46"
+            },
+            {
+              "symbol": "X1-DG43-E47"
+            },
+            {
+              "symbol": "X1-DG43-E48"
+            },
+            {
+              "symbol": "X1-DG43-E49"
+            }
+          ],
+          "traits": [
+            {
+              "symbol": "JUNGLE",
+              "name": "Jungle",
+              "description": "A lush, tropical world with dense vegetation and a thriving ecosystem, offering a wealth of resources and unique opportunities for research and exploration."
+            },
+            {
+              "symbol": "OUTPOST",
+              "name": "Outpost",
+              "description": "A small, remote settlement providing essential services and a safe haven for travelers passing through."
+            },
+            {
+              "symbol": "FOSSILS",
+              "name": "Fossils",
+              "description": "A waypoint rich in the remains of ancient life, offering a valuable window into the past and the potential for scientific discovery."
+            },
+            {
+              "symbol": "SCARCE_LIFE",
+              "name": "Scarce Life",
+              "description": "A waypoint with sparse signs of life, often presenting unique challenges for survival and adaptation in a harsh environment."
+            },
+            {
+              "symbol": "SALT_FLATS",
+              "name": "Salt Flats",
+              "description": "Expansive, barren plains covered in a thick layer of salt, offering unique opportunities for resource extraction, scientific research, and other activities."
+            },
+            {
+              "symbol": "VAST_RUINS",
+              "name": "Vast Ruins",
+              "description": "The remnants of a long-lost civilization, these ancient structures hold secrets waiting to be uncovered and offer a glimpse into the history of the galaxy."
+            },
+            {
+              "symbol": "INDUSTRIAL",
+              "name": "Industrial",
+              "description": "A waypoint dominated by factories, refineries, and other heavy industries, often accompanied by pollution and a bustling workforce."
+            },
+            {
+              "symbol": "MARKETPLACE",
+              "name": "Marketplace",
+              "description": "A thriving center of commerce where traders from across the galaxy gather to buy, sell, and exchange goods."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-E45",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        }
+      ],
+      "meta": {
+        "total": 94,
+        "page": 2,
+        "limit": 20
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/systems/X1-DG43/waypoints?page=3&limit=20",
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "symbol": "X1-DG43-F50",
+          "type": "PLANET",
+          "systemSymbol": "X1-DG43",
+          "x": -5,
+          "y": -76,
+          "orbitals": [
+            {
+              "symbol": "X1-DG43-F51"
+            },
+            {
+              "symbol": "X1-DG43-F52"
+            }
+          ],
+          "traits": [
+            {
+              "symbol": "TEMPERATE",
+              "name": "Temperate",
+              "description": "A world with a mild climate and balanced ecosystem, providing a comfortable environment for a variety of life forms and supporting diverse industries."
+            },
+            {
+              "symbol": "SCATTERED_SETTLEMENTS",
+              "name": "Scattered Settlements",
+              "description": "A collection of dispersed communities, each independent yet connected through trade and communication networks."
+            },
+            {
+              "symbol": "SALT_FLATS",
+              "name": "Salt Flats",
+              "description": "Expansive, barren plains covered in a thick layer of salt, offering unique opportunities for resource extraction, scientific research, and other activities."
+            },
+            {
+              "symbol": "MARKETPLACE",
+              "name": "Marketplace",
+              "description": "A thriving center of commerce where traders from across the galaxy gather to buy, sell, and exchange goods."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-F50",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-G53",
+          "type": "PLANET",
+          "systemSymbol": "X1-DG43",
+          "x": -23,
+          "y": 60,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "JUNGLE",
+              "name": "Jungle",
+              "description": "A lush, tropical world with dense vegetation and a thriving ecosystem, offering a wealth of resources and unique opportunities for research and exploration."
+            },
+            {
+              "symbol": "SCATTERED_SETTLEMENTS",
+              "name": "Scattered Settlements",
+              "description": "A collection of dispersed communities, each independent yet connected through trade and communication networks."
+            },
+            {
+              "symbol": "CANYONS",
+              "name": "Canyons",
+              "description": "Deep, winding ravines carved into the landscape by natural forces, providing shelter for settlements and hosting diverse ecosystems."
+            },
+            {
+              "symbol": "INDUSTRIAL",
+              "name": "Industrial",
+              "description": "A waypoint dominated by factories, refineries, and other heavy industries, often accompanied by pollution and a bustling workforce."
+            },
+            {
+              "symbol": "MARKETPLACE",
+              "name": "Marketplace",
+              "description": "A thriving center of commerce where traders from across the galaxy gather to buy, sell, and exchange goods."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-G53",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-H54",
+          "type": "PLANET",
+          "systemSymbol": "X1-DG43",
+          "x": 44,
+          "y": 14,
+          "orbitals": [
+            {
+              "symbol": "X1-DG43-H55"
+            },
+            {
+              "symbol": "X1-DG43-H56"
+            },
+            {
+              "symbol": "X1-DG43-H57"
+            }
+          ],
+          "traits": [
+            {
+              "symbol": "FROZEN",
+              "name": "Frozen",
+              "description": "An ice-covered world with frigid temperatures, providing unique research opportunities and resources such as ice water, ammonia ice, and other frozen compounds."
+            },
+            {
+              "symbol": "OUTPOST",
+              "name": "Outpost",
+              "description": "A small, remote settlement providing essential services and a safe haven for travelers passing through."
+            },
+            {
+              "symbol": "SCARCE_LIFE",
+              "name": "Scarce Life",
+              "description": "A waypoint with sparse signs of life, often presenting unique challenges for survival and adaptation in a harsh environment."
+            },
+            {
+              "symbol": "BREATHABLE_ATMOSPHERE",
+              "name": "Breathable Atmosphere",
+              "description": "A waypoint with a life-sustaining atmosphere, allowing for easy colonization and the flourishing of diverse ecosystems without the need for advanced life support systems."
+            },
+            {
+              "symbol": "INDUSTRIAL",
+              "name": "Industrial",
+              "description": "A waypoint dominated by factories, refineries, and other heavy industries, often accompanied by pollution and a bustling workforce."
+            },
+            {
+              "symbol": "MARKETPLACE",
+              "name": "Marketplace",
+              "description": "A thriving center of commerce where traders from across the galaxy gather to buy, sell, and exchange goods."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-H54",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-I58",
+          "type": "JUMP_GATE",
+          "systemSymbol": "X1-DG43",
+          "x": -317,
+          "y": -315,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "MARKETPLACE",
+              "name": "Marketplace",
+              "description": "A thriving center of commerce where traders from across the galaxy gather to buy, sell, and exchange goods."
+            }
+          ],
+          "isUnderConstruction": true,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-I58",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-I59",
+          "type": "FUEL_STATION",
+          "systemSymbol": "X1-DG43",
+          "x": -162,
+          "y": -161,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "MARKETPLACE",
+              "name": "Marketplace",
+              "description": "A thriving center of commerce where traders from across the galaxy gather to buy, sell, and exchange goods."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-I59",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-J60",
+          "type": "FUEL_STATION",
+          "systemSymbol": "X1-DG43",
+          "x": -424,
+          "y": -421,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "MARKETPLACE",
+              "name": "Marketplace",
+              "description": "A thriving center of commerce where traders from across the galaxy gather to buy, sell, and exchange goods."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-J60",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-J61",
+          "type": "ASTEROID_BASE",
+          "systemSymbol": "X1-DG43",
+          "x": -509,
+          "y": -505,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "HOLLOWED_INTERIOR",
+              "name": "Hollowed Interior",
+              "description": "A location with large hollow spaces beneath its surface, providing unique opportunities for subterranean construction and resource extraction, but also posing risks of structural instability."
+            },
+            {
+              "symbol": "PIRATE_BASE",
+              "name": "Pirate Base",
+              "description": "A hidden stronghold for pirates and other outlaws, providing a safe haven for their illicit activities and a base of operations for raids and other criminal activities. You wouldn't support pirates against your faction, would you?"
+            },
+            {
+              "symbol": "MARKETPLACE",
+              "name": "Marketplace",
+              "description": "A thriving center of commerce where traders from across the galaxy gather to buy, sell, and exchange goods."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-J61",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-J62",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": 357,
+          "y": 688,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "COMMON_METAL_DEPOSITS",
+              "name": "Common Metal Deposits",
+              "description": "A waypoint rich in common metal ores like iron, copper, and aluminum, essential for construction and manufacturing."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-J62",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-J63",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": 418,
+          "y": 648,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "MINERAL_DEPOSITS",
+              "name": "Mineral Deposits",
+              "description": "Abundant mineral resources, attracting mining operations and providing valuable materials such as silicon crystals and quartz sand for various industries."
+            },
+            {
+              "symbol": "SHALLOW_CRATERS",
+              "name": "Shallow Craters",
+              "description": "Numerous shallow craters, offering easier access to sub-surface resources but also creating an uneven terrain that can complicate land-based activities."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-J63",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-J64",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": -268,
+          "y": 671,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "MINERAL_DEPOSITS",
+              "name": "Mineral Deposits",
+              "description": "Abundant mineral resources, attracting mining operations and providing valuable materials such as silicon crystals and quartz sand for various industries."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-J64",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-J65",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": -141,
+          "y": 766,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "MINERAL_DEPOSITS",
+              "name": "Mineral Deposits",
+              "description": "Abundant mineral resources, attracting mining operations and providing valuable materials such as silicon crystals and quartz sand for various industries."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-J65",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-J66",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": -150,
+          "y": 768,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "COMMON_METAL_DEPOSITS",
+              "name": "Common Metal Deposits",
+              "description": "A waypoint rich in common metal ores like iron, copper, and aluminum, essential for construction and manufacturing."
+            },
+            {
+              "symbol": "EXPLOSIVE_GASES",
+              "name": "Explosive Gases",
+              "description": "A volatile environment filled with highly reactive gases, posing a constant risk to those who venture too close and offering opportunities for harvesting valuable materials such as hydrocarbons."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-J66",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-J67",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": -255,
+          "y": 723,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "COMMON_METAL_DEPOSITS",
+              "name": "Common Metal Deposits",
+              "description": "A waypoint rich in common metal ores like iron, copper, and aluminum, essential for construction and manufacturing."
+            },
+            {
+              "symbol": "EXPLOSIVE_GASES",
+              "name": "Explosive Gases",
+              "description": "A volatile environment filled with highly reactive gases, posing a constant risk to those who venture too close and offering opportunities for harvesting valuable materials such as hydrocarbons."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-J67",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-J68",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": -343,
+          "y": 703,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "MINERAL_DEPOSITS",
+              "name": "Mineral Deposits",
+              "description": "Abundant mineral resources, attracting mining operations and providing valuable materials such as silicon crystals and quartz sand for various industries."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-J68",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-J69",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": -49,
+          "y": 778,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "MINERAL_DEPOSITS",
+              "name": "Mineral Deposits",
+              "description": "Abundant mineral resources, attracting mining operations and providing valuable materials such as silicon crystals and quartz sand for various industries."
+            },
+            {
+              "symbol": "RADIOACTIVE",
+              "name": "Radioactive",
+              "description": "A hazardous location with elevated levels of radiation, requiring specialized equipment and shielding for safe habitation and exploration."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-J69",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-J70",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": -720,
+          "y": 308,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "RARE_METAL_DEPOSITS",
+              "name": "Rare Metal Deposits",
+              "description": "A treasure trove of scarce metal ores such as uranite and meritium, highly sought after for their unique properties and uses."
+            },
+            {
+              "symbol": "RADIOACTIVE",
+              "name": "Radioactive",
+              "description": "A hazardous location with elevated levels of radiation, requiring specialized equipment and shielding for safe habitation and exploration."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-J70",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-J71",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": -776,
+          "y": -136,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "COMMON_METAL_DEPOSITS",
+              "name": "Common Metal Deposits",
+              "description": "A waypoint rich in common metal ores like iron, copper, and aluminum, essential for construction and manufacturing."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-J71",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-J72",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": -708,
+          "y": -148,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "MINERAL_DEPOSITS",
+              "name": "Mineral Deposits",
+              "description": "Abundant mineral resources, attracting mining operations and providing valuable materials such as silicon crystals and quartz sand for various industries."
+            },
+            {
+              "symbol": "UNSTABLE_COMPOSITION",
+              "name": "Unstable Composition",
+              "description": "A location with volatile geological composition, making it prone to frequent seismic activities and necessitating specialized construction techniques for long-term habitation or activity."
+            },
+            {
+              "symbol": "SHALLOW_CRATERS",
+              "name": "Shallow Craters",
+              "description": "Numerous shallow craters, offering easier access to sub-surface resources but also creating an uneven terrain that can complicate land-based activities."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-J72",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-J73",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": -747,
+          "y": 71,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "MINERAL_DEPOSITS",
+              "name": "Mineral Deposits",
+              "description": "Abundant mineral resources, attracting mining operations and providing valuable materials such as silicon crystals and quartz sand for various industries."
+            },
+            {
+              "symbol": "SHALLOW_CRATERS",
+              "name": "Shallow Craters",
+              "description": "Numerous shallow craters, offering easier access to sub-surface resources but also creating an uneven terrain that can complicate land-based activities."
+            },
+            {
+              "symbol": "EXPLOSIVE_GASES",
+              "name": "Explosive Gases",
+              "description": "A volatile environment filled with highly reactive gases, posing a constant risk to those who venture too close and offering opportunities for harvesting valuable materials such as hydrocarbons."
+            },
+            {
+              "symbol": "RADIOACTIVE",
+              "name": "Radioactive",
+              "description": "A hazardous location with elevated levels of radiation, requiring specialized equipment and shielding for safe habitation and exploration."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-J73",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-J74",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": -758,
+          "y": 122,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "COMMON_METAL_DEPOSITS",
+              "name": "Common Metal Deposits",
+              "description": "A waypoint rich in common metal ores like iron, copper, and aluminum, essential for construction and manufacturing."
+            },
+            {
+              "symbol": "DEEP_CRATERS",
+              "name": "Deep Craters",
+              "description": "Marked by deep, expansive craters, potentially formed by ancient meteor impacts. These formations may offer hidden resources but also pose challenges for mobility and construction."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-J74",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        }
+      ],
+      "meta": {
+        "total": 94,
+        "page": 3,
+        "limit": 20
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/systems/X1-DG43/waypoints?page=4&limit=20",
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "symbol": "X1-DG43-J75",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": -760,
+          "y": -166,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "MINERAL_DEPOSITS",
+              "name": "Mineral Deposits",
+              "description": "Abundant mineral resources, attracting mining operations and providing valuable materials such as silicon crystals and quartz sand for various industries."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-J75",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-J76",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": -765,
+          "y": -131,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "COMMON_METAL_DEPOSITS",
+              "name": "Common Metal Deposits",
+              "description": "A waypoint rich in common metal ores like iron, copper, and aluminum, essential for construction and manufacturing."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-J76",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-J77",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": -627,
+          "y": -471,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "COMMON_METAL_DEPOSITS",
+              "name": "Common Metal Deposits",
+              "description": "A waypoint rich in common metal ores like iron, copper, and aluminum, essential for construction and manufacturing."
+            },
+            {
+              "symbol": "DEEP_CRATERS",
+              "name": "Deep Craters",
+              "description": "Marked by deep, expansive craters, potentially formed by ancient meteor impacts. These formations may offer hidden resources but also pose challenges for mobility and construction."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-J77",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-J78",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": -371,
+          "y": -670,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "MINERAL_DEPOSITS",
+              "name": "Mineral Deposits",
+              "description": "Abundant mineral resources, attracting mining operations and providing valuable materials such as silicon crystals and quartz sand for various industries."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-J78",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-J79",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": -695,
+          "y": -306,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "COMMON_METAL_DEPOSITS",
+              "name": "Common Metal Deposits",
+              "description": "A waypoint rich in common metal ores like iron, copper, and aluminum, essential for construction and manufacturing."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-J79",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-J80",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": -543,
+          "y": -488,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "MINERAL_DEPOSITS",
+              "name": "Mineral Deposits",
+              "description": "Abundant mineral resources, attracting mining operations and providing valuable materials such as silicon crystals and quartz sand for various industries."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-J80",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-J81",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": -59,
+          "y": -778,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "MINERAL_DEPOSITS",
+              "name": "Mineral Deposits",
+              "description": "Abundant mineral resources, attracting mining operations and providing valuable materials such as silicon crystals and quartz sand for various industries."
+            },
+            {
+              "symbol": "DEBRIS_CLUSTER",
+              "name": "Debris Cluster",
+              "description": "A region filled with hazardous debris and remnants of celestial bodies or man-made objects, requiring advanced navigational capabilities for ships passing through."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-J81",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-J82",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": -146,
+          "y": -745,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "COMMON_METAL_DEPOSITS",
+              "name": "Common Metal Deposits",
+              "description": "A waypoint rich in common metal ores like iron, copper, and aluminum, essential for construction and manufacturing."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-J82",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-J83",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": 58,
+          "y": -719,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "COMMON_METAL_DEPOSITS",
+              "name": "Common Metal Deposits",
+              "description": "A waypoint rich in common metal ores like iron, copper, and aluminum, essential for construction and manufacturing."
+            },
+            {
+              "symbol": "EXPLOSIVE_GASES",
+              "name": "Explosive Gases",
+              "description": "A volatile environment filled with highly reactive gases, posing a constant risk to those who venture too close and offering opportunities for harvesting valuable materials such as hydrocarbons."
+            },
+            {
+              "symbol": "RADIOACTIVE",
+              "name": "Radioactive",
+              "description": "A hazardous location with elevated levels of radiation, requiring specialized equipment and shielding for safe habitation and exploration."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-J83",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-J84",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": 45,
+          "y": -712,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "MINERAL_DEPOSITS",
+              "name": "Mineral Deposits",
+              "description": "Abundant mineral resources, attracting mining operations and providing valuable materials such as silicon crystals and quartz sand for various industries."
+            },
+            {
+              "symbol": "SHALLOW_CRATERS",
+              "name": "Shallow Craters",
+              "description": "Numerous shallow craters, offering easier access to sub-surface resources but also creating an uneven terrain that can complicate land-based activities."
+            },
+            {
+              "symbol": "UNSTABLE_COMPOSITION",
+              "name": "Unstable Composition",
+              "description": "A location with volatile geological composition, making it prone to frequent seismic activities and necessitating specialized construction techniques for long-term habitation or activity."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-J84",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-J85",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": 267,
+          "y": -703,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "COMMON_METAL_DEPOSITS",
+              "name": "Common Metal Deposits",
+              "description": "A waypoint rich in common metal ores like iron, copper, and aluminum, essential for construction and manufacturing."
+            },
+            {
+              "symbol": "UNSTABLE_COMPOSITION",
+              "name": "Unstable Composition",
+              "description": "A location with volatile geological composition, making it prone to frequent seismic activities and necessitating specialized construction techniques for long-term habitation or activity."
+            },
+            {
+              "symbol": "DEEP_CRATERS",
+              "name": "Deep Craters",
+              "description": "Marked by deep, expansive craters, potentially formed by ancient meteor impacts. These formations may offer hidden resources but also pose challenges for mobility and construction."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-J85",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-J86",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": 414,
+          "y": -611,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "COMMON_METAL_DEPOSITS",
+              "name": "Common Metal Deposits",
+              "description": "A waypoint rich in common metal ores like iron, copper, and aluminum, essential for construction and manufacturing."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-J86",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-J87",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": 597,
+          "y": -493,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "PRECIOUS_METAL_DEPOSITS",
+              "name": "Precious Metal Deposits",
+              "description": "A source of valuable metals like gold, silver, and platinum, as well as their ores, prized for their rarity, beauty, and various applications."
+            },
+            {
+              "symbol": "MICRO_GRAVITY_ANOMALIES",
+              "name": "Micro-Gravity Anomalies",
+              "description": "Unpredictable gravity fields, making navigation and construction particularly challenging. These anomalies may also yield unique scientific research opportunities."
+            },
+            {
+              "symbol": "DEEP_CRATERS",
+              "name": "Deep Craters",
+              "description": "Marked by deep, expansive craters, potentially formed by ancient meteor impacts. These formations may offer hidden resources but also pose challenges for mobility and construction."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-J87",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-J88",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": 787,
+          "y": -19,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "MINERAL_DEPOSITS",
+              "name": "Mineral Deposits",
+              "description": "Abundant mineral resources, attracting mining operations and providing valuable materials such as silicon crystals and quartz sand for various industries."
+            },
+            {
+              "symbol": "DEEP_CRATERS",
+              "name": "Deep Craters",
+              "description": "Marked by deep, expansive craters, potentially formed by ancient meteor impacts. These formations may offer hidden resources but also pose challenges for mobility and construction."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-J88",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-J89",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": 737,
+          "y": -27,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "MINERAL_DEPOSITS",
+              "name": "Mineral Deposits",
+              "description": "Abundant mineral resources, attracting mining operations and providing valuable materials such as silicon crystals and quartz sand for various industries."
+            },
+            {
+              "symbol": "EXPLOSIVE_GASES",
+              "name": "Explosive Gases",
+              "description": "A volatile environment filled with highly reactive gases, posing a constant risk to those who venture too close and offering opportunities for harvesting valuable materials such as hydrocarbons."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-J89",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-J90",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": 466,
+          "y": 545,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "MINERAL_DEPOSITS",
+              "name": "Mineral Deposits",
+              "description": "Abundant mineral resources, attracting mining operations and providing valuable materials such as silicon crystals and quartz sand for various industries."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-J90",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-J91",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": 789,
+          "y": -16,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "MINERAL_DEPOSITS",
+              "name": "Mineral Deposits",
+              "description": "Abundant mineral resources, attracting mining operations and providing valuable materials such as silicon crystals and quartz sand for various industries."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-J91",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-J92",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": 652,
+          "y": 421,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "COMMON_METAL_DEPOSITS",
+              "name": "Common Metal Deposits",
+              "description": "A waypoint rich in common metal ores like iron, copper, and aluminum, essential for construction and manufacturing."
+            },
+            {
+              "symbol": "SHALLOW_CRATERS",
+              "name": "Shallow Craters",
+              "description": "Numerous shallow craters, offering easier access to sub-surface resources but also creating an uneven terrain that can complicate land-based activities."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-J92",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-J93",
+          "type": "ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": 579,
+          "y": 427,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "PRECIOUS_METAL_DEPOSITS",
+              "name": "Precious Metal Deposits",
+              "description": "A source of valuable metals like gold, silver, and platinum, as well as their ores, prized for their rarity, beauty, and various applications."
+            },
+            {
+              "symbol": "EXPLOSIVE_GASES",
+              "name": "Explosive Gases",
+              "description": "A volatile environment filled with highly reactive gases, posing a constant risk to those who venture too close and offering opportunities for harvesting valuable materials such as hydrocarbons."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-J93",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-K94",
+          "type": "PLANET",
+          "systemSymbol": "X1-DG43",
+          "x": -78,
+          "y": -71,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "SWAMP",
+              "name": "Swamp",
+              "description": "A damp, murky world characterized by its wetlands and abundant vegetation, fostering a diverse ecosystem and offering potential resources like hydrocarbons and exotic plant life."
+            },
+            {
+              "symbol": "OUTPOST",
+              "name": "Outpost",
+              "description": "A small, remote settlement providing essential services and a safe haven for travelers passing through."
+            },
+            {
+              "symbol": "DRY_SEABEDS",
+              "name": "Dry Seabeds",
+              "description": "Vast, desolate landscapes that once held oceans, now exposing the remnants of ancient marine life and providing opportunities for the discovery of valuable resources."
+            },
+            {
+              "symbol": "CANYONS",
+              "name": "Canyons",
+              "description": "Deep, winding ravines carved into the landscape by natural forces, providing shelter for settlements and hosting diverse ecosystems."
+            },
+            {
+              "symbol": "SALT_FLATS",
+              "name": "Salt Flats",
+              "description": "Expansive, barren plains covered in a thick layer of salt, offering unique opportunities for resource extraction, scientific research, and other activities."
+            },
+            {
+              "symbol": "DIVERSE_LIFE",
+              "name": "Diverse Life",
+              "description": "A waypoint teeming with a wide variety of life forms, providing ample opportunities for scientific research, trade, and even tourism."
+            },
+            {
+              "symbol": "INDUSTRIAL",
+              "name": "Industrial",
+              "description": "A waypoint dominated by factories, refineries, and other heavy industries, often accompanied by pollution and a bustling workforce."
+            },
+            {
+              "symbol": "MARKETPLACE",
+              "name": "Marketplace",
+              "description": "A thriving center of commerce where traders from across the galaxy gather to buy, sell, and exchange goods."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-K94",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.517Z"
+          }
+        }
+      ],
+      "meta": {
+        "total": 94,
+        "page": 4,
+        "limit": 20
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/systems/X1-DG43/waypoints?page=5&limit=20",
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "symbol": "X1-DG43-A2",
+          "type": "MOON",
+          "systemSymbol": "X1-DG43",
+          "x": 20,
+          "y": -18,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "VOLCANIC",
+              "name": "Volcanic",
+              "description": "A volatile world marked by intense volcanic activity, creating a hazardous environment with the potential for valuable resource extraction, such as rare metals and geothermal energy."
+            },
+            {
+              "symbol": "SCATTERED_SETTLEMENTS",
+              "name": "Scattered Settlements",
+              "description": "A collection of dispersed communities, each independent yet connected through trade and communication networks."
+            },
+            {
+              "symbol": "VIBRANT_AURORAS",
+              "name": "Vibrant Auroras",
+              "description": "A celestial light show caused by the interaction of charged particles with the waypoint's atmosphere, creating a mesmerizing spectacle and attracting tourists from across the galaxy."
+            },
+            {
+              "symbol": "EXTREME_TEMPERATURES",
+              "name": "Extreme Temperatures",
+              "description": "A waypoint with scorching heat or freezing cold, requiring specialized equipment and technology to survive and thrive in these harsh environments."
+            },
+            {
+              "symbol": "MARKETPLACE",
+              "name": "Marketplace",
+              "description": "A thriving center of commerce where traders from across the galaxy gather to buy, sell, and exchange goods."
+            },
+            {
+              "symbol": "SHIPYARD",
+              "name": "Shipyard",
+              "description": "A bustling hub for the construction, repair, and sale of various spacecraft, from humble shuttles to mighty warships."
+            }
+          ],
+          "isUnderConstruction": false,
+          "orbits": "X1-DG43-A1",
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-A2",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.570Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-A3",
+          "type": "MOON",
+          "systemSymbol": "X1-DG43",
+          "x": 20,
+          "y": -18,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "BARREN",
+              "name": "Barren",
+              "description": "A desolate world with little to no vegetation or water, presenting unique challenges for habitation and resource extraction."
+            },
+            {
+              "symbol": "SCATTERED_SETTLEMENTS",
+              "name": "Scattered Settlements",
+              "description": "A collection of dispersed communities, each independent yet connected through trade and communication networks."
+            },
+            {
+              "symbol": "VIBRANT_AURORAS",
+              "name": "Vibrant Auroras",
+              "description": "A celestial light show caused by the interaction of charged particles with the waypoint's atmosphere, creating a mesmerizing spectacle and attracting tourists from across the galaxy."
+            },
+            {
+              "symbol": "TERRAFORMED",
+              "name": "Terraformed",
+              "description": "A waypoint that has been artificially transformed to support life, showcasing the engineering prowess of its inhabitants and providing a hospitable environment for colonization."
+            },
+            {
+              "symbol": "MARKETPLACE",
+              "name": "Marketplace",
+              "description": "A thriving center of commerce where traders from across the galaxy gather to buy, sell, and exchange goods."
+            }
+          ],
+          "isUnderConstruction": false,
+          "orbits": "X1-DG43-A1",
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-A3",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.570Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-A4",
+          "type": "ORBITAL_STATION",
+          "systemSymbol": "X1-DG43",
+          "x": 20,
+          "y": -18,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "RESEARCH_FACILITY",
+              "name": "Research Facility",
+              "description": "A state-of-the-art institution dedicated to scientific research and development, often focusing on specific areas of expertise."
+            },
+            {
+              "symbol": "MARKETPLACE",
+              "name": "Marketplace",
+              "description": "A thriving center of commerce where traders from across the galaxy gather to buy, sell, and exchange goods."
+            }
+          ],
+          "isUnderConstruction": false,
+          "orbits": "X1-DG43-A1",
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-A4",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.570Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-C41",
+          "type": "ORBITAL_STATION",
+          "systemSymbol": "X1-DG43",
+          "x": -105,
+          "y": 116,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "OUTPOST",
+              "name": "Outpost",
+              "description": "A small, remote settlement providing essential services and a safe haven for travelers passing through."
+            },
+            {
+              "symbol": "INDUSTRIAL",
+              "name": "Industrial",
+              "description": "A waypoint dominated by factories, refineries, and other heavy industries, often accompanied by pollution and a bustling workforce."
+            },
+            {
+              "symbol": "MARKETPLACE",
+              "name": "Marketplace",
+              "description": "A thriving center of commerce where traders from across the galaxy gather to buy, sell, and exchange goods."
+            },
+            {
+              "symbol": "SHIPYARD",
+              "name": "Shipyard",
+              "description": "A bustling hub for the construction, repair, and sale of various spacecraft, from humble shuttles to mighty warships."
+            }
+          ],
+          "isUnderConstruction": false,
+          "orbits": "X1-DG43-C40",
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-C41",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.570Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-D44",
+          "type": "MOON",
+          "systemSymbol": "X1-DG43",
+          "x": 84,
+          "y": 21,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "FROZEN",
+              "name": "Frozen",
+              "description": "An ice-covered world with frigid temperatures, providing unique research opportunities and resources such as ice water, ammonia ice, and other frozen compounds."
+            },
+            {
+              "symbol": "OUTPOST",
+              "name": "Outpost",
+              "description": "A small, remote settlement providing essential services and a safe haven for travelers passing through."
+            },
+            {
+              "symbol": "EXTREME_TEMPERATURES",
+              "name": "Extreme Temperatures",
+              "description": "A waypoint with scorching heat or freezing cold, requiring specialized equipment and technology to survive and thrive in these harsh environments."
+            },
+            {
+              "symbol": "TOXIC_ATMOSPHERE",
+              "name": "Toxic Atmosphere",
+              "description": "A waypoint with a poisonous atmosphere, necessitating the use of specialized equipment and technology to protect inhabitants and visitors from harmful substances."
+            },
+            {
+              "symbol": "VIBRANT_AURORAS",
+              "name": "Vibrant Auroras",
+              "description": "A celestial light show caused by the interaction of charged particles with the waypoint's atmosphere, creating a mesmerizing spectacle and attracting tourists from across the galaxy."
+            },
+            {
+              "symbol": "INDUSTRIAL",
+              "name": "Industrial",
+              "description": "A waypoint dominated by factories, refineries, and other heavy industries, often accompanied by pollution and a bustling workforce."
+            },
+            {
+              "symbol": "MARKETPLACE",
+              "name": "Marketplace",
+              "description": "A thriving center of commerce where traders from across the galaxy gather to buy, sell, and exchange goods."
+            }
+          ],
+          "isUnderConstruction": false,
+          "orbits": "X1-DG43-D43",
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-D44",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.570Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-E46",
+          "type": "MOON",
+          "systemSymbol": "X1-DG43",
+          "x": -54,
+          "y": -11,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "BARREN",
+              "name": "Barren",
+              "description": "A desolate world with little to no vegetation or water, presenting unique challenges for habitation and resource extraction."
+            },
+            {
+              "symbol": "SCATTERED_SETTLEMENTS",
+              "name": "Scattered Settlements",
+              "description": "A collection of dispersed communities, each independent yet connected through trade and communication networks."
+            },
+            {
+              "symbol": "CORROSIVE_ATMOSPHERE",
+              "name": "Corrosive Atmosphere",
+              "description": "A hostile environment with an atmosphere that can rapidly degrade materials and equipment, requiring advanced engineering solutions to ensure the safety and longevity of structures and vehicles."
+            },
+            {
+              "symbol": "INDUSTRIAL",
+              "name": "Industrial",
+              "description": "A waypoint dominated by factories, refineries, and other heavy industries, often accompanied by pollution and a bustling workforce."
+            },
+            {
+              "symbol": "MARKETPLACE",
+              "name": "Marketplace",
+              "description": "A thriving center of commerce where traders from across the galaxy gather to buy, sell, and exchange goods."
+            }
+          ],
+          "isUnderConstruction": false,
+          "orbits": "X1-DG43-E45",
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-E46",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.570Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-E47",
+          "type": "MOON",
+          "systemSymbol": "X1-DG43",
+          "x": -54,
+          "y": -11,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "BARREN",
+              "name": "Barren",
+              "description": "A desolate world with little to no vegetation or water, presenting unique challenges for habitation and resource extraction."
+            },
+            {
+              "symbol": "THIN_ATMOSPHERE",
+              "name": "Thin Atmosphere",
+              "description": "A location with a sparse atmosphere, making it difficult to support life without specialized life-support systems."
+            }
+          ],
+          "isUnderConstruction": false,
+          "orbits": "X1-DG43-E45",
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-E47",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.570Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-E48",
+          "type": "MOON",
+          "systemSymbol": "X1-DG43",
+          "x": -54,
+          "y": -11,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "ROCKY",
+              "name": "Rocky",
+              "description": "A world with a rugged, rocky landscape, rich in minerals and other resources, providing a variety of opportunities for mining, research, and exploration."
+            },
+            {
+              "symbol": "THIN_ATMOSPHERE",
+              "name": "Thin Atmosphere",
+              "description": "A location with a sparse atmosphere, making it difficult to support life without specialized life-support systems."
+            },
+            {
+              "symbol": "MARKETPLACE",
+              "name": "Marketplace",
+              "description": "A thriving center of commerce where traders from across the galaxy gather to buy, sell, and exchange goods."
+            }
+          ],
+          "isUnderConstruction": false,
+          "orbits": "X1-DG43-E45",
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-E48",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.570Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-E49",
+          "type": "MOON",
+          "systemSymbol": "X1-DG43",
+          "x": -54,
+          "y": -11,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "VOLCANIC",
+              "name": "Volcanic",
+              "description": "A volatile world marked by intense volcanic activity, creating a hazardous environment with the potential for valuable resource extraction, such as rare metals and geothermal energy."
+            },
+            {
+              "symbol": "EXTREME_PRESSURE",
+              "name": "Extreme Pressure",
+              "description": "A location characterized by immense atmospheric pressure, demanding robust engineering solutions and innovative approaches for exploration and resource extraction."
+            },
+            {
+              "symbol": "VIBRANT_AURORAS",
+              "name": "Vibrant Auroras",
+              "description": "A celestial light show caused by the interaction of charged particles with the waypoint's atmosphere, creating a mesmerizing spectacle and attracting tourists from across the galaxy."
+            },
+            {
+              "symbol": "MARKETPLACE",
+              "name": "Marketplace",
+              "description": "A thriving center of commerce where traders from across the galaxy gather to buy, sell, and exchange goods."
+            }
+          ],
+          "isUnderConstruction": false,
+          "orbits": "X1-DG43-E45",
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-E49",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.570Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-F51",
+          "type": "ORBITAL_STATION",
+          "systemSymbol": "X1-DG43",
+          "x": -5,
+          "y": -76,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "BARREN",
+              "name": "Barren",
+              "description": "A desolate world with little to no vegetation or water, presenting unique challenges for habitation and resource extraction."
+            },
+            {
+              "symbol": "OUTPOST",
+              "name": "Outpost",
+              "description": "A small, remote settlement providing essential services and a safe haven for travelers passing through."
+            },
+            {
+              "symbol": "TERRAFORMED",
+              "name": "Terraformed",
+              "description": "A waypoint that has been artificially transformed to support life, showcasing the engineering prowess of its inhabitants and providing a hospitable environment for colonization."
+            },
+            {
+              "symbol": "TOXIC_ATMOSPHERE",
+              "name": "Toxic Atmosphere",
+              "description": "A waypoint with a poisonous atmosphere, necessitating the use of specialized equipment and technology to protect inhabitants and visitors from harmful substances."
+            },
+            {
+              "symbol": "HIGH_TECH",
+              "name": "High-Tech",
+              "description": "A center of innovation and cutting-edge technology, driving progress and attracting skilled individuals from around the galaxy."
+            },
+            {
+              "symbol": "MARKETPLACE",
+              "name": "Marketplace",
+              "description": "A thriving center of commerce where traders from across the galaxy gather to buy, sell, and exchange goods."
+            }
+          ],
+          "isUnderConstruction": false,
+          "orbits": "X1-DG43-F50",
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-F51",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.570Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-F52",
+          "type": "MOON",
+          "systemSymbol": "X1-DG43",
+          "x": -5,
+          "y": -76,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "FROZEN",
+              "name": "Frozen",
+              "description": "An ice-covered world with frigid temperatures, providing unique research opportunities and resources such as ice water, ammonia ice, and other frozen compounds."
+            },
+            {
+              "symbol": "CORROSIVE_ATMOSPHERE",
+              "name": "Corrosive Atmosphere",
+              "description": "A hostile environment with an atmosphere that can rapidly degrade materials and equipment, requiring advanced engineering solutions to ensure the safety and longevity of structures and vehicles."
+            }
+          ],
+          "isUnderConstruction": false,
+          "orbits": "X1-DG43-F50",
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-F52",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.570Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-H55",
+          "type": "MOON",
+          "systemSymbol": "X1-DG43",
+          "x": 44,
+          "y": 14,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "VOLCANIC",
+              "name": "Volcanic",
+              "description": "A volatile world marked by intense volcanic activity, creating a hazardous environment with the potential for valuable resource extraction, such as rare metals and geothermal energy."
+            },
+            {
+              "symbol": "OUTPOST",
+              "name": "Outpost",
+              "description": "A small, remote settlement providing essential services and a safe haven for travelers passing through."
+            },
+            {
+              "symbol": "VIBRANT_AURORAS",
+              "name": "Vibrant Auroras",
+              "description": "A celestial light show caused by the interaction of charged particles with the waypoint's atmosphere, creating a mesmerizing spectacle and attracting tourists from across the galaxy."
+            },
+            {
+              "symbol": "INDUSTRIAL",
+              "name": "Industrial",
+              "description": "A waypoint dominated by factories, refineries, and other heavy industries, often accompanied by pollution and a bustling workforce."
+            },
+            {
+              "symbol": "MARKETPLACE",
+              "name": "Marketplace",
+              "description": "A thriving center of commerce where traders from across the galaxy gather to buy, sell, and exchange goods."
+            },
+            {
+              "symbol": "SHIPYARD",
+              "name": "Shipyard",
+              "description": "A bustling hub for the construction, repair, and sale of various spacecraft, from humble shuttles to mighty warships."
+            }
+          ],
+          "isUnderConstruction": false,
+          "orbits": "X1-DG43-H54",
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-H55",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.570Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-H56",
+          "type": "MOON",
+          "systemSymbol": "X1-DG43",
+          "x": 44,
+          "y": 14,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "VOLCANIC",
+              "name": "Volcanic",
+              "description": "A volatile world marked by intense volcanic activity, creating a hazardous environment with the potential for valuable resource extraction, such as rare metals and geothermal energy."
+            },
+            {
+              "symbol": "OUTPOST",
+              "name": "Outpost",
+              "description": "A small, remote settlement providing essential services and a safe haven for travelers passing through."
+            },
+            {
+              "symbol": "CORROSIVE_ATMOSPHERE",
+              "name": "Corrosive Atmosphere",
+              "description": "A hostile environment with an atmosphere that can rapidly degrade materials and equipment, requiring advanced engineering solutions to ensure the safety and longevity of structures and vehicles."
+            },
+            {
+              "symbol": "INDUSTRIAL",
+              "name": "Industrial",
+              "description": "A waypoint dominated by factories, refineries, and other heavy industries, often accompanied by pollution and a bustling workforce."
+            },
+            {
+              "symbol": "MARKETPLACE",
+              "name": "Marketplace",
+              "description": "A thriving center of commerce where traders from across the galaxy gather to buy, sell, and exchange goods."
+            }
+          ],
+          "isUnderConstruction": false,
+          "orbits": "X1-DG43-H54",
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-H56",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.570Z"
+          }
+        },
+        {
+          "symbol": "X1-DG43-H57",
+          "type": "MOON",
+          "systemSymbol": "X1-DG43",
+          "x": 44,
+          "y": 14,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "FROZEN",
+              "name": "Frozen",
+              "description": "An ice-covered world with frigid temperatures, providing unique research opportunities and resources such as ice water, ammonia ice, and other frozen compounds."
+            },
+            {
+              "symbol": "SCATTERED_SETTLEMENTS",
+              "name": "Scattered Settlements",
+              "description": "A collection of dispersed communities, each independent yet connected through trade and communication networks."
+            },
+            {
+              "symbol": "THIN_ATMOSPHERE",
+              "name": "Thin Atmosphere",
+              "description": "A location with a sparse atmosphere, making it difficult to support life without specialized life-support systems."
+            },
+            {
+              "symbol": "EXTREME_TEMPERATURES",
+              "name": "Extreme Temperatures",
+              "description": "A waypoint with scorching heat or freezing cold, requiring specialized equipment and technology to survive and thrive in these harsh environments."
+            },
+            {
+              "symbol": "TERRAFORMED",
+              "name": "Terraformed",
+              "description": "A waypoint that has been artificially transformed to support life, showcasing the engineering prowess of its inhabitants and providing a hospitable environment for colonization."
+            },
+            {
+              "symbol": "CORROSIVE_ATMOSPHERE",
+              "name": "Corrosive Atmosphere",
+              "description": "A hostile environment with an atmosphere that can rapidly degrade materials and equipment, requiring advanced engineering solutions to ensure the safety and longevity of structures and vehicles."
+            },
+            {
+              "symbol": "INDUSTRIAL",
+              "name": "Industrial",
+              "description": "A waypoint dominated by factories, refineries, and other heavy industries, often accompanied by pollution and a bustling workforce."
+            },
+            {
+              "symbol": "MARKETPLACE",
+              "name": "Marketplace",
+              "description": "A thriving center of commerce where traders from across the galaxy gather to buy, sell, and exchange goods."
+            }
+          ],
+          "isUnderConstruction": false,
+          "orbits": "X1-DG43-H54",
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-H57",
+            "submittedBy": "COSMIC",
+            "submittedOn": "2026-12-06T13:02:32.570Z"
+          }
+        }
+      ],
+      "meta": {
+        "total": 94,
+        "page": 5,
+        "limit": 20
+      }
+    }
+  }
+]

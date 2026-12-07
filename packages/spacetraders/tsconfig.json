@@ -1,3 +1,11 @@
 {
-  "extends": "@projects/config/tsconfig.react-lib.json"
+  "extends": "@projects/config/tsconfig.react-lib.json",
+  // src/test holds test helpers (they read fixtures with node:fs); they are type-checked by src/tsconfig.json, not built.
+  "exclude": [
+    "${configDir}/dist",
+    "${configDir}/node_modules",
+    "${configDir}/src/**/*.test.ts",
+    "${configDir}/src/**/*.test.tsx",
+    "${configDir}/src/test"
+  ]
 }

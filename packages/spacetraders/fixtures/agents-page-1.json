@@ -1,0 +1,156 @@
+[
+  {
+    "method": "GET",
+    "path": "/agents?page=1&limit=20",
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "symbol": "1UZ1Y8GVJVWM09",
+          "headquarters": "X1-AN9-A1",
+          "credits": 175000,
+          "startingFaction": "COSMIC",
+          "shipCount": 2
+        },
+        {
+          "symbol": "7YLER",
+          "headquarters": "X1-KS70-A1",
+          "credits": 319278,
+          "startingFaction": "COSMIC",
+          "shipCount": 3
+        },
+        {
+          "symbol": "A73",
+          "headquarters": "X1-VT95-A1",
+          "credits": 2971263,
+          "startingFaction": "ETHEREAL",
+          "shipCount": 126
+        },
+        {
+          "symbol": "ABC",
+          "headquarters": "X1-RP26-A1",
+          "credits": 910438,
+          "startingFaction": "DOMINION",
+          "shipCount": 40
+        },
+        {
+          "symbol": "ACTESIS",
+          "headquarters": "X1-UG73-A1",
+          "credits": 8823502,
+          "startingFaction": "GALACTIC",
+          "shipCount": 6
+        },
+        {
+          "symbol": "AERZOX",
+          "headquarters": "X1-BC8-A1",
+          "credits": 552805,
+          "startingFaction": "UNITED",
+          "shipCount": 10
+        },
+        {
+          "symbol": "AGENT_1",
+          "headquarters": "X1-JU76-A1",
+          "credits": 175000,
+          "startingFaction": "ASTRO",
+          "shipCount": 2
+        },
+        {
+          "symbol": "AGENT-53",
+          "headquarters": "X1-KX32-A1",
+          "credits": 177251,
+          "startingFaction": "COSMIC",
+          "shipCount": 2
+        },
+        {
+          "symbol": "AGENT_BLUE",
+          "headquarters": "X1-UJ93-A1",
+          "credits": 175000,
+          "startingFaction": "SHADOW",
+          "shipCount": 2
+        },
+        {
+          "symbol": "AGENT_NICK",
+          "headquarters": "X1-AN9-A1",
+          "credits": 175000,
+          "startingFaction": "COSMIC",
+          "shipCount": 2
+        },
+        {
+          "symbol": "AGTHE",
+          "headquarters": "X1-VR8-A1",
+          "credits": 1717974,
+          "startingFaction": "COSMIC",
+          "shipCount": 16
+        },
+        {
+          "symbol": "ALIEN-1",
+          "headquarters": "X1-NV35-A1",
+          "credits": 39868389,
+          "startingFaction": "ASTRO",
+          "shipCount": 132
+        },
+        {
+          "symbol": "ARKFORGE",
+          "headquarters": "X1-AN9-A1",
+          "credits": 7904678,
+          "startingFaction": "COSMIC",
+          "shipCount": 13
+        },
+        {
+          "symbol": "ASDFG",
+          "headquarters": "X1-C27-A1",
+          "credits": 175000,
+          "startingFaction": "AEGIS",
+          "shipCount": 2
+        },
+        {
+          "symbol": "ASTROBJORN",
+          "headquarters": "X1-RT29-A1",
+          "credits": 1627730,
+          "startingFaction": "COSMIC",
+          "shipCount": 9
+        },
+        {
+          "symbol": "AUTO-T84TWN",
+          "headquarters": "X1-KX32-A1",
+          "credits": 1659130,
+          "startingFaction": "COSMIC",
+          "shipCount": 16
+        },
+        {
+          "symbol": "B-001",
+          "headquarters": "X1-HK2-A1",
+          "credits": 4648768,
+          "startingFaction": "CULT",
+          "shipCount": 2
+        },
+        {
+          "symbol": "BLOODWATTLE",
+          "headquarters": "X1-FV58-A1",
+          "credits": 13619554,
+          "startingFaction": "SHADOW",
+          "shipCount": 176
+        },
+        {
+          "symbol": "BOITE_A_MEUH",
+          "headquarters": "X1-BB97-A1",
+          "credits": 3249798,
+          "startingFaction": "UNITED",
+          "shipCount": 37
+        },
+        {
+          "symbol": "BUBU",
+          "headquarters": "X1-RT29-A1",
+          "credits": 66851,
+          "startingFaction": "COSMIC",
+          "shipCount": 5
+        }
+      ],
+      "meta": {
+        "total": 139,
+        "page": 1,
+        "limit": 20
+      }
+    }
+  }
+]

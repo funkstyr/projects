@@ -1,0 +1,318 @@
+[
+  {
+    "method": "GET",
+    "path": "/systems/X1-DG43/waypoints/X1-DG43-A1/market",
+    "status": 200,
+    "body": {
+      "data": {
+        "symbol": "X1-DG43-A1",
+        "exports": [],
+        "imports": [
+          {
+            "symbol": "FOOD",
+            "name": "Galactic Cuisine",
+            "description": "A diverse range of foods from different planets, including fresh produce, meats, and prepared meals."
+          },
+          {
+            "symbol": "MEDICINE",
+            "name": "Medicine",
+            "description": "Medical products, including drugs, treatments, and medical equipment."
+          },
+          {
+            "symbol": "CLOTHING",
+            "name": "Clothing",
+            "description": "A wide range of clothing and fashion items, including garments, accessories, and textiles."
+          },
+          {
+            "symbol": "EQUIPMENT",
+            "name": "Equipment",
+            "description": "Tools and equipment used in various industries and applications."
+          },
+          {
+            "symbol": "JEWELRY",
+            "name": "Jewelry",
+            "description": "Exquisite and valuable pieces of jewelry made from rare materials and precious gems."
+          },
+          {
+            "symbol": "QUANTUM_DRIVES",
+            "name": "Quantum Drives",
+            "description": "Advanced propulsion systems that use quantum mechanics to enable near-instantaneous travel over long distances."
+          }
+        ],
+        "exchange": [
+          {
+            "symbol": "FUEL",
+            "name": "Fuel",
+            "description": "High-energy fuel used in spacecraft propulsion systems to enable long-distance space travel."
+          }
+        ],
+        "transactions": [
+          {
+            "waypointSymbol": "X1-DG43-A1",
+            "shipSymbol": "TEACUP-1A",
+            "tradeSymbol": "FUEL",
+            "type": "PURCHASE",
+            "units": 2,
+            "pricePerUnit": 74,
+            "totalPrice": 148,
+            "timestamp": "2026-12-07T17:48:25.245Z"
+          },
+          {
+            "waypointSymbol": "X1-DG43-A1",
+            "shipSymbol": "TEACUP-1A",
+            "tradeSymbol": "CLOTHING",
+            "type": "SELL",
+            "units": 43,
+            "pricePerUnit": 4916,
+            "totalPrice": 211388,
+            "timestamp": "2026-12-07T17:48:25.071Z"
+          },
+          {
+            "waypointSymbol": "X1-DG43-A1",
+            "shipSymbol": "TEACUP-1A",
+            "tradeSymbol": "FUEL",
+            "type": "PURCHASE",
+            "units": 2,
+            "pricePerUnit": 74,
+            "totalPrice": 148,
+            "timestamp": "2026-12-07T17:45:42.472Z"
+          },
+          {
+            "waypointSymbol": "X1-DG43-A1",
+            "shipSymbol": "TEACUP-1A",
+            "tradeSymbol": "CLOTHING",
+            "type": "SELL",
+            "units": 43,
+            "pricePerUnit": 5011,
+            "totalPrice": 215473,
+            "timestamp": "2026-12-07T17:45:42.295Z"
+          },
+          {
+            "waypointSymbol": "X1-DG43-A1",
+            "shipSymbol": "TEACUP-1A",
+            "tradeSymbol": "FUEL",
+            "type": "PURCHASE",
+            "units": 2,
+            "pricePerUnit": 74,
+            "totalPrice": 148,
+            "timestamp": "2026-12-07T17:32:41.073Z"
+          },
+          {
+            "waypointSymbol": "X1-DG43-A1",
+            "shipSymbol": "TEACUP-1A",
+            "tradeSymbol": "CLOTHING",
+            "type": "SELL",
+            "units": 53,
+            "pricePerUnit": 5110,
+            "totalPrice": 270830,
+            "timestamp": "2026-12-07T17:32:40.908Z"
+          },
+          {
+            "waypointSymbol": "X1-DG43-A1",
+            "shipSymbol": "TEACUP-1",
+            "tradeSymbol": "FUEL",
+            "type": "PURCHASE",
+            "units": 4,
+            "pricePerUnit": 74,
+            "totalPrice": 296,
+            "timestamp": "2026-12-07T17:32:15.259Z"
+          },
+          {
+            "waypointSymbol": "X1-DG43-A1",
+            "shipSymbol": "TEACUP-1",
+            "tradeSymbol": "FUEL",
+            "type": "PURCHASE",
+            "units": 1,
+            "pricePerUnit": 74,
+            "totalPrice": 74,
+            "timestamp": "2026-12-07T17:26:40.348Z"
+          },
+          {
+            "waypointSymbol": "X1-DG43-A1",
+            "shipSymbol": "TEACUP-12",
+            "tradeSymbol": "FUEL",
+            "type": "PURCHASE",
+            "units": 2,
+            "pricePerUnit": 74,
+            "totalPrice": 148,
+            "timestamp": "2026-12-07T17:14:43.470Z"
+          },
+          {
+            "waypointSymbol": "X1-DG43-A1",
+            "shipSymbol": "TEACUP-12",
+            "tradeSymbol": "FOOD",
+            "type": "SELL",
+            "units": 60,
+            "pricePerUnit": 2176,
+            "totalPrice": 130560,
+            "timestamp": "2026-12-07T17:14:43.303Z"
+          },
+          {
+            "waypointSymbol": "X1-DG43-A1",
+            "shipSymbol": "HERMES-BRAVO-22",
+            "tradeSymbol": "FUEL",
+            "type": "PURCHASE",
+            "units": 3,
+            "pricePerUnit": 74,
+            "totalPrice": 222,
+            "timestamp": "2026-12-07T16:50:16.995Z"
+          },
+          {
+            "waypointSymbol": "X1-DG43-A1",
+            "shipSymbol": "HERMES-BRAVO-22",
+            "tradeSymbol": "JEWELRY",
+            "type": "SELL",
+            "units": 40,
+            "pricePerUnit": 3643,
+            "totalPrice": 145720,
+            "timestamp": "2026-12-07T16:50:15.311Z"
+          },
+          {
+            "waypointSymbol": "X1-DG43-A1",
+            "shipSymbol": "TEACUP-1A",
+            "tradeSymbol": "FUEL",
+            "type": "PURCHASE",
+            "units": 2,
+            "pricePerUnit": 74,
+            "totalPrice": 148,
+            "timestamp": "2026-12-07T16:33:45.218Z"
+          },
+          {
+            "waypointSymbol": "X1-DG43-A1",
+            "shipSymbol": "TEACUP-1A",
+            "tradeSymbol": "FOOD",
+            "type": "SELL",
+            "units": 60,
+            "pricePerUnit": 2184,
+            "totalPrice": 131040,
+            "timestamp": "2026-12-07T16:09:44.556Z"
+          },
+          {
+            "waypointSymbol": "X1-DG43-A1",
+            "shipSymbol": "TEACUP-11",
+            "tradeSymbol": "FUEL",
+            "type": "PURCHASE",
+            "units": 2,
+            "pricePerUnit": 74,
+            "totalPrice": 148,
+            "timestamp": "2026-12-07T16:08:02.338Z"
+          },
+          {
+            "waypointSymbol": "X1-DG43-A1",
+            "shipSymbol": "TEACUP-11",
+            "tradeSymbol": "CLOTHING",
+            "type": "SELL",
+            "units": 43,
+            "pricePerUnit": 4812,
+            "totalPrice": 206916,
+            "timestamp": "2026-12-07T16:06:02.160Z"
+          },
+          {
+            "waypointSymbol": "X1-DG43-A1",
+            "shipSymbol": "TEACUP-11",
+            "tradeSymbol": "FUEL",
+            "type": "PURCHASE",
+            "units": 2,
+            "pricePerUnit": 74,
+            "totalPrice": 148,
+            "timestamp": "2026-12-07T16:03:17.652Z"
+          },
+          {
+            "waypointSymbol": "X1-DG43-A1",
+            "shipSymbol": "TEACUP-11",
+            "tradeSymbol": "CLOTHING",
+            "type": "SELL",
+            "units": 43,
+            "pricePerUnit": 4921,
+            "totalPrice": 211603,
+            "timestamp": "2026-12-07T16:03:17.500Z"
+          },
+          {
+            "waypointSymbol": "X1-DG43-A1",
+            "shipSymbol": "TEACUP-13",
+            "tradeSymbol": "FUEL",
+            "type": "PURCHASE",
+            "units": 2,
+            "pricePerUnit": 74,
+            "totalPrice": 148,
+            "timestamp": "2026-12-07T15:56:50.872Z"
+          },
+          {
+            "waypointSymbol": "X1-DG43-A1",
+            "shipSymbol": "TEACUP-13",
+            "tradeSymbol": "JEWELRY",
+            "type": "SELL",
+            "units": 43,
+            "pricePerUnit": 3645,
+            "totalPrice": 156735,
+            "timestamp": "2026-12-07T15:56:50.724Z"
+          }
+        ],
+        "tradeGoods": [
+          {
+            "symbol": "FOOD",
+            "type": "IMPORT",
+            "tradeVolume": 81,
+            "supply": "MODERATE",
+            "purchasePrice": 4442,
+            "sellPrice": 2131,
+            "activity": "WEAK"
+          },
+          {
+            "symbol": "MEDICINE",
+            "type": "IMPORT",
+            "tradeVolume": 20,
+            "supply": "SCARCE",
+            "purchasePrice": 9950,
+            "sellPrice": 4939,
+            "activity": "GROWING"
+          },
+          {
+            "symbol": "CLOTHING",
+            "type": "IMPORT",
+            "tradeVolume": 60,
+            "supply": "LIMITED",
+            "purchasePrice": 9912,
+            "sellPrice": 4807,
+            "activity": "GROWING"
+          },
+          {
+            "symbol": "EQUIPMENT",
+            "type": "IMPORT",
+            "tradeVolume": 20,
+            "supply": "SCARCE",
+            "purchasePrice": 6934,
+            "sellPrice": 3427,
+            "activity": "GROWING"
+          },
+          {
+            "symbol": "JEWELRY",
+            "type": "IMPORT",
+            "tradeVolume": 60,
+            "supply": "SCARCE",
+            "purchasePrice": 7328,
+            "sellPrice": 3637,
+            "activity": "GROWING"
+          },
+          {
+            "symbol": "FUEL",
+            "type": "EXCHANGE",
+            "tradeVolume": 180,
+            "supply": "LIMITED",
+            "purchasePrice": 74,
+            "sellPrice": 68
+          },
+          {
+            "symbol": "QUANTUM_DRIVES",
+            "type": "IMPORT",
+            "tradeVolume": 6,
+            "supply": "SCARCE",
+            "purchasePrice": 132826,
+            "sellPrice": 66347,
+            "activity": "WEAK"
+          }
+        ]
+      }
+    }
+  }
+]

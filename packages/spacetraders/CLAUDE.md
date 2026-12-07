@@ -12,8 +12,12 @@ src/
 ├── session/session-store.test.ts    # Store behavior against memoryStorage()
 ├── session/activate-agent.ts        # Switch / forget an agent and drop only SpaceTraders queries from the QueryClient
 ├── session/use-session.ts           # useSession (live), useActivateAgent, useForget
+├── test/fixture-fetch.ts            # fixtureFetch(...scenarios) serves recorded API responses (last match wins); loadFixture(name) reads fixtures/<name>.json
+├── test/fixture-fetch.test.ts       # fixtureFetch behavior
 └── styles.css                       # Tailwind @source for the package (exported as ./styles.css)
 ```
+
+`fixtures/*.json` (outside `src/`) are recorded live API scenarios, `{ method, path, status, body }[]`, tokens scrubbed. `scripts/record-fixtures.ts` (`bun --filter @projects/spacetraders record-fixtures`) re-records them: it registers a public test agent with `SPACETRADERS_ACCOUNT_TOKEN`, plays a real session (minutes of game time) and skips steps it can't complete.
 
 Domain code lives in duck folders under `src/`; `spacetraders-app.tsx` is the one top-level file.
 

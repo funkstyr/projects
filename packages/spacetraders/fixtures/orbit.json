@@ -1,0 +1,35 @@
+[
+  {
+    "method": "POST",
+    "path": "/my/ships/PRJ-FX-XDKL258-1/orbit",
+    "status": 200,
+    "body": {
+      "data": {
+        "nav": {
+          "systemSymbol": "X1-DG43",
+          "waypointSymbol": "X1-DG43-A1",
+          "route": {
+            "destination": {
+              "symbol": "X1-DG43-A1",
+              "type": "PLANET",
+              "systemSymbol": "X1-DG43",
+              "x": 20,
+              "y": -18
+            },
+            "origin": {
+              "symbol": "X1-DG43-A1",
+              "type": "PLANET",
+              "systemSymbol": "X1-DG43",
+              "x": 20,
+              "y": -18
+            },
+            "departureTime": "2026-12-07T17:54:22.992Z",
+            "arrival": "2026-12-07T17:54:22.992Z"
+          },
+          "status": "IN_ORBIT",
+          "flightMode": "CRUISE"
+        }
+      }
+    }
+  }
+]

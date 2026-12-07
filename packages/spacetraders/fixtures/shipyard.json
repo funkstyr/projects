@@ -1,0 +1,24 @@
+[
+  {
+    "method": "GET",
+    "path": "/systems/X1-DG43/waypoints/X1-DG43-A2/shipyard",
+    "status": 200,
+    "body": {
+      "data": {
+        "symbol": "X1-DG43-A2",
+        "shipTypes": [
+          {
+            "type": "SHIP_LIGHT_SHUTTLE"
+          },
+          {
+            "type": "SHIP_LIGHT_HAULER"
+          },
+          {
+            "type": "SHIP_PROBE"
+          }
+        ],
+        "modificationsFee": 100
+      }
+    }
+  }
+]
