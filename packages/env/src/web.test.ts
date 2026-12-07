@@ -38,3 +38,25 @@ test("a value that isn't a URL fails, naming the variable", () => {
 test("a non-string value fails rather than being ignored", () => {
   expect(() => parseWebEnv({ VITE_ROOM_HOST: true })).toThrow(/VITE_ROOM_HOST/);
 });
+
+test("trims spaces and line breaks around a value, as the old zod check did", () => {
+  expect(parseWebEnv({ VITE_SERVER_URL: " https://api.example.com\n" }).VITE_SERVER_URL).toBe(
+    "https://api.example.com",
+  );
+  expect(() => parseWebEnv({ VITE_ROOM_HOST: "   " })).toThrow(/VITE_ROOM_HOST/);
+});
+
+test("checks without URL.canParse, which Safari 16 lacks", () => {
+  const { canParse } = URL;
+
+  Reflect.deleteProperty(URL, "canParse");
+
+  try {
+    expect(parseWebEnv({ VITE_ROOM_HOST: "https://rooms.example.com" }).VITE_ROOM_HOST).toBe(
+      "https://rooms.example.com",
+    );
+    expect(() => parseWebEnv({ VITE_ROOM_HOST: "rooms" })).toThrow(/VITE_ROOM_HOST/);
+  } finally {
+    Object.assign(URL, { canParse });
+  }
+});

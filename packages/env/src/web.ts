@@ -12,7 +12,17 @@ export type WebEnv = {
 
 const DEFAULT_SERVER_URL = "http://localhost:3000";
 
-// An empty string counts as unset; anything else set must parse as a URL, kept as written.
+// `new URL`, not `URL.canParse`: the apps build for Vite's default browsers, Safari 16 among them.
+function isUrl(value: string): boolean {
+  try {
+    return new URL(value) instanceof URL;
+  } catch {
+    return false;
+  }
+}
+
+// An empty string counts as unset; anything else set must be a URL, returned trimmed (as zod did).
+// A value of only spaces is set, so it fails.
 function optionalUrl(raw: ImportMetaEnvRecord, name: keyof WebEnv): string | undefined {
   const value = raw[name];
 
@@ -20,11 +30,13 @@ function optionalUrl(raw: ImportMetaEnvRecord, name: keyof WebEnv): string | und
     return undefined;
   }
 
-  if (value === true || value === false || !URL.canParse(value)) {
+  const url = value === true || value === false ? "" : value.trim();
+
+  if (!isUrl(url)) {
     throw new Error(`Invalid environment variable ${name}: expected a URL`);
   }
 
-  return value;
+  return url;
 }
 
 export function parseWebEnv(raw: ImportMetaEnvRecord): WebEnv {
