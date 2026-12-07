@@ -11,6 +11,9 @@ type FetchOptions = {
 
 const FALLBACK_RETRY_MS = 1000;
 
+// A Retry-After past this is the server's mistake or a long outage: try again after a minute.
+const MAX_RETRY_MS = 60_000;
+
 const realClock: Clock = {
   now: () => Date.now(),
   sleep: (ms) =>
@@ -19,14 +22,17 @@ const realClock: Clock = {
     }),
 };
 
-export type TokenBucket = { take(): Promise<void> };
+// take(signal) resolves when a token is free; an aborted signal rejects it at once and drops it
+// from the queue, so it never spends a token.
+export type TokenBucket = { take(signal?: AbortSignal): Promise<void> };
 
 export function createTokenBucket(options: BucketOptions): TokenBucket {
   const { perSecond, burst, clock } = options;
 
   let tokens = burst;
   let last = clock.now();
-  let queue: Promise<void> = Promise.resolve();
+  let pumping = false;
+  const waiters: Array<() => void> = [];
 
   function refill(): void {
     const now = clock.now();
@@ -34,23 +40,46 @@ export function createTokenBucket(options: BucketOptions): TokenBucket {
     last = now;
   }
 
-  async function acquire(): Promise<void> {
+  // Grants every waiter a token can serve, then sleeps until the next token while any wait.
+  function pump(): void {
     refill();
 
-    if (tokens < 1) {
-      await clock.sleep(Math.ceil(((1 - tokens) / perSecond) * 1000));
-      refill();
+    while (waiters.length > 0 && tokens >= 1) {
+      tokens -= 1;
+      waiters.shift()?.();
     }
 
-    tokens = Math.max(0, tokens - 1);
+    pumping = waiters.length > 0;
+
+    if (pumping) {
+      void clock.sleep(Math.ceil(((1 - tokens) / perSecond) * 1000)).then(pump);
+    }
   }
 
   return {
-    take() {
-      const next = queue.then(acquire);
-      queue = next;
+    take(signal) {
+      if (signal?.aborted === true) {
+        return Promise.reject(signal.reason);
+      }
 
-      return next;
+      return new Promise<void>((resolve, reject) => {
+        const grant = (): void => {
+          signal?.removeEventListener("abort", onAbort);
+          resolve();
+        };
+
+        const onAbort = (): void => {
+          waiters.splice(waiters.indexOf(grant), 1);
+          reject(signal?.reason);
+        };
+
+        signal?.addEventListener("abort", onAbort, { once: true });
+        waiters.push(grant);
+
+        if (!pumping) {
+          pump();
+        }
+      });
     },
   };
 }
@@ -68,7 +97,7 @@ function retryAfterMs(res: Response): number {
     return FALLBACK_RETRY_MS;
   }
 
-  return seconds * 1000;
+  return Math.min(seconds * 1000, MAX_RETRY_MS);
 }
 
 export function rateLimitedFetch(base: typeof fetch, options: FetchOptions = {}): typeof fetch {
@@ -80,7 +109,8 @@ export function rateLimitedFetch(base: typeof fetch, options: FetchOptions = {})
     init: Parameters<typeof fetch>[1],
     retriesLeft: number,
   ): Promise<Response> {
-    await bucket.take();
+    const signal = init?.signal ?? (input instanceof Request ? input.signal : undefined);
+    await bucket.take(signal ?? undefined);
 
     // A Request body is single-use: send a clone so the original stays reusable for retries.
     const res = await base(input instanceof Request ? input.clone() : input, init);
