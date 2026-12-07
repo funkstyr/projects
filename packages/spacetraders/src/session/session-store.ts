@@ -81,6 +81,11 @@ export function setActive(store: SessionStore, symbol: string): void {
   upsert(store.active, { id: ACTIVE_ROW, agentSymbol: symbol });
 }
 
+// No agent is active; every saved agent stays saved (to be switched back to).
+export function clearActive(store: SessionStore): void {
+  remove(store.active, ACTIVE_ROW);
+}
+
 // Stores the agent and makes it the active one.
 export function saveAgent(store: SessionStore, row: AgentRow): void {
   upsert(store.agents, row);

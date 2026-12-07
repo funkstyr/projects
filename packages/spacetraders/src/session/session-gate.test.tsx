@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 
 import { getMyShips } from "@projects/spacetraders-api/query";
@@ -8,8 +8,9 @@ import { fixtureFetch, loadFixture } from "../test/fixture-fetch";
 import type { Fixture } from "../test/fixture-fetch";
 import { renderSt } from "../test/render-st";
 import { SHIP_PATH, SHIP_SYMBOL } from "../test/ship-fixtures";
+import { spyFetch } from "../test/spy-fetch";
 import { SessionGate } from "./session-gate";
-import { defaultSessionStore, saveAgent } from "./session-store";
+import { clearActive, defaultSessionStore, saveAgent } from "./session-store";
 
 const agent = { id: "PRJ-FX-XDKL258", token: "t", resetDate: "2026-12-06", wiped: false };
 
@@ -141,4 +142,85 @@ it("a 401 for another token (connecting a new agent) leaves the active agent alo
 
   expect(screen.getByText("inside")).toBeTruthy();
   expect(defaultSessionStore().agents.get(agent.id)?.wiped).toBe(false);
+});
+
+const other = { ...agent, id: "PRJ-OTHER" };
+
+const accountPage = <p>account</p>;
+
+it("the wiped notice offers a switch when another usable agent is saved", async () => {
+  const store = defaultSessionStore();
+
+  saveAgent(store, other);
+  saveAgent(store, { ...agent, wiped: true });
+
+  renderSt(<SessionGate>inside</SessionGate>, fixtureFetch(loadFixture("status")));
+
+  expect(await screen.findByText(/Your agent PRJ-FX-XDKL258 was wiped/)).toBeTruthy();
+  expect(screen.getByRole("link", { name: "Switch agent" }).getAttribute("href")).toBe(
+    "/spacetraders/account",
+  );
+});
+
+it("the wiped notice offers no switch when every other agent is wiped too", async () => {
+  const store = defaultSessionStore();
+
+  saveAgent(store, { ...other, wiped: true });
+  saveAgent(store, { ...agent, wiped: true });
+
+  renderSt(<SessionGate>inside</SessionGate>, fixtureFetch(loadFixture("status")));
+
+  expect(await screen.findByText(/Your agent PRJ-FX-XDKL258 was wiped/)).toBeTruthy();
+  expect(screen.queryByRole("link", { name: "Switch agent" })).toBeNull();
+});
+
+it("no active agent with saved agents offers a switch beside Connect", () => {
+  const store = defaultSessionStore();
+
+  saveAgent(store, other);
+  clearActive(store);
+
+  renderSt(<SessionGate>inside</SessionGate>, fixtureFetch(loadFixture("status")));
+
+  expect(screen.getByRole("button", { name: "Connect" })).toBeTruthy();
+  expect(screen.getByRole("link", { name: "Switch agent" })).toBeTruthy();
+});
+
+it("ungated content replaces the connect screen when no agent is active", () => {
+  renderSt(
+    <SessionGate ungated={accountPage}>inside</SessionGate>,
+    fixtureFetch(loadFixture("status")),
+  );
+
+  expect(screen.getByText("account")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Connect" })).toBeNull();
+  expect(screen.queryByText("inside")).toBeNull();
+});
+
+it("a wiped agent shows the ungated content without asking /my/agent", async () => {
+  saveAgent(defaultSessionStore(), { ...agent, wiped: true });
+
+  const spy = spyFetch(fixtureFetch(loadFixture("status"), loadFixture("my-agent")));
+
+  renderSt(<SessionGate ungated={accountPage}>inside</SessionGate>, spy.fetch);
+
+  expect(screen.getByText("account")).toBeTruthy();
+
+  await waitFor(() => {
+    expect(spy.count("GET", "/")).toBe(1);
+  });
+
+  expect(spy.count("GET", "/my/agent")).toBe(0);
+});
+
+it("an active agent renders the children even with ungated content", async () => {
+  saveAgent(defaultSessionStore(), agent);
+
+  renderSt(
+    <SessionGate ungated={accountPage}>inside</SessionGate>,
+    fixtureFetch(loadFixture("status"), loadFixture("my-agent")),
+  );
+
+  expect(await screen.findByText("inside")).toBeTruthy();
+  expect(screen.queryByText("account")).toBeNull();
 });

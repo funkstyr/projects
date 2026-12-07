@@ -133,3 +133,41 @@ test("a 401 shows the wiped notice and no toast", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Register a new agent" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Notifications" })).toHaveCount(0);
 });
+
+const SECOND_AGENT = "PRJ-FX-SECOND";
+
+const agentResponse = type({ data: { symbol: "string" } });
+
+// my-agent's agent under the second symbol: what /my/agent answers once it is the active one.
+function secondAgent(): FixtureEntry {
+  const { data } = fixtureBody("my-agent", agentResponse);
+
+  return {
+    method: "GET",
+    path: "/my/agent",
+    status: 200,
+    body: { data: { ...data, symbol: SECOND_AGENT } },
+  };
+}
+
+test("switch to another saved agent on the Account screen", async ({ page }) => {
+  await replayFixtures(page, ["status", "my-agent", "contracts"], { otherAgents: [SECOND_AGENT] });
+
+  await page.goto("spacetraders/account");
+
+  const saved = page.getByRole("list", { name: "Saved agents" });
+
+  await expect(
+    saved.getByRole("listitem", { name: AGENT_SYMBOL }).getByText("Active"),
+  ).toBeVisible();
+
+  await expectNoSeriousA11yViolations(page, "SpaceTraders account");
+
+  // From here /my/agent answers for the second agent's token.
+  await serveEntries(page, [secondAgent()]);
+
+  await saved.getByRole("button", { name: `Switch to ${SECOND_AGENT}` }).click();
+
+  await expect(page).toHaveURL(/\/spacetraders$/);
+  await expect(page.getByRole("heading", { name: SECOND_AGENT, level: 1 })).toBeVisible();
+});

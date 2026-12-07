@@ -7,7 +7,8 @@ export type StPath =
   | { to: "system"; systemSymbol: string }
   | { to: "waypoint"; systemSymbol: string; waypointSymbol: string }
   | { to: "agents" }
-  | { to: "agent"; agentSymbol: string };
+  | { to: "agent"; agentSymbol: string }
+  | { to: "account" };
 
 const ROOT = "/spacetraders";
 
@@ -29,8 +30,10 @@ export function href(path: StPath): string {
       return `${ROOT}/systems/${encodeURIComponent(path.systemSymbol)}/${encodeURIComponent(path.waypointSymbol)}`;
     case "agents":
       return `${ROOT}/agents`;
-    default:
+    case "agent":
       return `${ROOT}/agents/${encodeURIComponent(path.agentSymbol)}`;
+    default:
+      return `${ROOT}/account`;
   }
 }
 

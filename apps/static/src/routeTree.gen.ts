@@ -18,6 +18,7 @@ import { Route as TimerRouteImport } from './routes/timer'
 import { Route as RoyaltyIndexRouteImport } from './routes/royalty.index'
 import { Route as RoyaltyWatchRouteImport } from './routes/royalty.watch'
 import { Route as SpacetradersIndexRouteImport } from './routes/spacetraders.index'
+import { Route as SpacetradersAccountRouteImport } from './routes/spacetraders.account'
 import { Route as TicTacToeIndexRouteImport } from './routes/tic-tac-toe.index'
 import { Route as RoyaltyMIndexRouteImport } from './routes/royalty.m.index'
 import { Route as RoyaltyMSlugRouteImport } from './routes/royalty.m.$slug'
@@ -75,6 +76,11 @@ const RoyaltyWatchRoute = RoyaltyWatchRouteImport.update({
 const SpacetradersIndexRoute = SpacetradersIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => SpacetradersRoute,
+} as any)
+const SpacetradersAccountRoute = SpacetradersAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
   getParentRoute: () => SpacetradersRoute,
 } as any)
 const TicTacToeIndexRoute = TicTacToeIndexRouteImport.update({
@@ -157,6 +163,7 @@ export interface FileRoutesByFullPath {
   '/tic-tac-toe': typeof TicTacToeRouteWithChildren
   '/timer': typeof TimerRoute
   '/royalty/watch': typeof RoyaltyWatchRoute
+  '/spacetraders/account': typeof SpacetradersAccountRoute
   '/royalty/': typeof RoyaltyIndexRoute
   '/spacetraders/': typeof SpacetradersIndexRoute
   '/tic-tac-toe/': typeof TicTacToeIndexRoute
@@ -178,6 +185,7 @@ export interface FileRoutesByTo {
   '/idle': typeof IdleRoute
   '/timer': typeof TimerRoute
   '/royalty/watch': typeof RoyaltyWatchRoute
+  '/spacetraders/account': typeof SpacetradersAccountRoute
   '/royalty': typeof RoyaltyIndexRoute
   '/spacetraders': typeof SpacetradersIndexRoute
   '/tic-tac-toe': typeof TicTacToeIndexRoute
@@ -203,6 +211,7 @@ export interface FileRoutesById {
   '/tic-tac-toe': typeof TicTacToeRouteWithChildren
   '/timer': typeof TimerRoute
   '/royalty/watch': typeof RoyaltyWatchRoute
+  '/spacetraders/account': typeof SpacetradersAccountRoute
   '/royalty/': typeof RoyaltyIndexRoute
   '/spacetraders/': typeof SpacetradersIndexRoute
   '/tic-tac-toe/': typeof TicTacToeIndexRoute
@@ -229,6 +238,7 @@ export interface FileRouteTypes {
     | '/tic-tac-toe'
     | '/timer'
     | '/royalty/watch'
+    | '/spacetraders/account'
     | '/royalty/'
     | '/spacetraders/'
     | '/tic-tac-toe/'
@@ -250,6 +260,7 @@ export interface FileRouteTypes {
     | '/idle'
     | '/timer'
     | '/royalty/watch'
+    | '/spacetraders/account'
     | '/royalty'
     | '/spacetraders'
     | '/tic-tac-toe'
@@ -274,6 +285,7 @@ export interface FileRouteTypes {
     | '/tic-tac-toe'
     | '/timer'
     | '/royalty/watch'
+    | '/spacetraders/account'
     | '/royalty/'
     | '/spacetraders/'
     | '/tic-tac-toe/'
@@ -363,6 +375,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/spacetraders/'
       preLoaderRoute: typeof SpacetradersIndexRouteImport
+      parentRoute: typeof SpacetradersRoute
+    }
+    '/spacetraders/account': {
+      id: '/spacetraders/account'
+      path: '/account'
+      fullPath: '/spacetraders/account'
+      preLoaderRoute: typeof SpacetradersAccountRouteImport
       parentRoute: typeof SpacetradersRoute
     }
     '/tic-tac-toe/': {
@@ -477,6 +496,7 @@ const RoyaltyRouteWithChildren =
   RoyaltyRoute._addFileChildren(RoyaltyRouteChildren)
 
 interface SpacetradersRouteChildren {
+  SpacetradersAccountRoute: typeof SpacetradersAccountRoute
   SpacetradersIndexRoute: typeof SpacetradersIndexRoute
   SpacetradersAgentsAgentSymbolRoute: typeof SpacetradersAgentsAgentSymbolRoute
   SpacetradersContractsContractIdRoute: typeof SpacetradersContractsContractIdRoute
@@ -489,6 +509,7 @@ interface SpacetradersRouteChildren {
 }
 
 const SpacetradersRouteChildren: SpacetradersRouteChildren = {
+  SpacetradersAccountRoute: SpacetradersAccountRoute,
   SpacetradersIndexRoute: SpacetradersIndexRoute,
   SpacetradersAgentsAgentSymbolRoute: SpacetradersAgentsAgentSymbolRoute,
   SpacetradersContractsContractIdRoute: SpacetradersContractsContractIdRoute,

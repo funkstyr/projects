@@ -7,8 +7,8 @@ SpaceTraders client game: session store (account and agent tokens in the browser
 ```
 src/
 ├── tsconfig.json                    # src/ with its tests, for the linter, editors and check-types' second pass (@projects/config/tsconfig.src.json)
-├── spacetraders-app.tsx             # Only top-level entry (subpath-exported): re-exports SpaceTradersProvider, SessionGate, StLink, useStNavigate, href, useHqSystem, session hooks, OverviewScreen, FleetScreen, ShipScreen, ContractsScreen, ContractScreen, SystemScreen, WaypointScreen, AgentsScreen, AgentScreen
-├── session/session-store.ts         # TanStack DB collections: spacetraders:account, :agents, :active, :credits; saveAgent, forgetAgent, recordCredits (newest 500 per agent), defaultSessionStore
+├── spacetraders-app.tsx             # Only top-level entry (subpath-exported): re-exports SpaceTradersProvider, SessionGate, StLink, useStNavigate, href, useHqSystem, session hooks, OverviewScreen, FleetScreen, ShipScreen, ContractsScreen, ContractScreen, SystemScreen, WaypointScreen, AgentsScreen, AgentScreen, AccountScreen
+├── session/session-store.ts         # TanStack DB collections: spacetraders:account, :agents, :active, :credits; saveAgent, forgetAgent, clearActive, recordCredits (newest 500 per agent), defaultSessionStore
 ├── session/session-store.test.ts    # Store behavior against memoryStorage()
 ├── nav/paths.ts                     # StPath union + href(): every route under /spacetraders, symbols URI-encoded
 ├── nav/use-hq-system.ts            # useHqSystem: the active agent's HQ system (host sub-nav), undefined until /my/agent answers
@@ -18,9 +18,13 @@ src/
 ├── session/spacetraders-provider.tsx # configureSpaceTraders once (active agent's token; a 401 for that token marks the agent wiped and refetches status) + link and navigate contexts (renderLink and navigate are both required: hosts pass their router's link and navigate); needs a QueryClientProvider above
 ├── session/connect-agent.ts         # Validate an agent token (GET /my/agent) or register (account token as Bearer for that call only); callsign rule
 ├── session/connect-screen.tsx       # Agent-token form and register form (account token prefilled, Forget)
-├── session/session-gate.tsx         # ConnectScreen / wiped notice (names the server's newer reset date, else "the last reset") / children by agentState
-├── session/activate-agent.ts        # Switch / forget an agent and drop only SpaceTraders queries from the QueryClient
-├── session/use-session.ts           # useSession (live), useActivateAgent, useForget
+├── session/session-gate.tsx         # ConnectScreen / wiped notice (names the server's newer reset date, else "the last reset") / children by agentState; "Switch agent" (to Account) when another usable agent is saved; `ungated` (the Account screen) replaces Connect / the notice; no /my/agent for a wiped agent
+├── session/reset.ts                 # agentState, isWiped, switchableAgents, myQuery (silent, no retry on 401)
+├── session/activate-agent.ts        # Switch / forget / disconnect an agent and drop only SpaceTraders queries from the QueryClient
+├── session/use-session.ts           # useSession (live), useActivateAgent, useForget, useDisconnect
+├── account/account-screen.tsx       # AccountScreen: saved agents (Switch → Overview, Disconnect, confirmed Forget), account token status (last 4 only), ConnectScreen inline to add another; no /my/* queries
+├── account/saved-agent-row.tsx      # One saved agent: reset date, Active / Wiped badges, its actions
+├── account/account-screen.test.tsx  # Account screen against the store and fixtures
 ├── overview/overview-screen.tsx     # OverviewScreen: agent, HQ link, credits, active contracts, reset countdown
 ├── overview/credits-chart.tsx       # TanStack Charts line of credit samples in a ChartFrame, with a text legend
 ├── overview/use-record-credits.ts   # One credit sample per agent fetch (keyed on dataUpdatedAt)

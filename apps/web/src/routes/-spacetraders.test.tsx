@@ -11,6 +11,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { Route as Layout } from "./spacetraders";
+import { Route as Account } from "./spacetraders.account";
 import { Route as Agent } from "./spacetraders.agents.$agentSymbol";
 import { Route as Agents } from "./spacetraders.agents.index";
 import { Route as Contract } from "./spacetraders.contracts.$contractId";
@@ -95,6 +96,7 @@ function spaceTradersTree(): AnyRoute {
       child(Waypoint, "/systems/$systemSymbol/$waypointSymbol"),
       child(Agents, "/agents/"),
       child(Agent, "/agents/$agentSymbol"),
+      child(Account, "/account"),
     ]),
   ]);
 }
@@ -147,4 +149,24 @@ it.each([
   await connectAt(path);
 
   expect(await screen.findByText(text)).toBeTruthy();
+});
+
+it("/spacetraders/account renders the Account screen with no agent connected", async () => {
+  const router = createRouter({
+    routeTree: spaceTradersTree(),
+    history: createMemoryHistory({ initialEntries: ["/spacetraders/account"] }),
+  });
+
+  await act(async () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>,
+    );
+
+    await router.load();
+  });
+
+  expect(await screen.findByRole("heading", { name: "Account" })).toBeTruthy();
+  expect(screen.getByText("No agents saved yet.")).toBeTruthy();
 });

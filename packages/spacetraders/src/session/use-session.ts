@@ -2,7 +2,7 @@ import { useCallback } from "react";
 import { useLiveQuery } from "@tanstack/react-db";
 import { useQueryClient } from "@tanstack/react-query";
 
-import { activateAgent, forgetAgentAndCache } from "./activate-agent";
+import { activateAgent, disconnectAgent, forgetAgentAndCache } from "./activate-agent";
 import { defaultSessionStore } from "./session-store";
 import type { AccountRow, AgentRow } from "./session-store";
 
@@ -55,4 +55,12 @@ export function useForget(): (symbol: string) => void {
     },
     [client],
   );
+}
+
+export function useDisconnect(): () => void {
+  const client = useQueryClient();
+
+  return useCallback(() => {
+    disconnectAgent(defaultSessionStore(), client);
+  }, [client]);
 }

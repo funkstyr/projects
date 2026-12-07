@@ -16,6 +16,7 @@ const cases: Array<[StPath, string]> = [
   ],
   [{ to: "agents" }, "/spacetraders/agents"],
   [{ to: "agent", agentSymbol: "PRJ" }, "/spacetraders/agents/PRJ"],
+  [{ to: "account" }, "/spacetraders/account"],
 ];
 
 describe("href", () => {

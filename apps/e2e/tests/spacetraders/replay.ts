@@ -95,13 +95,22 @@ type SeedRow =
   | { id: "active"; agentSymbol: string };
 
 // TanStack DB's localStorage rows: `s:<id>` → { versionKey, data }.
-function rows(row: SeedRow): string {
-  return JSON.stringify({ [`s:${row.id}`]: { versionKey: crypto.randomUUID(), data: row } });
+function rows(...list: ReadonlyArray<SeedRow>): string {
+  return JSON.stringify(
+    Object.fromEntries(
+      list.map((row) => [`s:${row.id}`, { versionKey: crypto.randomUUID(), data: row }]),
+    ),
+  );
 }
 
-// Stores the recorded agent as the active one before the first load. Only the first: a reload
-// keeps what the app wrote since.
-async function seedAgent(page: Page): Promise<void> {
+function savedAgent(symbol: string, token: string): SeedRow {
+  return { id: symbol, token, resetDate: RESET_DATE, wiped: false };
+}
+
+// Stores the recorded agent as the active one before the first load, and `others` as saved
+// agents beside it (token `<symbol>-token`). Only the first load: a reload keeps what the app
+// wrote since.
+async function seedAgent(page: Page, others: ReadonlyArray<string>): Promise<void> {
   await page.addInitScript(
     ({ agents, active }) => {
       if (localStorage.getItem("spacetraders:agents") !== null) {
@@ -112,7 +121,10 @@ async function seedAgent(page: Page): Promise<void> {
       localStorage.setItem("spacetraders:active", active);
     },
     {
-      agents: rows({ id: AGENT_SYMBOL, token: AGENT_TOKEN, resetDate: RESET_DATE, wiped: false }),
+      agents: rows(
+        savedAgent(AGENT_SYMBOL, AGENT_TOKEN),
+        ...others.map((symbol) => savedAgent(symbol, `${symbol}-token`)),
+      ),
       active: rows({ id: "active", agentSymbol: AGENT_SYMBOL }),
     },
   );
@@ -123,6 +135,8 @@ type ReplayOptions = {
   seed?: boolean;
   // Entries after the named fixtures', so they win (hand-built responses).
   extra?: ReadonlyArray<FixtureEntry>;
+  // More saved (not active) agents beside the recorded one, by symbol.
+  otherAgents?: ReadonlyArray<string>;
 };
 
 // Answers the SpaceTraders API from the named fixtures (packages/spacetraders/fixtures/<name>.json)
@@ -131,10 +145,10 @@ type ReplayOptions = {
 export async function replayFixtures(
   page: Page,
   names: ReadonlyArray<string>,
-  { seed = true, extra = [] }: ReplayOptions = {},
+  { seed = true, extra = [], otherAgents = [] }: ReplayOptions = {},
 ): Promise<void> {
   if (seed) {
-    await seedAgent(page);
+    await seedAgent(page, otherAgents);
   }
 
   await serveEntries(page, [...names.flatMap(loadFixture), ...extra]);

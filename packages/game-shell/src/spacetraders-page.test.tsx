@@ -4,7 +4,12 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { useStNavigate } from "@projects/spacetraders/spacetraders-app";
 
-import { RouterLink, SpaceTradersLayout, SpaceTradersOverviewPage } from "./spacetraders-page";
+import {
+  RouterLink,
+  SpaceTradersAccountPage,
+  SpaceTradersLayout,
+  SpaceTradersOverviewPage,
+} from "./spacetraders-page";
 import { renderInRouter } from "./testing/render-in-router";
 
 const STATUS = {
@@ -88,7 +93,75 @@ it("an agent's session shows the sections, System once its HQ is known", async (
   expect(screen.getByRole("link", { name: "Fleet" }).getAttribute("href")).toBe(
     "/projects/spacetraders/fleet",
   );
+  expect(screen.getByRole("link", { name: "Account" }).getAttribute("href")).toBe(
+    "/projects/spacetraders/account",
+  );
   expect(await screen.findByText("AGENT-1")).toBeTruthy();
+});
+
+// A saved agent, as the session store keeps it (localStorage rows under spacetraders:*).
+function saveAgentRow(symbol: string, wiped: boolean, active: boolean): void {
+  const agents = JSON.parse(localStorage.getItem("spacetraders:agents") ?? "{}");
+
+  agents[`s:${symbol}`] = {
+    versionKey: "1",
+    data: { id: symbol, token: `tok-${symbol}`, resetDate: "2026-12-06", wiped },
+  };
+  localStorage.setItem("spacetraders:agents", JSON.stringify(agents));
+
+  if (active) {
+    localStorage.setItem(
+      "spacetraders:active",
+      JSON.stringify({
+        "s:active": { versionKey: "1", data: { id: "active", agentSymbol: symbol } },
+      }),
+    );
+  }
+}
+
+// The API paths asked so far.
+function asked(): Array<string> {
+  return vi
+    .mocked(fetch)
+    .mock.calls.map(([input, init]) => new URL(new Request(input, init).url).pathname);
+}
+
+function renderAccount(): ReturnType<typeof renderInRouter> {
+  return renderInRouter(
+    () => (
+      <SpaceTradersLayout>
+        <SpaceTradersAccountPage />
+      </SpaceTradersLayout>
+    ),
+    "/projects/spacetraders/account",
+    "/projects",
+  );
+}
+
+it("the account page shows with no agent active, in place of the Connect screen", async () => {
+  saveAgentRow("AGENT-2", false, false);
+
+  await renderAccount();
+
+  expect(await screen.findByRole("heading", { name: "Account" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Switch to AGENT-2" })).toBeTruthy();
+});
+
+it("the account page shows past a wiped agent, asking nothing of /my/*", async () => {
+  saveAgentRow("AGENT-2", false, false);
+  saveAgentRow("AGENT-1", true, true);
+
+  const router = await renderAccount();
+
+  expect(await screen.findByRole("heading", { name: "Account" })).toBeTruthy();
+
+  await waitFor(() => expect(asked()).toContain("/v2/"));
+
+  expect(asked().filter((path) => path.startsWith("/v2/my/"))).toEqual([]);
+
+  fireEvent.click(screen.getByRole("button", { name: "Switch to AGENT-2" }));
+
+  await waitFor(() => expect(router.state.location.pathname).toBe("/spacetraders"));
 });
 
 // Stands in for a system-map mark click, which navigates without a link.

@@ -7,6 +7,7 @@ const OVERVIEW = href({ to: "overview" });
 const FLEET = href({ to: "fleet" });
 const CONTRACTS = href({ to: "contracts" });
 const AGENTS = href({ to: "agents" });
+const ACCOUNT = href({ to: "account" });
 
 const EXACT = { exact: true } as const;
 
@@ -50,6 +51,8 @@ export function SpaceTradersSubNav(): ReactElement {
         )}
 
         <SubNavLink to={AGENTS}>Agents</SubNavLink>
+
+        <SubNavLink to={ACCOUNT}>Account</SubNavLink>
       </div>
     </nav>
   );

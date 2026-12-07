@@ -12,7 +12,7 @@ export { SessionGate } from "./session/session-gate";
 
 export { SpaceTradersProvider } from "./session/spacetraders-provider";
 
-export { useActivateAgent, useForget, useSession } from "./session/use-session";
+export { useActivateAgent, useDisconnect, useForget, useSession } from "./session/use-session";
 
 export { OverviewScreen } from "./overview/overview-screen";
 
@@ -31,3 +31,5 @@ export { WaypointScreen } from "./system/waypoint-screen";
 export { AgentsScreen } from "./agents/agents-screen";
 
 export { AgentScreen } from "./agents/agent-screen";
+
+export { AccountScreen } from "./account/account-screen";

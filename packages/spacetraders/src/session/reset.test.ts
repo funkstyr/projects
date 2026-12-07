@@ -6,7 +6,7 @@ import { afterEach, expect, it, vi } from "vitest";
 
 import { getMyAgentOptions } from "@projects/spacetraders-api/query";
 
-import { agentState, myQuery, retryUnlessUnauthorized } from "./reset";
+import { agentState, isWiped, myQuery, retryUnlessUnauthorized, switchableAgents } from "./reset";
 import type { AgentRow } from "./session-store";
 import { useServerStatus } from "./use-server-status";
 
@@ -99,4 +99,23 @@ it("myQuery keeps the generated queryKey and marks the query silent", () => {
   expect(options.retry).toBe(retryUnlessUnauthorized);
   expect(options.enabled).toBe(false);
   expect(options.queryFn).toBeTypeOf("function");
+});
+
+it("an agent is wiped when flagged or older than the server's reset", () => {
+  expect(isWiped(agent, "2026-12-01")).toBe(false);
+  expect(isWiped(agent, undefined)).toBe(false);
+  expect(isWiped({ ...agent, wiped: true }, "2026-12-01")).toBe(true);
+  expect(isWiped(agent, "2026-12-08")).toBe(true);
+});
+
+it("switchable agents are the saved ones neither active nor wiped", () => {
+  const rows: Array<AgentRow> = [
+    agent,
+    { ...agent, id: "B" },
+    { ...agent, id: "C", wiped: true },
+    { ...agent, id: "D", resetDate: "2026-11-24" },
+  ];
+
+  expect(switchableAgents(rows, "A", "2026-12-01").map((row) => row.id)).toEqual(["B"]);
+  expect(switchableAgents(rows, undefined, "2026-12-01").map((row) => row.id)).toEqual(["A", "B"]);
 });

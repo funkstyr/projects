@@ -2,7 +2,7 @@ import type { Query, QueryClient } from "@tanstack/react-query";
 
 import { isSpaceTradersQueryKey } from "@projects/spacetraders-api/query";
 
-import { forgetAgent, setActive } from "./session-store";
+import { clearActive, forgetAgent, setActive } from "./session-store";
 import type { SessionStore } from "./session-store";
 
 const predicate = (query: Query): boolean => isSpaceTradersQueryKey(query.queryKey);
@@ -26,4 +26,10 @@ export function forgetAgentAndCache(
 ): void {
   clearSpaceTradersQueries(client);
   forgetAgent(store, symbol);
+}
+
+// The active agent stays saved; the session falls back to the Connect screen.
+export function disconnectAgent(store: SessionStore, client: QueryClient): void {
+  clearSpaceTradersQueries(client);
+  clearActive(store);
 }

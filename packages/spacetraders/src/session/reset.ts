@@ -22,11 +22,7 @@ export function agentState(
     return "none";
   }
 
-  if (agent.wiped) {
-    return "wiped";
-  }
-
-  if (serverResetDate !== undefined && serverResetDate > agent.resetDate) {
+  if (isWiped(agent, serverResetDate)) {
     return "wiped";
   }
 
@@ -35,6 +31,20 @@ export function agentState(
   }
 
   return "active";
+}
+
+// The server's reset (or a 401 already seen) invalidated the agent's token.
+export function isWiped(agent: AgentRow, serverResetDate: string | undefined): boolean {
+  return agent.wiped || (serverResetDate !== undefined && serverResetDate > agent.resetDate);
+}
+
+// Saved agents a player can switch to: not the active one, and not wiped.
+export function switchableAgents(
+  agents: ReadonlyArray<AgentRow>,
+  activeSymbol: string | undefined,
+  serverResetDate: string | undefined,
+): Array<AgentRow> {
+  return agents.filter((row) => row.id !== activeSymbol && !isWiped(row, serverResetDate));
 }
 
 export function retryUnlessUnauthorized(failureCount: number, error: ApiError): boolean {

@@ -4,9 +4,10 @@ import { expect, it } from "vitest";
 import { memoryStorage } from "@projects/local-store/browser-storage";
 import { SPACETRADERS_BASE_URL } from "@projects/spacetraders-api/query";
 
-import { activateAgent, forgetAgentAndCache } from "./activate-agent";
+import { activateAgent, disconnectAgent, forgetAgentAndCache } from "./activate-agent";
 import {
   activeAgent,
+  clearActive,
   createSessionStore,
   forgetAccount,
   forgetAgent,
@@ -172,4 +173,34 @@ it("forgetAgentAndCache clears SpaceTraders queries and forgets the agent", () =
   ).toEqual([["lobby"]]);
   expect(store.agents.toArray).toEqual([]);
   expect(activeAgent(store)).toBeUndefined();
+});
+
+it("clearActive leaves no agent active and keeps every agent saved", () => {
+  const store = createSessionStore(memoryStorage());
+
+  saveAgent(store, agent("A"));
+  clearActive(store);
+
+  expect(activeAgent(store)).toBeUndefined();
+  expect(store.agents.toArray.map((a) => a.id)).toEqual(["A"]);
+});
+
+it("disconnectAgent clears SpaceTraders queries and the active agent, keeping it saved", () => {
+  const store = createSessionStore(memoryStorage());
+  const client = new QueryClient();
+
+  saveAgent(store, agent("A"));
+  client.setQueryData([{ _id: "getMyAgent", baseUrl: SPACETRADERS_BASE_URL }], 1);
+  client.setQueryData(["lobby"], 2);
+
+  disconnectAgent(store, client);
+
+  expect(
+    client
+      .getQueryCache()
+      .getAll()
+      .map((q) => q.queryKey),
+  ).toEqual([["lobby"]]);
+  expect(activeAgent(store)).toBeUndefined();
+  expect(store.agents.get("A")?.token).toBe("tok-A");
 });

@@ -1,11 +1,15 @@
 import { useCallback } from "react";
 import type { ReactElement, ReactNode } from "react";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 
 import { GameHeader } from "@projects/core-ui/game-header";
 import { Skeleton } from "@projects/core-ui/skeleton";
 import { useIsClient } from "@projects/core-ui/use-is-client";
-import { SessionGate, SpaceTradersProvider } from "@projects/spacetraders/spacetraders-app";
+import {
+  SessionGate,
+  SpaceTradersProvider,
+  href as stHref,
+} from "@projects/spacetraders/spacetraders-app";
 import type { RenderLink } from "@projects/spacetraders/spacetraders-app";
 
 import { SpaceTradersSubNav } from "./spacetraders/sub-nav";
@@ -21,6 +25,8 @@ export function RouterLink({ href, className, children }: Parameters<RenderLink>
   );
 }
 
+const ACCOUNT = stHref({ to: "account" });
+
 // Every SpaceTraders route renders inside this. The session (tokens) lives in localStorage, so
 // the game only renders on the client.
 export function SpaceTradersLayout({ children }: { children: ReactNode }): ReactElement {
@@ -30,6 +36,11 @@ export function SpaceTradersLayout({ children }: { children: ReactNode }): React
 
   const routerNavigate = useNavigate();
 
+  // The Account screen manages agents, so it shows with no agent active or a wiped one too.
+  const onAccount = useLocation({
+    select: (location) => location.pathname.replace(/\/$/, "") === ACCOUNT,
+  });
+
   const navigate = useCallback(
     (to: string) => {
       void routerNavigate({ to });
@@ -37,16 +48,18 @@ export function SpaceTradersLayout({ children }: { children: ReactNode }): React
     [routerNavigate],
   );
 
+  const page = <div className="mx-auto w-full max-w-7xl px-4 py-6">{children}</div>;
+
   return (
     <>
       <GameHeader title="SpaceTraders" className="max-w-7xl" />
 
       {isClient ? (
         <SpaceTradersProvider renderLink={RouterLink} navigate={navigate}>
-          <SessionGate>
+          <SessionGate ungated={onAccount ? page : undefined}>
             <SpaceTradersSubNav />
 
-            <div className="mx-auto w-full max-w-7xl px-4 py-6">{children}</div>
+            {page}
           </SessionGate>
         </SpaceTradersProvider>
       ) : (
@@ -62,6 +75,7 @@ export function SpaceTradersLayout({ children }: { children: ReactNode }): React
 
 // One page per route, each taking its route params as props: the package's screens as they are.
 export {
+  AccountScreen as SpaceTradersAccountPage,
   AgentScreen as SpaceTradersAgentPage,
   AgentsScreen as SpaceTradersAgentsPage,
   ContractScreen as SpaceTradersContractPage,
