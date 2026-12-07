@@ -16,25 +16,30 @@ import type { ShipCargoItem } from "@projects/spacetraders-api/query";
 
 import { useCargoHandlers } from "./cargo-handlers";
 
-// Sell a whole stack at the docked market, or jettison it after a confirm (it is gone for good).
+// Sell the stack (up to the docked market's trade volume), or jettison it after a confirm (it is
+// gone for good). A stack the market can't take says why.
 export function CargoActions({ item }: { item: ShipCargoItem }): ReactElement {
-  const { canSell, busy, onSell, onJettison } = useCargoHandlers();
+  const { busy, saleOf, onSell, onJettison } = useCargoHandlers();
 
-  const sell = useCallback(() => onSell(item), [item, onSell]);
+  const sale = saleOf(item);
+  const units = "units" in sale ? sale.units : 0;
+  const reason = "reason" in sale ? sale.reason : undefined;
+
+  const sell = useCallback(() => onSell(item, units), [item, onSell, units]);
 
   const jettison = useCallback(() => onJettison(item), [item, onJettison]);
 
   return (
-    <div className="flex gap-1">
+    <div className="flex flex-wrap items-center gap-1">
       <Button
         type="button"
         size="sm"
         variant="outline"
-        aria-label={`Sell ${item.symbol}`}
-        disabled={!canSell || busy}
+        aria-label={units === 0 ? `Sell ${item.symbol}` : `Sell ${units} ${item.symbol}`}
+        disabled={units === 0 || busy}
         onClick={sell}
       >
-        Sell
+        {units === 0 ? "Sell" : `Sell ${units}`}
       </Button>
 
       <AlertDialog>
@@ -65,6 +70,10 @@ export function CargoActions({ item }: { item: ShipCargoItem }): ReactElement {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {reason === undefined ? null : (
+        <span className="text-muted-foreground text-xs">{reason}</span>
+      )}
     </div>
   );
 }

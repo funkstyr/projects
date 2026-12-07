@@ -7,6 +7,7 @@ import { ALL_SHIPS_KEY } from "../fleet/all-ships-query";
 import { defaultSessionStore, saveAgent } from "../session/session-store";
 import { fixtureFetch, loadFixture } from "../test/fixture-fetch";
 import type { Fixture } from "../test/fixture-fetch";
+import { postBodies } from "../test/post-bodies";
 import { renderSt } from "../test/render-st";
 import { SHIP_SYMBOL, recordedShip, recordedShips } from "../test/ship-fixtures";
 import { spyFetch } from "../test/spy-fetch";
@@ -179,28 +180,6 @@ function fleetOnce(inner: typeof fetch): typeof fetch {
   };
 
   return Object.assign(handler, { preconnect: () => undefined });
-}
-
-// Records the JSON body of each POST before passing the request on.
-type PostSpy = { fetch: typeof fetch; bodies: Array<unknown> };
-
-function postBodies(inner: typeof fetch): PostSpy {
-  const bodies: Array<unknown> = [];
-
-  const handler = async (
-    input: Parameters<typeof fetch>[0],
-    init?: RequestInit,
-  ): Promise<Response> => {
-    const request = new Request(input, init);
-
-    if (request.method === "POST") {
-      bodies.push(await request.clone().json());
-    }
-
-    return inner(request);
-  };
-
-  return { fetch: Object.assign(handler, { preconnect: () => undefined }), bodies };
 }
 
 // The recorded shipyard's waypoint: HQ's data under A2's symbol, a SHIPYARD and nothing else.

@@ -1,13 +1,21 @@
 import { useCallback, useMemo } from "react";
 import type { ReactElement } from "react";
+import { useQuery } from "@tanstack/react-query";
 
-import { jettisonMutation, sellCargoMutation } from "@projects/spacetraders-api/query";
+import {
+  getMarketOptions,
+  jettisonMutation,
+  sellCargoMutation,
+} from "@projects/spacetraders-api/query";
 import type { Ship, ShipCargoItem } from "@projects/spacetraders-api/query";
 
 import { DataTable } from "../ui/data-table";
+import { publicQuery } from "../ui/public-query";
 import { columnHelper } from "../ui/table-features";
 import { CargoActions } from "./cargo-actions";
 import { CargoHandlersContext } from "./cargo-handlers";
+import { cargoSale } from "./cargo-sale";
+import type { DockedMarket } from "./cargo-sale";
 import { useShipMutation } from "./use-ship-mutation";
 
 const helper = columnHelper<ShipCargoItem>();
@@ -23,9 +31,35 @@ const COLUMNS = [
   }),
 ];
 
-// The hold, each stack with Sell (when docked) and Jettison; a failure shows above the table.
+// The hold, each stack with Sell (when docked, clamped to the market's trade volume) and Jettison;
+// a failure shows above the table.
 export function CargoTable({ ship }: { ship: Ship }): ReactElement {
   const { symbol: shipSymbol } = ship;
+
+  const docked = ship.nav.status === "DOCKED";
+
+  // Same key as the waypoint's Market panel, so either screen fills the other's cache.
+  const marketQuery = useQuery({
+    ...publicQuery(
+      getMarketOptions({
+        path: { systemSymbol: ship.nav.systemSymbol, waypointSymbol: ship.nav.waypointSymbol },
+      }),
+    ),
+    enabled: docked,
+  });
+
+  const market = useMemo((): DockedMarket => {
+    if (marketQuery.data !== undefined) {
+      return { status: "ready", market: marketQuery.data.data };
+    }
+
+    return marketQuery.isError ? { status: "missing" } : { status: "loading" };
+  }, [marketQuery.data, marketQuery.isError]);
+
+  const saleOf = useCallback(
+    (item: ShipCargoItem) => cargoSale(ship, item, market),
+    [market, ship],
+  );
 
   const sell = useShipMutation(shipSymbol, sellCargoMutation());
 
@@ -34,8 +68,8 @@ export function CargoTable({ ship }: { ship: Ship }): ReactElement {
   const { mutate: mutateSell } = sell;
 
   const onSell = useCallback(
-    (item: ShipCargoItem) =>
-      mutateSell({ path: { shipSymbol }, body: { symbol: item.symbol, units: item.units } }),
+    (item: ShipCargoItem, units: number) =>
+      mutateSell({ path: { shipSymbol }, body: { symbol: item.symbol, units } }),
     [mutateSell, shipSymbol],
   );
 
@@ -47,12 +81,11 @@ export function CargoTable({ ship }: { ship: Ship }): ReactElement {
     [mutateJettison, shipSymbol],
   );
 
-  const canSell = ship.nav.status === "DOCKED";
   const busy = sell.isPending || jettison.isPending;
 
   const handlers = useMemo(
-    () => ({ canSell, busy, onSell, onJettison }),
-    [busy, canSell, onJettison, onSell],
+    () => ({ busy, saleOf, onSell, onJettison }),
+    [busy, onJettison, onSell, saleOf],
   );
 
   const errorMessage = sell.errorMessage ?? jettison.errorMessage;

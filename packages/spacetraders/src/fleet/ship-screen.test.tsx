@@ -6,6 +6,8 @@ import type { ShipNav } from "@projects/spacetraders-api/query";
 
 import { defaultSessionStore, saveAgent } from "../session/session-store";
 import { fixtureFetch, loadFixture } from "../test/fixture-fetch";
+import type { Fixture } from "../test/fixture-fetch";
+import { postBodies } from "../test/post-bodies";
 import { renderSt } from "../test/render-st";
 import {
   SHIP_PATH,
@@ -233,15 +235,85 @@ describe("ship actions", () => {
     // The cached ship still reads docked; the server says otherwise.
     const client = renderSt(
       <ShipScreen shipSymbol={SHIP_SYMBOL} />,
-      fixtureFetch(loadFixture("ship-with-food"), loadFixture("error-not-docked")),
+      fixtureFetch(
+        loadFixture("ship-with-food"),
+        loadFixture("market"),
+        loadFixture("error-not-docked"),
+      ),
     );
 
-    fireEvent.click(await screen.findByRole("button", { name: "Sell FOOD" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Sell 2 FOOD" }));
 
     expect(await screen.findByText(/Ship is not currently docked/)).toBeTruthy();
     expect(client.getQueryData(shipKey)).toMatchObject({
       data: { cargo: { units: 2 }, nav: { status: "DOCKED" } },
     });
     expect(screen.getByRole("cell", { name: "FOOD" })).toBeTruthy();
+  });
+});
+
+// The recorded ship holding `units` of one good.
+function holding(symbol: string, units: number): Fixture {
+  const ship = recordedShip("ship-with-food");
+
+  const loaded = {
+    ...ship,
+    cargo: {
+      ...ship.cargo,
+      units,
+      inventory: ship.cargo.inventory.map((item) => Object.assign({}, item, { symbol, units })),
+    },
+  };
+
+  return shipFixture(loaded);
+}
+
+describe("cargo sell", () => {
+  it("sells at most the market's trade volume", async () => {
+    saveAgent(defaultSessionStore(), agent);
+
+    const spy = postBodies(
+      fixtureFetch(holding("FOOD", 100), loadFixture("market"), loadFixture("sell")),
+    );
+
+    renderSt(<ShipScreen shipSymbol={SHIP_SYMBOL} />, spy.fetch);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Sell 81 FOOD" }));
+
+    await waitFor(() => {
+      expect(spy.bodies).toEqual([{ symbol: "FOOD", units: 81 }]);
+    });
+  });
+
+  it("a good the market doesn't trade can't be sold, and says why", async () => {
+    saveAgent(defaultSessionStore(), agent);
+
+    renderSt(
+      <ShipScreen shipSymbol={SHIP_SYMBOL} />,
+      fixtureFetch(holding("IRON_ORE", 5), loadFixture("market")),
+    );
+
+    expect(await screen.findByText("Not traded here")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Sell IRON_ORE" }).hasAttribute("disabled")).toBe(
+      true,
+    );
+  });
+
+  it("no market at the waypoint disables Sell", async () => {
+    saveAgent(defaultSessionStore(), agent);
+
+    const noMarket: Fixture = [
+      {
+        method: "GET",
+        path: "/systems/X1-DG43/waypoints/X1-DG43-A1/market",
+        status: 404,
+        body: { error: { code: 404, message: "Market not found." } },
+      },
+    ];
+
+    renderSt(<ShipScreen shipSymbol={SHIP_SYMBOL} />, fixtureFetch(holding("FOOD", 2), noMarket));
+
+    expect(await screen.findByText("No market here")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Sell FOOD" }).hasAttribute("disabled")).toBe(true);
   });
 });

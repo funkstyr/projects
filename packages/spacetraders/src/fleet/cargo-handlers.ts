@@ -3,10 +3,12 @@ import type { Context } from "react";
 
 import type { ShipCargoItem } from "@projects/spacetraders-api/query";
 
+import type { CargoSale } from "./cargo-sale";
+
 type CargoHandlers = {
-  canSell: boolean;
   busy: boolean;
-  onSell: (item: ShipCargoItem) => void;
+  saleOf: (item: ShipCargoItem) => CargoSale;
+  onSell: (item: ShipCargoItem, units: number) => void;
   onJettison: (item: ShipCargoItem) => void;
 };
 

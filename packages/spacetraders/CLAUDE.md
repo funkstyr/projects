@@ -41,6 +41,7 @@ src/
 ├── system/waypoint-screen.tsx       # WaypointScreen({ systemSymbol, waypointSymbol }): type, traits; MarketPanel (MARKETPLACE), ShipyardPanel (SHIPYARD)
 ├── system/market-panel.tsx          # Goods table, credits, docked-ship picker, spread chart
 ├── system/market-actions.tsx        # Per-good Buy (free hold) / Sell (the ship's stack), each clamped to the trade volume; handlers via MarketHandlersContext
+├── system/trade-units.ts            # tradeUnits(ship, good): Buy/Sell units, each at most the good's trade volume
 ├── system/market-handlers.ts        # Trade, MarketHandlersContext + useMarketHandlers (the goods table's cells reach the trading ship; throws outside a provider)
 ├── system/use-market-trade.ts       # purchaseCargo/sellCargo through useShipMutation; market refetched after a trade
 ├── system/spread-chart.tsx          # TanStack Charts bars of sellPrice - purchasePrice per good in a ChartFrame
@@ -57,8 +58,9 @@ src/
 ├── fleet/ship-screen.tsx            # ShipScreen({ shipSymbol }): nav panel, actions, fuel/cargo meters, cargo table; arrival refetches the ship once
 ├── fleet/nav-panel.tsx              # Status, location, flight mode, arrival countdown while in transit
 ├── fleet/ship-meters.tsx            # Fuel and cargo as core-ui Meters with current/capacity
-├── fleet/cargo-table.tsx            # The ship's hold in a DataTable; sell/jettison mutations, failure shown above it
-├── fleet/cargo-actions.tsx          # Per-row Sell (docked only) and confirmed Jettison; handlers via CargoHandlersContext
+├── fleet/cargo-table.tsx            # The ship's hold in a DataTable; the docked waypoint's market (Market panel's key); sell/jettison mutations, failure shown above it
+├── fleet/cargo-actions.tsx          # Per-row Sell (units from cargoSale, or why not) and confirmed Jettison; handlers via CargoHandlersContext
+├── fleet/cargo-sale.ts              # cargoSale(ship, item, docked market): units to sell (clamped by tradeUnits) or the reason it can't
 ├── fleet/cargo-handlers.ts          # CargoHandlersContext + useCargoHandlers (the cargo table's cells reach the ship's state; throws outside a provider)
 ├── fleet/ship-actions.tsx           # Orbit/Dock/Navigate/Extract (cooldown countdown)/Refuel, enabled by nav status
 ├── fleet/action-button.tsx          # A ship action button with its error inline
@@ -70,12 +72,13 @@ src/
 ├── fleet/ship-labels.ts             # Status labels, amountOf ("current/capacity")
 ├── fleet/waypoint-link.tsx          # StLink to a waypoint by system and waypoint symbol
 ├── fleet/fleet-screen.test.tsx      # Fleet pages, filters and row links against fixtures
-├── fleet/ship-screen.test.tsx       # Ship details and actions (arrival refetch, extract cooldown, inline errors) against fixtures
+├── fleet/ship-screen.test.tsx       # Ship details and actions (arrival refetch, extract cooldown, inline errors, cargo sell clamp) against fixtures
 ├── test/render-st.tsx               # renderSt(ui, fetch): fresh QueryClient + provider; empties the session store after each test
 ├── test/fixture-fetch.ts            # fixtureFetch(...scenarios) serves recorded API responses (last match wins); loadFixture(name) reads fixtures/<name>.json
 ├── test/fixture-fetch.test.ts       # fixtureFetch behavior
 ├── test/ship-fixtures.ts            # recordedShip / recordedShips (typed fixture data), shipFixture, withStatus
 ├── test/spy-fetch.ts                # spyFetch(fetch): counts requests by method and path
+├── test/post-bodies.ts              # postBodies(fetch): records each POST's JSON body
 ├── test/waypoint-fixtures.ts        # recordedWaypoint, waypointFixture, syntheticWaypoints(system, n), waypointPages (paged list fixture)
 └── styles.css                       # Tailwind @source for the package (exported as ./styles.css)
 ```
