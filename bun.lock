@@ -298,8 +298,10 @@
       "devDependencies": {
         "@projects/config": "workspace:*",
         "@types/bun": "catalog:",
+        "@vitest/coverage-v8": "catalog:",
         "tsdown": "catalog:",
         "typescript": "catalog:",
+        "vitest": "catalog:",
       },
     },
     "packages/game-shell": {
@@ -314,6 +316,7 @@
         "@projects/spacetraders": "workspace:*",
         "@projects/tic-tac-toe": "workspace:*",
         "@projects/workout-timer": "workspace:*",
+        "arktype": "catalog:",
       },
       "devDependencies": {
         "@projects/config": "workspace:*",
@@ -323,7 +326,6 @@
         "@types/react": "catalog:",
         "@types/react-dom": "catalog:",
         "@vitest/coverage-v8": "catalog:",
-        "arktype": "catalog:",
         "jsdom": "catalog:",
         "tsdown": "catalog:",
         "typescript": "catalog:",
