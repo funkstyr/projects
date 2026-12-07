@@ -9,8 +9,13 @@ import type { AgentRow } from "./session-store";
 import { useServerStatus } from "./use-server-status";
 
 const agent: AgentRow = { id: "A", token: "t", resetDate: "2026-12-01", wiped: false };
-const unauthorized = { error: { message: "Missing or invalid agent token.", code: 401 } };
-const serverError = { error: { message: "boom", code: 500 } };
+
+const unauthorized = {
+  error: { code: 4100, message: "Failed to parse token. Token is missing or empty." },
+  status: 401,
+};
+
+const serverError = { error: { message: "boom", code: 500 }, status: 500 };
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -34,6 +39,13 @@ it("a stored wiped flag -> wiped", () => {
 
 it("401 -> wiped", () => {
   expect(agentState(agent, "2026-12-01", unauthorized)).toBe("wiped");
+});
+
+it("a body code of 401 without an HTTP status is not a wipe", () => {
+  const bodyOnly = { error: { message: "x", code: 401 } };
+
+  expect(agentState(agent, "2026-12-01", bodyOnly)).toBe("active");
+  expect(retryUnlessUnauthorized(0, bodyOnly)).toBe(true);
 });
 
 it("500 -> active (transient)", () => {

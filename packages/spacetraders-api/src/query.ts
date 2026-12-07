@@ -6,6 +6,7 @@ export {
   SPACETRADERS_BASE_URL,
   apiErrorCode,
   apiErrorMessage,
+  apiErrorStatus,
   configureSpaceTraders,
   isSpaceTradersQueryKey,
   type ConfigureOptions,

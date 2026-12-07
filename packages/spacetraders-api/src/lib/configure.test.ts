@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { getMyShipsQueryKey } from "../gen/@tanstack/react-query.gen";
-import { getMyShips, getStatus } from "../gen/sdk.gen";
+import { getMyAgent, getMyShips, getStatus } from "../gen/sdk.gen";
 import {
   apiErrorCode,
   apiErrorMessage,
+  apiErrorStatus,
   configureSpaceTraders,
   isSpaceTradersQueryKey,
 } from "./configure";
@@ -81,8 +82,8 @@ describe("apiErrorCode", () => {
     expect(apiErrorCode({ error: { message: "x", code: 4214 } })).toBe(4214);
   });
 
-  it("falls back to an HTTP status", () => {
-    expect(apiErrorCode({ status: 429 })).toBe(429);
+  it("does not mistake an HTTP status for a game code", () => {
+    expect(apiErrorCode({ status: 429 })).toBeUndefined();
     expect(apiErrorCode(undefined)).toBeUndefined();
   });
 });
@@ -94,5 +95,67 @@ describe("isSpaceTradersQueryKey", () => {
 
   it("rejects other keys", () => {
     expect(isSpaceTradersQueryKey(["lobby"])).toBe(false);
+  });
+});
+
+describe("apiErrorStatus", () => {
+  it("reads the attached HTTP status", () => {
+    expect(apiErrorStatus({ error: { code: 4100 }, status: 401 })).toBe(401);
+    expect(apiErrorStatus({ error: { code: 401 } })).toBeUndefined();
+    expect(apiErrorStatus(undefined)).toBeUndefined();
+  });
+});
+
+type ErrorBody = { error: { code: number; message: string } };
+
+type Thrown = Parameters<typeof apiErrorStatus>[0];
+
+async function failing(response: () => Response): Promise<Thrown> {
+  const fake: typeof fetch = () => Promise.resolve(response());
+  configureSpaceTraders({ getToken: () => undefined, fetch: fake });
+
+  let thrown: Thrown;
+
+  await expect(getMyAgent()).rejects.toSatisfy((error) => {
+    thrown = error;
+
+    return true;
+  });
+
+  return thrown;
+}
+
+function jsonResponse(status: number, body: ErrorBody): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json" },
+  });
+}
+
+describe("error interceptor", () => {
+  const recorded = "Failed to parse token. Token is missing or empty.";
+  const body = { error: { code: 4100, message: recorded } };
+
+  it("attaches the HTTP status to a JSON error body", async () => {
+    const error = await failing(() => jsonResponse(401, body));
+
+    expect(apiErrorStatus(error)).toBe(401);
+    expect(apiErrorCode(error)).toBe(4100);
+    expect(apiErrorMessage(error)).toBe(recorded);
+  });
+
+  it("wraps a non-JSON body with its status and text", async () => {
+    const error = await failing(() => new Response("Bad Gateway", { status: 502 }));
+
+    expect(apiErrorStatus(error)).toBe(502);
+    expect(apiErrorCode(error)).toBeUndefined();
+    expect(apiErrorMessage(error)).toBe("Bad Gateway");
+  });
+
+  it("registers once however often it is configured", async () => {
+    await failing(() => jsonResponse(401, body));
+    const error = await failing(() => jsonResponse(401, body));
+
+    expect(error).toEqual({ ...body, status: 401 });
   });
 });

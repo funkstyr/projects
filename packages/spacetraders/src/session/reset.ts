@@ -1,16 +1,16 @@
-import { apiErrorCode } from "@projects/spacetraders-api/query";
+import { apiErrorStatus } from "@projects/spacetraders-api/query";
 
 import type { AgentRow } from "./session-store";
 
 const UNAUTHORIZED = 401;
 const MAX_RETRIES = 2;
 
-type ApiError = Parameters<typeof apiErrorCode>[0];
+type ApiError = Parameters<typeof apiErrorStatus>[0];
 
 export type AgentState = "none" | "active" | "wiped";
 
 // A weekly reset invalidates every token: the server's resetDate moves past the
-// agent's, or /my/agent answers 401. Other errors (500, offline) are transient.
+// agent's, or /my/agent answers HTTP 401 (the body's code is a 4xxx game code). Other errors (500, offline) are transient.
 export function agentState(
   agent: AgentRow | undefined,
   serverResetDate: string | undefined,
@@ -28,7 +28,7 @@ export function agentState(
     return "wiped";
   }
 
-  if (apiErrorCode(myAgentError) === UNAUTHORIZED) {
+  if (apiErrorStatus(myAgentError) === UNAUTHORIZED) {
     return "wiped";
   }
 
@@ -36,7 +36,7 @@ export function agentState(
 }
 
 export function retryUnlessUnauthorized(failureCount: number, error: ApiError): boolean {
-  return apiErrorCode(error) !== UNAUTHORIZED && failureCount < MAX_RETRIES;
+  return apiErrorStatus(error) !== UNAUTHORIZED && failureCount < MAX_RETRIES;
 }
 
 // Defaults for /my/* queries: no retry on 401, and `silent` so the app-wide

@@ -10,7 +10,27 @@ export type ConfigureOptions = {
   fetch?: typeof fetch;
 };
 
+let statusInterceptorId: number | undefined;
+
 export function configureSpaceTraders(options: ConfigureOptions): void {
+  // The fetch client throws the parsed body, which has no HTTP status. Add the
+  // status, and wrap a non-JSON body, so callers can tell a 401 from a 4xxx game
+  // code. Registered once: the client is a module singleton.
+  statusInterceptorId ??= client.interceptors.error.use((error, response) => {
+    if (response === undefined) {
+      return error;
+    }
+
+    if (error instanceof Object) {
+      return Object.assign({}, error, { status: response.status });
+    }
+
+    return {
+      error: { message: [error].join(""), code: undefined },
+      status: response.status,
+    };
+  });
+
   client.setConfig({
     baseUrl: SPACETRADERS_BASE_URL,
     auth: () => options.getToken(),
@@ -19,7 +39,7 @@ export function configureSpaceTraders(options: ConfigureOptions): void {
 }
 
 type SpaceTradersErrorBody = {
-  error?: { message?: string; code?: number };
+  error?: { message?: string; code?: number | undefined };
   code?: number;
   status?: number;
 };
@@ -41,7 +61,15 @@ export function apiErrorCode(error: ApiErrorInput): number | undefined {
     return undefined;
   }
 
-  return error?.error?.code ?? error?.code ?? error?.status;
+  return error?.error?.code ?? error?.code;
+}
+
+export function apiErrorStatus(error: ApiErrorInput): number | undefined {
+  if (error instanceof Error) {
+    return undefined;
+  }
+
+  return error?.status;
 }
 
 export function isSpaceTradersQueryKey(key: ReadonlyArray<unknown>): boolean {
