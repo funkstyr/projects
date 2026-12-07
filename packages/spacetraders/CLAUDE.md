@@ -18,6 +18,10 @@ src/
 ├── session/session-gate.tsx         # ConnectScreen / wiped notice / children by agentState
 ├── session/activate-agent.ts        # Switch / forget an agent and drop only SpaceTraders queries from the QueryClient
 ├── session/use-session.ts           # useSession (live), useActivateAgent, useForget
+├── overview/overview-screen.tsx     # OverviewScreen: agent, HQ link, credits, active contracts, reset countdown
+├── overview/credits-chart.tsx       # TanStack Charts line of credit samples in a ChartFrame, with a text legend
+├── overview/use-record-credits.ts   # One credit sample per agent fetch (keyed on dataUpdatedAt)
+├── overview/overview-screen.test.tsx # Overview against fixtures
 ├── test/render-st.tsx               # renderSt(ui, fetch): fresh QueryClient + provider; empties the session store after each test
 ├── test/fixture-fetch.ts            # fixtureFetch(...scenarios) serves recorded API responses (last match wins); loadFixture(name) reads fixtures/<name>.json
 ├── test/fixture-fetch.test.ts       # fixtureFetch behavior
