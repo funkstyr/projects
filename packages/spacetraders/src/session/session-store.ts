@@ -17,7 +17,7 @@ export type AccountRow = { id: typeof ACCOUNT_ROW; token: string };
 
 type ActiveRow = { id: typeof ACTIVE_ROW; agentSymbol: string };
 
-// id is the ISO time of the sample.
+// id is `<agentSymbol>|<ISO time>`, unique across agents.
 export type CreditSample = { id: string; agentSymbol: string; credits: number };
 
 const agentSchema: Type<AgentRow> = type({
@@ -123,11 +123,13 @@ export function recordCredits(
   sample: Omit<CreditSample, "id">,
   now: Date,
 ): void {
-  upsert(store.credits, { ...sample, id: now.toISOString() });
+  upsert(store.credits, { ...sample, id: `${sample.agentSymbol}|${now.toISOString()}` });
 
   const mine = store.credits.toArray
     .filter((row) => row.agentSymbol === sample.agentSymbol)
-    .toSorted((a, b) => a.id.localeCompare(b.id));
+    .toSorted((a, b) =>
+      a.id.slice(a.agentSymbol.length).localeCompare(b.id.slice(b.agentSymbol.length)),
+    );
 
   for (const old of mine.slice(0, Math.max(0, mine.length - MAX_CREDIT_SAMPLES))) {
     store.credits.delete(old.id);

@@ -4,7 +4,7 @@ import { expect, it } from "vitest";
 import { memoryStorage } from "@projects/local-store/browser-storage";
 import { SPACETRADERS_BASE_URL } from "@projects/spacetraders-api/query";
 
-import { activateAgent } from "./activate-agent";
+import { activateAgent, forgetAgentAndCache } from "./activate-agent";
 import {
   activeAgent,
   createSessionStore,
@@ -82,7 +82,7 @@ it("recordCredits keeps the newest 500 per agent", () => {
     recordCredits(store, { agentSymbol: "A", credits: i }, new Date(start + i * 1000));
   }
 
-  recordCredits(store, { agentSymbol: "B", credits: 1 }, new Date(start));
+  recordCredits(store, { agentSymbol: "B", credits: 1 }, new Date(start + 504 * 1000));
 
   const a = store.credits.toArray.filter((s) => s.agentSymbol === "A");
 
@@ -126,4 +126,50 @@ it("switching agents removes only SpaceTraders queries", () => {
       .map((q) => q.queryKey),
   ).toEqual([["lobby"]]);
   expect(activeAgent(store)?.id).toBe("A");
+});
+
+it("switching agents aborts an in-flight SpaceTraders query and removes it", async () => {
+  const store = createSessionStore(memoryStorage());
+  const client = new QueryClient();
+  const key = [{ _id: "getMyAgent", baseUrl: SPACETRADERS_BASE_URL }];
+  let signal: AbortSignal | undefined;
+
+  saveAgent(store, agent("A"));
+
+  const pending = client.query({
+    queryKey: key,
+    queryFn: ({ signal: s }) => {
+      signal = s;
+
+      return new Promise<number>(() => {});
+    },
+  });
+
+  pending.catch(() => {});
+  await Promise.resolve();
+
+  activateAgent(store, client, "A");
+
+  expect(signal?.aborted).toBe(true);
+  expect(client.getQueryCache().getAll()).toEqual([]);
+});
+
+it("forgetAgentAndCache clears SpaceTraders queries and forgets the agent", () => {
+  const store = createSessionStore(memoryStorage());
+  const client = new QueryClient();
+
+  saveAgent(store, agent("A"));
+  client.setQueryData([{ _id: "getMyAgent", baseUrl: SPACETRADERS_BASE_URL }], 1);
+  client.setQueryData(["lobby"], 2);
+
+  forgetAgentAndCache(store, client, "A");
+
+  expect(
+    client
+      .getQueryCache()
+      .getAll()
+      .map((q) => q.queryKey),
+  ).toEqual([["lobby"]]);
+  expect(store.agents.toArray).toEqual([]);
+  expect(activeAgent(store)).toBeUndefined();
 });
