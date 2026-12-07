@@ -14,7 +14,9 @@ export function DangerZoneSection({ user }: { user: DangerZoneUser }) {
   return (
     <Card className="ring-destructive/40">
       <CardHeader>
-        <CardTitle className="text-destructive">Danger zone</CardTitle>
+        <CardTitle level={2} className="text-destructive">
+          Danger zone
+        </CardTitle>
 
         <CardDescription>Permanently delete your account.</CardDescription>
       </CardHeader>

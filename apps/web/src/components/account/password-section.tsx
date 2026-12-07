@@ -96,7 +96,7 @@ export function PasswordSection() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Password</CardTitle>
+        <CardTitle level={2}>Password</CardTitle>
 
         <CardDescription>
           Change your password. All other devices will be signed out.

@@ -46,7 +46,6 @@ export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () 
         },
         {
           onSuccess: async () => {
-            toast.success("Sign up successful");
             await navigate({
               to: "/dashboard",
             });

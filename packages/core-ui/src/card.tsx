@@ -33,9 +33,17 @@ function CardHeader({ className, ...props }: ComponentProps<"div">) {
   );
 }
 
-function CardTitle({ className, ...props }: ComponentProps<"div">) {
+// A plain line of text by default. Give it a `level` where the cards are a page's sections,
+// so screen readers can move between them as headings.
+function CardTitle({
+  className,
+  level,
+  ...props
+}: ComponentProps<"div"> & { level?: 2 | 3 | undefined }) {
+  const Title = level === undefined ? "div" : (`h${level}` as const);
+
   return (
-    <div
+    <Title
       data-slot="card-title"
       className={cn("text-sm font-medium group-data-[size=sm]/card:text-sm", className)}
       {...props}

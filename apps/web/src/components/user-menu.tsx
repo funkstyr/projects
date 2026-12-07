@@ -15,6 +15,8 @@ import { Skeleton } from "@projects/core-ui/skeleton";
 import { toast } from "@projects/core-ui/toast";
 import { authClient } from "@/lib/auth-client";
 
+import { initials } from "./initials";
+
 export default function UserMenu() {
   const navigate = useNavigate();
 
@@ -52,7 +54,13 @@ export default function UserMenu() {
   return (
     <Menu>
       <MenuTrigger aria-label={`Account menu for ${session.user.name}`}>
-        {session.user.name}
+        <span aria-hidden className="sm:hidden">
+          {initials(session.user.name)}
+        </span>
+
+        <span aria-hidden className="hidden max-w-48 truncate sm:inline">
+          {session.user.name}
+        </span>
       </MenuTrigger>
 
       <MenuContent className="bg-card">

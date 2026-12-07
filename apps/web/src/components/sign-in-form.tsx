@@ -33,7 +33,6 @@ export default function SignInForm({
 
       const callbacks = {
         onSuccess: async () => {
-          toast.success("Sign in successful");
           // `redirectTo` is validated at the route layer to be a same-origin
           // path (starts with "/"). Falls back to /dashboard.
           await navigate(redirectTo ? { to: redirectTo } : { to: "/dashboard" });

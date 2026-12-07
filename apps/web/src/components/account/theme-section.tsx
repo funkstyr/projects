@@ -39,7 +39,7 @@ export function ThemeSection() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Theme</CardTitle>
+        <CardTitle level={2}>Theme</CardTitle>
 
         <CardDescription>Choose how the app looks on this device.</CardDescription>
       </CardHeader>

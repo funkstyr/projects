@@ -34,7 +34,7 @@ test("changes the display name and password, and revokes another session", async
 
   // The header's session is refreshed in place: no reload, no navigation.
   await expect(accountMenu(page, renamed)).toBeVisible();
-  await expect(accountMenu(page, renamed)).toHaveText(renamed.name);
+  await expect(accountMenu(page, renamed)).toContainText(renamed.name);
   await expect(page).toHaveURL(/\/account$/);
   expect(await page.evaluate(() => "beforeSave" in window)).toBe(true);
 
@@ -119,5 +119,5 @@ test("a taken username leaves the header's display name unchanged", async ({ pag
 
   await expect(page.getByText("That username is already taken")).toBeVisible();
   await expect(accountMenu(page, user)).toBeVisible();
-  await expect(accountMenu(page, user)).toHaveText(user.name);
+  await expect(accountMenu(page, user)).toContainText(user.name);
 });
