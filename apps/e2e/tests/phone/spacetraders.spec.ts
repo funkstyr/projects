@@ -28,6 +28,37 @@ for (const theme of THEMES) {
   });
 }
 
+// The waypoints table at 375px: its search, filter chips (wrapping), active-filter chips and
+// pager fit the width with 44px targets.
+test("SpaceTraders' table filters and pager fit a phone", async ({ page }) => {
+  await replayFixtures(page, ["status", "my-agent", "my-ships", "system-waypoints"]);
+
+  await page.goto("spacetraders/systems/X1-DG43");
+
+  const types = page.getByRole("group", { name: "Type" });
+
+  await expect(page.getByText("Page 1 of 5")).toBeVisible();
+
+  await types.getByRole("button", { name: "ASTEROID 64" }).click();
+
+  await expect(page.getByRole("button", { name: "Remove Type: ASTEROID" })).toBeVisible();
+  await expect(page.getByText("Page 1 of 4")).toBeVisible();
+
+  await expectNoHorizontalOverflow(page, "system with filters");
+  // Scoped to each control's parent: expectTapTargets measures the controls inside its scope.
+  await expectTapTargets(
+    page.getByRole("searchbox", { name: "Search waypoints" }).locator(".."),
+    "search",
+  );
+  await expectTapTargets(types, "type chips");
+  await expectTapTargets(page.getByRole("group", { name: "Trait" }), "trait chips");
+  await expectTapTargets(
+    page.getByRole("button", { name: "Clear all" }).locator(".."),
+    "active filters",
+  );
+  await expectTapTargets(page.getByRole("navigation", { name: "Pages" }), "pager");
+});
+
 // The sections are one sideways-scrolling row: the space between each pair of labels is the same.
 // (A short label like "Fleet" is narrower than the 44px touch minimum: the link pads it evenly.)
 test("SpaceTraders' sections are evenly spaced on a 390px phone", async ({ page }) => {
