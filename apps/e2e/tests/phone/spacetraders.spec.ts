@@ -27,3 +27,37 @@ for (const theme of THEMES) {
     await expectTapTargets(page.getByRole("region", { name: "Actions" }), "ship actions");
   });
 }
+
+// The sections are one sideways-scrolling row: the space between each pair of labels is the same.
+// (A short label like "Fleet" is narrower than the 44px touch minimum: the link pads it evenly.)
+test("SpaceTraders' sections are evenly spaced on a 390px phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await replayFixtures(page, ["status", "my-agent", "contracts"]);
+
+  await page.goto("spacetraders");
+
+  const nav = page.getByRole("navigation", { name: "SpaceTraders" });
+
+  await expect(nav.getByRole("link", { name: "System" })).toBeVisible();
+
+  // Each label's text extent, not its link's box.
+  const labels = await nav.getByRole("link").evaluateAll((links) =>
+    links.map((link) => {
+      const range = document.createRange();
+
+      range.selectNodeContents(link);
+
+      const { left, right } = range.getBoundingClientRect();
+
+      return { left, right };
+    }),
+  );
+
+  const gaps = labels.slice(1).map((label, i) => label.left - (labels[i]?.right ?? 0));
+
+  for (const gap of gaps) {
+    expect(Math.abs(gap - (gaps[0] ?? 0)), `gaps ${gaps.join(", ")}`).toBeLessThanOrEqual(1);
+  }
+
+  await expectTapTargets(nav, "sections");
+});
