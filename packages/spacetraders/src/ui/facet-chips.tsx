@@ -26,7 +26,7 @@ function FacetChip({ value, label, count, pressed, onToggle }: FacetChipProps): 
       onPressedChange={toggle}
       className={CHIP_CLASS}
     >
-      {label} <span className="tabular-nums opacity-70">{count}</span>
+      {label} <span className="font-normal tabular-nums">{count}</span>
     </Toggle>
   );
 }
