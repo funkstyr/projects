@@ -42,53 +42,28 @@ export function IdleRpgApp({ store }: IdleRpgAppProps): JSX.Element {
   const phone = useMediaQuery(PHONE);
 
   return (
-    <div className="mx-auto grid w-full max-w-6xl gap-4 px-4 pt-4 pb-6 max-md:pb-0 sm:pt-6">
-      {/* On a phone the Active Action docks at the bottom, in thumb reach, beside a jump to the
-          Inventory (which a phone lays out last). */}
-      <div className="max-md:bg-background/95 flex items-center gap-2 max-md:sticky max-md:bottom-0 max-md:z-30 max-md:order-last max-md:-mx-4 max-md:border-t max-md:px-4 max-md:pt-2 max-md:pb-[max(0.5rem,env(safe-area-inset-bottom))] max-md:backdrop-blur">
-        <ActiveActionBar
-          activeAction={save.activeAction}
-          save={save}
-          stopReason={save.stopReason}
-          onStop={stop}
-        />
-
-        <Button
-          type="button"
-          variant="outline"
-          size="icon-lg"
-          aria-label="Inventory"
-          className="md:hidden"
-          onClick={showInventory}
-        >
-          <BagIcon className="size-5" />
-        </Button>
-      </div>
-
+    <div className="mx-auto grid w-full max-w-7xl px-4 pt-4 pb-6 max-lg:pb-0 sm:pt-6">
       <Tabs
         defaultValue={ACTION_SKILL_IDS[0]}
         orientation={phone ? "horizontal" : "vertical"}
-        className="grid gap-4 md:grid-cols-[12rem_1fr_14rem] md:gap-6"
+        className="grid gap-4 md:grid-cols-[12rem_1fr] md:gap-6 lg:grid-cols-[12rem_1fr_17rem]"
       >
         <TabsList
           aria-label="Skills"
-          className={`max-md:-mx-4 max-md:px-4 ${TAB_STRIP} md:flex-col md:border-r md:shadow-none`}
+          className={`max-md:-mx-4 max-md:px-4 ${TAB_STRIP} md:sticky md:top-20 md:flex-col md:self-start md:border-r md:shadow-none`}
         >
           {ACTION_SKILL_IDS.map((skill) => (
             <TabsTab key={skill} value={skill} className={SKILL_TAB}>
               <SkillIcon skill={skill} className="size-4 shrink-0" />
               {SKILL_NAMES[skill]}
-              <span className="text-muted-foreground tabular-nums">
-                {" "}
-                · Lv {levelForXp(save.xp[skill])}
-              </span>
+              <span className={SKILL_LEVEL}> · Lv {levelForXp(save.xp[skill])}</span>
             </TabsTab>
           ))}
 
           <TabsTab value="combat" className={SKILL_TAB}>
             <SkillIcon skill="melee" className="size-4 shrink-0" />
             Combat
-            <span className="text-muted-foreground tabular-nums"> · Lv {combatLevel(save.xp)}</span>
+            <span className={SKILL_LEVEL}> · Lv {combatLevel(save.xp)}</span>
           </TabsTab>
         </TabsList>
 
@@ -102,7 +77,39 @@ export function IdleRpgApp({ store }: IdleRpgAppProps): JSX.Element {
           <CombatPanel save={save} onFight={fight} onEquip={equip} onUnequip={unequip} />
         </TabsPanel>
 
-        <InventoryPanel items={save.items} />
+        {/* From lg up, the Active Action and the Inventory share a sticky right column. Below it
+            this box steps aside (`contents`): the Inventory follows the Skill's panel, and the
+            Active Action docks at the bottom of the screen, in thumb reach, beside a jump to the
+            Inventory. */}
+        <aside
+          aria-label="Activity and Inventory"
+          className="max-lg:contents lg:sticky lg:top-20 lg:col-start-3 lg:row-start-1 lg:flex lg:max-h-[calc(100dvh-6rem)] lg:flex-col lg:gap-4 lg:self-start"
+        >
+          <div className="max-lg:bg-background/95 flex items-center gap-2 max-lg:sticky max-lg:bottom-0 max-lg:z-30 max-lg:order-last max-lg:col-span-full max-lg:-mx-4 max-lg:border-t max-lg:px-4 max-lg:pt-2 max-lg:pb-[max(0.5rem,env(safe-area-inset-bottom))] max-lg:backdrop-blur">
+            <ActiveActionBar
+              activeAction={save.activeAction}
+              save={save}
+              stopReason={save.stopReason}
+              onStop={stop}
+            />
+
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-lg"
+              aria-label="Inventory"
+              className="lg:hidden"
+              onClick={showInventory}
+            >
+              <BagIcon className="size-5" />
+            </Button>
+          </div>
+
+          <InventoryPanel
+            items={save.items}
+            className="md:col-start-2 lg:min-h-0 lg:overflow-y-auto lg:pr-1"
+          />
+        </aside>
       </Tabs>
 
       {summary === null ? null : <AwaySummaryDialog summary={summary} onClose={dismissSummary} />}
@@ -114,7 +121,10 @@ export function IdleRpgApp({ store }: IdleRpgAppProps): JSX.Element {
 const PHONE = "(max-width: 47.99rem)";
 
 // A Skill tab: underlined in the phone's row, edged on the left in the wider column.
-const SKILL_TAB = `flex items-center gap-1.5 text-left ${STRIP_TAB} md:gap-2 md:whitespace-normal md:border-b-0 md:border-l-2`;
+const SKILL_TAB = `flex items-center gap-1.5 text-left ${STRIP_TAB} md:gap-2 md:border-b-0 md:border-l-2 md:px-3`;
+
+// A Skill tab's Level, kept whole and pushed to the column's right edge.
+const SKILL_LEVEL = "text-muted-foreground whitespace-nowrap tabular-nums md:ml-auto";
 
 // Scrolls the Inventory into view and moves focus to its heading, so a screen reader follows.
 function showInventory(): void {

@@ -35,9 +35,10 @@ export function EquipmentPanel({ save, onEquip, onUnequip }: EquipmentPanelProps
         Equipment
       </h3>
 
-      {/* Dense, so a half-row empty tile fills the gap a full-row card leaves. Tiles hold no
-          control, so the reordering never moves the focus order. */}
-      <div className="grid grid-flow-dense grid-cols-2 gap-2 @3xl:grid-cols-4">
+      {/* Narrow, a dense grid: a half-row empty tile fills the gap a full-row card leaves, and
+          tiles hold no control, so the reordering never moves the focus order. Wider, two
+          columns that slots flow down in order, each card its own height. */}
+      <div className="grid grid-flow-dense grid-cols-2 gap-2 @xl:block @xl:columns-2 @4xl:columns-3">
         {EQUIPMENT_SLOTS.map((slot) => {
           const worn = save.equipment[slot];
 

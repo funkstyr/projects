@@ -42,7 +42,7 @@ export function ItemPicker<Id extends string>({
         <SelectLabel className="text-muted-foreground">{label}</SelectLabel>
 
         <SelectTrigger className="w-full @xl:w-80">
-          <SelectValue />
+          <SelectValue className="min-w-0 truncate text-left" />
         </SelectTrigger>
       </div>
 
