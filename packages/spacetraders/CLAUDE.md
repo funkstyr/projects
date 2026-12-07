@@ -36,6 +36,7 @@ src/
 ├── ui/series-colors.ts              # SERIES_COLORS: the categorical palette's CSS variables, fixed order
 ├── ui/fetch-all-pages.ts            # fetchAllPages(fetchPage): page from 1, limit 20, concatenated until meta.total
 ├── ui/public-query.ts               # publicQuery(generated *Options()): queryFn ?? skipToken, silent, for public (non-/my) queries; SILENT, STATIC_STALE_MS (1h, waypoints)
+├── ui/not-found.ts                  # isNotFound (HTTP 404) and retryUnlessNotFound: a 404 is an answer, not retried
 ├── ui/use-all-pages.ts              # useAllPages(fetchPage, key, staleTime?): fetchAllPages as one silent query (public lists; /my/* use myQuery)
 ├── ui/use-all-pages.test.tsx        # Pages fetched in order and concatenated
 ├── system/system-screen.tsx         # SystemScreen({ systemSymbol }): map, type/trait filters (server-side), waypoints table with ships here

@@ -6,12 +6,17 @@ import { Button } from "@projects/core-ui/button";
 import { getAgentOptions } from "@projects/spacetraders-api/query";
 
 import { useSession } from "../session/use-session";
+import { isNotFound, retryUnlessNotFound } from "../ui/not-found";
 import { publicQuery } from "../ui/public-query";
 import { HqLink } from "./hq-link";
 
-// One agent: faction, HQ, credits and ships; says so when it is the active agent.
+// One agent: faction, HQ, credits and ships; says so when it is the active agent. A 404 names
+// the missing agent (no Retry: the answer won't change); other failures offer Retry.
 export function AgentScreen({ agentSymbol }: { agentSymbol: string }): ReactElement {
-  const agentQuery = useQuery(publicQuery(getAgentOptions({ path: { agentSymbol } })));
+  const agentQuery = useQuery({
+    ...publicQuery(getAgentOptions({ path: { agentSymbol } })),
+    retry: retryUnlessNotFound,
+  });
 
   const { agent: active } = useSession();
 
@@ -24,6 +29,14 @@ export function AgentScreen({ agentSymbol }: { agentSymbol: string }): ReactElem
   const agent = agentQuery.data?.data;
 
   if (agent === undefined) {
+    if (agentQuery.isError && isNotFound(agentQuery.error)) {
+      return (
+        <p role="alert" className="text-sm">
+          No agent named {agentSymbol}
+        </p>
+      );
+    }
+
     if (agentQuery.isError) {
       return (
         <div role="alert" className="flex flex-col items-start gap-2 text-sm">

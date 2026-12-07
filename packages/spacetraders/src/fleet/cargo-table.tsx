@@ -3,7 +3,6 @@ import type { ReactElement } from "react";
 import { useQuery } from "@tanstack/react-query";
 
 import {
-  apiErrorStatus,
   getMarketOptions,
   jettisonMutation,
   sellCargoMutation,
@@ -11,6 +10,7 @@ import {
 import type { Ship, ShipCargoItem } from "@projects/spacetraders-api/query";
 
 import { DataTable } from "../ui/data-table";
+import { isNotFound, retryUnlessNotFound } from "../ui/not-found";
 import { publicQuery } from "../ui/public-query";
 import { columnHelper } from "../ui/table-features";
 import { CargoActions } from "./cargo-actions";
@@ -18,16 +18,6 @@ import { CargoHandlersContext } from "./cargo-handlers";
 import { cargoSale } from "./cargo-sale";
 import type { DockedMarket } from "./cargo-sale";
 import { useShipMutation } from "./use-ship-mutation";
-
-const NOT_FOUND = 404;
-const MAX_RETRIES = 3;
-
-type MarketError = Parameters<typeof apiErrorStatus>[0];
-
-// A 404 means the waypoint has no market: an answer, so not retried.
-function retryUnlessNotFound(failureCount: number, error: MarketError): boolean {
-  return apiErrorStatus(error) !== NOT_FOUND && failureCount < MAX_RETRIES;
-}
 
 const helper = columnHelper<ShipCargoItem>();
 
@@ -71,9 +61,7 @@ export function CargoTable({ ship }: { ship: Ship }): ReactElement {
       return { status: "loading" };
     }
 
-    return apiErrorStatus(marketError) === NOT_FOUND
-      ? { status: "missing" }
-      : { status: "unavailable" };
+    return isNotFound(marketError) ? { status: "missing" } : { status: "unavailable" };
   }, [marketData, marketError]);
 
   const saleOf = useCallback(
