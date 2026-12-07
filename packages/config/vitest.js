@@ -84,6 +84,12 @@ export function nodePreset(overrides = {}) {
 }
 
 /**
+ * A package whose test files leave nothing behind (DOM, timers, mocks,
+ * module state) can pass `{ isolate: false }`: one jsdom per worker instead
+ * of one per test file, which was half of a jsdom suite's time. Check it on
+ * one worker in shuffled orders first, where every file shares the jsdom:
+ * `vitest run --no-isolate --maxWorkers=1 --sequence.shuffle.files`.
+ *
  * @param {TestConfig} [overrides]
  * @returns {ViteUserConfig}
  */

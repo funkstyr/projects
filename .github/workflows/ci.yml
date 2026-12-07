@@ -13,24 +13,24 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  check:
+  # `check` runs as five jobs in parallel: static checks, the build and three
+  # test shards, then coverage over what the shards wrote. One job did it all
+  # in about 4.5 minutes, its test step alone 2.5 (every package's suite at
+  # once on four cores). `check` below is the required check that sums them up.
+  static:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    permissions:
-      contents: read
-      # Downloads main's bundle sizes and coverage from its latest CI run.
-      actions: read
-      # Reads the PR's labels (`bundle-ok`) for the bundle budget.
-      pull-requests: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          # Full history, so the coverage floor can diff against the PR base.
+          # Full history, so the risk and lint reports can diff against the PR base.
           fetch-depth: 0
           persist-credentials: false
 
       # setup-bun, bun install, turbo cache.
       - uses: ./.github/actions/setup
+        with:
+          cache-name: turbo-static
 
       # Each "report" step writes one file of the PR's quality report into
       # quality-report/; the quality-render job turns them into the comment.
@@ -84,8 +84,34 @@ jobs:
       - name: DB schema drift
         run: bun db:check
 
+      - if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: quality-static
+          path: quality-report/
+          retention-days: 7
+          if-no-files-found: ignore
+      # React Doctor isn't a step here: it runs as the advisory
+      # react-doctor.yml workflow, which comments but never fails the PR.
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      # Downloads main's bundle sizes from its latest CI run.
+      actions: read
+      # Reads the PR's labels (`bundle-ok`) for the bundle budget.
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # The default cache name: the deploy and preview workflows restore it.
+      - uses: ./.github/actions/setup
+
       - name: Build
-        id: build
         run: bun run build
 
       # ADR 0013: every arktype definition the web, static and rooms-worker
@@ -94,79 +120,28 @@ jobs:
       - name: Ark check
         run: bun check:ark
 
-      # The bundle sizes and coverage main's CI recorded for this PR's base
-      # commit. Right after a merge that run may still be going: then the newest
-      # green main run's, and BUNDLE_BASE_EXACT=false makes the budget only warn
-      # (that baseline is a merge behind, so the growth isn't all this PR's).
-      # Missing entirely on the first run after this lands.
-      - name: Download main's bundle sizes and coverage
+      - name: Download main's bundle sizes
+        id: main-sizes
         if: ${{ github.event_name == 'pull_request' }}
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: |
-          # Not --status success: check uploads the sizes once its own steps
-          # pass, so an e2e flake elsewhere in that run doesn't lose them.
-          exact=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow CI --branch main --event push \
-            --commit "$BASE_SHA" --limit 1 --json databaseId --jq '.[0].databaseId // empty')
-
-          if [ -n "$exact" ] &&
-            gh run download "$exact" --repo "$GITHUB_REPOSITORY" --name bundle-sizes --dir .bundle-main; then
-            echo "BUNDLE_BASE_EXACT=true" >> "$GITHUB_ENV"
-            gh run download "$exact" --repo "$GITHUB_REPOSITORY" --name coverage-totals --dir .coverage-main || true
-            exit 0
-          fi
-
-          echo "::notice::main's sizes for $BASE_SHA aren't recorded yet; comparing with the newest green main run, so the bundle budget only warns."
-          echo "BUNDLE_BASE_EXACT=false" >> "$GITHUB_ENV"
-          id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow CI --branch main --event push \
-            --status success --limit 1 --json databaseId --jq '.[0].databaseId')
-          gh run download "$id" --repo "$GITHUB_REPOSITORY" --name bundle-sizes --dir .bundle-main || true
-          gh run download "$id" --repo "$GITHUB_REPOSITORY" --name coverage-totals --dir .coverage-main || true
-
-      # Vitest in every workspace, apps/server's bun:test integration suite, and
-      # the bun:test unit tests of the repo scripts in scripts/. With
-      # VITEST_COVERAGE=1 the vitest runs also write v8 coverage, so the suite
-      # runs once for both this step and the next.
-      - name: Test
-        env:
-          VITEST_COVERAGE: "1"
-        run: bun run test
-
-      # Reads the coverage the Test step wrote. Fails when a package falls under
-      # the floor in coverage-policy.json (or, if already under it, below its
-      # coverage-baseline.json entry), or a source file the PR changes is under
-      # the line floor. The markdown report is written
-      # before the exit code, so it's uploaded (and posted) on failure too.
-      - name: Coverage
-        env:
-          COVERAGE_BASE: origin/${{ github.base_ref || 'main' }}
-          COVERAGE_REPORT: quality-report/coverage.json
-          COVERAGE_MAIN: .coverage-main/coverage-totals.json
-          COVERAGE_TOTALS: coverage-totals.json
-        run: bun scripts/coverage.ts
-
-      - if: ${{ github.event_name == 'push' }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        uses: ./.github/actions/main-artifact
         with:
-          name: coverage-totals
-          path: coverage-totals.json
-          retention-days: 90
+          name: bundle-sizes
+          path: .bundle-main
+          github-token: ${{ github.token }}
 
       # Gzipped JS and CSS of apps/static and apps/web's client. On main the
       # sizes become an artifact; on a PR they're compared with main's, and
       # an app's JS growing more than 10 kB fails here unless the PR has the
       # `bundle-ok` label (read now, so re-running the job picks a new label
-      # up). Last, so a budget failure doesn't hide the test and coverage
-      # results; it still runs when they failed.
+      # up). Against a baseline a merge behind (BUNDLE_BASE_EXACT=false) the
+      # budget only warns: that growth isn't all this PR's.
       - name: Report bundle size
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           BUNDLE_SIZES: bundle-sizes.json
           BUNDLE_BASE: .bundle-main/bundle-sizes.json
+          BUNDLE_BASE_EXACT: ${{ steps.main-sizes.outputs.exact }}
           BUNDLE_REPORT: ${{ github.event_name == 'pull_request' && 'quality-report/bundle.json' || '' }}
         run: |
           if [ -n "$PR_NUMBER" ]; then
@@ -186,12 +161,140 @@ jobs:
       - if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: quality-check
+          name: quality-bundle
           path: quality-report/
           retention-days: 7
           if-no-files-found: ignore
-      # React Doctor isn't a step here: it runs as the advisory
-      # react-doctor.yml workflow, which comments but never fails the PR.
+
+  # Vitest in every workspace, apps/server's bun:test integration suite, and
+  # the bun:test unit tests of the repo scripts in scripts/, in three shards of
+  # about equal time on CI (the jsdom suites are the slow ones). Each shard
+  # builds what its packages import, from the turbo cache when it can. The
+  # last shard is everything the others leave out, so a new workspace is
+  # tested without an edit here. With VITEST_COVERAGE=1 the vitest runs also
+  # write v8 coverage, which the coverage job reads.
+  test:
+    name: test (${{ matrix.shard }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: idle-rpg
+            filter: --filter=@projects/idle-rpg --filter=@projects/game-shell --filter=@projects/core-ui
+          - shard: royalty
+            filter: --filter=@projects/royalty --filter=@projects/tic-tac-toe --filter=@projects/workout-timer
+          - shard: rest
+            filter: >-
+              --filter=!@projects/idle-rpg --filter=!@projects/game-shell --filter=!@projects/core-ui
+              --filter=!@projects/royalty --filter=!@projects/tic-tac-toe --filter=!@projects/workout-timer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+        with:
+          cache-name: turbo-test-${{ matrix.shard }}
+
+      - name: Test
+        env:
+          VITEST_COVERAGE: "1"
+          TEST_FILTER: ${{ matrix.filter }}
+        run: |
+          read -ra filters <<< "$TEST_FILTER"
+          bun run test "${filters[@]}"
+
+      # Each workspace's summary, at its path, for the coverage job.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: coverage-summary-${{ matrix.shard }}
+          path: |
+            apps/*/coverage/coverage-summary.json
+            packages/*/coverage/coverage-summary.json
+          retention-days: 1
+          if-no-files-found: ignore
+
+  # Fails when a package falls under the floor in coverage-policy.json (or, if
+  # already under it, below its coverage-baseline.json entry), or a source file
+  # the PR changes is under the line floor. The markdown report is written
+  # before the exit code, so it's uploaded (and posted) on failure too.
+  coverage:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      # Downloads main's coverage totals from its latest CI run.
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # Full history, so the coverage floor can diff against the PR base.
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Runs no turbo task: no cache to restore.
+      - uses: ./.github/actions/setup
+        with:
+          turbo-cache: "false"
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: coverage-summary-*
+          merge-multiple: true
+
+      - name: Download main's coverage totals
+        if: ${{ github.event_name == 'pull_request' }}
+        uses: ./.github/actions/main-artifact
+        with:
+          name: coverage-totals
+          path: .coverage-main
+          github-token: ${{ github.token }}
+
+      - name: Coverage
+        env:
+          COVERAGE_BASE: origin/${{ github.base_ref || 'main' }}
+          COVERAGE_REPORT: quality-report/coverage.json
+          COVERAGE_MAIN: .coverage-main/coverage-totals.json
+          COVERAGE_TOTALS: coverage-totals.json
+        run: bun scripts/coverage.ts
+
+      - if: ${{ github.event_name == 'push' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: coverage-totals
+          path: coverage-totals.json
+          retention-days: 90
+
+      - if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: quality-coverage
+          path: quality-report/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # The required check: green when static, build, every test shard and
+  # coverage passed.
+  check:
+    needs: [static, build, test, coverage]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          failed=$(jq -r 'to_entries[] | select(.value.result != "success") | "\(.key): \(.value.result)"' <<< "$RESULTS")
+
+          if [ -n "$failed" ]; then
+            echo "::error::These check jobs didn't pass: $(echo "$failed" | paste -sd ',' - | sed 's/,/, /g')"
+            exit 1
+          fi
+
+          echo "check: every job passed"
 
   # actionlint and zizmor over .github/ (`bun lint:workflows`). Its own job,
   # beside `check`, so it adds nothing to check's time. Both tools are pinned

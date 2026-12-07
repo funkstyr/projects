@@ -13,6 +13,16 @@ inputs:
   cache-sha:
     description: The commit the turbo cache entry is saved under.
     default: ${{ github.sha }}
+  cache-name:
+    description: >-
+      The turbo cache's name. Jobs that run different turbo tasks on one
+      commit each keep their own (`turbo-test-a`), or the first to finish
+      saves the commit's entry and the others' outputs are lost. A name with
+      no entry yet starts from the build's (`turbo`).
+    default: turbo
+  turbo-cache:
+    description: '"false" skips the turbo cache, for a job that runs no turbo task.'
+    default: "true"
 
 runs:
   using: composite
@@ -31,12 +41,14 @@ runs:
     - shell: bash
       run: bun install --frozen-lockfile
 
-    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+    - if: ${{ inputs.turbo-cache == 'true' }}
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: .turbo
         # One key per commit, so every run saves its cache; restore-keys picks
         # the newest one (this branch's, else main's). A fixed key would be
         # saved once and never refreshed.
-        key: turbo-${{ runner.os }}-${{ inputs.cache-sha }}
+        key: ${{ inputs.cache-name }}-${{ runner.os }}-${{ inputs.cache-sha }}
         restore-keys: |
+          ${{ inputs.cache-name }}-${{ runner.os }}-
           turbo-${{ runner.os }}-

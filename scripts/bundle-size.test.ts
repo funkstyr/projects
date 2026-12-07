@@ -122,7 +122,7 @@ describe("the bundle budget", () => {
     expect(section.body).toContain(
       "❌ **web** JS grew 12.0 kB, over the 10.0 kB budget, most in `a.js` (▲9.0 kB).",
     );
-    expect(section.body).toContain("add the `bundle-ok` label and re-run the `check` job");
+    expect(section.body).toContain("add the `bundle-ok` label and re-run the `build` job");
   });
 
   // Right after a merge, main's run for the PR's base may not have recorded
