@@ -150,7 +150,7 @@ export function SessionsSection() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Sessions</CardTitle>
+        <CardTitle level={2}>Sessions</CardTitle>
 
         <CardDescription>Devices signed in to your account.</CardDescription>
       </CardHeader>

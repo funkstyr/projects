@@ -109,7 +109,7 @@ export function ProfileSection({ user }: { user: ProfileUser }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Profile</CardTitle>
+        <CardTitle level={2}>Profile</CardTitle>
 
         <CardDescription>Update your display name and username.</CardDescription>
       </CardHeader>
