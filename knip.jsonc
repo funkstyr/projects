@@ -7,8 +7,8 @@
     ".claude/skills/*/assets/**",
     ".claude/skills/*/scripts/**",
   ],
-  // Turso CLI, installed outside npm (`bun db:local`).
-  "ignoreBinaries": ["turso"],
+  // Turso CLI, installed outside npm (`bun db:local`); check-gen is a spacetraders-api script that knip misreads in `bun --filter` calls.
+  "ignoreBinaries": ["turso", "check-gen"],
   "workspaces": {
     ".": {
       "entry": ["scripts/*.ts"],
@@ -28,6 +28,12 @@
     "apps/server": {
       // bun:test integration suite, run by the `test:bun` script.
       "entry": ["test-bun/**/*.test.ts"],
+    },
+    "packages/spacetraders-api": {
+      // Hey API output: exports and imports there are the generator's, not ours.
+      "ignore": ["src/gen/**"],
+      // Run by scripts/update-spec.ts through `bunx redocly`.
+      "ignoreDependencies": ["@redocly/cli"],
     },
     "packages/auth": {
       // Never imported, but the emitted `auth` type references zod's types

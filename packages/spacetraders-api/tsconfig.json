@@ -1,0 +1,10 @@
+{
+  "extends": "@projects/config/tsconfig.react-lib.json",
+  "compilerOptions": {
+    // Hey API output infers its types from the generated schema and passes
+    // `T | undefined` to optional properties; annotating or adapting it would
+    // mean editing generated files.
+    "isolatedDeclarations": false,
+    "exactOptionalPropertyTypes": false
+  }
+}

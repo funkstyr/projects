@@ -61,6 +61,9 @@ export default defineConfig({
   ignorePatterns: [
     ...cloudflare.ignorePatterns,
     "**/routeTree.gen.ts",
+    // Hey API output and the bundled OpenAPI spec (spacetraders-api).
+    "packages/spacetraders-api/src/gen/**",
+    "packages/spacetraders-api/spec/**",
     // `wrangler types` output (apps/rooms-worker).
     "**/worker-configuration.d.ts",
     "**/drizzle/migrations/**",

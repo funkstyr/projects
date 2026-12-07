@@ -36,6 +36,8 @@
   "sortTailwindcss": true,
   "ignorePatterns": [
     "**/routeTree.gen.ts",
+    "packages/spacetraders-api/src/gen/**",
+    "packages/spacetraders-api/spec/**",
     "**/worker-configuration.d.ts",
     "turbo/generators/templates/**",
     ".agents/**",
