@@ -59,6 +59,15 @@ describe("createTokenBucket", () => {
     expect(clock.time).toBe(0);
   });
 
+  it("spaces 35 concurrent takes so the last resolves at 2500ms", async () => {
+    const clock = fakeClock();
+    const b = bucket(clock);
+
+    await takeMany(b, 35);
+
+    expect(clock.time).toBe(2500);
+  });
+
   it("waits 500ms per request after the burst", async () => {
     const clock = fakeClock();
     const b = bucket(clock);
@@ -123,5 +132,24 @@ describe("rateLimitedFetch", () => {
     await rateLimitedFetch(base, { clock })("https://x.test");
 
     expect(clock.time).toBe(0);
+  });
+
+  it("resends the body of a POST Request on retry", async () => {
+    const clock = fakeClock();
+    const bodies: Array<string> = [];
+
+    // SAFETY: the stub only reads the Request passed in; no other fetch behavior is used.
+    const base = (async (input: RequestInfo | URL) => {
+      bodies.push(await new Request(input).text());
+
+      return bodies.length === 1 ? tooMany("1") : new Response("ok");
+    }) as typeof fetch;
+
+    const request = new Request("https://x.test", { method: "POST", body: '{"a":1}' });
+
+    const res = await rateLimitedFetch(base, { clock })(request);
+
+    expect(res.status).toBe(200);
+    expect(bodies).toEqual(['{"a":1}', '{"a":1}']);
   });
 });

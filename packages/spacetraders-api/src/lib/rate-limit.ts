@@ -82,12 +82,14 @@ export function rateLimitedFetch(base: typeof fetch, options: FetchOptions = {})
   ): Promise<Response> {
     await bucket.take();
 
-    const res = await base(input, init);
+    // A Request body is single-use: send a clone so the original stays reusable for retries.
+    const res = await base(input instanceof Request ? input.clone() : input, init);
 
     if (res.status !== 429 || retriesLeft <= 0) {
       return res;
     }
 
+    await res.body?.cancel();
     await clock.sleep(retryAfterMs(res));
 
     return attempt(input, init, retriesLeft - 1);
