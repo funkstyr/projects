@@ -29,7 +29,7 @@ projects/
     ├── room-server/     # Room actor, registry, presence, WS upgrade
     ├── royalty/         # Card-game engine + React UI
     ├── spacetraders-api/ # Hey API client generated from the SpaceTraders OpenAPI spec
-    ├── spacetraders/    # SpaceTraders client: session store + app shell
+    ├── spacetraders/    # SpaceTraders game UI: session, overview, fleet, ships, contracts, systems, markets, agents
     ├── tic-tac-toe/     # Game engine + React UI
     └── workout-timer/   # Timer engine + React UI
 ```

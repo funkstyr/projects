@@ -47,6 +47,12 @@ const noUiInEngine: Restriction = {
   message: "The engine is pure (see the package CLAUDE.md): no React, DOM or UI modules.",
 };
 
+const noUiInSdk: Restriction = {
+  group: uiModules,
+  message:
+    "Part of @projects/spacetraders-api's server-safe ./sdk entry: no React, DOM or UI modules.",
+};
+
 const restrict = (...patterns: Array<Restriction>) => ["error", { patterns }] as const;
 
 // Base: @cloudflare/oxlint-config (nkzw + type-aware safety rules, including
@@ -174,6 +180,10 @@ export default defineConfig({
     {
       files: [...SERVER_SAFE_MODULES.engine],
       rules: { "no-restricted-imports": restrict(noApps, noGameShell, noUiInEngine) },
+    },
+    {
+      files: [...SERVER_SAFE_MODULES.sdk],
+      rules: { "no-restricted-imports": restrict(noApps, noGameShell, noUiInSdk) },
     },
     {
       files: ["**/*.test.{ts,tsx}", "**/*.spec.{ts,tsx}", "**/test/**", "**/test-bun/**"],

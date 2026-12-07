@@ -63,6 +63,8 @@ SpaceTraders talks to the live `api.spacetraders.io`, so its specs (`tests/space
 - `replayFixtures(page, names, { seed, extra })` answers `https://api.spacetraders.io/v2/**` from `packages/spacetraders/fixtures/<name>.json` (`bun --filter @projects/spacetraders record-fixtures`), matching method and path as `fixtureFetch` does (query included, the last match wins); a fixture recorded without a query also answers its path with any query (the `?page=&limit=` of list pages). `extra` adds hand-built entries after them. Unless `seed: false` (the Connect screen), it stores the recorded agent as the active one before the first load (`spacetraders:agents` and `spacetraders:active`, TanStack DB rows), with a `resetDate` matching `status.json`'s.
 - `serveEntries(page, entries)` layers more responses mid-test: they win over earlier ones, so a spec changes what the server says from a point on (the ship in orbit at its destination once a flight lands).
 - Fixtures are read from disk, so a change to a fixture changes the specs: rerun them after `record-fixtures`.
+- Run them from `apps/e2e`: `bunx playwright test --project=chromium tests/spacetraders` and `bunx playwright test --project=phone tests/phone/spacetraders.spec.ts`.
+- SpaceTraders is not in `a11y-themes.spec.ts`: that spec imports `@playwright/test`, so its SpaceTraders pages would call the live API (or show only the Connect screen). `play.spec.ts` runs the axe scans (`expectNoSeriousA11yViolations`) at its screens against the replayed fixtures, and the phone spec checks the overview and a ship fit 375px in light and dark.
 
 ## PR media
 
