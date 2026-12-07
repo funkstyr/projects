@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import { useQuery } from "@tanstack/react-query";
 
 import {
+  apiErrorStatus,
   getMarketOptions,
   jettisonMutation,
   sellCargoMutation,
@@ -17,6 +18,16 @@ import { CargoHandlersContext } from "./cargo-handlers";
 import { cargoSale } from "./cargo-sale";
 import type { DockedMarket } from "./cargo-sale";
 import { useShipMutation } from "./use-ship-mutation";
+
+const NOT_FOUND = 404;
+const MAX_RETRIES = 3;
+
+type MarketError = Parameters<typeof apiErrorStatus>[0];
+
+// A 404 means the waypoint has no market: an answer, so not retried.
+function retryUnlessNotFound(failureCount: number, error: MarketError): boolean {
+  return apiErrorStatus(error) !== NOT_FOUND && failureCount < MAX_RETRIES;
+}
 
 const helper = columnHelper<ShipCargoItem>();
 
@@ -46,15 +57,24 @@ export function CargoTable({ ship }: { ship: Ship }): ReactElement {
       }),
     ),
     enabled: docked,
+    retry: retryUnlessNotFound,
   });
 
+  const { data: marketData, error: marketError } = marketQuery;
+
   const market = useMemo((): DockedMarket => {
-    if (marketQuery.data !== undefined) {
-      return { status: "ready", market: marketQuery.data.data };
+    if (marketData !== undefined) {
+      return { status: "ready", market: marketData.data };
     }
 
-    return marketQuery.isError ? { status: "missing" } : { status: "loading" };
-  }, [marketQuery.data, marketQuery.isError]);
+    if (marketError === null) {
+      return { status: "loading" };
+    }
+
+    return apiErrorStatus(marketError) === NOT_FOUND
+      ? { status: "missing" }
+      : { status: "unavailable" };
+  }, [marketData, marketError]);
 
   const saleOf = useCallback(
     (item: ShipCargoItem) => cargoSale(ship, item, market),

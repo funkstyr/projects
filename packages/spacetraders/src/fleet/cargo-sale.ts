@@ -9,6 +9,7 @@ export type CargoSale = { units: number } | { reason: string | undefined };
 export type DockedMarket =
   | { status: "loading" }
   | { status: "missing" }
+  | { status: "unavailable" }
   | { status: "ready"; market: Market };
 
 export function cargoSale(ship: Ship, item: ShipCargoItem, market: DockedMarket): CargoSale {
@@ -22,6 +23,10 @@ export function cargoSale(ship: Ship, item: ShipCargoItem, market: DockedMarket)
 
   if (market.status === "missing") {
     return { reason: "No market here" };
+  }
+
+  if (market.status === "unavailable") {
+    return { reason: "Market unavailable" };
   }
 
   const good = market.market.tradeGoods?.find((candidate) => candidate.symbol === item.symbol);

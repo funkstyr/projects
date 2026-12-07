@@ -17,7 +17,7 @@ const renderLink: RenderLink = ({ href, className, children }) => (
 export function renderSt(
   ui: ReactNode,
   fetchImpl: typeof fetch,
-  queries: { retryDelay?: number } = {},
+  queries: { retry?: number; retryDelay?: number } = {},
 ): QueryClient {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, ...queries } } });
 

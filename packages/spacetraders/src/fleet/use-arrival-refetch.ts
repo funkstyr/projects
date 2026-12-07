@@ -15,12 +15,16 @@ export function useArrivalRefetch(shipSymbol: string): () => void {
 
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
-  useEffect(
-    () => () => {
+  const mounted = useRef(true);
+
+  useEffect(() => {
+    mounted.current = true;
+
+    return () => {
+      mounted.current = false;
       clearTimeout(timer.current);
-    },
-    [],
-  );
+    };
+  }, []);
 
   const arrive = useCallback(async () => {
     const queryKey = getMyShipQueryKey({ path: { shipSymbol } });
@@ -31,11 +35,18 @@ export function useArrivalRefetch(shipSymbol: string): () => void {
 
     const nav = client.getQueryData<GetMyShipResponse>(queryKey)?.data.nav;
 
+    // Unmounted while the refetch ran: nothing is left to arm a timer for.
+    if (!mounted.current) {
+      return;
+    }
+
     if (nav?.status !== "IN_TRANSIT" || retriedFor.current === nav.route.arrival) {
       return;
     }
 
     retriedFor.current = nav.route.arrival;
+
+    clearTimeout(timer.current);
 
     timer.current = setTimeout(() => {
       void client.invalidateQueries({ queryKey });

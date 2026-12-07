@@ -388,21 +388,38 @@ describe("cargo sell", () => {
     );
   });
 
-  it("no market at the waypoint disables Sell", async () => {
+  const MARKET_PATH = "/systems/X1-DG43/waypoints/X1-DG43-A1/market";
+
+  function marketFails(status: number, message: string): Fixture {
+    return [
+      { method: "GET", path: MARKET_PATH, status, body: { error: { code: status, message } } },
+    ];
+  }
+
+  it("no market at the waypoint disables Sell, asking once", async () => {
     saveAgent(defaultSessionStore(), agent);
 
-    const noMarket: Fixture = [
-      {
-        method: "GET",
-        path: "/systems/X1-DG43/waypoints/X1-DG43-A1/market",
-        status: 404,
-        body: { error: { code: 404, message: "Market not found." } },
-      },
-    ];
+    const spy = spyFetch(fixtureFetch(holding("FOOD", 2), marketFails(404, "Market not found.")));
 
-    renderSt(<ShipScreen shipSymbol={SHIP_SYMBOL} />, fixtureFetch(holding("FOOD", 2), noMarket));
+    // The host's default retries: a 404 is an answer, not a failure to retry.
+    renderSt(<ShipScreen shipSymbol={SHIP_SYMBOL} />, spy.fetch, { retry: 3, retryDelay: 0 });
 
     expect(await screen.findByText("No market here")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Sell FOOD" }).hasAttribute("disabled")).toBe(true);
+    expect(spy.count("GET", MARKET_PATH)).toBe(1);
+  });
+
+  it("a market that fails to load says it is unavailable", async () => {
+    saveAgent(defaultSessionStore(), agent);
+
+    renderSt(
+      <ShipScreen shipSymbol={SHIP_SYMBOL} />,
+      fixtureFetch(holding("FOOD", 2), marketFails(500, "Internal error.")),
+      { retryDelay: 0 },
+    );
+
+    expect(await screen.findByText("Market unavailable")).toBeTruthy();
+    expect(screen.queryByText("No market here")).toBeNull();
     expect(screen.getByRole("button", { name: "Sell FOOD" }).hasAttribute("disabled")).toBe(true);
   });
 });

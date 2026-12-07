@@ -56,10 +56,11 @@ src/
 ├── contracts/use-contract-mutation.ts # useContractMutation: writes the returned contract into its caches, agent into /my/agent, cargo into the ship; apiErrorMessage on failure
 ├── contracts/contracts.test.tsx     # Contracts list, accept, deliver picker and clamp, deliver/fulfil cache writes and failures against fixtures
 ├── fleet/ship-screen.tsx            # ShipScreen({ shipSymbol }): nav panel, actions, fuel/cargo meters, cargo table; arrival refetches the ship (useArrivalRefetch)
-├── fleet/use-arrival-refetch.ts     # useArrivalRefetch: on arrival refetch the ship and fleet; still in transit (client clock ahead) → once more after 2s, no more
+├── fleet/use-arrival-refetch.ts     # useArrivalRefetch: on arrival refetch the ship and fleet; still in transit (client clock ahead) → once more after 2s, no more; nothing armed after unmount
+├── fleet/use-arrival-refetch.test.tsx # No retry armed after unmount; a second arrival replaces the pending retry
 ├── fleet/nav-panel.tsx              # Status, location, flight mode, arrival countdown while in transit
 ├── fleet/ship-meters.tsx            # Fuel and cargo as core-ui Meters with current/capacity
-├── fleet/cargo-table.tsx            # The ship's hold in a DataTable; the docked waypoint's market (Market panel's key); sell/jettison mutations, failure shown above it
+├── fleet/cargo-table.tsx            # The ship's hold in a DataTable; the docked waypoint's market (Market panel's key; a 404 is "No market here", not retried; other errors "Market unavailable"); sell/jettison mutations, failure shown above it
 ├── fleet/cargo-actions.tsx          # Per-row Sell (units from cargoSale, or why not) and confirmed Jettison; handlers via CargoHandlersContext
 ├── fleet/cargo-sale.ts              # cargoSale(ship, item, docked market): units to sell (clamped by tradeUnits) or the reason it can't
 ├── fleet/cargo-handlers.ts          # CargoHandlersContext + useCargoHandlers (the cargo table's cells reach the ship's state; throws outside a provider)
