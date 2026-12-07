@@ -1,5 +1,8 @@
-import { cleanup, fireEvent, screen } from "@testing-library/react";
+import { useCallback } from "react";
+import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+
+import { useStNavigate } from "@projects/spacetraders/spacetraders-app";
 
 import { RouterLink, SpaceTradersLayout, SpaceTradersOverviewPage } from "./spacetraders-page";
 import { renderInRouter } from "./testing/render-in-router";
@@ -86,6 +89,39 @@ it("an agent's session shows the sections, System once its HQ is known", async (
     "/projects/spacetraders/fleet",
   );
   expect(await screen.findByText("AGENT-1")).toBeTruthy();
+});
+
+// Stands in for a system-map mark click, which navigates without a link.
+function OpenFleet(): React.ReactElement {
+  const navigate = useStNavigate();
+
+  const open = useCallback(() => navigate({ to: "fleet" }), [navigate]);
+
+  return (
+    <button type="button" onClick={open}>
+      Open fleet
+    </button>
+  );
+}
+
+it("navigate goes through the router, keeping the basepath", async () => {
+  const router = await renderInRouter(
+    () => (
+      <SpaceTradersLayout>
+        <OpenFleet />
+      </SpaceTradersLayout>
+    ),
+    "/projects/spacetraders",
+    "/projects",
+  );
+
+  fireEvent.input(await screen.findByLabelText("Agent token"), { target: { value: "token" } });
+  fireEvent.click(screen.getByRole("button", { name: "Connect" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Open fleet" }));
+
+  await waitFor(() => expect(router.state.location.pathname).toBe("/spacetraders/fleet"));
+
+  expect(router.history.location.pathname).toBe("/projects/spacetraders/fleet");
 });
 
 it("renderLink produces router links with basepath", async () => {

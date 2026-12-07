@@ -1,4 +1,4 @@
-export { StLink } from "./nav/link-context";
+export { StLink, useStNavigate } from "./nav/link-context";
 
 export type { Navigate, RenderLink } from "./nav/link-contexts";
 

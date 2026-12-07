@@ -12,6 +12,7 @@ import { SpaceTradersSubNav } from "./spacetraders/sub-nav";
 import { useDocumentTitle } from "./use-document-title";
 
 // The host router's Link, so SpaceTraders' links keep the basepath and the QueryClient.
+// StLink calls renderLink as a plain function, not as a component: keep this hook-free.
 export function RouterLink({ href, className, children }: Parameters<RenderLink>[0]): ReactElement {
   return (
     <Link to={href} className={className}>
