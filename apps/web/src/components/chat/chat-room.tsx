@@ -1,16 +1,18 @@
 import { useCallback, useMemo } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 
 import { Card, CardContent } from "@projects/core-ui/card";
 import { toast } from "@projects/core-ui/toast";
 import { ChatPanel } from "@projects/room-client/chat-panel";
+import { ConnectionBadge } from "@projects/room-client/connection-badge";
 import type { MemberView } from "@projects/room-client/use-room-chat";
 import { client, queryClient, orpc } from "@/utils/orpc";
 
 import { LeaveRoomDialog } from "./leave-room-dialog";
 import { MemberList } from "./member-list";
 import { MembersSheet } from "./members-sheet";
+import { roomName } from "./room-name";
 import { useRoomSocket } from "./use-room-socket";
 
 type Props = { slug: string };
@@ -19,6 +21,16 @@ export function ChatRoom({ slug }: Props): React.ReactElement {
   const { status, chat, actions } = useRoomSocket(slug);
 
   const { myUserId, myRole, spectatorReason, sessionExpired, spectatorCount, members } = chat;
+
+  // The Room list's name for it, when this User is a Member (a Spectator falls back to the slug).
+  const listed = useQuery({
+    ...orpc.room.list.queryOptions(),
+    enabled: myUserId !== null,
+    staleTime: 30_000,
+    select: (rooms) => rooms.find((room) => room.slug === slug),
+  });
+
+  const name = roomName({ slug, name: listed.data?.name ?? null });
 
   const navigate = useNavigate();
 
@@ -50,9 +62,12 @@ export function ChatRoom({ slug }: Props): React.ReactElement {
   return (
     <div className="flex h-[calc(100dvh-4rem)] flex-col">
       <header className="text-muted-foreground flex items-center justify-between gap-2 border-b px-4 py-2 text-sm">
-        <div>
-          Room {slug} — <span className="font-mono">{status}</span>
-          {isSpectator ? <span className="ml-2 italic">(spectator)</span> : null}
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+          <h1 className="text-foreground truncate text-base font-semibold">{name}</h1>
+
+          {status === "open" ? null : <ConnectionBadge connection={status} />}
+
+          {isSpectator ? <span className="italic">(spectator)</span> : null}
         </div>
 
         <div className="flex items-center gap-2">

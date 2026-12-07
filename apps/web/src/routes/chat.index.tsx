@@ -9,6 +9,7 @@ import { Card, CardContent } from "@projects/core-ui/card";
 import { toast } from "@projects/core-ui/toast";
 import { CapDialog } from "@/components/chat/cap-dialog";
 import type { CapErrorData } from "@/components/chat/cap-dialog";
+import { roomName } from "@/components/chat/room-name";
 import { getUser } from "@/functions/get-user";
 import { orpc, queryClient } from "@/utils/orpc";
 
@@ -144,7 +145,7 @@ function RoomRow({ room }: RoomRowProps): React.ReactElement {
             params={params}
             className="flex-1 text-sm font-medium after:absolute after:inset-0"
           >
-            {room.name ?? `Room ${room.slug.slice(0, 6)}`}
+            {roomName(room)}
           </Link>
 
           <span className="text-muted-foreground text-xs">

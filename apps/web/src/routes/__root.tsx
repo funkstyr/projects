@@ -63,9 +63,12 @@ const LINKS = [
   { to: "/royalty", label: "Royalty" },
 ] as const;
 
+// Reached from the user menu, not the sections, but named in a phone's header all the same.
+const PAGES = [{ to: "/account", label: "Account" }] as const;
+
 const USER_MENU = <UserMenu />;
 
-const NAV = { home: HOME, links: LINKS, trailing: USER_MENU };
+const NAV = { home: HOME, links: LINKS, pages: PAGES, trailing: USER_MENU };
 
 function RootDocument() {
   return (
