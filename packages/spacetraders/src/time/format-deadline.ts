@@ -17,5 +17,6 @@ export function formatDeadline(iso: string, options: DeadlineOptions = {}): stri
     format.timeZone = options.timeZone;
   }
 
-  return new Intl.DateTimeFormat("en-US", format).format(new Date(iso));
+  // toLocaleString, not a hoisted Intl.DateTimeFormat: the zone is the browser's at each call.
+  return new Date(iso).toLocaleString("en-US", format);
 }
