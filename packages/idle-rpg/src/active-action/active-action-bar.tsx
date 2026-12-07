@@ -34,7 +34,7 @@ export function ActiveActionBar({
 
   if (activeAction === null) {
     return (
-      <output className="border-border text-muted-foreground block rounded-md border p-3 text-sm">
+      <output className="border-border text-muted-foreground block min-w-0 flex-1 rounded-md border p-2 text-sm md:p-3">
         {stopReason === null ? null : (
           <strong className="text-foreground font-medium">{stopReasonLabel(stopReason)} </strong>
         )}
@@ -46,15 +46,20 @@ export function ActiveActionBar({
   const percent = Math.round(completionProgress(activeAction, save, now) * 100);
 
   return (
-    <section className="border-primary bg-primary/5 flex items-center gap-4 rounded-md border p-3">
+    <section className="border-primary bg-primary/5 flex min-w-0 flex-1 items-center gap-3 rounded-md border p-2 md:gap-4 md:p-3">
       {isFight(activeAction) ? (
-        <SkillIcon skill="melee" className="size-8 shrink-0" />
+        <SkillIcon skill="melee" className="size-6 shrink-0 md:size-8" />
       ) : (
-        <ActionIcon action={getAction(activeAction.actionId)} className="size-8 shrink-0" />
+        <ActionIcon
+          action={getAction(activeAction.actionId)}
+          className="size-6 shrink-0 md:size-8"
+        />
       )}
 
-      <Progress value={percent} className="flex-1">
-        <ProgressLabel>Active Action: {activeActionName(activeAction)}</ProgressLabel>
+      <Progress value={percent} className="min-w-0 flex-1">
+        <ProgressLabel className="block truncate">
+          Active Action: {activeActionName(activeAction)}
+        </ProgressLabel>
 
         <ProgressTrack className="h-2 rounded-full">
           <ProgressIndicator className="rounded-full" />

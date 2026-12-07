@@ -2,7 +2,7 @@ import { useCallback, useId } from "react";
 import type { JSX } from "react";
 
 import { Button } from "@projects/core-ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@projects/core-ui/card";
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@projects/core-ui/card";
 
 import type { EquipmentSlot, Gear } from "../content/gear";
 import { SLOT_NAMES, slotsFor } from "../content/gear";
@@ -39,47 +39,66 @@ export function SlotCard({
     onUnequip(slot);
   }, [onUnequip, slot]);
 
+  // An empty slot with nothing held to fit it is a one-line tile, half a row on a phone.
+  const tile = worn === null && held.length === 0;
+
   return (
-    <article aria-labelledby={nameId} className="grid">
-      <Card size="sm">
+    <article aria-labelledby={nameId} className={tile ? "grid" : "col-span-2 grid"}>
+      <Card size="sm" className="h-full">
         <CardHeader>
           <CardTitle id={nameId}>{SLOT_NAMES[slot]}</CardTitle>
+
+          {worn === null ? (
+            <CardAction>
+              <p className="text-muted-foreground">Empty</p>
+            </CardAction>
+          ) : null}
         </CardHeader>
 
-        <CardContent className="grid gap-2">
-          {worn === null ? (
-            <p className="text-muted-foreground">Empty</p>
-          ) : (
-            <div className="grid gap-1">
-              <div className="flex items-center justify-between gap-4">
-                <GearLine gear={worn} />
+        {tile ? null : (
+          <CardContent className="grid gap-2">
+            {worn === null ? null : (
+              <div className="grid gap-1">
+                <div className="flex items-center justify-between gap-4">
+                  <GearLine gear={worn} />
 
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  disabled={unequipRefused !== null}
-                  focusableWhenDisabled
-                  aria-label={`Unequip ${ITEM_NAMES[worn.item]}`}
-                  aria-describedby={unequipRefused === null ? undefined : reasonId}
-                  onClick={handleUnequip}
-                >
-                  Unequip
-                </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={unequipRefused !== null}
+                    focusableWhenDisabled
+                    aria-label={`Unequip ${ITEM_NAMES[worn.item]}`}
+                    aria-describedby={unequipRefused === null ? undefined : reasonId}
+                    onClick={handleUnequip}
+                  >
+                    Unequip
+                  </Button>
+                </div>
+
+                {unequipRefused === null ? null : (
+                  <p
+                    id={reasonId}
+                    className="text-xs font-medium text-amber-700 dark:text-amber-400"
+                  >
+                    {equipRefusalLabel(unequipRefused)}
+                  </p>
+                )}
               </div>
+            )}
 
-              {unequipRefused === null ? null : (
-                <p id={reasonId} className="text-xs font-medium text-amber-700 dark:text-amber-400">
-                  {equipRefusalLabel(unequipRefused)}
-                </p>
-              )}
-            </div>
-          )}
-
-          {held.map(({ gear, refusal }) => (
-            <EquipRow key={gear.item} slot={slot} gear={gear} refusal={refusal} onEquip={onEquip} />
-          ))}
-        </CardContent>
+            {held.map(({ gear, refusal }, index) => (
+              <EquipRow
+                key={gear.item}
+                slot={slot}
+                gear={gear}
+                refusal={refusal}
+                ruled={worn !== null || index > 0}
+                onEquip={onEquip}
+              />
+            ))}
+          </CardContent>
+        )}
       </Card>
     </article>
   );
@@ -87,7 +106,7 @@ export function SlotCard({
 
 function GearLine({ gear }: { gear: Gear }): JSX.Element {
   return (
-    <span className="flex items-center gap-2">
+    <span className="flex min-w-0 flex-wrap items-center gap-x-2">
       <ItemIcon item={gear.item} className="size-5 shrink-0" />
       <span>{ITEM_NAMES[gear.item]}</span>
       <span className="text-muted-foreground">{gearStatLabel(gear)}</span>
@@ -99,10 +118,12 @@ type EquipRowProps = {
   slot: EquipmentSlot;
   gear: Gear;
   refusal: GearChangeRefusal | null;
+  // Whether a rule separates this row from the one above it.
+  ruled: boolean;
   onEquip: (item: ItemId, slot: EquipmentSlot) => void;
 };
 
-function EquipRow({ slot, gear, refusal, onEquip }: EquipRowProps): JSX.Element {
+function EquipRow({ slot, gear, refusal, ruled, onEquip }: EquipRowProps): JSX.Element {
   const reasonId = useId();
 
   const handleEquip = useCallback(() => {
@@ -116,7 +137,7 @@ function EquipRow({ slot, gear, refusal, onEquip }: EquipRowProps): JSX.Element 
       : `Equip ${ITEM_NAMES[gear.item]}`;
 
   return (
-    <div className="grid gap-1 border-t pt-2">
+    <div className={ruled ? "grid gap-1 border-t pt-2" : "grid gap-1"}>
       <div className="flex items-center justify-between gap-4">
         <GearLine gear={gear} />
 
