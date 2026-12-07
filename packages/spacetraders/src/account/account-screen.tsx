@@ -10,14 +10,11 @@ import { useServerStatus } from "../session/use-server-status";
 import { useActivateAgent, useDisconnect, useForget, useSession } from "../session/use-session";
 import { SavedAgentRow } from "./saved-agent-row";
 
-// Only the end of a token is ever shown, to tell tokens apart.
-const TOKEN_TAIL = 4;
-
-// The saved agents (switch, disconnect, forget), the account token, and the Connect forms to add
-// another. Reads only the session store and the public server status: it works with no agent
+// The saved agents (switch, disconnect, forget) and the Connect forms to add another (which show
+// the saved account token's last 4 characters, with Forget). Reads only the session store and the public server status: it works with no agent
 // active, or a wiped one, and never asks /my/*.
 export function AccountScreen(): ReactElement {
-  const { account, agent, agents } = useSession();
+  const { agent, agents } = useSession();
   const { resetDate } = useServerStatus();
 
   const activate = useActivateAgent();
@@ -70,18 +67,6 @@ export function AccountScreen(): ReactElement {
             </ul>
           )}
         </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Account token</CardTitle>
-
-          <CardDescription>
-            {account === undefined
-              ? "No account token is saved."
-              : `An account token is saved (ends in …${account.token.slice(-TOKEN_TAIL)}).`}
-          </CardDescription>
-        </CardHeader>
       </Card>
 
       <section aria-labelledby="add-agent" className="flex flex-col gap-2">

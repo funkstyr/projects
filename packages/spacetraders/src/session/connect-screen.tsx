@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import type { ReactElement, SyntheticEvent } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 
 import { Button } from "@projects/core-ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@projects/core-ui/card";
@@ -15,6 +16,7 @@ import {
 } from "@projects/core-ui/select";
 import type { FactionSymbol } from "@projects/spacetraders-api/query";
 
+import { connectAgent } from "./activate-agent";
 import {
   DEFAULT_FACTION,
   FACTIONS,
@@ -22,11 +24,15 @@ import {
   isValidCallsign,
   registerWithAccountToken,
 } from "./connect-agent";
-import { defaultSessionStore, forgetAccount, saveAgent, setAccountToken } from "./session-store";
+import { defaultSessionStore, forgetAccount, setAccountToken } from "./session-store";
 import type { AgentRow } from "./session-store";
 import { useSession } from "./use-session";
 
 const FACTION_ITEMS = FACTIONS.map((faction) => ({ value: faction, label: faction }));
+
+// Only the end of a saved token is shown, to tell tokens apart.
+const TOKEN_TAIL = 4;
+
 const CALLSIGN_ERROR = "A callsign is 3 to 14 characters: A-Z, 0-9, - and _";
 
 type Props = { onConnected?: (agent: AgentRow) => void };
@@ -34,15 +40,18 @@ type Props = { onConnected?: (agent: AgentRow) => void };
 export function ConnectScreen({ onConnected }: Props): ReactElement {
   const { account } = useSession();
 
+  const client = useQueryClient();
+
   const [agentToken, setAgentToken] = useState("");
-  const [accountToken, setAccountTokenInput] = useState<string | undefined>(undefined);
+  const [accountToken, setAccountTokenInput] = useState("");
   const [callsign, setCallsign] = useState("");
   const [faction, setFaction] = useState<FactionSymbol>(DEFAULT_FACTION);
   const [agentError, setAgentError] = useState<string | undefined>(undefined);
   const [registerError, setRegisterError] = useState<string | undefined>(undefined);
   const [busy, setBusy] = useState(false);
 
-  const accountValue = accountToken ?? account?.token ?? "";
+  // A saved account token is used as is, never put back in a field.
+  const accountValue = account?.token ?? accountToken;
 
   const connect = useCallback(
     (event: SyntheticEvent<HTMLFormElement>) => {
@@ -61,13 +70,13 @@ export function ConnectScreen({ onConnected }: Props): ReactElement {
           return;
         }
 
-        saveAgent(defaultSessionStore(), result.agent);
+        connectAgent(defaultSessionStore(), client, result.agent);
         onConnected?.(result.agent);
       };
 
       void run();
     },
-    [agentToken, onConnected],
+    [agentToken, client, onConnected],
   );
 
   const registerNew = useCallback(
@@ -100,13 +109,13 @@ export function ConnectScreen({ onConnected }: Props): ReactElement {
         const store = defaultSessionStore();
 
         setAccountToken(store, token);
-        saveAgent(store, result.agent);
+        connectAgent(store, client, result.agent);
         onConnected?.(result.agent);
       };
 
       void run();
     },
-    [accountValue, callsign, faction, onConnected],
+    [accountValue, callsign, client, faction, onConnected],
   );
 
   const forgetStoredAccount = useCallback(() => {
@@ -155,24 +164,29 @@ export function ConnectScreen({ onConnected }: Props): ReactElement {
 
         <CardContent>
           <form className="grid gap-3" onSubmit={registerNew}>
-            <Field name="accountToken">
-              <FieldLabel>Account token</FieldLabel>
+            {account === undefined ? (
+              <Field name="accountToken">
+                <FieldLabel>Account token</FieldLabel>
 
-              <div className="flex gap-2">
-                <PasswordInput value={accountValue} onValueChange={setAccountTokenInput} />
+                <PasswordInput value={accountToken} onValueChange={setAccountTokenInput} />
+              </Field>
+            ) : (
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-sm">
+                  {`Using the saved account token (ends in …${account.token.slice(-TOKEN_TAIL)}).`}
+                </p>
 
-                {account === undefined ? null : (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    aria-label="Forget account token"
-                    onClick={forgetStoredAccount}
-                  >
-                    Forget
-                  </Button>
-                )}
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="pointer-coarse:min-h-11"
+                  aria-label="Forget account token"
+                  onClick={forgetStoredAccount}
+                >
+                  Forget
+                </Button>
               </div>
-            </Field>
+            )}
 
             <Field name="callsign" invalid={registerError !== undefined}>
               <FieldLabel>Callsign</FieldLabel>

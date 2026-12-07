@@ -9,7 +9,7 @@ import { getMyAgentOptions } from "@projects/spacetraders-api/query";
 
 import { StLink } from "../nav/link-context";
 import { ConnectScreen } from "./connect-screen";
-import { agentState, myQuery, switchableAgents } from "./reset";
+import { agentState, isWiped, myQuery, switchableAgents } from "./reset";
 import { useServerStatus } from "./use-server-status";
 import { useForget, useSession } from "./use-session";
 
@@ -40,7 +40,9 @@ export function SessionGate({ children, ungated }: GateProps): ReactElement {
 
   // A wiped agent's token is dead: asking /my/agent with it would only draw another 401.
   const { error } = useQuery(
-    myQuery(getMyAgentOptions(), { enabled: agent !== undefined && !agent.wiped }),
+    myQuery(getMyAgentOptions(), {
+      enabled: agent !== undefined && !isWiped(agent, resetDate),
+    }),
   );
 
   const registerAnother = useCallback(() => {

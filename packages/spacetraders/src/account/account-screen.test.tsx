@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 
 import type { Navigate } from "../nav/link-contexts";
+import { OverviewScreen } from "../overview/overview-screen";
 import {
   activeAgent,
   clearActive,
@@ -158,19 +159,78 @@ it("adding another agent saves it as active and opens the overview", async () =>
   expect(defaultSessionStore().agents.get("AGENT-TWO")).toBeDefined();
 });
 
-it("says whether an account token is saved, showing at most its last 4 characters", () => {
+it("says an account token is saved, showing only its last 4 characters and no field", () => {
   setAccountToken(defaultSessionStore(), "secret-account-token-wxyz");
 
   renderAccount();
 
-  expect(screen.getByText("An account token is saved (ends in …wxyz).")).toBeTruthy();
-  expect(screen.queryByText(/secret-account/)).toBeNull();
+  expect(screen.getByText("Using the saved account token (ends in …wxyz).")).toBeTruthy();
+  expect(screen.queryByLabelText("Account token")).toBeNull();
+  expect(document.body.innerHTML).not.toContain("secret-account");
 });
 
-it("says when no account token is saved", () => {
+it("asks for an account token when none is saved", () => {
   renderAccount();
 
-  expect(screen.getByText("No account token is saved.")).toBeTruthy();
+  expect(screen.getByLabelText("Account token")).toBeTruthy();
+});
+
+// /my/agent answers for whichever agent's token asks; everything else from the fixtures.
+function perTokenFetch(): typeof fetch {
+  const fixtures = fixtureFetch(loadFixture("status"), loadFixture("contracts"));
+
+  const symbols = new Map([
+    ["tok-one", "AGENT-ONE"],
+    ["agent-token", "AGENT-NEW"],
+  ]);
+
+  return Object.assign(
+    (input: Parameters<typeof fetch>[0], init?: RequestInit): Promise<Response> => {
+      const request = new Request(input, init);
+
+      if (!request.url.endsWith("/my/agent")) {
+        return fixtures(input, init);
+      }
+
+      const token = request.headers.get("authorization")?.replace("Bearer ", "") ?? "";
+      const symbol = symbols.get(token) ?? "UNKNOWN";
+
+      return Promise.resolve(
+        Response.json({
+          data: {
+            accountId: "a",
+            symbol,
+            headquarters: "X1-DG43-A1",
+            credits: 1,
+            startingFaction: "COSMIC",
+            shipCount: 1,
+          },
+        }),
+      );
+    },
+    { preconnect: () => undefined },
+  );
+}
+
+it("adding an agent drops the previous agent's cached data", async () => {
+  seed(first);
+
+  renderSt(
+    <>
+      <AccountScreen />
+
+      <OverviewScreen />
+    </>,
+    perTokenFetch(),
+  );
+
+  expect(await screen.findByRole("heading", { name: "AGENT-ONE", level: 1 })).toBeTruthy();
+
+  fireEvent.input(screen.getByLabelText("Agent token"), { target: { value: "agent-token" } });
+  fireEvent.click(screen.getByRole("button", { name: "Connect" }));
+
+  expect(await screen.findByRole("heading", { name: "AGENT-NEW", level: 1 })).toBeTruthy();
+  expect(screen.queryByRole("heading", { name: "AGENT-ONE", level: 1 })).toBeNull();
 });
 
 it("asks nothing of /my/* when no agent is active", async () => {

@@ -82,15 +82,42 @@ it("callsign outside 3-14 chars is refused before any request", () => {
   expect(fetchSpy).not.toHaveBeenCalled();
 });
 
-it("prefills a stored account token and Forget clears it", () => {
-  setAccountToken(defaultSessionStore(), "stored");
+it("a stored account token shows only its end, and Forget brings the field back", () => {
+  setAccountToken(defaultSessionStore(), "stored-token-abcd");
 
   renderSt(<ConnectScreen />, spyFetch("status"));
 
-  const input = screen.getByLabelText("Account token");
-  expect(input instanceof HTMLInputElement && input.value).toBe("stored");
+  expect(screen.getByText("Using the saved account token (ends in …abcd).")).toBeTruthy();
+  expect(screen.queryByLabelText("Account token")).toBeNull();
+  expect(document.body.innerHTML).not.toContain("stored-token");
 
   fireEvent.click(screen.getByRole("button", { name: "Forget account token" }));
 
   expect(defaultSessionStore().account.get("account")).toBeUndefined();
+  expect(screen.getByLabelText("Account token")).toBeTruthy();
+});
+
+it("registers with the stored account token without showing it", async () => {
+  setAccountToken(defaultSessionStore(), "stored-token-abcd");
+
+  const fetchSpy = spyFetch("status", "register");
+
+  renderSt(<ConnectScreen />, fetchSpy);
+
+  type("Callsign", "prj-fx-xdkl258");
+  fireEvent.click(screen.getByRole("button", { name: "Register" }));
+
+  await waitFor(() => {
+    expect(activeAgent(defaultSessionStore())?.id).toBe("PRJ-FX-XDKL258");
+  });
+
+  const call = fetchSpy.mock.calls.find(([input]) =>
+    String(input instanceof Request ? input.url : input).endsWith("/register"),
+  );
+
+  const request = call?.[0];
+
+  expect(request instanceof Request && request.headers.get("Authorization")).toBe(
+    "Bearer stored-token-abcd",
+  );
 });

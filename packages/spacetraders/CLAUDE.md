@@ -17,12 +17,12 @@ src/
 ├── nav/link-context.tsx             # StLink, useStNavigate
 ├── session/spacetraders-provider.tsx # configureSpaceTraders once (active agent's token; a 401 for that token marks the agent wiped and refetches status) + link and navigate contexts (renderLink and navigate are both required: hosts pass their router's link and navigate); needs a QueryClientProvider above
 ├── session/connect-agent.ts         # Validate an agent token (GET /my/agent) or register (account token as Bearer for that call only); callsign rule
-├── session/connect-screen.tsx       # Agent-token form and register form (account token prefilled, Forget)
-├── session/session-gate.tsx         # ConnectScreen / wiped notice (names the server's newer reset date, else "the last reset") / children by agentState; "Switch agent" (to Account) when another usable agent is saved; `ungated` (the Account screen) replaces Connect / the notice; no /my/agent for a wiped agent
+├── session/connect-screen.tsx       # Agent-token form and register form (a saved account token is used, shown only as its last 4 characters, with Forget; else a field); success goes through connectAgent
+├── session/session-gate.tsx         # ConnectScreen / wiped notice (names the server's newer reset date, else "the last reset") / children by agentState; "Switch agent" (to Account) when another usable agent is saved; `ungated` (the Account screen) replaces Connect / the notice; no /my/agent for an agent flagged wiped or older than the server's reset
 ├── session/reset.ts                 # agentState, isWiped, switchableAgents, myQuery (silent, no retry on 401)
-├── session/activate-agent.ts        # Switch / forget / disconnect an agent and drop only SpaceTraders queries from the QueryClient
+├── session/activate-agent.ts        # Switch / connect / forget (the active one) / disconnect an agent, dropping only SpaceTraders queries from the QueryClient
 ├── session/use-session.ts           # useSession (live), useActivateAgent, useForget, useDisconnect
-├── account/account-screen.tsx       # AccountScreen: saved agents (Switch → Overview, Disconnect, confirmed Forget), account token status (last 4 only), ConnectScreen inline to add another; no /my/* queries
+├── account/account-screen.tsx       # AccountScreen: saved agents (Switch → Overview, Disconnect, confirmed Forget), ConnectScreen inline to add another (account token: last 4 only, Forget); no /my/* queries
 ├── account/saved-agent-row.tsx      # One saved agent: reset date, Active / Wiped badges, its actions
 ├── account/account-screen.test.tsx  # Account screen against the store and fixtures
 ├── overview/overview-screen.tsx     # OverviewScreen: agent, HQ link, credits, active contracts, reset countdown
@@ -105,7 +105,7 @@ Domain code lives in duck folders under `src/`; `spacetraders-app.tsx` is the on
 - `SPACETRADERS_ACCOUNT_TOKEN` is for scripts only. It lives in the gitignored `packages/spacetraders/.env` (see `.env.example`) and never reaches the browser bundle.
 - Hosts must pass `navigate` (their router's navigate, basepath included) to `SpaceTradersProvider`: chart-mark clicks use it, and a full page load would drop the QueryClient and refetch every all-pages list.
 - Every SpaceTraders query is `meta: { silent: true }` (`myQuery`, `publicQuery`, `useAllPages`, `SILENT`): each screen shows its own errors, so the host's app-wide error toast skips them. A new query keeps that.
-- Switching or forgetting an agent removes every SpaceTraders query (`isSpaceTradersQueryKey`) and leaves other queries alone.
+- Switching, connecting, disconnecting or forgetting the active agent removes every SpaceTraders query (`isSpaceTradersQueryKey`) and leaves other queries alone; forgetting another agent keeps them.
 
 ## Commands
 

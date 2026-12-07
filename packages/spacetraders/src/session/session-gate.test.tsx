@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 
@@ -11,6 +12,7 @@ import { SHIP_PATH, SHIP_SYMBOL } from "../test/ship-fixtures";
 import { spyFetch } from "../test/spy-fetch";
 import { SessionGate } from "./session-gate";
 import { clearActive, defaultSessionStore, saveAgent } from "./session-store";
+import { useServerStatus } from "./use-server-status";
 
 const agent = { id: "PRJ-FX-XDKL258", token: "t", resetDate: "2026-12-06", wiped: false };
 
@@ -223,4 +225,33 @@ it("an active agent renders the children even with ungated content", async () =>
 
   expect(await screen.findByText("inside")).toBeTruthy();
   expect(screen.queryByText("account")).toBeNull();
+});
+
+// Mounts its children once the server status has answered, as a gate does that stays mounted
+// while the status refreshes.
+function AfterStatus({ children }: { children: ReactNode }): ReactNode {
+  const { resetDate } = useServerStatus();
+
+  return resetDate === undefined ? null : children;
+}
+
+it("an agent older than the server's reset asks nothing of /my/agent", async () => {
+  saveAgent(defaultSessionStore(), { ...agent, resetDate: "2026-11-29" });
+
+  const spy = spyFetch(fixtureFetch(loadFixture("status"), loadFixture("my-agent")));
+
+  renderSt(
+    <AfterStatus>
+      <SessionGate>inside</SessionGate>
+    </AfterStatus>,
+    spy.fetch,
+  );
+
+  expect(await screen.findByText(/Your agent PRJ-FX-XDKL258 was wiped/)).toBeTruthy();
+
+  await new Promise((resolve) => {
+    setTimeout(resolve, 20);
+  });
+
+  expect(spy.count("GET", "/my/agent")).toBe(0);
 });
