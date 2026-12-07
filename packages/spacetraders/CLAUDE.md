@@ -7,11 +7,18 @@ SpaceTraders client game: session store (account and agent tokens in the browser
 ```
 src/
 ├── tsconfig.json                    # src/ with its tests, for the linter, editors and check-types' second pass (@projects/config/tsconfig.src.json)
-├── spacetraders-app.tsx             # Only top-level entry (subpath-exported); a stub re-exporting the session hooks for now
+├── spacetraders-app.tsx             # Only top-level entry (subpath-exported): re-exports SpaceTradersProvider, SessionGate, StLink, href, session hooks
 ├── session/session-store.ts         # TanStack DB collections: spacetraders:account, :agents, :active, :credits; saveAgent, forgetAgent, recordCredits (newest 500 per agent), defaultSessionStore
 ├── session/session-store.test.ts    # Store behavior against memoryStorage()
+├── nav/paths.ts                     # StPath union + href(): every route under /spacetraders, symbols URI-encoded
+├── nav/link-context.tsx             # RenderLink (host router's link) in context; StLink
+├── session/spacetraders-provider.tsx # configureSpaceTraders once (active agent's token) + link context; needs a QueryClientProvider above
+├── session/connect-agent.ts         # Validate an agent token (GET /my/agent) or register (account token as Bearer for that call only); callsign rule
+├── session/connect-screen.tsx       # Agent-token form and register form (account token prefilled, Forget)
+├── session/session-gate.tsx         # ConnectScreen / wiped notice / children by agentState
 ├── session/activate-agent.ts        # Switch / forget an agent and drop only SpaceTraders queries from the QueryClient
 ├── session/use-session.ts           # useSession (live), useActivateAgent, useForget
+├── test/render-st.tsx               # renderSt(ui, fetch): fresh QueryClient + provider; empties the session store after each test
 ├── test/fixture-fetch.ts            # fixtureFetch(...scenarios) serves recorded API responses (last match wins); loadFixture(name) reads fixtures/<name>.json
 ├── test/fixture-fetch.test.ts       # fixtureFetch behavior
 └── styles.css                       # Tailwind @source for the package (exported as ./styles.css)

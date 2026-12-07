@@ -41,7 +41,7 @@ export function retryUnlessUnauthorized(failureCount: number, error: ApiError): 
 
 // Defaults for /my/* queries: no retry on 401, and `silent` so the app-wide
 // QueryCache onError skips its toast (a 401 is shown as the wiped state).
-export function myQuery<T extends object>(
+export function myQuery<const T extends object>(
   options: T,
 ): T & { retry: typeof retryUnlessUnauthorized; meta: { silent: true } } {
   return { ...options, retry: retryUnlessUnauthorized, meta: { silent: true } };

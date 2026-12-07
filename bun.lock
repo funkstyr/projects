@@ -482,6 +482,7 @@
       "name": "@projects/spacetraders",
       "version": "0.0.0",
       "dependencies": {
+        "@projects/core-ui": "workspace:*",
         "@projects/local-store": "workspace:*",
         "@projects/spacetraders-api": "workspace:*",
         "@tanstack/react-db": "catalog:",

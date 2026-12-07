@@ -1,1 +1,13 @@
+export { StLink } from "./nav/link-context";
+
+export type { RenderLink } from "./nav/link-context";
+
+export { href } from "./nav/paths";
+
+export type { StPath } from "./nav/paths";
+
+export { SessionGate } from "./session/session-gate";
+
+export { SpaceTradersProvider } from "./session/spacetraders-provider";
+
 export { useActivateAgent, useForget, useSession } from "./session/use-session";

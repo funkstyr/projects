@@ -1,0 +1,39 @@
+import type { ReactNode } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { cleanup, render } from "@testing-library/react";
+import { afterEach } from "vitest";
+
+import type { RenderLink } from "../nav/link-context";
+import { defaultSessionStore, forgetAccount, forgetAgent } from "../session/session-store";
+import { SpaceTradersProvider } from "../session/spacetraders-provider";
+
+const renderLink: RenderLink = ({ href, className, children }) => (
+  <a href={href} className={className}>
+    {children}
+  </a>
+);
+
+// Fresh QueryClient and an empty session store around each test.
+export function renderSt(ui: ReactNode, fetchImpl: typeof fetch): void {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
+  render(
+    <QueryClientProvider client={client}>
+      <SpaceTradersProvider fetch={fetchImpl} renderLink={renderLink}>
+        {ui}
+      </SpaceTradersProvider>
+    </QueryClientProvider>,
+  );
+}
+
+afterEach(() => {
+  cleanup();
+
+  const store = defaultSessionStore();
+
+  for (const agent of store.agents.toArray) {
+    forgetAgent(store, agent.id);
+  }
+
+  forgetAccount(store);
+});

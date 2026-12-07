@@ -23,6 +23,7 @@
     "record-fixtures": "bun scripts/record-fixtures.ts"
   },
   "dependencies": {
+    "@projects/core-ui": "workspace:*",
     "@projects/local-store": "workspace:*",
     "@projects/spacetraders-api": "workspace:*",
     "@tanstack/react-db": "catalog:",
