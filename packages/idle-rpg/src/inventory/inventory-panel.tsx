@@ -1,6 +1,7 @@
 import type { JSX } from "react";
 
 import { Meter } from "@projects/core-ui/meter";
+import { cn } from "@projects/core-ui/utils";
 
 import { ITEM_NAMES } from "../content/item-names";
 import { ITEM_IDS } from "../content/items";
@@ -15,13 +16,24 @@ const countLabel = (count: number): string => `${count}`;
 
 type InventoryPanelProps = {
   items: Save["items"];
+  className?: string;
 };
 
-export function InventoryPanel({ items }: InventoryPanelProps): JSX.Element {
+export function InventoryPanel({ items, className }: InventoryPanelProps): JSX.Element {
   const held = ITEM_IDS.filter((item) => (items[item] ?? 0) > 0);
 
   return (
-    <section aria-labelledby={INVENTORY_HEADING_ID} className="grid content-start gap-2">
+    <section
+      aria-labelledby={INVENTORY_HEADING_ID}
+      // Focusable, so a keyboard can scroll it where it scrolls on its own (the lg column; axe:
+      // scrollable-region-focusable).
+      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrolling region must be focusable
+      tabIndex={0}
+      className={cn(
+        "focus-visible:ring-ring/50 grid content-start gap-2 outline-none focus-visible:ring-2",
+        className,
+      )}
+    >
       <h2
         id={INVENTORY_HEADING_ID}
         tabIndex={-1}
@@ -33,7 +45,7 @@ export function InventoryPanel({ items }: InventoryPanelProps): JSX.Element {
       {held.length === 0 ? (
         <p className="text-muted-foreground text-xs">Nothing yet.</p>
       ) : (
-        <ul className="grid grid-cols-2 gap-2 max-md:pb-2">
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-1.5 max-lg:pb-2">
           {held.map((item) => {
             const count = items[item] ?? 0;
 
@@ -44,14 +56,14 @@ export function InventoryPanel({ items }: InventoryPanelProps): JSX.Element {
                   value={count}
                   max={count}
                   getValueLabel={countLabel}
-                  className="border-border flex items-center justify-between rounded-md border px-2 py-1.5 text-xs"
+                  className="border-border flex items-center justify-between gap-2 rounded-md border px-2 py-1.5 text-xs"
                 >
-                  <span className="flex items-center gap-1.5">
+                  <span className="flex min-w-0 items-center gap-1.5">
                     <ItemIcon item={item} className="size-4 shrink-0" />
-                    {ITEM_NAMES[item]}
+                    <span className="truncate">{ITEM_NAMES[item]}</span>
 
                     {isTool(item) ? (
-                      <span className="bg-primary/10 text-primary rounded px-1 text-[0.65rem] font-medium uppercase">
+                      <span className="bg-primary/10 text-primary shrink-0 rounded px-1 text-[0.65rem] font-medium uppercase">
                         Tool
                       </span>
                     ) : null}

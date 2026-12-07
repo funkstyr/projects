@@ -3,6 +3,7 @@ import type { JSX } from "react";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@projects/core-ui/tabs";
 
 import { ActionCard } from "../actions/action-card";
+import { foldedLocked } from "../actions/folded-locked";
 import type { Action } from "../content/action";
 import { actionsForSkill } from "../content/catalog";
 import { SKILL_NAMES } from "../content/skills";
@@ -71,24 +72,30 @@ type ActionGridProps = {
 };
 
 function ActionGrid({ actions, save, onStart }: ActionGridProps): JSX.Element {
-  return (
-    <div className="grid gap-3 @xl:grid-cols-2">
-      {actions.map((action) => {
-        const active = save.activeAction;
-        const running = active !== null && !isFight(active) && active.actionId === action.id;
+  const active = save.activeAction;
 
-        return (
-          <ActionCard
-            key={action.id}
-            action={action}
-            running={running}
-            intervalMs={effectiveIntervalMs(action, save.items)}
-            refusal={running ? null : startRefusal(save, action)}
-            items={save.items}
-            onStart={onStart}
-          />
-        );
-      })}
+  const rows = actions.map((action) => {
+    const running = active !== null && !isFight(active) && active.actionId === action.id;
+
+    return { action, running, refusal: running ? null : startRefusal(save, action) };
+  });
+
+  const folded = foldedLocked(rows.map((row) => row.refusal));
+
+  return (
+    <div className="grid items-start gap-2 @xl:grid-cols-2">
+      {rows.map(({ action, running, refusal }, index) => (
+        <ActionCard
+          key={action.id}
+          action={action}
+          running={running}
+          intervalMs={effectiveIntervalMs(action, save.items)}
+          refusal={refusal}
+          items={save.items}
+          folded={folded[index] ?? false}
+          onStart={onStart}
+        />
+      ))}
     </div>
   );
 }

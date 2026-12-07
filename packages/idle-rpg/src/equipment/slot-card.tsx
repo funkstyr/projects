@@ -3,6 +3,7 @@ import type { JSX } from "react";
 
 import { Button } from "@projects/core-ui/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@projects/core-ui/card";
+import { cn } from "@projects/core-ui/utils";
 
 import type { EquipmentSlot, Gear } from "../content/gear";
 import { SLOT_NAMES, slotsFor } from "../content/gear";
@@ -43,8 +44,11 @@ export function SlotCard({
   const tile = worn === null && held.length === 0;
 
   return (
-    <article aria-labelledby={nameId} className={tile ? "grid" : "col-span-2 grid"}>
-      <Card size="sm" className="h-full">
+    <article
+      aria-labelledby={nameId}
+      className={cn("grid @xl:mb-2 @xl:break-inside-avoid", !tile && "col-span-2")}
+    >
+      <Card size="sm" className="h-full @xl:h-auto">
         <CardHeader>
           <CardTitle id={nameId}>{SLOT_NAMES[slot]}</CardTitle>
 

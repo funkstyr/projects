@@ -25,6 +25,7 @@ test("a locked Action card shows its Level Requirement and won't start", () => {
       intervalMs={LOCKED.intervalMs}
       refusal={LEVEL_6}
       items={NOTHING_HELD}
+      folded={false}
       onStart={onStart}
     />,
   );
@@ -49,6 +50,7 @@ test("an unlocked Action card starts its Action", () => {
       intervalMs={LOCKED.intervalMs}
       refusal={null}
       items={NOTHING_HELD}
+      folded={false}
       onStart={onStart}
     />,
   );
@@ -66,9 +68,31 @@ test("an Action card says how many of each input the player holds", () => {
       intervalMs={LOCKED.intervalMs}
       refusal={null}
       items={SEVEN_BARS}
+      folded={false}
       onStart={vi.fn<(action: Action) => void>()}
     />,
   );
 
   expect(screen.getByText("(7 held)")).toBeDefined();
+});
+
+test("a folded locked Action card keeps its Start and Level but drops the recipe", () => {
+  render(
+    <ActionCard
+      action={LOCKED}
+      running={false}
+      intervalMs={LOCKED.intervalMs}
+      refusal={LEVEL_6}
+      items={SEVEN_BARS}
+      folded
+      onStart={vi.fn<(action: Action) => void>()}
+    />,
+  );
+
+  const start = screen.getByRole("button", { name: "Start Smith bronze pickaxe" });
+
+  expect(start.getAttribute("aria-disabled")).toBe("true");
+  expect(screen.getByText("Lv 6")).toBeDefined();
+  expect(screen.getByText("Locked until Level 6")).toBeDefined();
+  expect(screen.queryByText("(7 held)")).toBeNull();
 });

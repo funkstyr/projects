@@ -34,7 +34,7 @@ export function ActiveActionBar({
 
   if (activeAction === null) {
     return (
-      <output className="border-border text-muted-foreground block min-w-0 flex-1 rounded-md border p-2 text-sm md:p-3">
+      <output className="border-border text-muted-foreground block min-w-0 flex-1 rounded-md border p-2 text-sm lg:p-3">
         {stopReason === null ? null : (
           <strong className="text-foreground font-medium">{stopReasonLabel(stopReason)} </strong>
         )}
@@ -46,18 +46,18 @@ export function ActiveActionBar({
   const percent = Math.round(completionProgress(activeAction, save, now) * 100);
 
   return (
-    <section className="border-primary bg-primary/5 flex min-w-0 flex-1 items-center gap-3 rounded-md border p-2 md:gap-4 md:p-3">
+    <section className="border-primary bg-primary/5 flex min-w-0 flex-1 items-center gap-3 rounded-md border p-2 lg:p-3">
       {isFight(activeAction) ? (
-        <SkillIcon skill="melee" className="size-6 shrink-0 md:size-8" />
+        <SkillIcon skill="melee" className="size-6 shrink-0 lg:size-8" />
       ) : (
         <ActionIcon
           action={getAction(activeAction.actionId)}
-          className="size-6 shrink-0 md:size-8"
+          className="size-6 shrink-0 lg:size-8"
         />
       )}
 
       <Progress value={percent} className="min-w-0 flex-1">
-        <ProgressLabel className="block truncate">
+        <ProgressLabel className="block max-lg:truncate">
           Active Action: {activeActionName(activeAction)}
         </ProgressLabel>
 

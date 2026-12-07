@@ -98,7 +98,7 @@ export function CombatPanel({ save, onFight, onEquip, onUnequip }: CombatPanelPr
           Combat
         </h2>
 
-        <div className="grid grid-cols-2 gap-x-4 gap-y-3 @lg:grid-cols-3 @3xl:grid-cols-5">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-3 @lg:grid-cols-3 @2xl:grid-cols-5">
           {COMBAT_SKILL_IDS.map((skill) => (
             <div key={skill} className="grid gap-1">
               <span className="flex items-center gap-1 text-sm font-medium">
@@ -106,12 +106,12 @@ export function CombatPanel({ save, onFight, onEquip, onUnequip }: CombatPanelPr
                 {SKILL_NAMES[skill]}
               </span>
 
-              <LevelMeter skill={skill} xp={save.xp[skill]} />
+              <LevelMeter skill={skill} xp={save.xp[skill]} stacked />
             </div>
           ))}
         </div>
 
-        <div className="grid gap-3 @xl:flex @xl:flex-wrap">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-3 @xl:flex @xl:flex-wrap">
           <ItemPicker
             label="Food"
             value={food}
