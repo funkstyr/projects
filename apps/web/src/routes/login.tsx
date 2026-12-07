@@ -4,12 +4,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import SignInForm from "@/components/sign-in-form";
 import SignUpForm from "@/components/sign-up-form";
 
-import { loginSearchSchema } from "./-login-search";
+import { validateLoginSearch } from "./-login-search";
 
 export const Route = createFileRoute("/login")({
   component: RouteComponent,
-  // A Standard Schema: the schema drops an unusable `redirect`, never rejects.
-  validateSearch: loginSearchSchema,
+  // Drops an unusable `redirect`, never rejects.
+  validateSearch: validateLoginSearch,
   head: () => ({ meta: [{ title: "Sign in" }] }),
 });
 

@@ -85,8 +85,7 @@
     "@projects/royalty": "workspace:*",
     "@projects/spacetraders": "workspace:*",
     "@projects/tic-tac-toe": "workspace:*",
-    "@projects/workout-timer": "workspace:*",
-    "arktype": "catalog:"
+    "@projects/workout-timer": "workspace:*"
   },
   "devDependencies": {
     "@projects/config": "workspace:*",
@@ -96,6 +95,7 @@
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitest/coverage-v8": "catalog:",
+    "arktype": "catalog:",
     "jsdom": "catalog:",
     "tsdown": "catalog:",
     "typescript": "catalog:",
