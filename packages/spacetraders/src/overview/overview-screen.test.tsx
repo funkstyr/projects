@@ -119,6 +119,11 @@ it("shows the credits chart once there are two samples", async () => {
 
   expect(await screen.findByRole("figure", { name: "Credits over time" })).toBeTruthy();
   expect(screen.queryByText("Credits history starts now")).toBeNull();
+
+  // The line itself arrives with the lazily loaded charts chunk.
+  expect(
+    await screen.findByLabelText("Credits over time", { selector: "svg" }, { timeout: 5000 }),
+  ).toBeTruthy();
 });
 
 it("shows the reset countdown", async () => {

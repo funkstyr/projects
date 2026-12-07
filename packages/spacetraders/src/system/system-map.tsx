@@ -1,18 +1,18 @@
-import { useCallback, useMemo } from "react";
+import { lazy, useCallback, useMemo } from "react";
 import type { CSSProperties, ReactElement } from "react";
-import { defineChart, dot } from "@tanstack/charts";
-import type { ChartPoint } from "@tanstack/charts";
-import { Chart } from "@tanstack/charts/react";
-import { scaleLinear } from "@tanstack/charts/scales/linear";
-import { tooltip } from "@tanstack/charts/tooltip";
 
 import type { Ship, Waypoint } from "@projects/spacetraders-api/query";
 
 import { useStNavigate } from "../nav/link-context";
 import { ChartFrame } from "../ui/chart-frame";
+import { PlotSlot } from "../ui/plot-slot";
 import { SERIES_COLORS } from "../ui/series-colors";
 import { MAP_GROUPS, shipPoints, waypointSeries } from "./map-points";
-import type { MapGroup, MapPoint } from "./map-points";
+import type { MapGroup } from "./map-points";
+
+const SystemMapPlot = lazy(() =>
+  import("./system-map-plot").then((module) => ({ default: module.SystemMapPlot })),
+);
 
 const SHIP_STROKE = "var(--foreground)";
 const SHIP_SWATCH: CSSProperties = { borderColor: SHIP_STROKE };
@@ -34,56 +34,10 @@ export function SystemMap({ systemSymbol, waypoints, ships }: SystemMapProps): R
 
   const shipMarks = useMemo(() => shipPoints(ships, waypoints), [ships, waypoints]);
 
-  const definition = useMemo(
-    () =>
-      defineChart(
-        {
-          marks: [
-            ...series.map(({ group, points }) =>
-              dot(points, {
-                id: group,
-                x: "x",
-                y: "y",
-                r: 4,
-                fill: groupColor(group),
-                stroke: "var(--background)",
-                strokeWidth: 2,
-              }),
-            ),
-            dot(shipMarks, {
-              id: "ships",
-              x: "x",
-              y: "y",
-              r: 9,
-              fill: "none",
-              stroke: SHIP_STROKE,
-              strokeWidth: 2,
-            }),
-          ],
-          scales: {
-            x: { scale: scaleLinear, nice: true, axis: { label: "x" } },
-            y: { scale: scaleLinear, nice: true, grid: true, axis: { label: "y" } },
-          },
-        },
-        {
-          tooltip: {
-            use: tooltip,
-            sticky: false,
-            format: (point: ChartPoint<MapPoint>) => point.datum.label,
-          },
-        },
-      ),
-    [series, shipMarks],
-  );
-
   const navigate = useStNavigate();
 
   const open = useCallback(
-    (point: ChartPoint<MapPoint> | null) => {
-      if (point !== null) {
-        navigate({ to: "waypoint", systemSymbol, waypointSymbol: point.datum.waypointSymbol });
-      }
-    },
+    (waypointSymbol: string) => navigate({ to: "waypoint", systemSymbol, waypointSymbol }),
     [navigate, systemSymbol],
   );
 
@@ -92,14 +46,17 @@ export function SystemMap({ systemSymbol, waypoints, ships }: SystemMapProps): R
 
   return (
     <ChartFrame title={title} description={description}>
-      <Chart
-        definition={definition}
-        ariaLabel={title}
-        ariaDescription={description}
-        aspectRatio={1.5}
-        initialWidth={480}
-        onSelect={open}
-      />
+      <PlotSlot aspectRatio={1.5}>
+        <SystemMapPlot
+          series={series}
+          shipMarks={shipMarks}
+          colorOf={groupColor}
+          shipStroke={SHIP_STROKE}
+          title={title}
+          description={description}
+          onOpen={open}
+        />
+      </PlotSlot>
 
       <ul
         aria-label="Legend"

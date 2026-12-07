@@ -1,6 +1,7 @@
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import type { ReactElement, ReactNode } from "react";
-import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { Link, defaultParseSearch, useLocation, useNavigate } from "@tanstack/react-router";
+import type { AnySchema } from "@tanstack/react-router";
 
 import { GameHeader } from "@projects/core-ui/game-header";
 import { Skeleton } from "@projects/core-ui/skeleton";
@@ -10,8 +11,9 @@ import {
   SpaceTradersProvider,
   href as stHref,
 } from "@projects/spacetraders/spacetraders-app";
-import type { RenderLink } from "@projects/spacetraders/spacetraders-app";
+import type { RenderLink, SearchPatch } from "@projects/spacetraders/spacetraders-app";
 
+import { stSearchParams } from "./spacetraders/search-params";
 import { SpaceTradersSubNav } from "./spacetraders/sub-nav";
 import { useDocumentTitle } from "./use-document-title";
 
@@ -48,6 +50,25 @@ export function SpaceTradersLayout({ children }: { children: ReactNode }): React
     [routerNavigate],
   );
 
+  // The tables' search, filters, sort and page live in the URL query (shareable; Back restores).
+  const searchStr = useLocation({ select: (location) => location.searchStr });
+
+  // Parsed as the router parses it (both apps keep the default parser).
+  const search = useMemo(() => stSearchParams(defaultParseSearch(searchStr)), [searchStr]);
+
+  const setSearch = useCallback(
+    (patch: SearchPatch, { replace }: { replace: boolean }) => {
+      void routerNavigate({
+        to: ".",
+        // Merged into the raw search, so params the tables don't read survive; the router
+        // leaves keys set to undefined out of the URL.
+        search: (previous: AnySchema) => ({ ...previous, ...patch }),
+        replace,
+      });
+    },
+    [routerNavigate],
+  );
+
   const page = <div className="mx-auto w-full max-w-7xl px-4 py-6">{children}</div>;
 
   return (
@@ -55,7 +76,12 @@ export function SpaceTradersLayout({ children }: { children: ReactNode }): React
       <GameHeader title="SpaceTraders" className="max-w-7xl" />
 
       {isClient ? (
-        <SpaceTradersProvider renderLink={RouterLink} navigate={navigate}>
+        <SpaceTradersProvider
+          renderLink={RouterLink}
+          navigate={navigate}
+          search={search}
+          setSearch={setSearch}
+        >
           <SessionGate ungated={onAccount ? page : undefined}>
             <SpaceTradersSubNav />
 

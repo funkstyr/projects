@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import {
@@ -87,14 +87,73 @@ it("lists the starting contract", async () => {
     ]),
   );
 
-  expect(await screen.findByText("COSMIC")).toBeTruthy();
-  expect(screen.getByText("PROCUREMENT")).toBeTruthy();
-  expect(screen.getByText("1531 / 9698")).toBeTruthy();
-  expect(screen.getByText("Open")).toBeTruthy();
+  // Cells, not the filter chips of the same names.
+  expect(await screen.findByRole("cell", { name: "COSMIC" })).toBeTruthy();
+  expect(screen.getByRole("cell", { name: "PROCUREMENT" })).toBeTruthy();
+  expect(screen.getByRole("cell", { name: "1531 / 9698" })).toBeTruthy();
+  expect(screen.getByRole("cell", { name: "Open" })).toBeTruthy();
 
   const row = screen.getByRole("link", { name: /COSMIC/ });
 
   expect(row.getAttribute("href")).toBe(`/spacetraders/contracts/${CONTRACT_ID}`);
+});
+
+// The starting contract and an accepted copy delivering IRON_ORE, as one page.
+function twoContracts(): Fixture {
+  const accepted = Object.assign({}, withDelivery(starting, DESTINATION, 0), {
+    id: "accepted-contract",
+    terms: Object.assign({}, starting.terms, {
+      deliver: [
+        {
+          tradeSymbol: "IRON_ORE",
+          destinationSymbol: DESTINATION,
+          unitsRequired: 10,
+          unitsFulfilled: 0,
+        },
+      ],
+    }),
+  });
+
+  return [
+    {
+      method: "GET",
+      path: "/my/contracts?page=1&limit=20",
+      status: 200,
+      body: { data: [starting, accepted], meta: { total: 2, page: 1, limit: 20 } },
+    },
+  ];
+}
+
+function contractLinks(): Array<string | null> {
+  return screen.getAllByRole("link").map((link) => link.getAttribute("href"));
+}
+
+it("contracts filter by a status chip", async () => {
+  saveAgent(defaultSessionStore(), agent);
+
+  renderSt(<ContractsScreen />, fixtureFetch(twoContracts()));
+
+  const status = await screen.findByRole("group", { name: "Status" });
+
+  fireEvent.click(within(status).getByRole("button", { name: "Accepted 1" }));
+
+  await waitFor(() =>
+    expect(contractLinks()).toEqual(["/spacetraders/contracts/accepted-contract"]),
+  );
+
+  expect(screen.getByRole("status").textContent).toBe("1 of 2");
+});
+
+it("the contracts search matches a good to deliver, from the URL", async () => {
+  saveAgent(defaultSessionStore(), agent);
+
+  renderSt(<ContractsScreen />, fixtureFetch(twoContracts()), {
+    search: { "contracts.q": "copper" },
+  });
+
+  await screen.findByRole("group", { name: "Status" });
+
+  expect(contractLinks()).toEqual([`/spacetraders/contracts/${CONTRACT_ID}`]);
 });
 
 it("accept updates status and credits", async () => {

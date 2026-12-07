@@ -56,18 +56,13 @@ export function syntheticWaypoints(systemSymbol: string, count: number): Array<W
   });
 }
 
-// The waypoints served as the paged list endpoint (limit 20, pages from 1), with an optional
-// extra query string (e.g. `&type=MOON`) after page and limit.
-export function waypointPages(
-  systemSymbol: string,
-  waypoints: ReadonlyArray<Waypoint>,
-  extraQuery = "",
-): Fixture {
+// The waypoints served as the paged list endpoint (limit 20, pages from 1).
+export function waypointPages(systemSymbol: string, waypoints: ReadonlyArray<Waypoint>): Fixture {
   const pages = Math.max(1, Math.ceil(waypoints.length / PAGE_LIMIT));
 
   return Array.from({ length: pages }, (_, i) => ({
     method: "GET",
-    path: `/systems/${systemSymbol}/waypoints?page=${i + 1}&limit=${PAGE_LIMIT}${extraQuery}`,
+    path: `/systems/${systemSymbol}/waypoints?page=${i + 1}&limit=${PAGE_LIMIT}`,
     status: 200,
     body: {
       data: waypoints.slice(i * PAGE_LIMIT, (i + 1) * PAGE_LIMIT),

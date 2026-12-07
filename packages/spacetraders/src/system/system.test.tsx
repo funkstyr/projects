@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { getMyAgentQueryKey } from "@projects/spacetraders-api/query";
 import type { GetMyAgentResponse, Ship } from "@projects/spacetraders-api/query";
@@ -10,6 +10,7 @@ import { fixtureFetch, loadFixture } from "../test/fixture-fetch";
 import type { Fixture } from "../test/fixture-fetch";
 import { postBodies } from "../test/post-bodies";
 import { renderSt } from "../test/render-st";
+import type { OnSearch } from "../test/render-st";
 import { SHIP_SYMBOL, recordedShip, recordedShips } from "../test/ship-fixtures";
 import { spyFetch } from "../test/spy-fetch";
 import {
@@ -90,40 +91,53 @@ describe("SystemScreen", () => {
     );
 
     await waitFor(() => {
-      expect(tableSymbols()).toHaveLength(45);
+      expect(screen.getByRole("status").textContent).toBe("45 of 45");
     });
 
+    // 20 rows a page.
+    expect(tableSymbols()).toHaveLength(20);
+    expect(screen.getByText("Page 1 of 3")).toBeTruthy();
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
-  it("type filter passes type to the API", async () => {
+  it("type chips filter the fetched waypoints on the client, with counts", async () => {
     saveAgent(defaultSessionStore(), agent);
 
     const moons = waypoints.filter((waypoint) => waypoint.type === "MOON");
 
-    const spy = spyFetch(
-      fixtureFetch(
-        waypointPages(SYSTEM, waypoints),
-        waypointPages(SYSTEM, moons, "&type=MOON"),
-        myShips,
-      ),
-    );
+    const spy = spyFetch(fixtureFetch(waypointPages(SYSTEM, waypoints), myShips));
 
     renderSt(<SystemScreen systemSymbol={SYSTEM} />, spy.fetch);
 
-    await waitFor(() => {
-      expect(tableSymbols()).toHaveLength(45);
-    });
+    const types = await screen.findByRole("group", { name: "Type" });
 
-    fireEvent.click(screen.getByRole("combobox", { name: "Type" }));
-    fireEvent.click(screen.getByRole("option", { name: "MOON" }));
+    expect(within(types).getByRole("button", { name: "PLANET 30" })).toBeTruthy();
+
+    fireEvent.click(within(types).getByRole("button", { name: "MOON 15" }));
 
     await waitFor(() => {
       expect(tableSymbols()).toEqual(moons.map((moon) => moon.symbol));
     });
 
-    // Page 1 unfiltered, then page 1 with the type: the filter ran on the server.
-    expect(spy.count("GET", `/systems/${SYSTEM}/waypoints`)).toBe(4);
+    expect(screen.getByRole("status").textContent).toBe("15 of 45");
+
+    // The three pages, once: no request per filter.
+    expect(spy.count("GET", `/systems/${SYSTEM}/waypoints`)).toBe(3);
+  });
+
+  it("a system URL with two types and a page renders that page of the filter", async () => {
+    saveAgent(defaultSessionStore(), agent);
+
+    renderSt(
+      <SystemScreen systemSymbol={SYSTEM} />,
+      fixtureFetch(waypointPages(SYSTEM, waypoints), myShips),
+      { search: { "wp.type": "MOON,PLANET", "wp.page": 3 } },
+    );
+
+    expect(await screen.findByText("Page 3 of 3")).toBeTruthy();
+    expect(tableSymbols()).toHaveLength(5);
+    expect(screen.getByRole("button", { name: "Remove Type: MOON" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Remove Type: PLANET" })).toBeTruthy();
   });
 
   it("waypoint rows link to the waypoint and count ships here", async () => {
@@ -220,6 +234,29 @@ describe("WaypointScreen", () => {
       ?.find((ship) => ship.symbol === SHIP_SYMBOL);
 
     expect(seller?.cargo.units).toBe(0);
+  });
+
+  it("market goods filter by supply and trade type chips, kept under goods.* in the URL", async () => {
+    saveAgent(defaultSessionStore(), agent);
+
+    const onSearch = vi.fn<OnSearch>();
+
+    renderSt(
+      <WaypointScreen systemSymbol={HQ.systemSymbol} waypointSymbol={HQ.symbol} />,
+      fixtureFetch(waypointFixture(HQ), loadFixture("market"), loadFixture("my-agent"), myShips),
+      { onSearch },
+    );
+
+    const supply = await screen.findByRole("group", { name: "Supply" });
+
+    fireEvent.click(within(supply).getByRole("button", { name: "SCARCE 4" }));
+
+    const trade = screen.getByRole("group", { name: "Trade type" });
+
+    expect(within(trade).getByRole("button", { name: "Import 4" })).toBeTruthy();
+    expect(within(trade).getByRole("button", { name: "Exchange 0" })).toBeTruthy();
+    expect(screen.getByRole("status").textContent).toBe("4 of 7");
+    expect(onSearch).toHaveBeenLastCalledWith({ "goods.supply": "SCARCE" }, { replace: false });
   });
 
   it("sell is clamped to the good's trade volume", async () => {

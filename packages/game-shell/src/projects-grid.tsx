@@ -75,6 +75,21 @@ export function ProjectsGrid({ showWatchMode = false }: ProjectsGridProps): Reac
           </Link>
         </CardFooter>
       </ProjectCard>
+      <ProjectCard>
+        <ProjectHero className="bg-linear-to-br from-indigo-500/20 to-slate-700/30">
+          <SpaceTradersArt />
+        </ProjectHero>
+
+        <ProjectInfo title="SpaceTraders" tags={SPACETRADERS_TAGS}>
+          {"Fly ships, trade and mine in SpaceTraders' live universe with your own agent."}
+        </ProjectInfo>
+
+        <CardFooter className="mt-auto">
+          <Link to="/spacetraders" className={OPEN_LINK_CLASS}>
+            Open SpaceTraders
+          </Link>
+        </CardFooter>
+      </ProjectCard>
 
       <ProjectCard>
         <ProjectHero className="bg-linear-to-br from-sky-500/15 to-indigo-500/25">
@@ -104,22 +119,6 @@ export function ProjectsGrid({ showWatchMode = false }: ProjectsGridProps): Reac
         <CardFooter className="mt-auto">
           <Link to="/timer" search={TIMER_SEARCH} className={OPEN_LINK_CLASS}>
             Open Workout Timer
-          </Link>
-        </CardFooter>
-      </ProjectCard>
-
-      <ProjectCard>
-        <ProjectHero className="bg-linear-to-br from-indigo-500/20 to-slate-700/30">
-          <SpaceTradersArt />
-        </ProjectHero>
-
-        <ProjectInfo title="SpaceTraders" tags={SPACETRADERS_TAGS}>
-          {"Fly ships, trade and mine in SpaceTraders' live universe with your own agent."}
-        </ProjectInfo>
-
-        <CardFooter className="mt-auto">
-          <Link to="/spacetraders" className={OPEN_LINK_CLASS}>
-            Open SpaceTraders
           </Link>
         </CardFooter>
       </ProjectCard>

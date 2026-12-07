@@ -33,6 +33,9 @@ const FACTION_ITEMS = FACTIONS.map((faction) => ({ value: faction, label: factio
 // Only the end of a saved token is shown, to tell tokens apart.
 const TOKEN_TAIL = 4;
 
+// Where a player signs in to SpaceTraders and copies their account token.
+const ACCOUNT_TOKEN_URL = "https://my.spacetraders.io/";
+
 const CALLSIGN_ERROR = "A callsign is 3 to 14 characters: A-Z, 0-9, - and _";
 
 type Props = { onConnected?: (agent: AgentRow) => void };
@@ -165,7 +168,17 @@ export function ConnectScreen({ onConnected }: Props): ReactElement {
         <CardHeader>
           <CardTitle>Register a new agent</CardTitle>
 
-          <CardDescription>Needs the account token from your SpaceTraders account.</CardDescription>
+          <CardDescription>
+            Needs the account token from your SpaceTraders account.{" "}
+            <a
+              href={ACCOUNT_TOKEN_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-foreground underline underline-offset-2"
+            >
+              Get an account token
+            </a>
+          </CardDescription>
         </CardHeader>
 
         <CardContent>

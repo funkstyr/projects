@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
 import type { ReactElement } from "react";
 import { useQuery } from "@tanstack/react-query";
 
@@ -7,16 +7,14 @@ import type { Ship, Waypoint } from "@projects/spacetraders-api/query";
 
 import { allShipsQuery } from "../fleet/all-ships-query";
 import { fetchWaypointsPage, systemWaypointsKey } from "../fleet/system-waypoints-query";
-import type { WaypointFilter } from "../fleet/system-waypoints-query";
 import { href } from "../nav/paths";
 import { DataTable } from "../ui/data-table";
-import { FilterBar } from "../ui/filter-bar";
 import { STATIC_STALE_MS } from "../ui/public-query";
 import { columnHelper } from "../ui/table-features";
 import { useAllPages } from "../ui/use-all-pages";
 import { shipsAt } from "./map-points";
 import { SystemMap } from "./system-map";
-import { apiFilter, waypointFilters } from "./waypoint-filters";
+import { waypointFacets, waypointSearch } from "./waypoint-filters";
 import type { WaypointRow } from "./waypoint-filters";
 
 const helper = columnHelper<WaypointRow>();
@@ -39,50 +37,33 @@ function rowHref(row: WaypointRow): string {
   return href({ to: "waypoint", systemSymbol, waypointSymbol: symbol });
 }
 
-// Every waypoint of the system, all pages, filtered on the server.
-function useWaypoints(systemSymbol: string, filter: WaypointFilter) {
+// Every waypoint of the system, all pages (the map shows them all; the table filters them here).
+function useWaypoints(systemSymbol: string) {
   const fetchPage = useCallback(
     (page: number, limit: number, signal: AbortSignal) =>
-      fetchWaypointsPage(systemSymbol, filter, page, limit, signal),
-    [systemSymbol, filter],
+      fetchWaypointsPage(systemSymbol, page, limit, signal),
+    [systemSymbol],
   );
 
-  return useAllPages<Waypoint>(
-    fetchPage,
-    systemWaypointsKey(systemSymbol, filter),
-    STATIC_STALE_MS,
-  );
+  return useAllPages<Waypoint>(fetchPage, systemWaypointsKey(systemSymbol), STATIC_STALE_MS);
 }
 
-const NO_FILTER: WaypointFilter = {};
-
 export function SystemScreen({ systemSymbol }: { systemSymbol: string }): ReactElement {
-  const all = useWaypoints(systemSymbol, NO_FILTER);
+  const all = useWaypoints(systemSymbol);
 
   const ships = useQuery(allShipsQuery()).data ?? NO_SHIPS;
 
-  const [values, setValues] = useState<Record<string, string>>({});
-
-  const setFilter = useCallback(
-    (id: string, value: string) => setValues((prev) => ({ ...prev, [id]: value })),
-    [],
-  );
-
   const waypoints = all.data;
 
-  const filters = useMemo(() => waypointFilters(waypoints ?? []), [waypoints]);
-
-  const filter = useMemo(() => apiFilter(waypoints ?? [], values), [waypoints, values]);
-
-  const filtered = useWaypoints(systemSymbol, filter);
+  const facets = useMemo(() => waypointFacets(waypoints ?? []), [waypoints]);
 
   const rows = useMemo(
     () =>
-      (filtered.data ?? []).map((waypoint) => ({
+      (waypoints ?? []).map((waypoint) => ({
         waypoint,
         shipsHere: shipsAt(ships, waypoint.symbol).length,
       })),
-    [filtered.data, ships],
+    [waypoints, ships],
   );
 
   const { refetch } = all;
@@ -113,24 +94,16 @@ export function SystemScreen({ systemSymbol }: { systemSymbol: string }): ReactE
 
       <SystemMap systemSymbol={systemSymbol} waypoints={waypoints} ships={ships} />
 
-      <FilterBar filters={filters} values={values} onChange={setFilter} />
-
-      {filtered.isError ? (
-        <p role="alert" className="text-destructive text-xs">
-          Could not load the filtered waypoints.
-        </p>
-      ) : null}
-
-      {filtered.data === undefined && !filtered.isError ? (
-        <p className="text-muted-foreground text-xs">Loading waypoints...</p>
-      ) : (
-        <DataTable
-          data={rows}
-          columns={COLUMNS}
-          emptyText="No waypoints match"
-          getRowHref={rowHref}
-        />
-      )}
+      <DataTable
+        data={rows}
+        columns={COLUMNS}
+        emptyText="No waypoints match"
+        getRowHref={rowHref}
+        name="waypoints"
+        urlKey="wp"
+        search={waypointSearch}
+        facets={facets}
+      />
     </section>
   );
 }

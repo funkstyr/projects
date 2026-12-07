@@ -1,6 +1,15 @@
 import {
+  columnFacetingFeature,
+  columnFilteringFeature,
+  columnVisibilityFeature,
   createColumnHelper,
+  createFacetedRowModel,
+  createFacetedUniqueValues,
+  createFilteredRowModel,
+  createPaginatedRowModel,
   createSortedRowModel,
+  globalFilteringFeature,
+  rowPaginationFeature,
   rowSortingFeature,
   sortFn_alphanumeric,
   sortFn_basic,
@@ -9,7 +18,8 @@ import {
 } from "@tanstack/react-table";
 import type { ColumnDef, ColumnHelper } from "@tanstack/react-table";
 
-// The features every SpaceTraders DataTable uses (sorting), and the column helper typed to them.
+// The features every SpaceTraders DataTable uses (sorting; search, facets and paging when a table
+// asks for them; hidden filter-only columns), and the column helper typed to them.
 export const features = tableFeatures({
   rowSortingFeature,
   sortedRowModel: createSortedRowModel(),
@@ -18,6 +28,15 @@ export const features = tableFeatures({
     basic: sortFn_basic,
     datetime: sortFn_datetime,
   },
+  columnFilteringFeature,
+  globalFilteringFeature,
+  filteredRowModel: createFilteredRowModel(),
+  columnFacetingFeature,
+  facetedRowModel: createFacetedRowModel(),
+  facetedUniqueValues: createFacetedUniqueValues(),
+  columnVisibilityFeature,
+  rowPaginationFeature,
+  paginatedRowModel: createPaginatedRowModel(),
 });
 
 export type StFeatures = typeof features;
