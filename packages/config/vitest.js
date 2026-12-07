@@ -92,6 +92,11 @@ export function browserPreset(overrides = {}) {
     test: {
       environment: "jsdom",
       setupFiles: [browserSetupFile],
+      // One jsdom per worker, not one per test file: building it was half of
+      // a jsdom suite's time, and on a 4-core CI runner it cut royalty's CPU
+      // time in half. Setup files still run before every file (they reset the
+      // DOM and storage); a test leaving globals behind fails others here.
+      isolate: false,
       coverage,
       ...reporterConfig,
       testTimeout,

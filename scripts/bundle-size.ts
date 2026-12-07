@@ -137,7 +137,7 @@ function overrunLine(
 
   return (
     `${FAIL} ${over}${most}. Lazy-load what you can; if the growth is intended, ` +
-    `add the \`${BUNDLE_OK_LABEL}\` label and re-run the \`check\` job.`
+    `add the \`${BUNDLE_OK_LABEL}\` label and re-run the \`build\` job.`
   );
 }
 

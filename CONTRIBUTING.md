@@ -61,7 +61,7 @@ CI posts one comment on each PR, titled "Quality report", and edits it in place 
 Below that, each section appears only when it has something to say:
 
 - **Coverage**, always: see [Coverage](#coverage).
-- **Bundle**: one line with the gzipped JS of `apps/static` and `apps/web`'s client when no asset changed by 1 kB or more against the newest `main` run; otherwise a table of the assets that did, with ▲ / ▼. **Budget:** `check` fails when an app's gzipped JS grows by more than 10 kB. If the growth is intended (and can't load lazily), add the `bundle-ok` label and re-run the `check` job; the report then marks it ⚠️ accepted. Growth over 5% within the budget is a ⚠️ warning.
+- **Bundle**: one line with the gzipped JS of `apps/static` and `apps/web`'s client when no asset changed by 1 kB or more against the newest `main` run; otherwise a table of the assets that did, with ▲ / ▼. **Budget:** `check` fails when an app's gzipped JS grows by more than 10 kB. If the growth is intended (and can't load lazily), add the `bundle-ok` label and re-run the `build` job; the report then marks it ⚠️ accepted. Growth over 5% within the budget is a ⚠️ warning.
 - **Lint warnings in changed files**: warnings (they don't fail `bun lint`, such as the 400-line file limit) in files your PR touches.
 - **e2e**: one section for all the e2e groups (pages, rooms, web): tests that failed, and flaky ones that failed and then passed on a retry, each with the first line of its error and a link to the run.
 - **Risk** (in the summary line): the tier [`docs/agents/automerge.md`](docs/agents/automerge.md) defines, from the files the PR changes and their line counts, with the reason. It fails nothing.

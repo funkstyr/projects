@@ -1,0 +1,53 @@
+name: Main's artifact
+description: >-
+  Download an artifact main's CI recorded for the PR's base commit (bundle
+  sizes, coverage totals). Right after a merge that run may still be going:
+  then the newest green main run's, and `exact` is "false" (that baseline is a
+  merge behind, so a difference isn't all the PR's). Missing entirely the first
+  time an artifact is recorded; the step never fails.
+
+inputs:
+  name:
+    description: The artifact's name.
+    required: true
+  path:
+    description: Where to put its files.
+    required: true
+  github-token:
+    description: A token that can read the repo's Actions runs.
+    required: true
+
+outputs:
+  exact:
+    description: '"true" when the artifact came from the PR base commit''s own run.'
+    value: ${{ steps.download.outputs.exact }}
+
+runs:
+  using: composite
+  steps:
+    - id: download
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        ARTIFACT: ${{ inputs.name }}
+        DEST: ${{ inputs.path }}
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      run: |
+        # Not --status success: each job uploads its artifact once its own
+        # steps pass, so a failure elsewhere in that run doesn't lose it.
+        exact=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow CI --branch main --event push \
+          --commit "$BASE_SHA" --limit 1 --json databaseId --jq '.[0].databaseId // empty' || true)
+
+        if [ -n "$exact" ] &&
+          gh run download "$exact" --repo "$GITHUB_REPOSITORY" --name "$ARTIFACT" --dir "$DEST"; then
+          echo "exact=true" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+
+        echo "::notice::main's $ARTIFACT for $BASE_SHA isn't recorded yet; comparing with the newest green main run's."
+        echo "exact=false" >> "$GITHUB_OUTPUT"
+        id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow CI --branch main --event push \
+          --status success --limit 1 --json databaseId --jq '.[0].databaseId' || true)
+        if [ -n "$id" ]; then
+          gh run download "$id" --repo "$GITHUB_REPOSITORY" --name "$ARTIFACT" --dir "$DEST" || true
+        fi

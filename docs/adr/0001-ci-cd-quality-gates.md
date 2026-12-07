@@ -15,3 +15,5 @@ We enforce code quality through three layers running the **same canonical comman
 - **Turbo Cloud remote cache** — deferred. Local Actions cache (`.turbo/`) is sufficient until CI duration becomes painful.
 
 **Amendment (2026-12, React Doctor):** CI no longer runs `bun doctor` as a blocking step. React Doctor runs only as the advisory `react-doctor.yml` workflow (PR comment, commit status, never a failure). `bun check` and the local Stop hook still run it with `--blocking warning`.
+
+**Amendment (2026-12, parallel check):** CI's `check` is no longer one job running `bun check`'s steps in a row (about 4.5 minutes, 2.5 of them tests). It is five jobs in parallel: `static` (types, lint, format, knip, exports, listings, schema drift), `build` (build, ark, bundle budget), `test` in three shards by package, and `coverage` over the shards' summaries; the required check `check` passes when they all do. Each job keeps its own turbo cache. The jsdom test presets also share one jsdom per worker (`isolate: false`) instead of building one per test file. `bun check` locally is unchanged.
