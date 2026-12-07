@@ -5,6 +5,9 @@ import { Button } from "./button";
 import type { createAgent } from "./ui-agent";
 import { startUiAgentWhenIdle } from "./ui-agent-when-idle";
 
+// A fresh module graph loads slowly under coverage instrumentation.
+const LOAD = { timeout: 4000 };
+
 declare global {
   interface Window {
     uiAgent?: ReturnType<typeof createAgent>;
@@ -60,7 +63,7 @@ test("once started, it operates controls that rendered before it", async () => {
 
   await vi.waitFor(() => {
     expect(window.uiAgent).toBeDefined();
-  });
+  }, LOAD);
 
   const result = await act(() =>
     window.uiAgent?.act({ steps: [{ ref: "Restart", action: "press" }] }),

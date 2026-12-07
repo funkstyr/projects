@@ -1,6 +1,9 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
+// A fresh module graph loads slowly under coverage instrumentation.
+const LOAD = { timeout: 4000 };
+
 type MediaList = EventTarget & { matches: boolean; media: string };
 
 // Work waiting for the browser to be idle; `idle()` runs it.
@@ -94,7 +97,7 @@ test("the first press opens the menu once it has loaded, and its actions work", 
 
   fireEvent.click(button);
 
-  const menu = await screen.findByRole("menu");
+  const menu = await screen.findByRole("menu", {}, LOAD);
 
   fireEvent.click(within(menu).getByRole("menuitem", { name: "Restart" }));
 
@@ -108,7 +111,7 @@ test("the first tap opens the phone's sheet once it has loaded", async () => {
 
   fireEvent.click(button);
 
-  const sheet = await screen.findByRole("dialog", { name: "Game actions" });
+  const sheet = await screen.findByRole("dialog", { name: "Game actions" }, LOAD);
 
   expect(within(sheet).getByRole("button", { name: "Restart" })).toBeTruthy();
 });
@@ -124,7 +127,7 @@ test("it loads once the browser is idle, before anyone presses it", async () => 
 
   await vi.waitFor(() => {
     expect(document.querySelector('[data-slot="menu-trigger"]')).not.toBeNull();
-  });
+  }, LOAD);
   expect(screen.queryByRole("menu")).toBeNull();
 });
 
@@ -141,7 +144,7 @@ test("a focused ⋯ keeps the focus when its menu arrives", async () => {
 
   await vi.waitFor(() => {
     expect(document.activeElement?.getAttribute("data-slot")).toBe("menu-trigger");
-  });
+  }, LOAD);
   expect(document.activeElement?.getAttribute("aria-label")).toBe("Game actions");
   expect(screen.queryByRole("menu")).toBeNull();
 });
