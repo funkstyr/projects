@@ -1,26 +1,20 @@
 {
   "@projects/api": {
-    "lines": 34.83,
-    "branches": 46.05,
-    "functions": 21.42,
-    "statements": 34.17
-  },
-  "@projects/core-ui": {
-    "lines": 21.05,
-    "branches": 20.27,
-    "functions": 30.68,
-    "statements": 21.53
+    "lines": 43.63,
+    "branches": 56.57,
+    "functions": 28.57,
+    "statements": 43.45
   },
   "rooms-worker": {
-    "lines": 23.05,
-    "branches": 35.35,
-    "functions": 36,
-    "statements": 24.26
+    "lines": 25.91,
+    "branches": 40.54,
+    "functions": 39.63,
+    "statements": 26.67
   },
   "web": {
-    "lines": 43.06,
-    "branches": 36.9,
-    "functions": 45.45,
-    "statements": 43.41
+    "lines": 56.27,
+    "branches": 50.78,
+    "functions": 55.49,
+    "statements": 56.5
   }
 }
