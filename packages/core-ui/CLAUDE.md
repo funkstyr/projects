@@ -25,6 +25,7 @@ src/
 ├── ui-agent.ts           # ui-sdk agent bridge: startUiAgent(), createAgent
 ├── ui-agent-when-idle.ts # startUiAgentWhenIdle: imports and starts the bridge once the browser is idle (what AppShell runs)
 ├── use-is-client.ts, use-media-query.ts, utils.ts
+├── _idle-callbacks.ts    # stubIdleCallbacks: a test's requestIdleCallback, run when the test says the browser is idle (test-only)
 ├── use-delayed-action.ts # Run an action once after a delay; re-arms when the action changes (bot pacing)
 ├── view-transition.ts    # withViewTransition, viewTransitionName, routeViewTransition (View Transitions helper)
 ├── fonts/                # Satoshi-Variable.woff2, self-hosted (copied to dist/ by tsdown)
@@ -87,7 +88,7 @@ The apps' entry chunk carries only what the first paint needs; the shell's popup
 
 - **Popups in the shell** (GameHeader's ⋯, game-shell's sections menu, web's account menu) use `useLazyPopup(lazyModule(() => import("./x-popup")))`: until the module loads, render a core-ui `Button` with the same variant, name and `aria-haspopup` (`"menu"`, or `"dialog"` for a sheet), spreading `triggerProps` (`aria-expanded={false}`, and handlers that load on hover, focus and press). The module loads once the browser is idle anyway. The loaded popup takes `defaultOpen` (pressed before it loaded: open at once) and `focusTrigger` (the stand-in had focus: `useFocusOnMount` on its trigger's `ref`). Put the popup in its own unexported top-level file, so tsdown keeps the dynamic `import()` and the app splits it.
 - **No `React.lazy` / Suspense** for these: Redact (ADR-0012) renders synchronously, so they hold the module in state instead.
-- Tests that open a lazy popup wait for it (`await screen.findByRole("menu")`); a test of the stand-in itself starts from `vi.resetModules()` and a stubbed `requestIdleCallback` (`game-header-lazy.test.tsx`).
+- Tests that open a lazy popup wait for it (`await screen.findByRole("menu")`). The ui-sdk setup raises Testing Library's timeout to `@projects/config/lazy-load`'s, so don't pass per-test timeouts; a fake-timer test uses its `waitForLazy`. A test of the stand-in itself starts from `vi.resetModules()` and `stubIdleCallbacks()` (`_idle-callbacks.ts`).
 
 ## ui-sdk
 

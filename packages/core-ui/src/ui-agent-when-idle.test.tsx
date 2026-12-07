@@ -1,12 +1,11 @@
-import { act, cleanup, render } from "@testing-library/react";
+import { act, cleanup, waitFor, render } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
+import { stubIdleCallbacks } from "./_idle-callbacks";
+import type { IdleCallbacks } from "./_idle-callbacks";
 import { Button } from "./button";
 import type { createAgent } from "./ui-agent";
 import { startUiAgentWhenIdle } from "./ui-agent-when-idle";
-
-// A fresh module graph loads slowly under coverage instrumentation.
-const LOAD = { timeout: 4000 };
 
 declare global {
   interface Window {
@@ -14,26 +13,10 @@ declare global {
   }
 }
 
-// Work waiting for the browser to be idle; `idle()` runs it.
-let idleWork: Array<() => void> = [];
-
-function idle() {
-  const work = idleWork;
-
-  idleWork = [];
-
-  for (const run of work) {
-    run();
-  }
-}
+let idle: IdleCallbacks["idle"];
 
 beforeEach(() => {
-  idleWork = [];
-  vi.stubGlobal(
-    "requestIdleCallback",
-    vi.fn<(run: () => void) => number>((run) => idleWork.push(run)),
-  );
-  vi.stubGlobal("cancelIdleCallback", vi.fn<(handle: number) => void>());
+  ({ idle } = stubIdleCallbacks());
 });
 
 afterEach(() => {
@@ -61,9 +44,9 @@ test("once started, it operates controls that rendered before it", async () => {
 
   idle();
 
-  await vi.waitFor(() => {
+  await waitFor(() => {
     expect(window.uiAgent).toBeDefined();
-  }, LOAD);
+  });
 
   const result = await act(() =>
     window.uiAgent?.act({ steps: [{ ref: "Restart", action: "press" }] }),

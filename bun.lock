@@ -235,6 +235,7 @@
       "name": "@projects/config",
       "version": "0.0.0",
       "devDependencies": {
+        "@testing-library/react": "catalog:",
         "tsdown": "catalog:",
         "typescript": "catalog:",
         "vitest": "catalog:",

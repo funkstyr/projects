@@ -1,35 +1,19 @@
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, waitFor, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
-// A fresh module graph loads slowly under coverage instrumentation.
-const LOAD = { timeout: 4000 };
+import { stubIdleCallbacks } from "./_idle-callbacks";
+import type { IdleCallbacks } from "./_idle-callbacks";
 
 type MediaList = EventTarget & { matches: boolean; media: string };
 
-// Work waiting for the browser to be idle; `idle()` runs it.
-let idleWork: Array<() => void> = [];
-
-function idle() {
-  const work = idleWork;
-
-  idleWork = [];
-
-  for (const run of work) {
-    run();
-  }
-}
+let idle: IdleCallbacks["idle"];
 
 // The Game actions' menu and sheet load on first use, or once the browser is idle: each test
 // starts from a fresh module graph, so nothing has loaded them yet, and the browser is never
 // idle unless the test says so.
 beforeEach(() => {
   vi.resetModules();
-  idleWork = [];
-  vi.stubGlobal(
-    "requestIdleCallback",
-    vi.fn<(run: () => void) => number>((run) => idleWork.push(run)),
-  );
-  vi.stubGlobal("cancelIdleCallback", vi.fn<(handle: number) => void>());
+  ({ idle } = stubIdleCallbacks());
 });
 
 afterEach(() => {
@@ -97,7 +81,7 @@ test("the first press opens the menu once it has loaded, and its actions work", 
 
   fireEvent.click(button);
 
-  const menu = await screen.findByRole("menu", {}, LOAD);
+  const menu = await screen.findByRole("menu", {});
 
   fireEvent.click(within(menu).getByRole("menuitem", { name: "Restart" }));
 
@@ -111,7 +95,7 @@ test("the first tap opens the phone's sheet once it has loaded", async () => {
 
   fireEvent.click(button);
 
-  const sheet = await screen.findByRole("dialog", { name: "Game actions" }, LOAD);
+  const sheet = await screen.findByRole("dialog", { name: "Game actions" });
 
   expect(within(sheet).getByRole("button", { name: "Restart" })).toBeTruthy();
 });
@@ -125,9 +109,9 @@ test("it loads once the browser is idle, before anyone presses it", async () => 
 
   act(idle);
 
-  await vi.waitFor(() => {
+  await waitFor(() => {
     expect(document.querySelector('[data-slot="menu-trigger"]')).not.toBeNull();
-  }, LOAD);
+  });
   expect(screen.queryByRole("menu")).toBeNull();
 });
 
@@ -142,9 +126,9 @@ test("a focused ⋯ keeps the focus when its menu arrives", async () => {
     button.focus();
   });
 
-  await vi.waitFor(() => {
+  await waitFor(() => {
     expect(document.activeElement?.getAttribute("data-slot")).toBe("menu-trigger");
-  }, LOAD);
+  });
   expect(document.activeElement?.getAttribute("aria-label")).toBe("Game actions");
   expect(screen.queryByRole("menu")).toBeNull();
 });

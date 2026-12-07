@@ -211,6 +211,7 @@
     "tw-animate-css": "catalog:"
   },
   "unexported": [
+    "src/_idle-callbacks.ts",
     "src/game-action-items.ts",
     "src/game-actions.tsx",
     "src/theme-color.ts"

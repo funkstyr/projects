@@ -1,31 +1,17 @@
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, waitFor, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
-// A fresh module graph loads slowly under coverage instrumentation.
-const LOAD = { timeout: 4000 };
+import { stubIdleCallbacks } from "./_idle-callbacks";
+import type { IdleCallbacks } from "./_idle-callbacks";
 
-// Work waiting for the browser to be idle; `idle()` runs it.
-let idleWork: Array<() => void> = [];
+let idle: IdleCallbacks["idle"];
 
-function idle() {
-  const work = idleWork;
-
-  idleWork = [];
-
-  for (const run of work) {
-    run();
-  }
-}
+let pending: IdleCallbacks["pending"];
 
 // Each test starts from a fresh module graph, so the toaster hasn't loaded yet.
 beforeEach(() => {
   vi.resetModules();
-  idleWork = [];
-  vi.stubGlobal(
-    "requestIdleCallback",
-    vi.fn<(run: () => void) => number>((run) => idleWork.push(run)),
-  );
-  vi.stubGlobal("cancelIdleCallback", vi.fn<(handle: number) => void>());
+  ({ idle, pending } = stubIdleCallbacks());
 });
 
 afterEach(async () => {
@@ -49,9 +35,9 @@ test("draws nothing until the browser is idle, then the toast stack", async () =
 
   act(idle);
 
-  await vi.waitFor(() => {
+  await waitFor(() => {
     expect(document.querySelector(REGION)).not.toBeNull();
-  }, LOAD);
+  });
 });
 
 // The PWA's "Ready to use offline." can come before the browser is ever idle.
@@ -65,8 +51,8 @@ test("a toast loads the stack at once and still shows", async () => {
     toast.success("Ready to use offline.");
   });
 
-  expect(await screen.findByText("Ready to use offline.", {}, LOAD)).toBeTruthy();
-  expect(idleWork.length).toBeGreaterThan(0);
+  expect(await screen.findByText("Ready to use offline.", {})).toBeTruthy();
+  expect(pending()).toBeGreaterThan(0);
 });
 
 test("a toast from before the stack mounted still shows", async () => {
@@ -80,5 +66,5 @@ test("a toast from before the stack mounted still shows", async () => {
 
   render(<IdleToaster />);
 
-  expect(await screen.findByText("New version available.", {}, LOAD)).toBeTruthy();
+  expect(await screen.findByText("New version available.", {})).toBeTruthy();
 });

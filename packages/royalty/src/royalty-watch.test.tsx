@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
+import { waitForLazy } from "@projects/config/lazy-load";
 import { createAgent } from "@projects/core-ui/ui-agent";
 
 import { seedMathRandom } from "./_test-utils";
@@ -70,8 +71,8 @@ test("Restart is a Game action and deals a new watch session", async () => {
 
   fireEvent.click(screen.getByRole("button", { name: "Game actions" }));
 
-  // The menu's code loads on the first press (vi.waitFor moves the fake clock as it polls).
-  const restart = await vi.waitFor(() => screen.getByRole("menuitem", { name: "Restart" }));
+  // The menu's code loads on the first press (`waitForLazy` is `vi.waitFor`, which moves the fake clock as it polls).
+  const restart = await waitForLazy(() => screen.getByRole("menuitem", { name: "Restart" }));
 
   fireEvent.click(restart);
 
