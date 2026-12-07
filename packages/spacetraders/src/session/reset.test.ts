@@ -2,10 +2,11 @@ import { createElement } from "react";
 import type { ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderHook, waitFor } from "@testing-library/react";
-import { afterEach, expect, it, vi } from "vitest";
+import { expect, it } from "vitest";
 
-import { getMyAgentOptions } from "@projects/spacetraders-api/query";
+import { configureSpaceTraders, getMyAgentOptions } from "@projects/spacetraders-api/query";
 
+import { fixtureFetch } from "../test/fixture-fetch";
 import { agentState, isWiped, myQuery, retryUnlessUnauthorized, switchableAgents } from "./reset";
 import type { AgentRow } from "./session-store";
 import { useServerStatus } from "./use-server-status";
@@ -18,10 +19,6 @@ const unauthorized = {
 };
 
 const serverError = { error: { message: "boom", code: 500 }, status: 500 };
-
-afterEach(() => {
-  vi.unstubAllGlobals();
-});
 
 it("no agent -> none", () => {
   expect(agentState(undefined, "2026-12-01", undefined)).toBe("none");
@@ -73,10 +70,11 @@ it("useServerStatus maps GET / to resetDate, nextReset and leaderboards", async 
     links: [],
   };
 
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(async () => Response.json(body)),
-  );
+  // The client is a module singleton another test file may have configured: give it this fetch.
+  configureSpaceTraders({
+    getToken: () => undefined,
+    fetch: fixtureFetch([{ method: "GET", path: "/", status: 200, body }]),
+  });
 
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 

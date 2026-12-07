@@ -79,7 +79,8 @@ src/
 ├── fleet/waypoint-link.tsx          # StLink to a waypoint by system and waypoint symbol
 ├── fleet/fleet-screen.test.tsx      # Fleet pages, filters and row links against fixtures
 ├── fleet/ship-screen.test.tsx       # Ship details and actions (arrival refetch and its one retry, extract cooldown, inline errors, cargo sell clamp) against fixtures
-├── test/render-st.tsx               # renderSt(ui, fetch): fresh QueryClient + provider; empties the session store after each test
+├── test/render-st.tsx               # renderSt(ui, fetch): fresh QueryClient + provider
+├── test/setup.ts                   # vitest setup file: DOM cleanup and an empty session store after every test
 ├── test/fixture-fetch.ts            # fixtureFetch(...scenarios) serves recorded API responses (last match wins); loadFixture(name) reads fixtures/<name>.json
 ├── test/fixture-fetch.test.ts       # fixtureFetch behavior
 ├── test/ship-fixtures.ts            # recordedShip / recordedShips (typed fixture data), shipFixture, withStatus
