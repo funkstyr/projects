@@ -46,3 +46,13 @@ test("links Watch mode only when asked to (dev builds)", async () => {
 
   expect(screen.queryByRole("link", { name: "Watch mode" })).toBeNull();
 });
+
+test("lists SpaceTraders third, after the Idle RPG and Royalty", async () => {
+  await renderInRouter(() => <ProjectsGrid />);
+
+  const opens = screen
+    .getAllByRole("link", { name: /^Open / })
+    .map((link) => link.textContent.replace(/^Open /, ""));
+
+  expect(opens.slice(0, 3)).toEqual(["Idle RPG", "Royalty", "SpaceTraders"]);
+});

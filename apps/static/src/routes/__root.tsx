@@ -9,9 +9,9 @@ const HOME = { to: "/", label: "Projects" } as const;
 const LINKS = [
   { to: "/idle", label: "Idle" },
   { to: "/royalty", label: "Royalty" },
+  { to: "/spacetraders", label: "SpaceTraders" },
   { to: "/tic-tac-toe", label: "Tic-tac-toe" },
   { to: "/timer", label: "Workouts" },
-  { to: "/spacetraders", label: "SpaceTraders" },
 ] as const;
 
 const NAV = { home: HOME, links: LINKS };
