@@ -9,7 +9,6 @@ import { useIsClient } from "@projects/core-ui/use-is-client";
 import {
   SessionGate,
   SpaceTradersProvider,
-  applySearchPatch,
   href as stHref,
 } from "@projects/spacetraders/spacetraders-app";
 import type { RenderLink, SearchPatch } from "@projects/spacetraders/spacetraders-app";
@@ -61,7 +60,9 @@ export function SpaceTradersLayout({ children }: { children: ReactNode }): React
     (patch: SearchPatch, { replace }: { replace: boolean }) => {
       void routerNavigate({
         to: ".",
-        search: (previous: AnySchema) => applySearchPatch(stSearchParams(previous), patch),
+        // Merged into the raw search, so params the tables don't read survive; the router
+        // leaves keys set to undefined out of the URL.
+        search: (previous: AnySchema) => ({ ...previous, ...patch }),
         replace,
       });
     },

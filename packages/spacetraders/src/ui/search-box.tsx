@@ -15,33 +15,48 @@ type SearchBoxProps = {
   onCommit: (query: string) => void;
 };
 
-// What is being typed, and the committed query it started from: once the committed query moves
-// on (the commit landed, Back, Clear all) the box shows the committed one again.
-type Draft = { text: string; base: string };
+// What is being typed, and the query last committed from it (null until a commit, and again once
+// that commit comes back as the value).
+type Draft = { text: string; committed: string | null };
 
-// A search box committed a moment after typing stops, with a clear button.
+// A search box committed a moment after typing stops, with a clear button. Keys typed while a
+// commit is on its way are kept; any other change of the value (Back, Clear all) replaces the text.
 export function SearchBox({ name, value, onCommit }: SearchBoxProps): ReactElement {
   const [draft, setDraft] = useState<Draft | null>(null);
 
-  const editing = draft?.base === value;
-  const text = editing ? draft.text : value;
+  // The value as last rendered: a change is either our commit landing or a change from elsewhere.
+  const [seen, setSeen] = useState(value);
 
-  const commit = useEffectEvent((query: string) => onCommit(query));
+  if (value !== seen) {
+    setSeen(value);
+
+    const landed = draft?.committed === value && draft.text !== value;
+
+    setDraft(landed ? { text: draft.text, committed: null } : null);
+  }
+
+  const text = draft?.text ?? value;
+
+  const commit = useEffectEvent((query: string) => {
+    onCommit(query);
+    setDraft({ text: query, committed: query });
+  });
 
   useEffect(() => {
-    if (!editing || draft.text === value) {
+    if (draft === null || draft.text === value || draft.text === draft.committed) {
       return undefined;
     }
 
     const timer = setTimeout(() => commit(draft.text), DEBOUNCE_MS);
 
     return () => clearTimeout(timer);
-  }, [editing, draft, value]);
+  }, [draft, value]);
 
-  const change = useCallback(
-    (event: ChangeEvent<HTMLInputElement>) => setDraft({ text: event.target.value, base: value }),
-    [value],
-  );
+  const change = useCallback((event: ChangeEvent<HTMLInputElement>) => {
+    const next = event.target.value;
+
+    setDraft((previous) => ({ text: next, committed: previous?.committed ?? null }));
+  }, []);
 
   const clear = useCallback(() => {
     setDraft(null);

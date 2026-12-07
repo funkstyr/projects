@@ -271,3 +271,21 @@ it("a chip writes the filter to the URL", async () => {
   expect(router.history.location.search).toBe("?fleet.status=DOCKED");
   expect(fleetRows()).toEqual(["AGENT-1-1"]);
 });
+
+it("a chip keeps the URL's other params and the page", async () => {
+  const router = await renderFleet("/projects/spacetraders/fleet?debug=true&tags=%5B%22a%22%5D");
+
+  const status = await screen.findByRole("group", { name: "Status" });
+
+  fireEvent.click(within(status).getByRole("button", { name: "Docked 1" }));
+
+  await waitFor(() =>
+    expect(router.state.location.search).toEqual({
+      debug: true,
+      tags: ["a"],
+      "fleet.status": "DOCKED",
+    }),
+  );
+
+  expect(router.state.location.pathname).toBe("/spacetraders/fleet");
+});
