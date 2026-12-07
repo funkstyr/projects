@@ -18,15 +18,37 @@ beforeEach(async () => {
   position = 0;
 });
 
+// Batch size for seeding: well under SQLite's bound-variable limit at 7 columns a row.
+const SEED_CHUNK = 200;
+
 // Appends `count` durable events of `kind` at the Room's next positions, as
-// the Room's own kind `primary` would.
+// the Room's own kind `primary` would. All but the last are inserted in bulk
+// with no pruning; the last goes through `persistAndPruneEvent`, which prunes
+// the whole log by each kind's cap, leaving what one write at a time would
+// (one transaction per event made these tests time out on busy CI runners).
 async function append(primary: string, kind: string, count: number): Promise<void> {
-  for (let i = 0; i < count; i++) {
-    const ev = { kind, payload: {}, id: `e-${position}`, ts: 0, position, from: "alice" };
-    position += 1;
-    // eslint-disable-next-line no-await-in-loop -- the log is written in order
-    await persistAndPruneEvent(testDb, room.id, primary, { ...ev, durable: true });
+  const rows = Array.from({ length: count - 1 }, (_, i) => ({
+    roomId: room.id,
+    position: position + i,
+    id: `e-${position + i}`,
+    kind,
+    fromUserId: "alice",
+    payload: "{}",
+    ts: 0,
+  }));
+
+  for (let start = 0; start < rows.length; start += SEED_CHUNK) {
+    // eslint-disable-next-line no-await-in-loop -- chunks are written in order
+    await testDb.insert(roomEvent).values(rows.slice(start, start + SEED_CHUNK));
   }
+
+  position += count - 1;
+
+  const ev = { kind, payload: {}, id: `e-${position}`, ts: 0, position, from: "alice" };
+
+  position += 1;
+
+  await persistAndPruneEvent(testDb, room.id, primary, { ...ev, durable: true });
 }
 
 async function positionsOf(prefix: string): Promise<Array<number>> {
@@ -44,9 +66,7 @@ function range(start: number, end: number): Array<number> {
 }
 
 describe("persistAndPruneEvent — each kind's log is capped on its own", () => {
-  // Over a thousand writes in order: ~4s alone, so past vitest's 5s default
-  // when the whole repo's tests share the machine.
-  it("keeps a Royalty-heavy Room's last 500 chat messages", { timeout: 20_000 }, async () => {
+  it("keeps a Royalty-heavy Room's last 500 chat messages", async () => {
     await append("royalty", "chat.message_sent", EVENT_LOG_CAP + 10);
     await append("royalty", "royalty.passed", EVENT_LOG_CAP + 100);
 
