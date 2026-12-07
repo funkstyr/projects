@@ -11,6 +11,9 @@ import { authClient } from "@/lib/auth-client";
 
 import UserMenu from "./user-menu";
 
+// The menu's code loads on the first press; under a busy test run that import can take seconds.
+const MENU_LOADED = { timeout: 4000 };
+
 // Who the fake server says is signed in: nobody, while `name` is null.
 type FakeSession = { name: string | null };
 
@@ -76,7 +79,7 @@ test("the menu's Account item goes to the Account page", async () => {
   const router = await renderMenu();
 
   fireEvent.click(await screen.findByRole("button", { name: "Account menu for Ada Lovelace" }));
-  fireEvent.click(await screen.findByRole("menuitem", { name: "Account" }));
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Account" }, MENU_LOADED));
 
   await vi.waitFor(() => expect(router.state.location.pathname).toBe("/account"));
 });
@@ -88,7 +91,7 @@ test("Sign out signs out and goes home", async () => {
 
   fireEvent.click(await screen.findByRole("button", { name: "Account menu for Ada Lovelace" }));
   network.name = null;
-  fireEvent.click(await screen.findByRole("menuitem", { name: "Sign out" }));
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Sign out" }, MENU_LOADED));
 
   expect(await screen.findByRole("link", { name: "Sign In" })).toBeTruthy();
   expect(router.state.location.pathname).toBe("/");
