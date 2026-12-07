@@ -1,4 +1,4 @@
-import { createContext } from "react";
+import { createContext, use } from "react";
 import type { Context } from "react";
 
 import type { MarketTradeGood, Ship } from "@projects/spacetraders-api/query";
@@ -14,9 +14,16 @@ type MarketHandlers = {
 };
 
 // The goods table's cells are defined once, outside render; the trading ship reaches them here.
-export const MarketHandlersContext: Context<MarketHandlers> = createContext<MarketHandlers>({
-  ship: undefined,
-  busy: true,
-  onBuy: () => undefined,
-  onSell: () => undefined,
-});
+export const MarketHandlersContext: Context<MarketHandlers | undefined> = createContext<
+  MarketHandlers | undefined
+>(undefined);
+
+export function useMarketHandlers(): MarketHandlers {
+  const handlers = use(MarketHandlersContext);
+
+  if (handlers === undefined) {
+    throw new Error("useMarketHandlers needs a MarketHandlersContext provider");
+  }
+
+  return handlers;
+}

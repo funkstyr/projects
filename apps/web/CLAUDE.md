@@ -15,7 +15,7 @@ src/
 ├── lib/auth-client.ts      # better-auth client
 ├── test-setup.ts           # Vitest setup (after the preset's): cleanup, then the auth client's store cleanups (#297)
 ├── utils/orpc.ts           # oRPC client wiring; the QueryCache error toast skips silent queries
-├── utils/silent-query.ts   # isSilentQuery: `meta.silent` (SpaceTraders /my/* queries show their own errors)
+├── utils/silent-query.ts   # isSilentQuery (`meta.silent`: SpaceTraders /my/* queries show their own errors), unlessSilent(onError)
 └── functions/get-user.ts   # Server functions
 server/
 ├── main.ts                 # Production server (the container's CMD): Bun serves its default { port, fetch }

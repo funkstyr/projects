@@ -1,10 +1,10 @@
-import { use, useCallback } from "react";
+import { useCallback } from "react";
 import type { ReactElement } from "react";
 
 import { Button } from "@projects/core-ui/button";
 import type { MarketTradeGood, Ship } from "@projects/spacetraders-api/query";
 
-import { MarketHandlersContext } from "./market-handlers";
+import { useMarketHandlers } from "./market-handlers";
 import type { Trade } from "./market-handlers";
 
 type TradeUnits = { buy: number; sell: number };
@@ -46,7 +46,7 @@ function TradeButton({ verb, good, units, disabled, onTrade }: TradeButtonProps)
 }
 
 export function MarketActions({ good }: { good: MarketTradeGood }): ReactElement | null {
-  const { ship, busy, onBuy, onSell } = use(MarketHandlersContext);
+  const { ship, busy, onBuy, onSell } = useMarketHandlers();
 
   if (ship === undefined) {
     return null;

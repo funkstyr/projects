@@ -1,4 +1,4 @@
-import { use, useCallback } from "react";
+import { useCallback } from "react";
 import type { ReactElement } from "react";
 
 import {
@@ -14,11 +14,11 @@ import {
 import { Button } from "@projects/core-ui/button";
 import type { ShipCargoItem } from "@projects/spacetraders-api/query";
 
-import { CargoHandlersContext } from "./cargo-handlers";
+import { useCargoHandlers } from "./cargo-handlers";
 
 // Sell a whole stack at the docked market, or jettison it after a confirm (it is gone for good).
 export function CargoActions({ item }: { item: ShipCargoItem }): ReactElement {
-  const { canSell, busy, onSell, onJettison } = use(CargoHandlersContext);
+  const { canSell, busy, onSell, onJettison } = useCargoHandlers();
 
   const sell = useCallback(() => onSell(item), [item, onSell]);
 

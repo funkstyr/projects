@@ -41,7 +41,7 @@ src/
 ├── system/waypoint-screen.tsx       # WaypointScreen({ systemSymbol, waypointSymbol }): type, traits; MarketPanel (MARKETPLACE), ShipyardPanel (SHIPYARD)
 ├── system/market-panel.tsx          # Goods table, credits, docked-ship picker, spread chart
 ├── system/market-actions.tsx        # Per-good Buy (free hold) / Sell (the ship's stack), each clamped to the trade volume; handlers via MarketHandlersContext
-├── system/market-handlers.ts        # Trade, MarketHandlersContext (the goods table's cells reach the trading ship)
+├── system/market-handlers.ts        # Trade, MarketHandlersContext + useMarketHandlers (the goods table's cells reach the trading ship; throws outside a provider)
 ├── system/use-market-trade.ts       # purchaseCargo/sellCargo through useShipMutation; market refetched after a trade
 ├── system/spread-chart.tsx          # TanStack Charts bars of sellPrice - purchasePrice per good in a ChartFrame
 ├── system/shipyard-panel.tsx        # Ship types and prices (prices only while a ship is here), Buy: writes the agent, refetches fleet and shipyard
@@ -59,7 +59,7 @@ src/
 ├── fleet/ship-meters.tsx            # Fuel and cargo as core-ui Meters with current/capacity
 ├── fleet/cargo-table.tsx            # The ship's hold in a DataTable; sell/jettison mutations, failure shown above it
 ├── fleet/cargo-actions.tsx          # Per-row Sell (docked only) and confirmed Jettison; handlers via CargoHandlersContext
-├── fleet/cargo-handlers.ts          # CargoHandlersContext (the cargo table's cells reach the ship's state)
+├── fleet/cargo-handlers.ts          # CargoHandlersContext + useCargoHandlers (the cargo table's cells reach the ship's state; throws outside a provider)
 ├── fleet/ship-actions.tsx           # Orbit/Dock/Navigate/Extract (cooldown countdown)/Refuel, enabled by nav status
 ├── fleet/action-button.tsx          # A ship action button with its error inline
 ├── fleet/navigate-dialog.tsx        # Dialog: pick a waypoint in the ship's system, navigate
