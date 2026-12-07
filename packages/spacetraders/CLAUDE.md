@@ -26,13 +26,16 @@ src/
 ├── account/saved-agent-row.tsx      # One saved agent: reset date, Active / Wiped badges, its actions
 ├── account/account-screen.test.tsx  # Account screen against the store and fixtures
 ├── overview/overview-screen.tsx     # OverviewScreen: agent, HQ link, credits, active contracts (or why they could not load), reset countdown; a failed agent shows its message and Retry
-├── overview/credits-chart.tsx       # TanStack Charts line of credit samples in a ChartFrame, with a text legend
+├── overview/credits-chart.tsx       # Credit samples in a ChartFrame with a text legend; the line (credits-plot) loads lazily
+├── overview/credits-plot.tsx        # TanStack Charts line of the samples (lazy chunk: only *-plot modules import @tanstack/charts)
 ├── overview/use-record-credits.ts   # One credit sample per agent fetch (keyed on dataUpdatedAt)
 ├── overview/overview-screen.test.tsx # Overview against fixtures
 ├── fleet/fleet-screen.tsx           # FleetScreen: every ship (all pages) in a DataTable with role/status/system filters; rows link to the ship
 ├── fleet/fleet-filters.ts           # Fleet filters (role, status, system) and shipHref
 ├── fleet/all-ships-query.ts         # allShipsQuery(): GET /my/ships across every page, keyed under getMyShips
 ├── ui/table-features.ts             # DataTable's table features (sorting), StColumn, columnHelper()
+├── ui/plot-fallback.tsx             # PlotFallback: a lazy chart's placeholder at the chart's aspect ratio (Suspense fallback)
+├── ui/chart-imports.test.ts         # Only *-plot modules import @tanstack/charts, and only through import()
 ├── ui/series-colors.ts              # SERIES_COLORS: the categorical palette's CSS variables, fixed order
 ├── ui/fetch-all-pages.ts            # fetchAllPages(fetchPage): page from 1, limit 20, concatenated until meta.total
 ├── ui/public-query.ts               # publicQuery(generated *Options()): queryFn ?? skipToken, silent, for public (non-/my) queries; SILENT, STATIC_STALE_MS (1h, waypoints)
@@ -40,7 +43,8 @@ src/
 ├── ui/use-all-pages.ts              # useAllPages(fetchPage, key, staleTime?): fetchAllPages as one silent query (public lists; /my/* use myQuery)
 ├── ui/use-all-pages.test.tsx        # Pages fetched in order and concatenated
 ├── system/system-screen.tsx         # SystemScreen({ systemSymbol }): map, type/trait filters (server-side), waypoints table with ships here
-├── system/system-map.tsx            # TanStack Charts scatter of waypoints by type group, your ships as rings, HTML legend; a mark click opens the waypoint
+├── system/system-map.tsx            # Map frame and HTML legend; the scatter (system-map-plot) loads lazily; a mark click opens the waypoint
+├── system/system-map-plot.tsx       # TanStack Charts scatter of waypoints by type group, your ships as rings (lazy chunk)
 ├── system/system-map.test.tsx       # A mark click navigates to its waypoint
 ├── system/map-points.ts             # MAP_GROUPS (fixed colour order, 8 incl. Other), waypointSeries, shipPoints, shipsAt
 ├── system/waypoint-filters.ts       # Type/trait filter options from the system, apiFilter (values to API query)
@@ -50,7 +54,8 @@ src/
 ├── system/trade-units.ts            # tradeUnits(ship, good): Buy/Sell units, each at most the good's trade volume
 ├── system/market-handlers.ts        # Trade, MarketHandlersContext + useMarketHandlers (the goods table's cells reach the trading ship; throws outside a provider)
 ├── system/use-market-trade.ts       # purchaseCargo/sellCargo through useShipMutation; market refetched after a trade; failures kept per ship and good (errorFor) until that good's next success
-├── system/spread-chart.tsx          # TanStack Charts bars of sellPrice - purchasePrice per good in a ChartFrame
+├── system/spread-chart.tsx          # sellPrice - purchasePrice per good in a ChartFrame; the bars (spread-plot) load lazily
+├── system/spread-plot.tsx           # TanStack Charts bars of the spreads (lazy chunk)
 ├── system/shipyard-panel.tsx        # Ship types and prices (prices only while a ship is here), Buy: writes the agent, refetches fleet and shipyard
 ├── system/system.test.tsx           # System paging (429 retried), server-side type filter, row links; market buy/sell, per-good trade errors, shipyard only for SHIPYARD, ship purchase
 ├── contracts/contracts-screen.tsx   # ContractsScreen: every contract (all pages) in a DataTable with a status filter (deadline: local date, sorted by the ISO value); rows link to the contract
