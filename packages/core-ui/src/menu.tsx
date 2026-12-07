@@ -1,5 +1,7 @@
+import { useEffect, useRef, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import {
+  createMenuController,
   Menu,
   MenuCheckboxItem as MenuCheckboxItemPrimitive,
   MenuContent as MenuContentPrimitive,
@@ -14,6 +16,7 @@ import { CheckIcon } from "lucide-react";
 
 import { buttonVariants, sdkStateClassName } from "./button-variants";
 import type { ButtonVariantProps } from "./button-variants";
+import type { PopupOpener } from "./lazy-popup";
 import { cn } from "./utils";
 import type { WithClassName } from "./utils";
 
@@ -98,7 +101,29 @@ function MenuSeparator({
   return <MenuSeparatorPrimitive className={cn("bg-border h-px", className)} {...props} />;
 }
 
+/**
+ * A controller (`<Menu controller>`) that opens the menu as it mounts when `opener` says its
+ * stand-in was pressed before it loaded (`useLazyPopup`), with focus where that press would
+ * have put it: the first item for a key, the menu for a pointer. `defaultOpen` would leave the
+ * focus on the page. Only the first value counts.
+ */
+function useMenuOpenOnMount(opener: PopupOpener | undefined) {
+  const [controller] = useState(() => createMenuController());
+
+  const first = useRef(opener);
+
+  useEffect(() => {
+    if (first.current !== undefined) {
+      // Resolves when the menu closes; nothing waits for that.
+      void controller.open({ focus: first.current === "keyboard" ? "first" : "popup" });
+    }
+  }, [controller]);
+
+  return controller;
+}
+
 export {
+  useMenuOpenOnMount,
   Menu,
   MenuCheckboxItem,
   MenuContent,

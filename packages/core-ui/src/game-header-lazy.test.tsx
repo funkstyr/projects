@@ -132,3 +132,36 @@ test("a focused ⋯ keeps the focus when its menu arrives", async () => {
   expect(document.activeElement?.getAttribute("aria-label")).toBe("Game actions");
   expect(screen.queryByRole("menu")).toBeNull();
 });
+
+// Enter on ⋯ before its menu has loaded: the menu opens with its first item focused, as Enter
+// on a loaded ⋯ does, so the arrow keys work and focus isn't left on the page.
+test("Enter before the menu has loaded opens it with the first item focused", async () => {
+  viewport(1024);
+
+  const { button } = await renderHeader();
+
+  act(() => {
+    button.focus();
+  });
+  fireEvent.click(button, { detail: 0 });
+
+  const menu = await screen.findByRole("menu");
+
+  await waitFor(() => {
+    expect(document.activeElement).toBe(within(menu).getByRole("menuitem", { name: "Rules" }));
+  });
+});
+
+test("a mouse press before the menu has loaded opens it with the focus in the menu", async () => {
+  viewport(1024);
+
+  const { button } = await renderHeader();
+
+  fireEvent.pointerDown(button, { pointerType: "mouse", button: 0 });
+
+  const menu = await screen.findByRole("menu");
+
+  await waitFor(() => {
+    expect(menu.contains(document.activeElement)).toBe(true);
+  });
+});

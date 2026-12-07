@@ -11,6 +11,7 @@ import {
   MenuItem,
   MenuSeparator,
   MenuTrigger,
+  useMenuOpenOnMount,
 } from "@projects/core-ui/menu";
 import { toast } from "@projects/core-ui/toast";
 import { authClient } from "@/lib/auth-client";
@@ -20,10 +21,12 @@ import { UserMenuLabel } from "./user-menu-label";
 type UserMenuPopupProps = LazyPopupProps & { name: string; email: string };
 
 // The signed-in user's menu, loaded on first use (user-menu.tsx renders a stand-in until then).
-export function UserMenuPopup({ name, email, defaultOpen, focusTrigger }: UserMenuPopupProps) {
+export function UserMenuPopup({ name, email, openOnMount, focusTrigger }: UserMenuPopupProps) {
   const navigate = useNavigate();
 
   const triggerRef = useFocusOnMount(focusTrigger);
+
+  const controller = useMenuOpenOnMount(openOnMount);
 
   const goAccount = useCallback(() => {
     void navigate({ to: "/account" });
@@ -43,7 +46,7 @@ export function UserMenuPopup({ name, email, defaultOpen, focusTrigger }: UserMe
   }, [navigate]);
 
   return (
-    <Menu defaultOpen={defaultOpen}>
+    <Menu controller={controller}>
       <MenuTrigger ref={triggerRef} aria-label={`Account menu for ${name}`}>
         <UserMenuLabel name={name} />
       </MenuTrigger>

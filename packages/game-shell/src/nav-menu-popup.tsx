@@ -4,7 +4,13 @@ import { CheckIcon, MenuIcon } from "lucide-react";
 
 import { useFocusOnMount } from "@projects/core-ui/lazy-popup";
 import type { LazyPopupProps } from "@projects/core-ui/lazy-popup";
-import { Menu, MenuContent, MenuItem, MenuTrigger } from "@projects/core-ui/menu";
+import {
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuTrigger,
+  useMenuOpenOnMount,
+} from "@projects/core-ui/menu";
 
 import { isCurrent, isHome, selectPathname } from "./nav-current";
 import type { NavLink } from "./nav-header";
@@ -20,15 +26,17 @@ type NavMenuPopupProps = LazyPopupProps & {
 export function NavMenuPopup({
   home,
   links,
-  defaultOpen,
+  openOnMount,
   focusTrigger,
 }: NavMenuPopupProps): React.ReactElement {
   const pathname = useRouterState({ select: selectPathname });
 
   const triggerRef = useFocusOnMount(focusTrigger);
 
+  const controller = useMenuOpenOnMount(openOnMount);
+
   return (
-    <Menu presentation="auto" defaultOpen={defaultOpen}>
+    <Menu presentation="auto" controller={controller}>
       <MenuTrigger ref={triggerRef} variant="ghost" size="icon" aria-label="Sections">
         <MenuIcon aria-hidden="true" />
       </MenuTrigger>

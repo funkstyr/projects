@@ -7,7 +7,14 @@ import { GameActionItemsContext } from "./game-action-items";
 import type { GameActionItems, GameActionProps, GameToggleProps } from "./game-action-items";
 import { useFocusOnMount } from "./lazy-popup";
 import type { LazyPopupProps } from "./lazy-popup";
-import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuTrigger } from "./menu";
+import {
+  Menu,
+  MenuCheckboxItem,
+  MenuContent,
+  MenuItem,
+  MenuTrigger,
+  useMenuOpenOnMount,
+} from "./menu";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "./sheet";
 import { Switch } from "./switch";
 
@@ -23,7 +30,7 @@ type GameActionsPopupProps = LazyPopupProps & { phone: boolean; children: ReactN
 // menu, whose touch driver doesn't.
 export function GameActionsPopup({
   phone,
-  defaultOpen,
+  openOnMount,
   focusTrigger,
   children,
 }: GameActionsPopupProps): JSX.Element {
@@ -31,14 +38,30 @@ export function GameActionsPopup({
 
   if (phone) {
     return (
-      <GameActionsSheet defaultOpen={defaultOpen} triggerRef={triggerRef}>
+      <GameActionsSheet defaultOpen={openOnMount !== undefined} triggerRef={triggerRef}>
         {children}
       </GameActionsSheet>
     );
   }
 
   return (
-    <Menu defaultOpen={defaultOpen}>
+    <GameActionsMenu openOnMount={openOnMount} triggerRef={triggerRef}>
+      {children}
+    </GameActionsMenu>
+  );
+}
+
+type GameActionsMenuProps = {
+  openOnMount: LazyPopupProps["openOnMount"];
+  triggerRef: (element: HTMLElement | null) => void;
+  children: ReactNode;
+};
+
+function GameActionsMenu({ openOnMount, triggerRef, children }: GameActionsMenuProps): JSX.Element {
+  const controller = useMenuOpenOnMount(openOnMount);
+
+  return (
+    <Menu controller={controller}>
       <MenuTrigger ref={triggerRef} variant="ghost" size="icon" aria-label="Game actions">
         <EllipsisIcon aria-hidden="true" />
       </MenuTrigger>
