@@ -50,14 +50,17 @@ it("a mid-session 401 shows the wiped notice and asks /my/agent once", async () 
     { preconnect: () => undefined },
   );
 
-  renderSt(<SessionGate>inside</SessionGate>, spy);
+  // retryDelay 0: a retry, if the 401 guard let one through, lands within a few ticks.
+  renderSt(<SessionGate>inside</SessionGate>, spy, { retryDelay: 0 });
 
   expect(await screen.findByText(/Your agent PRJ-FX-XDKL258 was wiped/)).toBeTruthy();
 
-  // A retry would fire after its backoff delay (1s by default): wait it out.
-  await new Promise<void>((resolve) => {
-    setTimeout(resolve, 2500);
-  });
+  for (let tick = 0; tick < 5; tick += 1) {
+    // oxlint-disable-next-line eslint/no-await-in-loop -- each tick lets a pending retry run
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 0);
+    });
+  }
 
   const myAgentCalls = spy.mock.calls.filter(([input]) =>
     new Request(input).url.endsWith("/my/agent"),
@@ -65,4 +68,4 @@ it("a mid-session 401 shows the wiped notice and asks /my/agent once", async () 
 
   expect(myAgentCalls).toHaveLength(1);
   expect(screen.queryByText("inside")).toBeNull();
-}, 10_000);
+});

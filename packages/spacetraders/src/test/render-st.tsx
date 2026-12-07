@@ -14,8 +14,12 @@ const renderLink: RenderLink = ({ href, className, children }) => (
 );
 
 // Fresh QueryClient and an empty session store around each test.
-export function renderSt(ui: ReactNode, fetchImpl: typeof fetch): void {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+export function renderSt(
+  ui: ReactNode,
+  fetchImpl: typeof fetch,
+  queries: { retryDelay?: number } = {},
+): void {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, ...queries } } });
 
   render(
     <QueryClientProvider client={client}>
