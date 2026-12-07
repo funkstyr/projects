@@ -15,9 +15,11 @@ import {
 import { myQuery } from "../session/reset";
 import { defaultSessionStore, saveAgent } from "../session/session-store";
 import { fixtureFetch, loadFixture } from "../test/fixture-fetch";
+import type { Fixture } from "../test/fixture-fetch";
 import { renderSt } from "../test/render-st";
-import { SHIP_PATH, SHIP_SYMBOL } from "../test/ship-fixtures";
+import { SHIP_PATH, SHIP_SYMBOL, recordedShip } from "../test/ship-fixtures";
 import { spyFetch } from "../test/spy-fetch";
+import { allShipsQuery } from "./all-ships-query";
 import { useShipMutation } from "./use-ship-mutation";
 
 const agent = { id: "PRJ-FX-XDKL258", token: "t", resetDate: "2026-12-06", wiped: false };
@@ -124,4 +126,46 @@ it("a failed action returns the API message and leaves the ship cached as it was
     "Ship action failed. Ship is not currently docked at X1-DG43-A1.",
   );
   expect(client.getQueryData(shipKey)).toBe(before);
+});
+
+function FleetStatus(): ReactElement {
+  const { data } = useQuery(allShipsQuery());
+
+  return <p>{data === undefined ? "fleet loading" : `fleet ${data[0]?.nav.status}`}</p>;
+}
+
+it("an action patches the fleet list without refetching every page", async () => {
+  saveAgent(defaultSessionStore(), agent);
+
+  const fleet: Fixture = [
+    {
+      method: "GET",
+      path: "/my/ships?page=1&limit=20",
+      status: 200,
+      body: { data: [recordedShip()], meta: { total: 1, page: 1, limit: 20 } },
+    },
+  ];
+
+  const spy = spyFetch(fixtureFetch(loadFixture("ship"), fleet, loadFixture("orbit")));
+
+  renderSt(
+    <>
+      <FleetStatus />
+
+      <Orbit />
+    </>,
+    spy.fetch,
+  );
+
+  await screen.findByText("fleet DOCKED");
+
+  fireEvent.click(screen.getByRole("button", { name: "Orbit" }));
+
+  expect(await screen.findByText("fleet IN_ORBIT")).toBeTruthy();
+
+  await new Promise((resolve) => {
+    setTimeout(resolve, 20);
+  });
+
+  expect(spy.count("GET", "/my/ships")).toBe(1);
 });

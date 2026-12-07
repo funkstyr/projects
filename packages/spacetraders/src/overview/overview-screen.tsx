@@ -4,12 +4,9 @@ import { useLiveQuery } from "@tanstack/react-db";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { Button } from "@projects/core-ui/button";
-import {
-  getContractsOptions,
-  getMyAgentOptions,
-  isSpaceTradersQueryKey,
-} from "@projects/spacetraders-api/query";
+import { getMyAgentOptions, isSpaceTradersQueryKey } from "@projects/spacetraders-api/query";
 
+import { allContractsQuery } from "../contracts/all-contracts-query";
 import { StLink } from "../nav/link-context";
 import { systemOfWaypoint } from "../nav/paths";
 import type { StPath } from "../nav/paths";
@@ -33,7 +30,7 @@ export function OverviewScreen(): ReactElement {
   const store = defaultSessionStore();
 
   const agentQuery = useQuery(myQuery(getMyAgentOptions()));
-  const contractsQuery = useQuery(myQuery(getContractsOptions()));
+  const contractsQuery = useQuery(allContractsQuery());
 
   const { nextReset } = useServerStatus();
 
@@ -52,7 +49,7 @@ export function OverviewScreen(): ReactElement {
     [allSamples, agent?.symbol],
   );
 
-  const contracts = (contractsQuery.data?.data ?? []).filter(
+  const contracts = (contractsQuery.data ?? []).filter(
     (contract) => contract.accepted && !contract.fulfilled,
   );
 

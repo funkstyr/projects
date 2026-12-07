@@ -3,7 +3,6 @@ import { expect, it } from "vitest";
 
 import {
   getContractQueryKey,
-  getContractsQueryKey,
   getMyAgentQueryKey,
   getMyShipQueryKey,
 } from "@projects/spacetraders-api/query";
@@ -12,7 +11,6 @@ import type {
   DeliverContractResponse,
   FulfillContractResponse,
   GetContractResponse,
-  GetContractsResponse,
   GetMyAgentResponse,
   GetMyShipResponse,
   Ship,
@@ -299,10 +297,6 @@ it("deliver writes the contract and the ship's cargo into the caches", async () 
   const shipKey = getMyShipQueryKey({ path: { shipSymbol: ship.symbol } });
 
   client.setQueryData<GetMyShipResponse>(shipKey, { data: ship });
-  client.setQueryData<GetContractsResponse>(getContractsQueryKey(), {
-    data: [accepted],
-    meta: { total: 1, page: 1, limit: 20 },
-  });
   client.setQueryData<Array<Contract>>(ALL_CONTRACTS_KEY, [accepted]);
 
   fireEvent.click(await screen.findByRole("button", { name: /SHIP-OK/ }));
@@ -313,9 +307,6 @@ it("deliver writes the contract and the ship's cargo into the caches", async () 
     );
   });
 
-  expect(client.getQueryData<GetContractsResponse>(getContractsQueryKey())?.data).toEqual([
-    delivered,
-  ]);
   expect(client.getQueryData<Array<Contract>>(ALL_CONTRACTS_KEY)).toEqual([delivered]);
   expect(client.getQueryData<GetMyShipResponse>(shipKey)?.data.cargo.units).toBe(0);
 });

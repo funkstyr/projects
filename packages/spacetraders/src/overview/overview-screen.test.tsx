@@ -9,38 +9,49 @@ import { OverviewScreen } from "./overview-screen";
 
 const agent = { id: "PRJ-FX-XDKL258", token: "t", resetDate: "2026-12-06", wiped: false };
 
-// The recorded contract, accepted (the recording is an offered contract).
+// An accepted contract (the recording's is offered), on page 2 of /my/contracts: the overview
+// reads every page.
+const accepted = {
+  id: "c-active",
+  factionSymbol: "COSMIC",
+  type: "PROCUREMENT",
+  terms: {
+    deadline: "2026-12-14T17:54:22.982Z",
+    payment: { onAccepted: 1531, onFulfilled: 9698 },
+    deliver: [
+      {
+        tradeSymbol: "COPPER_ORE",
+        destinationSymbol: "X1-DG43-H54",
+        unitsRequired: 55,
+        unitsFulfilled: 0,
+      },
+    ],
+  },
+  accepted: true,
+  fulfilled: false,
+  expiration: "2026-12-08T17:54:22.982Z",
+  deadlineToAccept: "2026-12-08T17:54:22.982Z",
+};
+
+const recordedOffer = loadFixture("contracts")[0]?.body;
+
+const offered =
+  recordedOffer instanceof Object && "data" in recordedOffer && Array.isArray(recordedOffer.data)
+    ? recordedOffer.data
+    : [];
+
 const activeContracts: Fixture = [
   {
     method: "GET",
-    path: "/my/contracts",
+    path: "/my/contracts?page=1&limit=20",
     status: 200,
-    body: {
-      data: [
-        {
-          id: "c-active",
-          factionSymbol: "COSMIC",
-          type: "PROCUREMENT",
-          terms: {
-            deadline: "2026-12-14T17:54:22.982Z",
-            payment: { onAccepted: 1531, onFulfilled: 9698 },
-            deliver: [
-              {
-                tradeSymbol: "COPPER_ORE",
-                destinationSymbol: "X1-DG43-H54",
-                unitsRequired: 55,
-                unitsFulfilled: 0,
-              },
-            ],
-          },
-          accepted: true,
-          fulfilled: false,
-          expiration: "2026-12-08T17:54:22.982Z",
-          deadlineToAccept: "2026-12-08T17:54:22.982Z",
-        },
-      ],
-      meta: { total: 1, page: 1, limit: 10 },
-    },
+    body: { data: offered, meta: { total: offered.length + 1, page: 1, limit: 20 } },
+  },
+  {
+    method: "GET",
+    path: "/my/contracts?page=2&limit=20",
+    status: 200,
+    body: { data: [accepted], meta: { total: offered.length + 1, page: 2, limit: 20 } },
   },
 ];
 

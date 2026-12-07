@@ -7,7 +7,6 @@ import {
   getMyAgentQueryKey,
   getMyShipOptions,
   getMyShipQueryKey,
-  getMyShipsQueryKey,
 } from "@projects/spacetraders-api/query";
 import type {
   Agent,
@@ -88,7 +87,7 @@ export function useShipMutation<TData extends { data: ShipPatch }, TVariables>(
         old === undefined ? old : { data: patchShip(old.data, data) },
       );
 
-      // The fleet list (pickers read it) shows the change before its refetch lands.
+      // The fleet list (pickers read it) gets the same patch; refetching it would re-read every page.
       client.setQueryData<Array<Ship>>(ALL_SHIPS_KEY, (old) =>
         old?.map((ship) => (ship.symbol === shipSymbol ? patchShip(ship, data) : ship)),
       );
@@ -96,8 +95,6 @@ export function useShipMutation<TData extends { data: ShipPatch }, TVariables>(
       if (data.agent !== undefined) {
         client.setQueryData<GetMyAgentResponse>(getMyAgentQueryKey(), { data: data.agent });
       }
-
-      void client.invalidateQueries({ queryKey: getMyShipsQueryKey() });
     },
     onError: () => {
       const now = client.getQueryData<GetMyShipResponse>(shipKey)?.data.nav.status;

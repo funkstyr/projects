@@ -5,16 +5,13 @@ import type { DefaultError, UseMutateFunction, UseMutationOptions } from "@tanst
 import {
   apiErrorMessage,
   getContractQueryKey,
-  getContractsQueryKey,
   getMyAgentQueryKey,
   getMyShipQueryKey,
-  getMyShipsQueryKey,
 } from "@projects/spacetraders-api/query";
 import type {
   Agent,
   Contract,
   GetContractResponse,
-  GetContractsResponse,
   GetMyAgentResponse,
   GetMyShipResponse,
   Ship,
@@ -69,9 +66,6 @@ export function useContractMutation<
       client.setQueryData<GetContractResponse>(getContractQueryKey({ path: { contractId } }), {
         data: contract,
       });
-      client.setQueryData<GetContractsResponse>(getContractsQueryKey(), (old) =>
-        old === undefined ? old : { ...old, data: replaceContract(old.data, contract) ?? [] },
-      );
       client.setQueryData<Array<Contract>>(ALL_CONTRACTS_KEY, (old) =>
         replaceContract(old, contract),
       );
@@ -89,7 +83,6 @@ export function useContractMutation<
         client.setQueryData<Array<Ship>>(ALL_SHIPS_KEY, (old) =>
           old?.map((ship) => (ship.symbol === shipSymbol ? { ...ship, cargo } : ship)),
         );
-        void client.invalidateQueries({ queryKey: getMyShipsQueryKey() });
       }
     },
     onError: () => {
