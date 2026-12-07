@@ -48,9 +48,11 @@ export function IdleRpgApp({ store }: IdleRpgAppProps): JSX.Element {
         orientation={phone ? "horizontal" : "vertical"}
         className="grid gap-4 md:grid-cols-[12rem_1fr] md:gap-6 lg:grid-cols-[12rem_1fr_17rem]"
       >
+        {/* Pinned from md, and capped to the screen between the site header and (below lg) the
+            dock, scrolling when a short screen (a phone on its side) can't show every Skill. */}
         <TabsList
           aria-label="Skills"
-          className={`max-md:-mx-4 max-md:px-4 ${TAB_STRIP} md:sticky md:top-20 md:flex-col md:self-start md:border-r md:shadow-none`}
+          className={`max-md:-mx-4 max-md:px-4 ${TAB_STRIP} md:sticky md:top-20 md:max-h-[calc(100dvh-10rem)] md:flex-col md:self-start md:overflow-x-hidden md:overflow-y-auto md:border-r md:shadow-none lg:max-h-[calc(100dvh-6rem)]`}
         >
           {ACTION_SKILL_IDS.map((skill) => (
             <TabsTab key={skill} value={skill} className={SKILL_TAB}>

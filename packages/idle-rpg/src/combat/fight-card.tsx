@@ -46,7 +46,10 @@ export function FightCard({
     <article aria-labelledby={nameId} className="grid">
       <Card
         size="sm"
-        className={cn("flex-row items-center gap-3 px-3", running && "ring-primary ring-2")}
+        className={cn(
+          "flex-row items-center px-3 data-[size=sm]:gap-3",
+          running && "ring-primary ring-2",
+        )}
       >
         <div className="grid min-w-0 flex-1 gap-0.5">
           <div className="flex flex-wrap items-baseline gap-x-2">

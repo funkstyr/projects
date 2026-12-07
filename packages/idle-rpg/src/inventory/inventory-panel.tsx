@@ -25,7 +25,14 @@ export function InventoryPanel({ items, className }: InventoryPanelProps): JSX.E
   return (
     <section
       aria-labelledby={INVENTORY_HEADING_ID}
-      className={cn("grid content-start gap-2", className)}
+      // Focusable, so a keyboard can scroll it where it scrolls on its own (the lg column; axe:
+      // scrollable-region-focusable).
+      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrolling region must be focusable
+      tabIndex={0}
+      className={cn(
+        "focus-visible:ring-ring/50 grid content-start gap-2 outline-none focus-visible:ring-2",
+        className,
+      )}
     >
       <h2
         id={INVENTORY_HEADING_ID}

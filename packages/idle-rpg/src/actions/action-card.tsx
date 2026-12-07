@@ -51,7 +51,7 @@ export function ActionCard({
     <Card
       size="sm"
       className={cn(
-        "flex-row items-start gap-3 px-3",
+        "flex-row items-start px-3 data-[size=sm]:gap-3",
         running && "ring-primary ring-2",
         locked && "bg-muted/40",
         folded && "data-[size=sm]:py-1.5",

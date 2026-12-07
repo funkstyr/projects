@@ -14,12 +14,12 @@ export function IdlePage(): React.ReactElement {
 
   return (
     <>
-      <GameHeader title="Idle RPG" className="max-w-6xl" />
+      <GameHeader title="Idle RPG" className="max-w-7xl" />
 
       {isClient ? (
         <IdleRpgApp />
       ) : (
-        <div className="mx-auto w-full max-w-6xl space-y-4 px-4 py-6">
+        <div className="mx-auto w-full max-w-7xl space-y-4 px-4 py-6">
           <Skeleton className="h-12 w-full" />
 
           <Skeleton className="h-64 w-full" />
