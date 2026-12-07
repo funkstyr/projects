@@ -53,7 +53,7 @@ test("the Table sits in the phone layout: a dock with only the ticker, the log b
 // The dock's ticker: the newest play, or "No plays yet" on an empty log.
 const ticker = () => screen.getByRole("button", { name: /^Log\b/ });
 
-test("Restart is a Game action and deals a new watch session", () => {
+test("Restart is a Game action and deals a new watch session", async () => {
   render(<RoyaltyWatch />);
 
   expect(screen.queryByRole("button", { name: "Restart" })).toBeNull();
@@ -69,7 +69,11 @@ test("Restart is a Game action and deals a new watch session", () => {
   expect(ticker().textContent).not.toMatch(/No plays yet/);
 
   fireEvent.click(screen.getByRole("button", { name: "Game actions" }));
-  fireEvent.click(screen.getByRole("menuitem", { name: "Restart" }));
+
+  // The menu's code loads on the first press (vi.waitFor moves the fake clock as it polls).
+  const restart = await vi.waitFor(() => screen.getByRole("menuitem", { name: "Restart" }));
+
+  fireEvent.click(restart);
 
   // A new deal: the log starts over at Game 1.
   expect(ticker().textContent).toMatch(/No plays yet/);

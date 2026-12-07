@@ -30,18 +30,18 @@ function phone({ vibrates }: { vibrates: boolean }) {
 
 const SETTING = <VibrateSetting />;
 
-function openActions() {
+async function openActions() {
   render(<GameHeader title="Royalty" actions={SETTING} />);
 
   fireEvent.click(screen.getByRole("button", { name: "Game actions" }));
 
-  return screen.getByRole("dialog", { name: "Game actions" });
+  return screen.findByRole("dialog", { name: "Game actions" });
 }
 
-test("Vibrate is in the Game actions, off by default, and saved when turned on", () => {
+test("Vibrate is in the Game actions, off by default, and saved when turned on", async () => {
   phone({ vibrates: true });
 
-  const toggle = within(openActions()).getByRole("switch", { name: "Vibrate" });
+  const toggle = within(await openActions()).getByRole("switch", { name: "Vibrate" });
 
   expect(toggle.getAttribute("aria-checked")).toBe("false");
 
@@ -51,8 +51,8 @@ test("Vibrate is in the Game actions, off by default, and saved when turned on",
   expect(readVibrate(createPrefsStore(window.localStorage))).toBe(true);
 });
 
-test("a browser that can't vibrate (iOS) gets no dead switch", () => {
+test("a browser that can't vibrate (iOS) gets no dead switch", async () => {
   phone({ vibrates: false });
 
-  expect(within(openActions()).queryByRole("switch", { name: "Vibrate" })).toBeNull();
+  expect(within(await openActions()).queryByRole("switch", { name: "Vibrate" })).toBeNull();
 });

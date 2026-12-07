@@ -39,7 +39,7 @@ test("names the page with the game's title and shows its status beside it", () =
   expect(header?.textContent).toBe("RoyaltyGame 3");
 });
 
-test("the game's actions sit in a Game actions menu", () => {
+test("the game's actions sit in a Game actions menu", async () => {
   viewport(1024);
 
   const onRestart = vi.fn<() => void>();
@@ -61,7 +61,7 @@ test("the game's actions sit in a Game actions menu", () => {
 
   fireEvent.click(screen.getByRole("button", { name: "Game actions" }));
 
-  const menu = screen.getByRole("menu");
+  const menu = await screen.findByRole("menu");
 
   expect(within(menu).getByRole("menuitem", { name: "Rules" })).toBeTruthy();
 
@@ -113,7 +113,7 @@ test("on a phone the Game actions are a sheet, and an action runs once it has cl
 
   fireEvent.click(screen.getByRole("button", { name: "Game actions" }));
 
-  const sheet = screen.getByRole("dialog", { name: "Game actions" });
+  const sheet = await screen.findByRole("dialog", { name: "Game actions" });
 
   expect(within(sheet).getByRole("button", { name: "Rules" })).toBeTruthy();
 
@@ -153,7 +153,7 @@ function ToggleHeader({ onChange }: { onChange: (on: boolean) => void }) {
   );
 }
 
-test("a setting in the Game actions menu is a checkbox item that leaves the menu open", () => {
+test("a setting in the Game actions menu is a checkbox item that leaves the menu open", async () => {
   viewport(1024);
 
   const onChange = vi.fn<(on: boolean) => void>();
@@ -162,7 +162,9 @@ test("a setting in the Game actions menu is a checkbox item that leaves the menu
 
   fireEvent.click(screen.getByRole("button", { name: "Game actions" }));
 
-  const item = within(screen.getByRole("menu")).getByRole("menuitemcheckbox", { name: "Vibrate" });
+  const item = within(await screen.findByRole("menu")).getByRole("menuitemcheckbox", {
+    name: "Vibrate",
+  });
 
   expect(item.getAttribute("aria-checked")).toBe("false");
 
@@ -173,7 +175,7 @@ test("a setting in the Game actions menu is a checkbox item that leaves the menu
   expect(item.getAttribute("aria-checked")).toBe("true");
 });
 
-test("on a phone a setting in the Game actions is a switch named by its label", () => {
+test("on a phone a setting in the Game actions is a switch named by its label", async () => {
   viewport(375);
 
   const onChange = vi.fn<(on: boolean) => void>();
@@ -182,7 +184,7 @@ test("on a phone a setting in the Game actions is a switch named by its label", 
 
   fireEvent.click(screen.getByRole("button", { name: "Game actions" }));
 
-  const sheet = screen.getByRole("dialog", { name: "Game actions" });
+  const sheet = await screen.findByRole("dialog", { name: "Game actions" });
 
   const toggle = within(sheet).getByRole("switch", { name: "Vibrate" });
 

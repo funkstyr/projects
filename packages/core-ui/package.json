@@ -159,6 +159,22 @@
     "./badge": {
       "types": "./dist/badge.d.ts",
       "import": "./dist/badge.js"
+    },
+    "./lazy-popup": {
+      "types": "./dist/lazy-popup.d.ts",
+      "import": "./dist/lazy-popup.js"
+    },
+    "./when-idle": {
+      "types": "./dist/when-idle.d.ts",
+      "import": "./dist/when-idle.js"
+    },
+    "./idle-toaster": {
+      "types": "./dist/idle-toaster.d.ts",
+      "import": "./dist/idle-toaster.js"
+    },
+    "./ui-agent-when-idle": {
+      "types": "./dist/ui-agent-when-idle.d.ts",
+      "import": "./dist/ui-agent-when-idle.js"
     }
   },
   "scripts": {
@@ -195,6 +211,8 @@
     "tw-animate-css": "catalog:"
   },
   "unexported": [
+    "src/game-action-items.ts",
+    "src/game-actions.tsx",
     "src/theme-color.ts"
   ]
 }

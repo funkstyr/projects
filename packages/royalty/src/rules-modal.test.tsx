@@ -32,8 +32,10 @@ function viewport(width: number) {
 async function openRules(role: "button" | "menuitem") {
   fireEvent.click(screen.getByRole("button", { name: "Game actions" }));
 
+  const rules = await screen.findByRole(role, { name: "Rules" });
+
   await act(async () => {
-    fireEvent.click(screen.getByRole(role, { name: "Rules" }));
+    fireEvent.click(rules);
   });
 
   await screen.findByRole("dialog", { name: "How to play Royalty" });
