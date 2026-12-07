@@ -12,8 +12,8 @@ import {
 function recordingFetch() {
   const requests: Array<Request> = [];
 
-  const fake = ((input: Request) => {
-    requests.push(input);
+  const fake: typeof fetch = (input) => {
+    requests.push(new Request(input));
 
     return Promise.resolve(
       new Response(JSON.stringify({ data: [] }), {
@@ -21,7 +21,7 @@ function recordingFetch() {
         headers: { "content-type": "application/json" },
       }),
     );
-  }) as unknown as typeof fetch;
+  };
 
   return { requests, fake };
 }

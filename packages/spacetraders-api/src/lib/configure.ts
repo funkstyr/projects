@@ -18,52 +18,34 @@ export function configureSpaceTraders(options: ConfigureOptions): void {
   });
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
+export type ApiErrorShape = {
+  error?: { message?: string; code?: number };
+  code?: number;
+  status?: number;
+};
+
+export type ApiErrorInput = Error | ApiErrorShape | null | undefined;
+
+export function apiErrorMessage(error: ApiErrorInput): string {
+  if (error instanceof Error) {
+    return error.message === "" ? FALLBACK_MESSAGE : error.message;
+  }
+
+  const message = error?.error?.message;
+
+  return message === undefined || message === "" ? FALLBACK_MESSAGE : message;
 }
 
-function errorBody(error: unknown): Record<string, unknown> | undefined {
-  if (!isRecord(error)) {
+export function apiErrorCode(error: ApiErrorInput): number | undefined {
+  if (error instanceof Error) {
     return undefined;
   }
 
-  const body = error["error"];
-
-  return isRecord(body) ? body : undefined;
-}
-
-export function apiErrorMessage(error: unknown): string {
-  const message = errorBody(error)?.["message"];
-
-  if (typeof message === "string" && message !== "") {
-    return message;
-  }
-
-  if (error instanceof Error && error.message !== "") {
-    return error.message;
-  }
-
-  return FALLBACK_MESSAGE;
-}
-
-export function apiErrorCode(error: unknown): number | undefined {
-  const code = errorBody(error)?.["code"];
-
-  if (typeof code === "number") {
-    return code;
-  }
-
-  if (!isRecord(error)) {
-    return undefined;
-  }
-
-  const direct = error["code"] ?? error["status"];
-
-  return typeof direct === "number" ? direct : undefined;
+  return error?.error?.code ?? error?.code ?? error?.status;
 }
 
 export function isSpaceTradersQueryKey(key: ReadonlyArray<unknown>): boolean {
-  const first = key[0];
+  const first: { baseUrl?: string } | undefined = key[0];
 
-  return isRecord(first) && first["baseUrl"] === SPACETRADERS_BASE_URL;
+  return first?.baseUrl === SPACETRADERS_BASE_URL;
 }
