@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render } from "@testing-library/react";
-import { afterEach } from "vitest";
+import { afterEach, vi } from "vitest";
 
 import type { RenderLink } from "../nav/link-context";
 import { defaultSessionStore, forgetAccount, forgetAgent } from "../session/session-store";
@@ -23,7 +23,11 @@ export function renderSt(
 
   render(
     <QueryClientProvider client={client}>
-      <SpaceTradersProvider fetch={fetchImpl} renderLink={renderLink}>
+      <SpaceTradersProvider
+        fetch={fetchImpl}
+        renderLink={renderLink}
+        navigate={vi.fn<(to: string) => void>()}
+      >
         {ui}
       </SpaceTradersProvider>
     </QueryClientProvider>,

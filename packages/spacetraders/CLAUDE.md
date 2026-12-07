@@ -12,7 +12,7 @@ src/
 ├── session/session-store.test.ts    # Store behavior against memoryStorage()
 ├── nav/paths.ts                     # StPath union + href(): every route under /spacetraders, symbols URI-encoded
 ├── nav/link-context.tsx             # RenderLink (host router's link) and Navigate (host navigate, for chart-mark clicks) in context; StLink, useStNavigate
-├── session/spacetraders-provider.tsx # configureSpaceTraders once (active agent's token) + link and navigate contexts; needs a QueryClientProvider above
+├── session/spacetraders-provider.tsx # configureSpaceTraders once (active agent's token) + link and navigate contexts (renderLink and navigate are both required: hosts pass their router's link and navigate); needs a QueryClientProvider above
 ├── session/connect-agent.ts         # Validate an agent token (GET /my/agent) or register (account token as Bearer for that call only); callsign rule
 ├── session/connect-screen.tsx       # Agent-token form and register form (account token prefilled, Forget)
 ├── session/session-gate.tsx         # ConnectScreen / wiped notice / children by agentState
@@ -35,7 +35,7 @@ src/
 ├── system/waypoint-filters.ts       # Type/trait filter options from the system, apiFilter (values to API query)
 ├── system/waypoint-screen.tsx       # WaypointScreen({ systemSymbol, waypointSymbol }): type, traits; MarketPanel (MARKETPLACE), ShipyardPanel (SHIPYARD)
 ├── system/market-panel.tsx          # Goods table, credits, docked-ship picker, spread chart
-├── system/market-actions.tsx        # Per-good Buy (fill free hold up to trade volume) / Sell (the ship's stack); handlers via MarketHandlersContext
+├── system/market-actions.tsx        # Per-good Buy (free hold) / Sell (the ship's stack), each clamped to the trade volume; handlers via MarketHandlersContext
 ├── system/use-market-trade.ts       # purchaseCargo/sellCargo through useShipMutation; market refetched after a trade
 ├── system/spread-chart.tsx          # TanStack Charts bars of sellPrice - purchasePrice per good in a ChartFrame
 ├── system/shipyard-panel.tsx        # Ship types and prices (prices only while a ship is here), Buy: writes the agent, refetches fleet and shipyard
@@ -87,6 +87,7 @@ Domain code lives in duck folders under `src/`; `spacetraders-app.tsx` is the on
 
 - API types come from `@projects/spacetraders-api/query`; never hand-write them.
 - `SPACETRADERS_ACCOUNT_TOKEN` is for scripts only. It lives in the gitignored `packages/spacetraders/.env` (see `.env.example`) and never reaches the browser bundle.
+- Hosts must pass `navigate` (their router's navigate, basepath included) to `SpaceTradersProvider`: chart-mark clicks use it, and a full page load would drop the QueryClient and refetch every all-pages list.
 - Switching or forgetting an agent removes every SpaceTraders query (`isSpaceTradersQueryKey`) and leaves other queries alone.
 
 ## Commands

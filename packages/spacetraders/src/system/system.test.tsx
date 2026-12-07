@@ -3,11 +3,12 @@ import { describe, expect, it } from "vitest";
 
 import type { Ship } from "@projects/spacetraders-api/query";
 
+import { ALL_SHIPS_KEY } from "../fleet/all-ships-query";
 import { defaultSessionStore, saveAgent } from "../session/session-store";
 import { fixtureFetch, loadFixture } from "../test/fixture-fetch";
 import type { Fixture } from "../test/fixture-fetch";
 import { renderSt } from "../test/render-st";
-import { recordedShip, recordedShips } from "../test/ship-fixtures";
+import { SHIP_SYMBOL, recordedShip, recordedShips } from "../test/ship-fixtures";
 import { spyFetch } from "../test/spy-fetch";
 import {
   recordedWaypoint,
@@ -156,6 +157,52 @@ const fleetWithFood: Fixture = [
 
 const HQ = recordedWaypoint();
 
+// The first fleet fetch goes through; later ones (the refetch after a trade) never answer, so
+// the fleet cache shows only what the mutation itself wrote.
+function fleetOnce(inner: typeof fetch): typeof fetch {
+  let served = false;
+
+  const handler = (input: Parameters<typeof fetch>[0], init?: RequestInit): Promise<Response> => {
+    // Read without constructing a Request: that would consume a POST body before it is sent.
+    const method = input instanceof Request ? input.method : (init?.method ?? "GET");
+    const url = input instanceof Request ? input.url : String(input);
+
+    if (method === "GET" && new URL(url).pathname.endsWith("/my/ships")) {
+      if (served) {
+        return new Promise<Response>(() => {});
+      }
+
+      served = true;
+    }
+
+    return inner(input, init);
+  };
+
+  return Object.assign(handler, { preconnect: () => undefined });
+}
+
+// Records the JSON body of each POST before passing the request on.
+type PostSpy = { fetch: typeof fetch; bodies: Array<unknown> };
+
+function postBodies(inner: typeof fetch): PostSpy {
+  const bodies: Array<unknown> = [];
+
+  const handler = async (
+    input: Parameters<typeof fetch>[0],
+    init?: RequestInit,
+  ): Promise<Response> => {
+    const request = new Request(input, init);
+
+    if (request.method === "POST") {
+      bodies.push(await request.clone().json());
+    }
+
+    return inner(request);
+  };
+
+  return { fetch: Object.assign(handler, { preconnect: () => undefined }), bodies };
+}
+
 // The recorded shipyard's waypoint: HQ's data under A2's symbol, a SHIPYARD and nothing else.
 const shipyardWaypoint = {
   ...HQ,
@@ -167,15 +214,17 @@ describe("WaypointScreen", () => {
   it("market sell uses a docked ship and updates credits", async () => {
     saveAgent(defaultSessionStore(), agent);
 
-    renderSt(
+    const client = renderSt(
       <WaypointScreen systemSymbol={HQ.systemSymbol} waypointSymbol={HQ.symbol} />,
-      fixtureFetch(
-        waypointFixture(HQ),
-        loadFixture("market"),
-        loadFixture("my-agent"),
-        fleetWithFood,
-        loadFixture("ship-with-food"),
-        loadFixture("sell"),
+      fleetOnce(
+        fixtureFetch(
+          waypointFixture(HQ),
+          loadFixture("market"),
+          loadFixture("my-agent"),
+          fleetWithFood,
+          loadFixture("ship-with-food"),
+          loadFixture("sell"),
+        ),
       ),
     );
 
@@ -185,6 +234,58 @@ describe("WaypointScreen", () => {
 
     expect(await screen.findByText("179,262")).toBeTruthy();
     expect(screen.queryByRole("alert")).toBeNull();
+
+    const seller = client
+      .getQueryData<Array<Ship>>(ALL_SHIPS_KEY)
+      ?.find((ship) => ship.symbol === SHIP_SYMBOL);
+
+    expect(seller?.cargo.units).toBe(0);
+  });
+
+  it("sell is clamped to the good's trade volume", async () => {
+    saveAgent(defaultSessionStore(), agent);
+
+    // 100 FOOD aboard; the market's FOOD trade volume is 81.
+    const withFood = recordedShip("ship-with-food");
+
+    const heavy: Ship = {
+      ...withFood,
+      cargo: {
+        capacity: 120,
+        units: 100,
+        inventory: withFood.cargo.inventory.map((item) => Object.assign({}, item, { units: 100 })),
+      },
+    };
+
+    const fleet: Fixture = [
+      {
+        method: "GET",
+        path: "/my/ships?page=1&limit=20",
+        status: 200,
+        body: { data: [heavy], meta: { total: 1, page: 1, limit: 20 } },
+      },
+    ];
+
+    const spy = postBodies(
+      fixtureFetch(
+        waypointFixture(HQ),
+        loadFixture("market"),
+        loadFixture("my-agent"),
+        fleet,
+        loadFixture("sell"),
+      ),
+    );
+
+    renderSt(
+      <WaypointScreen systemSymbol={HQ.systemSymbol} waypointSymbol={HQ.symbol} />,
+      spy.fetch,
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: "Sell 81 FOOD" }));
+
+    await waitFor(() => {
+      expect(spy.bodies).toEqual([{ symbol: "FOOD", units: 81 }]);
+    });
   });
 
   it("shipyard panel only for SHIPYARD waypoints", async () => {

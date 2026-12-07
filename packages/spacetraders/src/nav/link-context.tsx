@@ -19,19 +19,17 @@ const plainLink: RenderLink = ({ href: to, className, children }) => (
 
 export const LinkContext: Context<RenderLink> = createContext<RenderLink>(plainLink);
 
-// Navigation without a link (a click on a chart mark): the host's router, else a page load.
+// Navigation without a link (a click on a chart mark): the host router's navigate, which keeps
+// the QueryClient and the router's basepath (a page load would drop both).
 export type Navigate = (to: string) => void;
 
-const assignLocation: Navigate = (to) => {
-  window.location.assign(to);
-};
+// Until a provider supplies one, navigation is a no-op rather than a page load.
+const noNavigate: Navigate = () => undefined;
 
-export const NavigateContext: Context<Navigate | undefined> = createContext<Navigate | undefined>(
-  undefined,
-);
+export const NavigateContext: Context<Navigate> = createContext<Navigate>(noNavigate);
 
 export function useStNavigate(): (path: StPath) => void {
-  const navigate = use(NavigateContext) ?? assignLocation;
+  const navigate = use(NavigateContext);
 
   return useCallback((path: StPath) => navigate(href(path)), [navigate]);
 }

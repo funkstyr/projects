@@ -10,14 +10,14 @@ import { activeAgent, defaultSessionStore } from "./session-store";
 
 type ProviderProps = {
   renderLink: RenderLink;
-  // The host router's navigate, for clicks that aren't links (chart marks); a page load otherwise.
-  navigate?: Navigate;
+  // The host router's navigate, for clicks that aren't links (chart marks).
+  navigate: Navigate;
   fetch?: typeof fetch;
   children: ReactNode;
 };
 
 // Configures the API client once (token of the active agent) and provides the
-// host's link renderer. Needs a QueryClientProvider above it.
+// host's link renderer and navigate. Needs a QueryClientProvider above it.
 export function SpaceTradersProvider({
   renderLink,
   navigate,
