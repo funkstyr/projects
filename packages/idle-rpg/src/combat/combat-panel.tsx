@@ -19,6 +19,7 @@ import type { Save } from "../engine/engine";
 import { EquipmentPanel } from "../equipment/equipment-panel";
 import { SkillIcon } from "../icons/skill-icon";
 import { LevelMeter } from "../skills/level-meter";
+import { STRIP_TAB, TAB_STRIP } from "../tab-strip";
 import { attackStyle } from "./combat-stats";
 import { FightCard } from "./fight-card";
 import { ItemPicker } from "./item-picker";
@@ -90,14 +91,14 @@ export function CombatPanel({ save, onFight, onEquip, onUnequip }: CombatPanelPr
   );
 
   return (
-    <div className="grid gap-4">
+    <div className="@container grid gap-4">
       <header className="grid gap-3">
         <h2 className="flex items-center gap-2 text-lg font-semibold">
           <SkillIcon skill="melee" className="size-6 shrink-0" />
           Combat
         </h2>
 
-        <div className="grid gap-3 sm:grid-cols-5">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-3 @lg:grid-cols-3 @3xl:grid-cols-5">
           {COMBAT_SKILL_IDS.map((skill) => (
             <div key={skill} className="grid gap-1">
               <span className="flex items-center gap-1 text-sm font-medium">
@@ -110,7 +111,7 @@ export function CombatPanel({ save, onFight, onEquip, onUnequip }: CombatPanelPr
           ))}
         </div>
 
-        <div className="grid gap-3 sm:flex sm:flex-wrap">
+        <div className="grid gap-3 @xl:flex @xl:flex-wrap">
           <ItemPicker
             label="Food"
             value={food}
@@ -132,16 +133,16 @@ export function CombatPanel({ save, onFight, onEquip, onUnequip }: CombatPanelPr
       </header>
 
       <Tabs defaultValue="bronze" className="grid gap-3">
-        <TabsList aria-label="Areas" className="flex-wrap">
+        <TabsList aria-label="Areas" className={TAB_STRIP}>
           {AREAS.map((area) => (
-            <TabsTab key={area} value={area} className="px-1.5">
+            <TabsTab key={area} value={area} className={`px-3 ${STRIP_TAB}`}>
               {AREA_NAMES[area]}
             </TabsTab>
           ))}
         </TabsList>
 
         {AREAS.map((area) => (
-          <TabsPanel key={area} value={area} className="grid gap-3 sm:grid-cols-2">
+          <TabsPanel key={area} value={area} className="grid gap-3 @xl:grid-cols-2">
             {mobsIn(area).map((mob) => {
               const running = isRunningFight(save.activeAction, mob.id, food, ammo);
 

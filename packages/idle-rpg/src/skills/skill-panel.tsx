@@ -11,6 +11,7 @@ import { effectiveIntervalMs, isFight, startRefusal } from "../engine/engine";
 import type { Save } from "../engine/engine";
 import { ItemIcon } from "../icons/item-icon";
 import { SkillIcon } from "../icons/skill-icon";
+import { STRIP_TAB, TAB_STRIP } from "../tab-strip";
 import { groupActions } from "./action-groups";
 import { LevelMeter } from "./level-meter";
 
@@ -25,7 +26,7 @@ export function SkillPanel({ skill, save, onStart }: SkillPanelProps): JSX.Eleme
   const groups = groupActions(actions);
 
   return (
-    <div className="grid gap-4">
+    <div className="@container grid gap-4">
       <header className="grid gap-2">
         <h2 className="flex items-center gap-2 text-lg font-semibold">
           <SkillIcon skill={skill} className="size-6 shrink-0" />
@@ -39,12 +40,12 @@ export function SkillPanel({ skill, save, onStart }: SkillPanelProps): JSX.Eleme
         <ActionGrid actions={actions} save={save} onStart={onStart} />
       ) : (
         <Tabs defaultValue={groups[0]?.group.name} className="grid gap-3">
-          <TabsList aria-label={`${SKILL_NAMES[skill]} recipes`} className="flex-wrap">
+          <TabsList aria-label={`${SKILL_NAMES[skill]} recipes`} className={TAB_STRIP}>
             {groups.map(({ group }) => (
               <TabsTab
                 key={group.name}
                 value={group.name}
-                className="flex items-center gap-1 px-1.5"
+                className={`flex items-center gap-1 px-2.5 ${STRIP_TAB}`}
               >
                 <ItemIcon item={group.icon} className="size-4 shrink-0" />
                 {group.name}
@@ -71,7 +72,7 @@ type ActionGridProps = {
 
 function ActionGrid({ actions, save, onStart }: ActionGridProps): JSX.Element {
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid gap-3 @xl:grid-cols-2">
       {actions.map((action) => {
         const active = save.activeAction;
         const running = active !== null && !isFight(active) && active.actionId === action.id;
@@ -83,6 +84,7 @@ function ActionGrid({ actions, save, onStart }: ActionGridProps): JSX.Element {
             running={running}
             intervalMs={effectiveIntervalMs(action, save.items)}
             refusal={running ? null : startRefusal(save, action)}
+            items={save.items}
             onStart={onStart}
           />
         );

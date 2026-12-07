@@ -41,7 +41,7 @@ export function ItemPicker<Id extends string>({
       <div className="grid gap-1 text-sm">
         <SelectLabel className="text-muted-foreground">{label}</SelectLabel>
 
-        <SelectTrigger className="w-full sm:w-80">
+        <SelectTrigger className="w-full @xl:w-80">
           <SelectValue />
         </SelectTrigger>
       </div>

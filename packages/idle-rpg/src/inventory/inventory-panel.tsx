@@ -8,6 +8,9 @@ import { isTool } from "../content/tools";
 import type { Save } from "../engine/engine";
 import { ItemIcon } from "../icons/item-icon";
 
+// The Inventory's heading, which a phone's Inventory button scrolls to and focuses.
+export const INVENTORY_HEADING_ID = "idle-rpg-inventory";
+
 const countLabel = (count: number): string => `${count}`;
 
 type InventoryPanelProps = {
@@ -18,15 +21,19 @@ export function InventoryPanel({ items }: InventoryPanelProps): JSX.Element {
   const held = ITEM_IDS.filter((item) => (items[item] ?? 0) > 0);
 
   return (
-    <section aria-labelledby="idle-rpg-inventory" className="grid content-start gap-2">
-      <h2 id="idle-rpg-inventory" className="text-sm font-semibold">
+    <section aria-labelledby={INVENTORY_HEADING_ID} className="grid content-start gap-2">
+      <h2
+        id={INVENTORY_HEADING_ID}
+        tabIndex={-1}
+        className="scroll-mt-20 text-sm font-semibold outline-none"
+      >
         Inventory
       </h2>
 
       {held.length === 0 ? (
         <p className="text-muted-foreground text-xs">Nothing yet.</p>
       ) : (
-        <ul className="grid grid-cols-2 gap-2">
+        <ul className="grid grid-cols-2 gap-2 max-md:pb-2">
           {held.map((item) => {
             const count = items[item] ?? 0;
 

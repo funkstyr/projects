@@ -33,7 +33,7 @@ export function LevelMeter({ skill, xp }: LevelMeterProps): JSX.Element {
       getValueLabel={valueLabel}
       className="grid gap-1"
     >
-      <div className="flex items-baseline justify-between text-sm">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-2 text-sm">
         <span className="font-semibold">Level {progress.level}</span>
 
         <span className="text-muted-foreground text-xs tabular-nums">

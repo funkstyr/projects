@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@projects/core-ui/card
 
 import type { Action, ItemStack } from "../content/action";
 import { ITEM_NAMES } from "../content/item-names";
-import type { StartRefusal } from "../engine/engine";
+import type { Save, StartRefusal } from "../engine/engine";
 import { formatSeconds } from "../format";
 import { ActionIcon } from "../icons/item-icon";
 import { LockIcon } from "../icons/lock-icon";
@@ -18,6 +18,8 @@ type ActionCardProps = {
   running: boolean;
   intervalMs: number;
   refusal: StartRefusal | null;
+  // What the player holds, so each input shows how many are on hand.
+  items: Save["items"];
   onStart: (action: Action) => void;
 };
 
@@ -28,6 +30,7 @@ export function ActionCard({
   running,
   intervalMs,
   refusal,
+  items,
   onStart,
 }: ActionCardProps): JSX.Element {
   const reasonId = useId();
@@ -59,7 +62,17 @@ export function ActionCard({
             {action.inputs.length === 0 ? null : (
               <>
                 <dt className="text-muted-foreground">Uses</dt>
-                <dd>{action.inputs.map(stackLabel).join(", ")}</dd>
+                <dd>
+                  {action.inputs.map((input, index) => (
+                    <span key={input.item}>
+                      {index === 0 ? null : ", "}
+                      {stackLabel(input)}{" "}
+                      <span className="text-muted-foreground tabular-nums">
+                        ({items[input.item] ?? 0} held)
+                      </span>
+                    </span>
+                  ))}
+                </dd>
               </>
             )}
 
@@ -72,8 +85,6 @@ export function ActionCard({
             </dd>
             <dt className="text-muted-foreground">XP</dt>
             <dd>{action.xp}</dd>
-            <dt className="text-muted-foreground">Needs</dt>
-            <dd>Level {action.levelRequirement}</dd>
           </dl>
 
           <div className="flex shrink-0 items-center gap-2">
@@ -105,10 +116,10 @@ export function ActionCard({
         {refusal === null ? null : (
           <p
             id={reasonId}
+            // The lock badge already shows a locked card's Level, so its reason is for screen
+            // readers only.
             className={
-              locked
-                ? "text-muted-foreground text-xs"
-                : "text-xs font-medium text-amber-700 dark:text-amber-400"
+              locked ? "sr-only" : "text-xs font-medium text-amber-700 dark:text-amber-400"
             }
           >
             {refusalLabel(refusal)}
