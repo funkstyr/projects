@@ -16,8 +16,8 @@ src/
 ├── nav/link-contexts.tsx            # RenderLink (host router's link) and Navigate (host navigate, for chart-mark clicks) types and their contexts
 ├── nav/link-context.tsx             # StLink, useStNavigate
 ├── session/spacetraders-provider.tsx # configureSpaceTraders once (active agent's token; a 401 for that token marks the agent wiped and refetches status) + link and navigate contexts (renderLink and navigate are both required: hosts pass their router's link and navigate); needs a QueryClientProvider above
-├── session/connect-agent.ts         # Validate an agent token (GET /my/agent) or register (account token as Bearer for that call only); callsign rule
-├── session/connect-screen.tsx       # Agent-token form and register form (a saved account token is used, shown only as its last 4 characters, with Forget; else a field); success goes through connectAgent
+├── session/connect-agent.ts         # Validate an agent token (GET /my/agent) or register (account token as Bearer for that call only); callsign rule; a failure says whether it is about the callsign (4109/4110/4111/422)
+├── session/connect-screen.tsx       # Agent-token form and register form (a saved account token is used, shown only as its last 4 characters, with Forget; else a field); success goes through connectAgent; a register failure shows on Callsign when about the callsign, else as a form alert
 ├── session/session-gate.tsx         # ConnectScreen / wiped notice (names the server's newer reset date, else "the last reset") / children by agentState; "Switch agent" (to Account) when another usable agent is saved; `ungated` (the Account screen) replaces Connect / the notice; no /my/agent for an agent flagged wiped or older than the server's reset
 ├── session/reset.ts                 # agentState, isWiped, switchableAgents, myQuery (silent, no retry on 401)
 ├── session/activate-agent.ts        # Switch / connect / forget (the active one) / disconnect an agent, dropping only SpaceTraders queries from the QueryClient
@@ -25,7 +25,7 @@ src/
 ├── account/account-screen.tsx       # AccountScreen: saved agents (Switch → Overview, Disconnect, confirmed Forget), ConnectScreen inline to add another (account token: last 4 only, Forget); no /my/* queries
 ├── account/saved-agent-row.tsx      # One saved agent: reset date, Active / Wiped badges, its actions
 ├── account/account-screen.test.tsx  # Account screen against the store and fixtures
-├── overview/overview-screen.tsx     # OverviewScreen: agent, HQ link, credits, active contracts, reset countdown
+├── overview/overview-screen.tsx     # OverviewScreen: agent, HQ link, credits, active contracts (or why they could not load), reset countdown; a failed agent shows its message and Retry
 ├── overview/credits-chart.tsx       # TanStack Charts line of credit samples in a ChartFrame, with a text legend
 ├── overview/use-record-credits.ts   # One credit sample per agent fetch (keyed on dataUpdatedAt)
 ├── overview/overview-screen.test.tsx # Overview against fixtures
@@ -36,23 +36,27 @@ src/
 ├── ui/series-colors.ts              # SERIES_COLORS: the categorical palette's CSS variables, fixed order
 ├── ui/fetch-all-pages.ts            # fetchAllPages(fetchPage): page from 1, limit 20, concatenated until meta.total
 ├── ui/public-query.ts               # publicQuery(generated *Options()): queryFn ?? skipToken, silent, for public (non-/my) queries; SILENT, STATIC_STALE_MS (1h, waypoints)
+├── ui/not-found.ts                  # isNotFound (HTTP 404) and retryUnlessNotFound: a 404 is an answer, not retried
 ├── ui/use-all-pages.ts              # useAllPages(fetchPage, key, staleTime?): fetchAllPages as one silent query (public lists; /my/* use myQuery)
 ├── ui/use-all-pages.test.tsx        # Pages fetched in order and concatenated
 ├── system/system-screen.tsx         # SystemScreen({ systemSymbol }): map, type/trait filters (server-side), waypoints table with ships here
 ├── system/system-map.tsx            # TanStack Charts scatter of waypoints by type group, your ships as rings, HTML legend; a mark click opens the waypoint
+├── system/system-map.test.tsx       # A mark click navigates to its waypoint
 ├── system/map-points.ts             # MAP_GROUPS (fixed colour order, 8 incl. Other), waypointSeries, shipPoints, shipsAt
 ├── system/waypoint-filters.ts       # Type/trait filter options from the system, apiFilter (values to API query)
 ├── system/waypoint-screen.tsx       # WaypointScreen({ systemSymbol, waypointSymbol }): type, traits; MarketPanel (MARKETPLACE), ShipyardPanel (SHIPYARD)
 ├── system/market-panel.tsx          # Goods table, credits, docked-ship picker, spread chart
-├── system/market-actions.tsx        # Per-good Buy (free hold) / Sell (the ship's stack), each clamped to the trade volume; handlers via MarketHandlersContext
+├── system/market-actions.tsx        # Per-good Buy (free hold) / Sell (the ship's stack), each clamped to the trade volume, and that good's last trade failure; handlers via MarketHandlersContext
 ├── system/trade-units.ts            # tradeUnits(ship, good): Buy/Sell units, each at most the good's trade volume
 ├── system/market-handlers.ts        # Trade, MarketHandlersContext + useMarketHandlers (the goods table's cells reach the trading ship; throws outside a provider)
-├── system/use-market-trade.ts       # purchaseCargo/sellCargo through useShipMutation; market refetched after a trade
+├── system/use-market-trade.ts       # purchaseCargo/sellCargo through useShipMutation; market refetched after a trade; failures kept per ship and good (errorFor) until that good's next success
 ├── system/spread-chart.tsx          # TanStack Charts bars of sellPrice - purchasePrice per good in a ChartFrame
 ├── system/shipyard-panel.tsx        # Ship types and prices (prices only while a ship is here), Buy: writes the agent, refetches fleet and shipyard
-├── system/system.test.tsx           # System paging (429 retried), server-side type filter, row links; market sell, shipyard only for SHIPYARD
-├── contracts/contracts-screen.tsx   # ContractsScreen: every contract (all pages) in a DataTable with a status filter; rows link to the contract
-├── contracts/contract-screen.tsx    # ContractScreen({ contractId }): terms, Accept, Fulfil (once all goods are delivered)
+├── system/system.test.tsx           # System paging (429 retried), server-side type filter, row links; market buy/sell, per-good trade errors, shipyard only for SHIPYARD, ship purchase
+├── contracts/contracts-screen.tsx   # ContractsScreen: every contract (all pages) in a DataTable with a status filter (deadline: local date, sorted by the ISO value); rows link to the contract
+├── time/format-deadline.ts          # formatDeadline(iso, { withTime?, timeZone? }): the local date (and time) via Intl, browser zone by default
+├── time/format-deadline.test.ts     # Local date, not UTC; time on request
+├── contracts/contract-screen.tsx    # ContractScreen({ contractId }): terms (deadline in local date and time), Accept, Fulfil (once all goods are delivered)
 ├── contracts/delivery-terms.tsx     # One core-ui Meter per good: unitsFulfilled/unitsRequired
 ├── contracts/deliver-actions.tsx    # Per good, a Deliver button per ship docked at the destination holding the good
 ├── contracts/all-contracts-query.ts # allContractsQuery(): GET /my/contracts across every page, keyed under getContracts

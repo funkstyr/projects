@@ -6,6 +6,7 @@ import { Button } from "@projects/core-ui/button";
 import type { Contract } from "@projects/spacetraders-api/query";
 
 import { href } from "../nav/paths";
+import { formatDeadline } from "../time/format-deadline";
 import { DataTable } from "../ui/data-table";
 import type { Filter } from "../ui/data-table";
 import { columnHelper } from "../ui/table-features";
@@ -17,9 +18,11 @@ const helper = columnHelper<Contract>();
 const COLUMNS = [
   helper.accessor("factionSymbol", { header: "Faction" }),
   helper.accessor("type", { header: "Type" }),
-  helper.accessor((contract) => contract.terms.deadline.slice(0, 10), {
+  // Sorted by the ISO deadline, shown as the local date.
+  helper.accessor((contract) => contract.terms.deadline, {
     id: "deadline",
     header: "Deadline",
+    cell: (info) => formatDeadline(info.getValue()),
   }),
   helper.accessor(
     (contract) => `${contract.terms.payment.onAccepted} / ${contract.terms.payment.onFulfilled}`,

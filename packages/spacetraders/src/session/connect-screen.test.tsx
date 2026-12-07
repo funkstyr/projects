@@ -121,3 +121,48 @@ it("registers with the stored account token without showing it", async () => {
     "Bearer stored-token-abcd",
   );
 });
+
+function registerFailure(status: number, code: number, message: string): typeof fetch {
+  const failure = [
+    { method: "POST", path: "/register", status, body: { error: { code, message } } },
+  ];
+
+  return fixtureFetch(loadFixture("status"), failure);
+}
+
+function submitRegister(): void {
+  type("Account token", "acct-token");
+  type("Callsign", "prj-fx-xdkl258");
+  fireEvent.click(screen.getByRole("button", { name: "Register" }));
+}
+
+it.each([
+  [409, 4111, "Cannot register agent. Agent symbol PRJ-FX-XDKL258 has already been claimed."],
+  [422, 422, "Validation failed: symbol is invalid."],
+])(
+  "a callsign error (HTTP %i, code %i) shows on the Callsign field",
+  async (status, code, message) => {
+    renderSt(<ConnectScreen />, registerFailure(status, code, message));
+
+    submitRegister();
+
+    const error = await screen.findByText(message);
+
+    expect(screen.getByLabelText("Callsign").getAttribute("aria-invalid")).toBe("true");
+    expect(error.closest("[role=alert]")).toBeNull();
+  },
+);
+
+it("another register error is a form-level alert, not a Callsign error", async () => {
+  const message = "No starting location is available for faction COSMIC.";
+
+  renderSt(<ConnectScreen />, registerFailure(400, 4112, message));
+
+  submitRegister();
+
+  const alert = await screen.findByRole("alert");
+
+  expect(alert.textContent).toBe(message);
+  expect(screen.getByLabelText("Callsign").getAttribute("aria-invalid")).not.toBe("true");
+  expect(defaultSessionStore().agents.toArray).toEqual([]);
+});

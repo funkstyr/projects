@@ -57,6 +57,9 @@ export function AgentsScreen(): ReactElement {
   const response = agentsQuery.data;
   const total = response?.meta.total ?? 0;
 
+  // While the next page loads the table still shows the last one: no paging until it lands.
+  const loading = agentsQuery.isPlaceholderData;
+
   return (
     <section className="flex flex-col gap-4">
       <h1 className="text-xl font-semibold">Agents</h1>
@@ -85,13 +88,18 @@ export function AgentsScreen(): ReactElement {
       )}
 
       <div className="flex items-center gap-2 text-xs">
-        <Button type="button" size="sm" disabled={page <= 1} onClick={previous}>
+        <Button type="button" size="sm" disabled={loading || page <= 1} onClick={previous}>
           Previous
         </Button>
 
         <span>Page {page}</span>
 
-        <Button type="button" size="sm" disabled={page * PAGE_SIZE >= total} onClick={next}>
+        <Button
+          type="button"
+          size="sm"
+          disabled={loading || page * PAGE_SIZE >= total}
+          onClick={next}
+        >
           Next
         </Button>
       </div>

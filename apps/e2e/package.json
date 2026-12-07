@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:bun": "bun test ./ports.test.ts ./project-filter.test.ts",
+    "test:bun": "bun test ./ports.test.ts ./project-filter.test.ts ./fixture-match.test.ts",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui"
   },

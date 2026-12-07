@@ -2,6 +2,7 @@ import { expect } from "@playwright/test";
 import { type } from "arktype";
 
 import { expectNoSeriousA11yViolations } from "../a11y";
+import type { FixtureEntry } from "./fixture-match";
 import {
   AGENT_SYMBOL,
   AGENT_TOKEN,
@@ -10,7 +11,6 @@ import {
   serveEntries,
   test,
 } from "./replay";
-import type { FixtureEntry } from "./replay";
 
 const SHIP = `${AGENT_SYMBOL}-1`;
 const DESTINATION = "X1-DG43-BE5F";

@@ -33,19 +33,28 @@ function TradeButton({ verb, good, units, disabled, onTrade }: TradeButtonProps)
 }
 
 export function MarketActions({ good }: { good: MarketTradeGood }): ReactElement | null {
-  const { ship, busy, onBuy, onSell } = useMarketHandlers();
+  const { ship, busy, onBuy, onSell, errorFor } = useMarketHandlers();
 
   if (ship === undefined) {
     return null;
   }
 
   const units = tradeUnits(ship, good);
+  const error = errorFor(good.symbol);
 
   return (
-    <div className="flex gap-1">
-      <TradeButton verb="Buy" good={good} units={units.buy} disabled={busy} onTrade={onBuy} />
+    <div className="flex flex-col gap-1">
+      <div className="flex gap-1">
+        <TradeButton verb="Buy" good={good} units={units.buy} disabled={busy} onTrade={onBuy} />
 
-      <TradeButton verb="Sell" good={good} units={units.sell} disabled={busy} onTrade={onSell} />
+        <TradeButton verb="Sell" good={good} units={units.sell} disabled={busy} onTrade={onSell} />
+      </div>
+
+      {error === undefined ? null : (
+        <p role="alert" className="text-destructive max-w-48 text-xs whitespace-normal">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

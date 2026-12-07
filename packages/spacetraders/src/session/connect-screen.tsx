@@ -37,6 +37,9 @@ const CALLSIGN_ERROR = "A callsign is 3 to 14 characters: A-Z, 0-9, - and _";
 
 type Props = { onConnected?: (agent: AgentRow) => void };
 
+// A register failure: about the callsign (shown on that field) or the request as a whole.
+type RegisterError = { message: string; callsign: boolean };
+
 export function ConnectScreen({ onConnected }: Props): ReactElement {
   const { account } = useSession();
 
@@ -47,7 +50,7 @@ export function ConnectScreen({ onConnected }: Props): ReactElement {
   const [callsign, setCallsign] = useState("");
   const [faction, setFaction] = useState<FactionSymbol>(DEFAULT_FACTION);
   const [agentError, setAgentError] = useState<string | undefined>(undefined);
-  const [registerError, setRegisterError] = useState<string | undefined>(undefined);
+  const [registerError, setRegisterError] = useState<RegisterError | undefined>(undefined);
   const [busy, setBusy] = useState(false);
 
   // A saved account token is used as is, never put back in a field.
@@ -88,7 +91,7 @@ export function ConnectScreen({ onConnected }: Props): ReactElement {
       const symbol = callsign.trim().toUpperCase();
 
       if (!isValidCallsign(symbol)) {
-        setRegisterError(CALLSIGN_ERROR);
+        setRegisterError({ message: CALLSIGN_ERROR, callsign: true });
 
         return;
       }
@@ -101,7 +104,7 @@ export function ConnectScreen({ onConnected }: Props): ReactElement {
         setBusy(false);
 
         if (!result.ok) {
-          setRegisterError(result.message);
+          setRegisterError({ message: result.message, callsign: result.callsign });
 
           return;
         }
@@ -122,6 +125,9 @@ export function ConnectScreen({ onConnected }: Props): ReactElement {
     forgetAccount(defaultSessionStore());
     setAccountTokenInput("");
   }, []);
+
+  const callsignError = registerError?.callsign === true ? registerError.message : undefined;
+  const formError = registerError?.callsign === false ? registerError.message : undefined;
 
   const pickFaction = useCallback((value: FactionSymbol | null) => {
     if (value !== null) {
@@ -188,12 +194,12 @@ export function ConnectScreen({ onConnected }: Props): ReactElement {
               </div>
             )}
 
-            <Field name="callsign" invalid={registerError !== undefined}>
+            <Field name="callsign" invalid={callsignError !== undefined}>
               <FieldLabel>Callsign</FieldLabel>
 
               <Input value={callsign} onValueChange={setCallsign} maxLength={14} />
 
-              {registerError === undefined ? null : <FieldError match>{registerError}</FieldError>}
+              {callsignError === undefined ? null : <FieldError match>{callsignError}</FieldError>}
             </Field>
 
             <Select items={FACTION_ITEMS} value={faction} onValueChange={pickFaction}>
@@ -209,6 +215,12 @@ export function ConnectScreen({ onConnected }: Props): ReactElement {
                 ))}
               </SelectContent>
             </Select>
+
+            {formError === undefined ? null : (
+              <p role="alert" className="text-destructive text-sm">
+                {formError}
+              </p>
+            )}
 
             <Button type="submit" disabled={busy || accountValue.trim() === ""}>
               Register

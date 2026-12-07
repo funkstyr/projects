@@ -11,6 +11,7 @@ import {
 import type { Contract } from "@projects/spacetraders-api/query";
 
 import { myQuery } from "../session/reset";
+import { formatDeadline } from "../time/format-deadline";
 import { STATUS_LABELS, allDelivered, contractStatus } from "./contract-labels";
 import { DeliveryTerms } from "./delivery-terms";
 import { useContractMutation } from "./use-contract-mutation";
@@ -101,8 +102,9 @@ export function ContractScreen({ contractId }: { contractId: string }): ReactEle
         <p className="text-sm font-medium">{STATUS_LABELS[contractStatus(contract)]}</p>
 
         <p className="text-muted-foreground text-sm">
-          Deadline {contract.terms.deadline.slice(0, 10)}, pays {contract.terms.payment.onAccepted}{" "}
-          on accept and {contract.terms.payment.onFulfilled} on fulfil
+          Deadline {formatDeadline(contract.terms.deadline, { withTime: true })}, pays{" "}
+          {contract.terms.payment.onAccepted} on accept and {contract.terms.payment.onFulfilled} on
+          fulfil
         </p>
       </header>
 

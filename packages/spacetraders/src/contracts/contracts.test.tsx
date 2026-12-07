@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
-import { expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
 import {
   getContractQueryKey,
@@ -402,4 +402,49 @@ it("deliver then fulfil pays out", async () => {
 
   expect(await screen.findByText("Fulfilled")).toBeTruthy();
   expect(client.getQueryData<GetMyAgentResponse>(getMyAgentQueryKey())?.data.credits).toBe(200_000);
+});
+
+describe("deadlines in the user's zone", () => {
+  const zone = process.env["TZ"];
+
+  // 02:00 UTC on the 14th: still the 13th in New York.
+  const lateNight = Object.assign({}, starting, {
+    terms: Object.assign({}, starting.terms, { deadline: "2026-12-14T02:00:00.000Z" }),
+  });
+
+  afterEach(() => {
+    if (zone === undefined) {
+      delete process.env["TZ"];
+    } else {
+      process.env["TZ"] = zone;
+    }
+  });
+
+  it("the contracts list shows the local date", async () => {
+    process.env["TZ"] = "America/New_York";
+    saveAgent(defaultSessionStore(), agent);
+
+    renderSt(
+      <ContractsScreen />,
+      fixtureFetch([
+        {
+          method: "GET",
+          path: "/my/contracts?page=1&limit=20",
+          status: 200,
+          body: { data: [lateNight], meta: { total: 1, page: 1, limit: 20 } },
+        },
+      ]),
+    );
+
+    expect(await screen.findByText("Dec 13, 2026")).toBeTruthy();
+  });
+
+  it("the contract shows the local date and time", async () => {
+    process.env["TZ"] = "America/New_York";
+    saveAgent(defaultSessionStore(), agent);
+
+    renderSt(<ContractScreen contractId={CONTRACT_ID} />, fixtureFetch(contractFixture(lateNight)));
+
+    expect(await screen.findByText(/Deadline Dec 13, 2026, 9:00 PM,/)).toBeTruthy();
+  });
 });

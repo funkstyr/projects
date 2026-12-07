@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createTokenBucket, rateLimitedFetch } from "./rate-limit";
 import type { Clock } from "./rate-limit";
@@ -151,5 +151,98 @@ describe("rateLimitedFetch", () => {
 
     expect(res.status).toBe(200);
     expect(bodies).toEqual(['{"a":1}', '{"a":1}']);
+  });
+});
+
+describe("rateLimitedFetch while queued", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("rejects a queued request with an AbortError as soon as its signal aborts", async () => {
+    vi.useFakeTimers();
+    const { base, calls } = scriptedFetch([new Response("ok")]);
+    const limited = rateLimitedFetch(base, { perSecond: 1, burst: 1 });
+    const controller = new AbortController();
+
+    await limited("https://x.test/first");
+    const queued = limited("https://x.test/queued", { signal: controller.signal });
+    controller.abort();
+
+    await expect(queued).rejects.toMatchObject({ name: "AbortError" });
+    expect(calls).toHaveLength(1);
+  });
+
+  it("an aborted request leaves the queue: the next one gets its turn", async () => {
+    vi.useFakeTimers();
+    const { base, calls } = scriptedFetch([new Response("ok")]);
+    const limited = rateLimitedFetch(base, { perSecond: 1, burst: 1 });
+    const controller = new AbortController();
+
+    await limited("https://x.test/first");
+    const aborted = limited(new Request("https://x.test/a", { signal: controller.signal }));
+    const next = limited("https://x.test/next");
+    controller.abort();
+
+    await expect(aborted).rejects.toMatchObject({ name: "AbortError" });
+    await vi.advanceTimersByTimeAsync(1000);
+
+    await expect(next).resolves.toMatchObject({ status: 200 });
+    expect(calls).toHaveLength(2);
+  });
+
+  it("an already aborted signal rejects without sending", async () => {
+    const { base, calls } = scriptedFetch([new Response("ok")]);
+
+    const sent = rateLimitedFetch(base)("https://x.test", { signal: AbortSignal.abort() });
+
+    await expect(sent).rejects.toMatchObject({ name: "AbortError" });
+    expect(calls).toHaveLength(0);
+  });
+});
+
+describe("rateLimitedFetch Retry-After", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("an abort during the Retry-After wait rejects at once and clears the timer", async () => {
+    vi.useFakeTimers();
+    const { base, calls } = scriptedFetch([tooMany("30"), new Response("ok")]);
+    const controller = new AbortController();
+
+    const sent = rateLimitedFetch(base)("https://x.test", { signal: controller.signal });
+    const settled = Promise.allSettled([sent]);
+
+    await vi.advanceTimersByTimeAsync(0);
+    expect(calls).toHaveLength(1);
+
+    controller.abort();
+
+    expect(await settled).toMatchObject([{ status: "rejected", reason: { name: "AbortError" } }]);
+    expect(vi.getTimerCount()).toBe(0);
+    expect(calls).toHaveLength(1);
+  });
+
+  it("caps a long Retry-After at 60s", async () => {
+    const clock = fakeClock();
+    const { base } = scriptedFetch([tooMany("3600"), new Response("ok")]);
+
+    await rateLimitedFetch(base, { clock })("https://x.test");
+
+    expect(clock.time).toBe(60_000);
+  });
+
+  it("cancels the 429 body before retrying", async () => {
+    const clock = fakeClock();
+    const limited = new Response("slow down", { status: 429, headers: { "Retry-After": "1" } });
+    const responses = [limited, new Response("ok")];
+
+    // SAFETY: the stub ignores its arguments, so only the call signature of fetch matters here.
+    const base = (() => Promise.resolve(responses.shift()!)) as typeof fetch;
+
+    await rateLimitedFetch(base, { clock })("https://x.test");
+
+    expect(limited.bodyUsed).toBe(true);
   });
 });
