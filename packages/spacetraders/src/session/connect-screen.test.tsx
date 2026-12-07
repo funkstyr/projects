@@ -90,7 +90,7 @@ it("prefills a stored account token and Forget clears it", () => {
   const input = screen.getByLabelText("Account token");
   expect(input instanceof HTMLInputElement && input.value).toBe("stored");
 
-  fireEvent.click(screen.getByRole("button", { name: "Forget" }));
+  fireEvent.click(screen.getByRole("button", { name: "Forget account token" }));
 
   expect(defaultSessionStore().account.get("account")).toBeUndefined();
 });

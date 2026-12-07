@@ -1,5 +1,5 @@
 import { screen } from "@testing-library/react";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 
 import { fixtureFetch, loadFixture } from "../test/fixture-fetch";
 import { renderSt } from "../test/render-st";
@@ -39,3 +39,30 @@ it("an active agent renders the children", async () => {
 
   expect(await screen.findByText("inside")).toBeTruthy();
 });
+
+it("a mid-session 401 shows the wiped notice and asks /my/agent once", async () => {
+  saveAgent(defaultSessionStore(), agent);
+
+  const real = fixtureFetch(loadFixture("status"), loadFixture("error-401"));
+
+  const spy = Object.assign(
+    vi.fn((input: Parameters<typeof fetch>[0], init?: RequestInit) => real(input, init)),
+    { preconnect: () => undefined },
+  );
+
+  renderSt(<SessionGate>inside</SessionGate>, spy);
+
+  expect(await screen.findByText(/Your agent PRJ-FX-XDKL258 was wiped/)).toBeTruthy();
+
+  // A retry would fire after its backoff delay (1s by default): wait it out.
+  await new Promise<void>((resolve) => {
+    setTimeout(resolve, 2500);
+  });
+
+  const myAgentCalls = spy.mock.calls.filter(([input]) =>
+    new Request(input).url.endsWith("/my/agent"),
+  );
+
+  expect(myAgentCalls).toHaveLength(1);
+  expect(screen.queryByText("inside")).toBeNull();
+}, 10_000);

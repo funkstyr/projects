@@ -162,7 +162,12 @@ export function ConnectScreen({ onConnected }: Props): ReactElement {
                 <PasswordInput value={accountValue} onValueChange={setAccountTokenInput} />
 
                 {account === undefined ? null : (
-                  <Button type="button" variant="outline" onClick={forgetStoredAccount}>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    aria-label="Forget account token"
+                    onClick={forgetStoredAccount}
+                  >
                     Forget
                   </Button>
                 )}
