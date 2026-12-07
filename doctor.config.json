@@ -1,5 +1,7 @@
 {
   "$schema": "https://react.doctor/schema/config.json",
+  // Hey API output (packages/spacetraders-api/src/gen) is machine-written and never hand-edited. Paths are matched project-relative, so the glob cannot name the package.
+  "ignore": { "files": ["**/src/gen/**"] },
   "rules": {
     // None of the flagged values exist at SSR time (query/WebSocket/mutation
     // data rendered client-side only), so there is no hydration mismatch, and
