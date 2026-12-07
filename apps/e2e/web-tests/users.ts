@@ -22,9 +22,10 @@ export function newUser(label: string): TestUser {
 }
 
 // SSR paints controls before React hydrates them, and a click or fill that
-// lands first is lost. The root's effect exposes `window.uiAgent` in dev
-// builds (the stack runs `vite dev`), and root effects run last, so its
-// presence means the page is hydrated.
+// lands first is lost. AppShell's effect starts the agent bridge, which
+// exposes `window.uiAgent` in dev builds (the stack runs `vite dev`), once
+// the browser is idle and its code has loaded: well after hydration, so its
+// presence means the page is hydrated (at the cost of waiting for idle).
 export async function open(page: Page, path: string): Promise<void> {
   await page.goto(path);
   await page.waitForFunction(() => "uiAgent" in window);
