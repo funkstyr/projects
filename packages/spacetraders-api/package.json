@@ -7,6 +7,16 @@
     "dist"
   ],
   "type": "module",
+  "exports": {
+    "./sdk": {
+      "types": "./dist/sdk.d.ts",
+      "import": "./dist/sdk.js"
+    },
+    "./query": {
+      "types": "./dist/query.d.ts",
+      "import": "./dist/query.js"
+    }
+  },
   "scripts": {
     "dev": "tsdown --watch",
     "build": "tsdown",
