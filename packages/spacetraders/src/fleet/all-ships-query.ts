@@ -2,7 +2,7 @@ import { getMyShips, getMyShipsQueryKey } from "@projects/spacetraders-api/query
 import type { Ship } from "@projects/spacetraders-api/query";
 
 import { myQuery } from "../session/reset";
-import { fetchAllPages } from "./fetch-all-pages";
+import { fetchAllPages } from "../ui/fetch-all-pages";
 
 // Every ship across all pages of GET /my/ships. Keyed under getMyShips, so invalidating
 // getMyShipsQueryKey() refetches it.

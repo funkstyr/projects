@@ -17,3 +17,7 @@ export { OverviewScreen } from "./overview/overview-screen";
 export { FleetScreen } from "./fleet/fleet-screen";
 
 export { ShipScreen } from "./fleet/ship-screen";
+
+export { ContractsScreen } from "./contracts/contracts-screen";
+
+export { ContractScreen } from "./contracts/contract-screen";

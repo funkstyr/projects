@@ -1,7 +1,7 @@
 import { getSystemWaypoints, getSystemWaypointsQueryKey } from "@projects/spacetraders-api/query";
 import type { Waypoint } from "@projects/spacetraders-api/query";
 
-import { fetchAllPages } from "./fetch-all-pages";
+import { fetchAllPages } from "../ui/fetch-all-pages";
 
 // Every waypoint of a system across all pages, keyed under getSystemWaypoints for that system.
 export function systemWaypointsQuery(systemSymbol: string, enabled: boolean) {
