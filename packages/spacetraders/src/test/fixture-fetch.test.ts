@@ -42,4 +42,13 @@ describe("fixtureFetch", () => {
 
     expect(res.status).toBe(401);
   });
+
+  it("serves the hand-built sell scenario for the recorded ship", async () => {
+    const res = await fixtureFetch(loadFixture("sell"))(
+      "https://api.spacetraders.io/v2/my/ships/PRJ-FX-XDKL258-1/sell",
+      { method: "POST" },
+    );
+
+    expect(res.status).toBe(201);
+  });
 });

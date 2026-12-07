@@ -47,7 +47,9 @@ const written: Array<string> = [];
 
 function scrubJson(text: string): string {
   return JSON.stringify(JSON.parse(text), (key: string, inner: Json): Json =>
-    key === "token" || key.toLowerCase() === "authorization" ? "<scrubbed>" : inner,
+    key === "token" || key === "accountId" || key.toLowerCase() === "authorization"
+      ? "<scrubbed>"
+      : inner,
   );
 }
 

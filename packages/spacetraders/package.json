@@ -17,7 +17,7 @@
   "scripts": {
     "dev": "tsdown --watch",
     "build": "tsdown",
-    "check-types": "tsc --build && tsc --noEmit -p src",
+    "check-types": "tsc --build && tsc --noEmit -p src && tsc --noEmit -p scripts",
     "test": "vitest run",
     "coverage": "vitest run --coverage",
     "record-fixtures": "bun scripts/record-fixtures.ts"

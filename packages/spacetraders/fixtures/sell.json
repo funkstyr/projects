@@ -1,0 +1,41 @@
+[
+  {
+    "method": "POST",
+    "path": "/my/ships/PRJ-FX-XDKL258-1/sell",
+    "status": 201,
+    "body": {
+      "data": {
+        "agent": {
+          "accountId": "<scrubbed>",
+          "symbol": "PRJ-FX-XDKL258",
+          "headquarters": "X1-DG43-A1",
+          "credits": 179262,
+          "startingFaction": "COSMIC",
+          "shipCount": 2
+        },
+        "cargo": {
+          "capacity": 40,
+          "units": 3,
+          "inventory": [
+            {
+              "symbol": "COPPER_ORE",
+              "name": "Copper Ore",
+              "description": "A valuable ore used in the production of copper and other alloys. Copper ore is an essential component in the production of electronic components and wiring.",
+              "units": 3
+            }
+          ]
+        },
+        "transaction": {
+          "waypointSymbol": "X1-DG43-A1",
+          "shipSymbol": "PRJ-FX-XDKL258-1",
+          "tradeSymbol": "FOOD",
+          "type": "SELL",
+          "units": 2,
+          "pricePerUnit": 2131,
+          "totalPrice": 4262,
+          "timestamp": "2026-12-07T17:56:03.000Z"
+        }
+      }
+    }
+  }
+]

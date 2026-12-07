@@ -1,5 +1,6 @@
 import { type } from "arktype";
 import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
 const fixtureSchema = type({
   method: "string",
@@ -13,8 +14,8 @@ export type Fixture = typeof fixtureSchema.infer;
 const API_PREFIX = "/v2";
 
 export function loadFixture(name: string): Fixture {
-  // vitest runs from the package directory.
-  const path = `${process.cwd()}/fixtures/${name}.json`;
+  // (not `new URL(.., import.meta.url)`: vite rewrites that into a root-relative asset URL)
+  const path = join(import.meta.dirname, "../../fixtures", `${name}.json`);
 
   const parsed = fixtureSchema(JSON.parse(readFileSync(path, "utf8")));
 
