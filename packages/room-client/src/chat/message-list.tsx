@@ -52,16 +52,20 @@ export function MessageList({ timeline, displayNamesByUserId }: Props): React.Re
       {timeline.map((entry) => {
         if (isChatMessage(entry)) {
           return (
-            <li key={entry.id} className="flex gap-2 text-sm">
-              <span className="text-muted-foreground font-mono text-xs">
-                {new Date(entry.ts).toLocaleTimeString()}
+            // Narrow (a phone, or Royalty's chat sheet): the time and sender on one line, the text
+            // under them at full width. From `sm` up, all three share a row.
+            <li key={entry.id} className="flex flex-col text-sm sm:flex-row sm:gap-2">
+              <span className="flex items-baseline gap-2 sm:contents">
+                <span className="text-muted-foreground font-mono text-xs">
+                  {new Date(entry.ts).toLocaleTimeString()}
+                </span>
+
+                <span className="text-foreground font-medium">
+                  {entry.from === null ? "system" : senderName(entry.from, displayNamesByUserId)}
+                </span>
               </span>
 
-              <span className="text-foreground font-medium">
-                {entry.from === null ? "system" : senderName(entry.from, displayNamesByUserId)}
-              </span>
-
-              <span>{entry.payload.text}</span>
+              <span className="min-w-0 wrap-anywhere">{entry.payload.text}</span>
             </li>
           );
         }

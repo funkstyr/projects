@@ -10,6 +10,7 @@ import { client, queryClient, orpc } from "@/utils/orpc";
 
 import { LeaveRoomDialog } from "./leave-room-dialog";
 import { MemberList } from "./member-list";
+import { MembersSheet } from "./members-sheet";
 import { useRoomSocket } from "./use-room-socket";
 
 type Props = { slug: string };
@@ -47,14 +48,18 @@ export function ChatRoom({ slug }: Props): React.ReactElement {
   const showFullRoomBanner = isSpectator && !isAnonymous && !isCapSpectator && !sessionExpired;
 
   return (
-    <div className="flex h-[calc(100vh-4rem)] flex-col">
+    <div className="flex h-[calc(100dvh-4rem)] flex-col">
       <header className="text-muted-foreground flex items-center justify-between gap-2 border-b px-4 py-2 text-sm">
         <div>
           Room {slug} — <span className="font-mono">{status}</span>
           {isSpectator ? <span className="ml-2 italic">(spectator)</span> : null}
         </div>
 
-        {!isSpectator ? <LeaveRoomDialog onLeave={onLeave} /> : null}
+        <div className="flex items-center gap-2">
+          <MembersSheet members={members} myUserId={myUserId} spectatorCount={spectatorCount} />
+
+          {!isSpectator ? <LeaveRoomDialog onLeave={onLeave} /> : null}
+        </div>
       </header>
 
       {sessionExpired ? <SessionExpiredBanner slug={slug} /> : null}
