@@ -1,5 +1,3 @@
-import { type } from "arktype";
-
 // Server frames the client couldn't decode: a protocol drift between a deployed server and a
 // cached client, which a player only sees as a Room that stopped updating. The socket hook
 // tells every listener; an app forwards them to its error reporter (game-shell's).
@@ -23,14 +21,12 @@ export function onRoomDecodeFailure(listener: Listener): () => void {
   };
 }
 
-// A frame that at least names its kind.
-const kindedFrame = type("string.json.parse").pipe(type({ kind: "string" }));
+// The frame's `kind` string, read without a parser: game-shell's error reporter, which
+// imports this module, is in every page's first load, and arktype would add several kB to it.
+const KIND = /"kind"\s*:\s*"([^"\\]{1,100})"/;
 
-// The frame's `kind`, if it is a JSON object with a string one.
 function frameKind(raw: string): string | undefined {
-  const frame = kindedFrame(raw);
-
-  return frame instanceof type.errors ? undefined : frame.kind;
+  return KIND.exec(raw)?.[1];
 }
 
 export function reportRoomDecodeFailure(raw: string, error: string): void {
