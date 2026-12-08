@@ -13,7 +13,7 @@ const SHIP = `${AGENT_SYMBOL}-1`;
 for (const theme of THEMES) {
   test(`SpaceTraders' overview and ship fit a phone (${theme})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: theme });
-    await replayFixtures(page, ["status", "my-agent", "contracts", "ship", "market"]);
+    await replayFixtures(page, ["status", "my-agent", "contracts", "ship", "market", "waypoint"]);
 
     await page.goto("spacetraders");
 

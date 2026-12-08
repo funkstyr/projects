@@ -11,6 +11,7 @@ import {
   serveEntries,
   test,
 } from "./replay";
+import { waypointEntries } from "./waypoints";
 
 const SHIP = `${AGENT_SYMBOL}-1`;
 const DESTINATION = "X1-DG43-BE5F";
@@ -66,15 +67,11 @@ test("open a ship, orbit, navigate, see the arrival countdown", async ({ page })
   const { route } = fixtureBody("navigate", navigateResponse).data.nav;
 
   await page.clock.install({ time: new Date(route.departureTime) });
-  await replayFixtures(page, [
-    "status",
-    "my-agent",
-    "ship",
-    "market",
-    "orbit",
-    "system-waypoints",
-    "navigate",
-  ]);
+  await replayFixtures(
+    page,
+    ["status", "my-agent", "ship", "market", "orbit", "system-waypoints", "navigate", "waypoint"],
+    { extra: waypointEntries(DESTINATION) },
+  );
 
   await page.goto(`spacetraders/fleet/${SHIP}`);
 
