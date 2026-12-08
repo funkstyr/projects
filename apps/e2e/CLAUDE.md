@@ -24,7 +24,8 @@ tests/
 ├── game-actions.ts # openGameActions, chooseGameAction, expectGameAction, gameAction, allGameActions: a game header's ⋯ (sheet on a phone, menu wider)
 ├── touch.ts       # dragTouch: a one-finger drag as real touch input (CDP), for swipes
 ├── a11y-themes.spec.ts # Every top-level page (and Idle RPG refusals) scanned in light and dark
-└── a11y.ts         # expectNoSeriousA11yViolations: axe scan helper; settleAnimations
+├── a11y-scan.spec.ts   # A fade that starts mid-scan is waited out and the page scanned again
+└── a11y.ts         # expectNoSeriousA11yViolations: axe scan helper (scans the page at rest); settleAnimations
 web-tests/
 ├── users.ts        # newUser (unique per call), open (waits for hydration), signUp, signIn
 ├── auth.spec.ts    # sign up → sign out → sign in
@@ -51,7 +52,7 @@ Every project runs with `reducedMotion: "reduce"` (the shared `use` in `playwrig
 
 Specs find controls by role and name ("Create set", "Active Seconds", `radio` "Easy", the `listbox` "Your hand"): when a control is renamed for the ui-sdk agent bridge, update the spec in the same change.
 
-A new top-level page goes in the `a11y-themes.spec.ts` list of its project (static or web), which scans it with `colorScheme` light and dark. Each spec calls `expectNoSeriousA11yViolations(page, "<screen>")` at its key screens (after content renders; dialogs while open). It fails on serious/critical axe violations. Fix the UI; if a fix is out of scope, pass `exclude: [{ rule, selector, reason }]` for that one node with a follow-up issue in the reason, never a whole rule.
+A new top-level page goes in the `a11y-themes.spec.ts` list of its project (static or web), which scans it with `colorScheme` light and dark. Each spec calls `expectNoSeriousA11yViolations(page, "<screen>")` at its key screens (after content renders; dialogs while open). It fails on serious/critical axe violations. It scans the page at rest: it settles running animations first, and if anything starts animating during the scan (a Royalty bot's turn ending, say) it settles and scans again, up to three times, since a half-faded element reads as low contrast. Fix the UI; if a fix is out of scope, pass `exclude: [{ rule, selector, reason }]` for that one node with a follow-up issue in the reason, never a whole rule.
 
 Game pages keep Rules, Restart, End session, Close Room, Leave seat (and Royalty's solo Play with friends online, with a Room backend) behind the header's Game actions (⋯): reach them with `tests/game-actions.ts` (`chooseGameAction(page, "Close Room")`), which handles both the phone's sheet of buttons and the wider menu of menu items.
 

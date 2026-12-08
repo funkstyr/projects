@@ -45,7 +45,9 @@ export async function playUntilGameEnds(seated: ReadonlyArray<Page>, until: numb
   }
 
   const turns = await Promise.all(
-    seated.map(async (page) => ((await page.getByText("Your turn").isVisible()) ? page : null)),
+    seated.map(async (page) =>
+      (await page.getByText("Your turn", { exact: true }).isVisible()) ? page : null,
+    ),
   );
 
   await Promise.all(turns.map((page) => (page === null ? null : takeTurn(page))));
