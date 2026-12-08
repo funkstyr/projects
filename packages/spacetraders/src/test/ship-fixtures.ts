@@ -1,4 +1,4 @@
-import type { Ship } from "@projects/spacetraders-api/query";
+import type { Ship, ShipModule, TradeSymbol } from "@projects/spacetraders-api/query";
 
 import { loadFixture } from "./fixture-fetch";
 import type { Fixture } from "./fixture-fetch";
@@ -82,4 +82,24 @@ export function atAsteroid(ship: Ship): Ship {
 // The ship in orbit at X1-DG43-C40, the recorded system's gas giant: somewhere Siphon can run.
 export function atGasGiant(ship: Ship): Ship {
   return orbitingAt(ship, "X1-DG43-C40", "GAS_GIANT");
+}
+
+// The ship with one more module fitted (the recorded ships carry no refinery).
+export function withModule(ship: Ship, symbol: ShipModule["symbol"]): Ship {
+  return {
+    ...ship,
+    modules: [...ship.modules, { symbol, name: symbol, description: "", requirements: {} }],
+  };
+}
+
+// The ship's hold holding only `units` of `symbol`.
+export function holding(ship: Ship, symbol: TradeSymbol, units: number): Ship {
+  return {
+    ...ship,
+    cargo: {
+      ...ship.cargo,
+      units,
+      inventory: [{ symbol, name: symbol, description: "", units }],
+    },
+  };
 }
