@@ -69,7 +69,7 @@ fixed=$(comm -3 <(printf '%s\n' "$before" | sort) <(printf '%s\n' "$after" | sor
 
 fixed_note=""
 if [ -n "$fixed" ]; then
-  fixed_note="bun fix changed these files (review them; they are part of this turn's diff):"$'\n'"$(printf '%s\n' "$fixed" | sed 's/^/  /')"
+  fixed_note="bun fix changed these files (they are part of this turn's diff):"$'\n'"$(printf '%s\n' "$fixed" | sed 's/^/  /')"
 fi
 
 failed=0
@@ -104,5 +104,7 @@ if [ $failed -ne 0 ]; then
 fi
 
 [ -n "$stamp_file" ] && fingerprint >"$stamp_file"
-[ -n "$fixed_note" ] && echo "$fixed_note"
+# Plain stdout from a Stop hook reaches nobody on exit 0: tell the user through JSON
+# `systemMessage`. (A failing run already hands the list to Claude on stderr.)
+[ -n "$fixed_note" ] && jq -n --arg m "$fixed_note" '{systemMessage: $m}'
 exit 0

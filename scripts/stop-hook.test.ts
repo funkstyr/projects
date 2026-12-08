@@ -10,11 +10,12 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { z } from "zod";
 
 const HOOK = join(import.meta.dir, "../.claude/hooks/stop-fix-and-check.sh");
 
-// A \`bun\` on PATH that stands in for the gate: \`check-types\` fails when the tree it runs in has
-// a BROKEN file, \`check:claude-md\` when it has a STALE_LISTING file, and \`fix\` reformats
+// A `bun` on PATH that stands in for the gate: `check-types` fails when the tree it runs in has
+// a BROKEN file, `check:claude-md` when it has a STALE_LISTING file, and `fix` reformats
 // ugly.ts when there is one. Every other command passes. It logs each command's directory.
 const STUB_BUN = `#!/usr/bin/env bash
 echo "$PWD $*" >> "$STUB_LOG"
@@ -157,9 +158,12 @@ describe("Stop hook", () => {
 
     const run = runHook(repo(), JSON.stringify({ cwd: worktree }));
 
+    // A green Stop hook reaches the user only through JSON `systemMessage`.
+    const { systemMessage } = z.object({ systemMessage: z.string() }).parse(JSON.parse(run.stdout));
+
     expect(run.code).toBe(0);
-    expect(run.stdout).toContain("ugly.ts");
-    expect(run.stdout).not.toContain("tidy.ts");
+    expect(systemMessage).toContain("ugly.ts");
+    expect(systemMessage).not.toContain("tidy.ts");
   });
 
   test("says nothing about fix when it changed nothing", () => {
