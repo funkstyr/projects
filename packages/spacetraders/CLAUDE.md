@@ -166,7 +166,7 @@ src/
 ├── fleet/destination-items.test.ts  # Own waypoint left out, a probe, origin from the route when unlisted
 ├── fleet/travel-estimate.ts         # FLIGHT_MODES (multiplier and fuel per mode, one block, source noted: CRUISE checked against fixtures/navigate.json, the others community constants), travelDistance, navigateEstimate (rounded distance, at least 1; round(distance × multiplier / speed + 15) s), canAfford
 ├── fleet/travel-estimate.test.ts    # The recorded flight (44 fuel, 46 s), each mode worked by hand, zero distance, affordability
-├── fleet/navigate-estimates.test.tsx # The dialog's estimate per waypoint, a flight-mode change in the dialog updating them, Not enough fuel disabled
+├── fleet/navigate-estimates.test.tsx # The dialog's estimate per waypoint, a flight-mode change in the dialog updating them, Not enough fuel disabled; a chosen waypoint turned unaffordable disables Go with the reason
 ├── fleet/flight-mode-select.tsx     # Flight mode Select (patchShipNav)
 ├── fleet/system-waypoints-query.ts  # systemWaypointsKey / fetchWaypointsPage; every waypoint of a system (System screen, navigate picker)
 ├── fleet/use-ship-mutation.ts       # useShipMutation: writes returned nav/fuel/cargo/cooldown into the ship cache and its fleet-list entry, agent into /my/agent, a returned waypoint (Chart) into getWaypoint and its entry in the system's waypoint list; apiErrorMessage on failure, cleared on a status change or another success

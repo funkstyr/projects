@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useId, useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useQuery } from "@tanstack/react-query";
 
@@ -59,6 +59,11 @@ export function NavigateDialog({
     [waypointsQuery.data, ship],
   );
 
+  // The chosen waypoint became too far for the tank (a costlier flight mode, or a preset).
+  const unaffordable = items.some((item) => item.value === destination && item.disabled);
+
+  const reasonId = useId();
+
   const { mutate, reset, isPending, errorMessage } = useShipMutation(
     shipSymbol,
     navigateShipMutation(),
@@ -105,7 +110,13 @@ export function NavigateDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <FlightModeSelect ship={ship} />
+        <div className="flex flex-col gap-1">
+          <p className="text-xs font-medium" aria-hidden="true">
+            Flight mode
+          </p>
+
+          <FlightModeSelect ship={ship} />
+        </div>
 
         {waypointsQuery.isError ? (
           <p role="alert" className="text-destructive text-xs">
@@ -135,10 +146,21 @@ export function NavigateDialog({
           </p>
         )}
 
-        <DialogFooter>
-          <Button type="button" disabled={destination === null || isPending} onClick={go}>
+        <DialogFooter className="flex-col items-end gap-1">
+          <Button
+            type="button"
+            disabled={destination === null || unaffordable || isPending}
+            aria-describedby={unaffordable ? reasonId : undefined}
+            onClick={go}
+          >
             Go
           </Button>
+
+          {unaffordable ? (
+            <p id={reasonId} className="text-muted-foreground text-xs">
+              Not enough fuel
+            </p>
+          ) : null}
         </DialogFooter>
       </DialogContent>
     </Dialog>

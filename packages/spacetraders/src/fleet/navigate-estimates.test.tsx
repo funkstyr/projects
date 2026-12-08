@@ -86,3 +86,26 @@ it("a destination the tank can't cover is disabled as Not enough fuel", async ()
   expect(asteroid.textContent).toBe(`${ASTEROID} (ENGINEERED_ASTEROID) · Not enough fuel (~44)`);
   expect(asteroid.getAttribute("aria-disabled")).toBe("true");
 });
+
+it("a chosen destination that turns unaffordable disables Go with the reason", async () => {
+  // 60 fuel covers the asteroid in CRUISE (44), not in BURN (88).
+  renderSt(<ShipScreen shipSymbol={SHIP_SYMBOL} />, shipFetch(inOrbitWith(60)));
+
+  fireEvent.click(await openDestinations());
+
+  const dialog = await screen.findByRole("dialog");
+  const go = within(dialog).getByRole("button", { name: "Go" });
+
+  expect(go.hasAttribute("disabled")).toBe(false);
+  expect(within(dialog).getByText("Flight mode")).toBeTruthy();
+
+  fireEvent.click(within(dialog).getByRole("combobox", { name: "Flight mode" }));
+  fireEvent.click(await screen.findByRole("option", { name: "Burn" }));
+
+  await waitFor(() => {
+    expect(go.hasAttribute("disabled")).toBe(true);
+  });
+  expect(document.getElementById(go.getAttribute("aria-describedby") ?? "")?.textContent).toBe(
+    "Not enough fuel",
+  );
+});
