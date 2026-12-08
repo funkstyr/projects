@@ -61,5 +61,15 @@
       "pattern": "packages/room-protocol/src/features.ts",
       "reason": "feature flags: constants only, read (and tested both ways) by their hosts"
     }
+  ],
+  "uncoveredWorkspaces": [
+    {
+      "workspace": "apps/static",
+      "reason": "a static host for the game packages: its routes are exempt (e2e), and the rest is entry, providers and the guest room backend, covered by e2e"
+    },
+    {
+      "workspace": "packages/db",
+      "reason": "drizzle table definitions and the libsql client, exercised by every suite that opens a db (room-server, apps/server); db:check guards the schema against its migrations"
+    }
   ]
 }

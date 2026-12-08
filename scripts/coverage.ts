@@ -22,10 +22,13 @@
  * - `COVERAGE_MAIN=<path>` reads main's numbers, so the report can show what
  *   changed; missing is fine.
  */
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { z } from "zod";
 
+import { lcovSummary, mergeSummaries } from "./bun-coverage";
 import { changedFiles } from "./changed-files";
-import { checkChangedFiles, repoPath, selectChangedSources } from "./coverage-floor";
+import { checkChangedFiles, isTypesOnly, repoPath, selectChangedSources } from "./coverage-floor";
 import type { FileCoverage, FileResult } from "./coverage-floor";
 import { checkRatchet, METRICS, toBaseline } from "./coverage-ratchet";
 import type { Coverage, CoverageByPackage } from "./coverage-ratchet";
@@ -33,10 +36,16 @@ import { renderReport } from "./coverage-report";
 import { writeQualityFile } from "./quality-section";
 
 const BASELINE_PATH = "coverage-baseline.json";
+const BUN_LCOV = "coverage-bun/lcov.info";
 const POLICY_PATH = "coverage-policy.json";
 const DEFAULT_BASE = "origin/main";
 
-const count = z.object({ total: z.number(), pct: z.number() });
+const count = z.object({
+  total: z.number(),
+  covered: z.number(),
+  skipped: z.number(),
+  pct: z.number(),
+});
 
 const entrySchema = z.object({
   lines: count,
@@ -62,6 +71,9 @@ const baselineSchema = z.record(z.string(), coverageSchema);
 const policySchema = z.object({
   minLinePct: z.number().min(0).max(100),
   exempt: z.array(z.object({ pattern: z.string().min(1), reason: z.string().min(1) })),
+  uncoveredWorkspaces: z
+    .array(z.object({ workspace: z.string().min(1), reason: z.string().min(1) }))
+    .default([]),
 });
 
 const manifestSchema = z.object({
@@ -98,20 +110,31 @@ const totalsOf = (entry: SummaryEntry): Coverage => ({
 });
 
 const readCoverage = async ({ name, dir }: Workspace): Promise<WorkspaceCoverage | null> => {
-  const file = Bun.file(`${dir}/coverage/coverage-summary.json`);
+  const summary = Bun.file(`${dir}/coverage/coverage-summary.json`);
 
-  if (!(await file.exists())) {
+  if (!(await summary.exists())) {
     return null;
   }
 
-  const { total, ...perFile } = summarySchema.parse(await file.json());
+  const vitest = summarySchema.parse(await summary.json());
+
+  // A workspace whose bun:test suite writes lcov (apps/server's test:bun): each file's
+  // better run of the two counts.
+  const lcov = Bun.file(`${dir}/${BUN_LCOV}`);
+
+  const merged = (await lcov.exists())
+    ? mergeSummaries(vitest, lcovSummary(await lcov.text(), resolve(dir)))
+    : { total: vitest["total"], files: new Map(Object.entries(vitest)) };
+
+  const { total } = merged;
+  const perFile = [...merged.files].filter(([key]) => key !== "total");
 
   if (total === undefined) {
     throw new Error(`${dir}/coverage/coverage-summary.json has no "total" entry.`);
   }
 
-  const files = Object.entries(perFile).map(([path, entry]): [string, FileCoverage] => [
-    repoPath(path, dir),
+  const files = perFile.map(([file, entry]): [string, FileCoverage] => [
+    repoPath(file, dir),
     { linePct: entry.lines.pct, statements: entry.statements.total },
   ]);
 
@@ -155,7 +178,11 @@ const current: CoverageByPackage = Object.fromEntries(results.map((r) => [r.name
 
 printTable(current);
 
-const policy = await readJson(POLICY_PATH, policySchema, { minLinePct: 0, exempt: [] });
+const policy = await readJson(POLICY_PATH, policySchema, {
+  minLinePct: 0,
+  exempt: [],
+  uncoveredWorkspaces: [],
+});
 
 if (process.argv.includes("--update")) {
   const below = toBaseline(current, policy.minLinePct);
@@ -172,10 +199,17 @@ const baseline = await readJson(BASELINE_PATH, baselineSchema, {});
 const ratchet = checkRatchet(baseline, current, policy.minLinePct);
 
 const base = process.env["COVERAGE_BASE"] ?? DEFAULT_BASE;
-const workspaceDirs = workspaces.map((w) => w.dir);
-const sources = selectChangedSources(changedFiles(base), workspaceDirs);
+const sources = selectChangedSources(changedFiles(base));
 const fileCoverage = new Map(results.flatMap((r) => r.files));
-const files = checkChangedFiles(sources, fileCoverage, policy);
+
+const typesOnly = (file: string): boolean => isTypesOnly(readFileSync(file, "utf8"), file);
+
+const files = checkChangedFiles(sources, fileCoverage, policy, typesOnly);
+
+// An uncoveredWorkspaces entry for a workspace that now writes coverage is stale.
+const staleUncovered = policy.uncoveredWorkspaces.filter(({ workspace }) =>
+  workspaces.some((w) => w.dir === workspace),
+);
 
 printFiles(files, policy.minLinePct);
 
@@ -217,8 +251,16 @@ for (const r of ratchet.regressions) {
 const belowFloor = files.filter((f) => f.status === "fail");
 
 for (const f of belowFloor) {
+  const why = fileCoverage.has(f.file)
+    ? `${f.linePct.toFixed(2)}% lines, below the ${policy.minLinePct}% floor`
+    : "no coverage: no test loads it, and it has runtime code";
+
+  console.error(`\n${f.file}: ${why}.`);
+}
+
+for (const { workspace } of staleUncovered) {
   console.error(
-    `\n${f.file}: ${f.linePct.toFixed(2)}% lines, below the ${policy.minLinePct}% floor.`,
+    `\n${workspace} writes coverage now: remove it from uncoveredWorkspaces in ${POLICY_PATH}.`,
   );
 }
 
@@ -235,7 +277,13 @@ if (belowFloor.length > 0) {
   );
 }
 
-if (ratchet.regressions.length > 0 || ratchet.missing.length > 0 || belowFloor.length > 0) {
+const failed =
+  ratchet.regressions.length > 0 ||
+  ratchet.missing.length > 0 ||
+  belowFloor.length > 0 ||
+  staleUncovered.length > 0;
+
+if (failed) {
   process.exit(1);
 }
 

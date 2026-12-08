@@ -46,6 +46,7 @@ lerna-debug.log*
 
 # Testing
 coverage
+coverage-bun
 # The PR quality report's files, bundle sizes and coverage totals, written by scripts/*-report.ts
 quality-report/
 bundle-sizes.json

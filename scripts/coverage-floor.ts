@@ -2,10 +2,14 @@
 
 export type Exemption = { pattern: string; reason: string };
 
+// A workspace that writes no coverage, and why: its changed files pass without any.
+export type UncoveredWorkspace = { workspace: string; reason: string };
+
 export type CoveragePolicy = {
   /** Minimum line coverage (%) for each source file a PR changes. */
   minLinePct: number;
   exempt: ReadonlyArray<Exemption>;
+  uncoveredWorkspaces: ReadonlyArray<UncoveredWorkspace>;
 };
 
 export type FileCoverage = { linePct: number; statements: number };
@@ -39,33 +43,59 @@ export function repoPath(absolute: string, workspaceDir: string): string {
 }
 
 /**
- * The changed paths the floor applies to: non-test `src/` files in a
- * workspace that reports coverage. Paths are repo-relative, as git prints them.
+ * The changed paths the floor applies to: non-test `src/` files in any
+ * workspace, whether or not it reports coverage. Paths are repo-relative, as git prints them.
  */
-export function selectChangedSources(
-  changed: ReadonlyArray<string>,
-  workspaceDirs: ReadonlyArray<string>,
-): Array<string> {
-  const dirs = new Set(workspaceDirs);
-
+export function selectChangedSources(changed: ReadonlyArray<string>): Array<string> {
   return changed
-    .filter((file) => SOURCE.match(file))
-    .filter((file) => !NOT_SOURCE.some((glob) => glob.match(file)))
-    .filter((file) => dirs.has(file.split("/").slice(0, 2).join("/")))
+    .filter((file) => SOURCE.match(file) && !NOT_SOURCE.some((glob) => glob.match(file)))
     .toSorted();
+}
+
+const transpilers = new Map([
+  ["ts", new Bun.Transpiler({ loader: "ts" })],
+  ["tsx", new Bun.Transpiler({ loader: "tsx" })],
+]);
+
+/** Whether a TypeScript module is all types: nothing is left once they are stripped. */
+export function isTypesOnly(source: string, file: string): boolean {
+  const transpiler = transpilers.get(file.endsWith(".tsx") ? "tsx" : "ts");
+  const code = transpiler?.transformSync(source) ?? source;
+
+  return code.replaceAll(/export\s*\{\s*\};?/g, "").trim() === "";
+}
+
+function uncovered(
+  file: string,
+  policy: CoveragePolicy,
+  typesOnly: (file: string) => boolean,
+): FileResult {
+  if (typesOnly(file)) {
+    return { file, status: "exempt", reason: NO_EXECUTABLE_CODE };
+  }
+
+  const listed = policy.uncoveredWorkspaces.find(({ workspace }) =>
+    file.startsWith(`${workspace}/`),
+  );
+
+  return listed === undefined
+    ? { file, status: "fail", linePct: 0 }
+    : { file, status: "exempt", reason: listed.reason };
 }
 
 const exemptionFor = (file: string, policy: CoveragePolicy): Exemption | undefined =>
   policy.exempt.find(({ pattern }) => new Bun.Glob(pattern).match(file));
 
 /**
- * Checks each file against the policy. A listed exemption wins; a file with
- * no coverage entry or no statements (types only) is exempt automatically.
+ * Checks each file against the policy. A listed exemption wins; a file with no
+ * statements is exempt. A file no test loaded (no coverage entry) fails, unless it is
+ * types-only or its workspace is in `uncoveredWorkspaces`.
  */
 export function checkChangedFiles(
   files: ReadonlyArray<string>,
   coverage: ReadonlyMap<string, FileCoverage>,
   policy: CoveragePolicy,
+  typesOnly: (file: string) => boolean,
 ): Array<FileResult> {
   return files.map((file): FileResult => {
     const exemption = exemptionFor(file, policy);
@@ -76,7 +106,11 @@ export function checkChangedFiles(
 
     const entry = coverage.get(file);
 
-    if (entry === undefined || entry.statements === 0) {
+    if (entry === undefined) {
+      return uncovered(file, policy, typesOnly);
+    }
+
+    if (entry.statements === 0) {
       return { file, status: "exempt", reason: NO_EXECUTABLE_CODE };
     }
 

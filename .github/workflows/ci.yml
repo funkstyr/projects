@@ -178,7 +178,8 @@ jobs:
   # builds what its packages import, from the turbo cache when it can. The
   # last shard is everything the others leave out, so a new workspace is
   # tested without an edit here. With VITEST_COVERAGE=1 the vitest runs also
-  # write v8 coverage, which the coverage job reads.
+  # write v8 coverage, and apps/server's test:bun always writes Bun lcov
+  # (coverage-bun/), which the coverage job merges into the server's summary.
   test:
     name: test (${{ matrix.shard }})
     runs-on: ubuntu-latest
@@ -212,19 +213,22 @@ jobs:
           read -ra filters <<< "$TEST_FILTER"
           bun run test "${filters[@]}"
 
-      # Each workspace's summary, at its path, for the coverage job.
+      # Each workspace's summary, at its path, for the coverage job (and apps/server's
+      # bun:test lcov, which scripts/coverage.ts merges into its summary).
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: coverage-summary-${{ matrix.shard }}
           path: |
             apps/*/coverage/coverage-summary.json
+            apps/*/coverage-bun/lcov.info
             packages/*/coverage/coverage-summary.json
           retention-days: 1
           if-no-files-found: ignore
 
   # Fails when a package falls under the floor in coverage-policy.json (or, if
   # already under it, below its coverage-baseline.json entry), or a source file
-  # the PR changes is under the line floor. The markdown report is written
+  # the PR changes is under the line floor or has no coverage (unless types-only,
+  # or its workspace is in uncoveredWorkspaces). The markdown report is written
   # before the exit code, so it's uploaded (and posted) on failure too.
   coverage:
     needs: test
