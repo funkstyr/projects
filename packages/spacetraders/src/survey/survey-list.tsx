@@ -2,34 +2,16 @@ import { useId, useMemo } from "react";
 import type { ReactElement } from "react";
 import { useLiveQuery } from "@tanstack/react-db";
 
-import type { Survey } from "@projects/spacetraders-api/query";
-
 import { WaypointLink } from "../fleet/waypoint-link";
 import { systemOfWaypoint } from "../nav/system-of-waypoint";
 import { useSession } from "../session/use-session";
 import { formatTimeLeft } from "../time/format-time-left";
 import { useNow } from "../time/use-now";
 import { defaultSurveyStore, liveSurveys } from "./survey-store";
+import { depositCounts, SIZE_LABELS } from "./survey-text";
 
 // Surveys last minutes: their time left ticks every 15 seconds.
 const TICK_MS = 15_000;
-
-const SIZE_LABELS = {
-  SMALL: "Small",
-  MODERATE: "Moderate",
-  LARGE: "Large",
-} as const satisfies Record<Survey["size"], string>;
-
-// "2 IRON_ORE, 1 COPPER_ORE": each deposit and how often the survey lists it (the odds of
-// extracting it), most listed first.
-function depositCounts(survey: Survey): string {
-  const counts = Map.groupBy(survey.deposits, (deposit) => deposit.symbol);
-
-  return [...counts]
-    .toSorted(([, a], [, b]) => b.length - a.length)
-    .map(([symbol, deposits]) => `${deposits.length} ${symbol}`)
-    .join(", ");
-}
 
 // The active agent's surveys that haven't expired: waypoint, size, deposits and time left.
 export function SurveyList(): ReactElement {

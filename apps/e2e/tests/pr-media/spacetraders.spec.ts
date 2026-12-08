@@ -155,9 +155,13 @@ screenFlow("trade routes and markets to visit", "trade", async ({ page, snap }) 
   await snap("markets-to-visit");
 });
 
-screenFlow("surveys", "surveys", async ({ page, snap }) => {
+screenFlow("surveys and extracting with one", "surveys", async ({ page, snap }) => {
   await page.clock.install({ time: SURVEY_TIME });
-  await serveEntries(page, [...shipAtAsteroid(), ...loadFixture("survey")]);
+  await serveEntries(page, [
+    ...shipAtAsteroid(),
+    ...loadFixture("survey"),
+    ...loadFixture("extract-with-survey"),
+  ]);
 
   await page.goto(`spacetraders/fleet/${AGENT_SYMBOL}-1`);
   await expect(page.getByRole("button", { name: "Survey" })).toBeEnabled();
@@ -170,6 +174,14 @@ screenFlow("surveys", "surveys", async ({ page, snap }) => {
   await expect(surveys.getByRole("listitem")).toHaveCount(2);
   await surveys.scrollIntoViewIfNeeded();
   await snap("surveys");
+
+  await page.clock.fastForward("01:15");
+  await page.getByRole("button", { name: "Extract", exact: true }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Extracted" })).toHaveText(
+    "Extracted 5 IRON_ORE",
+  );
+  await page.getByRole("region", { name: "Actions" }).scrollIntoViewIfNeeded();
+  await snap("extracted-with-survey");
 });
 
 screenFlow("contracts", "contracts", async ({ page, snap }) => {
