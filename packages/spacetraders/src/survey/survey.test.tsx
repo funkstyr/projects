@@ -1,8 +1,6 @@
 import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-import type { Survey } from "@projects/spacetraders-api/query";
-
 import { ShipScreen } from "../fleet/ship-screen";
 import { defaultSessionStore, saveAgent } from "../session/session-store";
 import { fixtureFetch, loadFixture } from "../test/fixture-fetch";
@@ -15,13 +13,12 @@ import {
   shipFixture,
   withStatus,
 } from "../test/ship-fixtures";
+import { fixtureSurveys, SURVEY_AGENT, SURVEY_NOW } from "../test/survey-fixtures";
 import { defaultSurveyStore, saveSurveys } from "./survey-store";
 
-const AGENT = "PRJ-FX-XDKL258";
-const agent = { id: AGENT, token: "t", resetDate: "2026-12-06", wiped: false };
-
-// The hand-built survey fixture's time: its surveys expire at 18:15 (SMALL) and 18:30 (MODERATE).
-const NOW = Date.parse("2026-12-07T18:00:00Z");
+const AGENT = SURVEY_AGENT.id;
+const agent = SURVEY_AGENT;
+const NOW = SURVEY_NOW;
 
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
@@ -31,27 +28,6 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
 });
-
-function isSurveyBody(body: unknown): body is { data: { surveys: Array<Survey> } } {
-  return (
-    body instanceof Object &&
-    "data" in body &&
-    body.data instanceof Object &&
-    "surveys" in body.data &&
-    Array.isArray(body.data.surveys)
-  );
-}
-
-// The hand-built survey fixture's two surveys.
-function fixtureSurveys(): Array<Survey> {
-  const body = loadFixture("survey")[0]?.body;
-
-  if (!isSurveyBody(body)) {
-    throw new Error("the survey fixture holds no surveys");
-  }
-
-  return body.data.surveys;
-}
 
 function surveyList(): HTMLElement {
   return screen.getByRole("region", { name: "Surveys" });

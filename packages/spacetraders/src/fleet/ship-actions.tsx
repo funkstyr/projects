@@ -4,7 +4,6 @@ import type { ReactElement } from "react";
 import {
   createSurveyMutation,
   dockShipMutation,
-  extractResourcesMutation,
   orbitShipMutation,
   refuelShipMutation,
 } from "@projects/spacetraders-api/query";
@@ -14,6 +13,7 @@ import { activeAgent, defaultSessionStore } from "../session/session-store";
 import { defaultSurveyStore, saveSurveys } from "../survey/survey-store";
 import { useCountdown } from "../time/use-countdown";
 import { ActionButton } from "./action-button";
+import { ExtractAction } from "./extract-action";
 import { FlightModeSelect } from "./flight-mode-select";
 import { NavigateDialog } from "./navigate-dialog";
 import { actionBlock, shipCapabilities } from "./ship-capabilities";
@@ -38,8 +38,6 @@ export function ShipActions({ ship }: { ship: Ship }): ReactElement {
 
   const dock = useShipMutation(shipSymbol, dockShipMutation());
 
-  const extract = useShipMutation(shipSymbol, extractResourcesMutation());
-
   const refuel = useShipMutation(shipSymbol, refuelShipMutation());
 
   const survey = useShipMutation(shipSymbol, createSurveyMutation());
@@ -61,10 +59,6 @@ export function ShipActions({ ship }: { ship: Ship }): ReactElement {
   const { mutate: dockMutate } = dock;
 
   const runDock = useCallback(() => dockMutate(vars), [dockMutate, vars]);
-
-  const { mutate: extractMutate } = extract;
-
-  const runExtract = useCallback(() => extractMutate(vars), [extractMutate, vars]);
 
   const { mutate: surveyMutate } = survey;
 
@@ -122,15 +116,11 @@ export function ShipActions({ ship }: { ship: Ship }): ReactElement {
       ) : null}
 
       {canExtract ? (
-        <ActionButton
-          disabled={extractBlock !== undefined}
-          pending={extract.isPending}
-          errorMessage={extract.errorMessage}
-          reason={extractBlock}
-          onClick={runExtract}
-        >
-          {cooldown.done ? "Extract" : `Extract (${cooldown.label})`}
-        </ActionButton>
+        <ExtractAction
+          ship={ship}
+          block={extractBlock}
+          cooldownLabel={cooldown.done ? "" : cooldown.label}
+        />
       ) : null}
 
       <ActionButton

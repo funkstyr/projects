@@ -3,7 +3,7 @@ import type { Type } from "arktype";
 
 import { perStorage } from "@projects/local-store/browser-storage";
 import type { StorageApi } from "@projects/local-store/browser-storage";
-import { createRowCollection } from "@projects/local-store/row-collection";
+import { createRowCollection, remove } from "@projects/local-store/row-collection";
 import type { RowCollection } from "@projects/local-store/row-collection";
 import type { Survey } from "@projects/spacetraders-api/query";
 
@@ -87,4 +87,9 @@ export function liveSurveys(
       expiration,
       size,
     }));
+}
+
+// Deletes one survey (the server reported it exhausted or expired).
+export function forgetSurvey(store: SurveyStore, signature: string): void {
+  remove(store.surveys, signature);
 }

@@ -34,10 +34,14 @@ src/
 ├── market/save-market-prices.ts     # saveMarketPrices(market, at): a response's tradeGoods into the price book under the active agent's reset; false when it has none or no agent is active
 ├── market/prices-seen.tsx           # PricesSeen: "Prices seen <age>" on the Market panel when no ship is there
 ├── market/record-market.test.tsx    # Market panel and cargo table save prices; Prices seen from the book
-├── survey/survey-store.ts           # TanStack DB collection spacetraders:surveys: one row per survey signature, as the API returned it, under its agent; saveSurveys (expired ones never saved, every agent's expired rows deleted), liveSurveys (unexpired, soonest first), defaultSurveyStore
+├── survey/survey-store.ts           # TanStack DB collection spacetraders:surveys: one row per survey signature, as the API returned it, under its agent; saveSurveys (expired ones never saved, every agent's expired rows deleted), liveSurveys (unexpired, soonest first), forgetSurvey, defaultSurveyStore
 ├── survey/survey-store.test.ts      # Per agent, expiry on read and write, reload
 ├── survey/survey-list.tsx           # SurveyList: the active agent's surveys (waypoint link, size, deposit counts, time left), ticking every 15 s; on the ship screen of a ship that surveys or extracts
 ├── survey/survey.test.tsx           # Survey saves and lists the returned surveys, its cooldown; expiry drops one; hidden without a surveyor, disabled with its reason
+├── survey/survey-text.ts            # SIZE_LABELS, depositCounts ("2 IRON_ORE, 1 COPPER_ORE"), surveyLabel (the picker's)
+├── survey/pick-survey.ts            # surveysAt(surveys, waypoint), defaultSurvey(surveys, good): most deposits of the last good, else of any; a tie to the sooner to expire
+├── survey/pick-survey.test.ts       # Waypoint filter, default by good, overall, tie, none
+├── survey/extract-with-survey.test.tsx # The default survey posted, the yield announced, hold and cooldown; No survey posts none; an exhausted survey forgotten with the server's message; no picker without surveys here
 ├── trade/trade-routes.ts            # rankRoutes(prices, freeCargo): every profitable buy-here / sell-there pair of markets per good; one trip's units (free cargo, at most each market's trade volume); best trip first, then per unit, then id
 ├── trade/trade-routes.test.ts       # Spread, units capped by cargo and both volumes, no profit or one market left out, ranking
 ├── trade/trade-routes-screen.tsx    # TradeRoutesScreen: routes from the price book under the active agent's reset, for the picked ship (default: most free cargo), in a DataTable (URL key `routes`), then Markets to visit; explains an empty price book
@@ -128,7 +132,8 @@ src/
 ├── fleet/cargo-actions.tsx          # Per-row Sell (units from cargoSale, or why not) and confirmed Jettison; handlers via CargoHandlersContext
 ├── fleet/cargo-sale.ts              # cargoSale(ship, item, docked market): units to sell (clamped by tradeUnits) or the reason it can't
 ├── fleet/cargo-handlers.ts          # CargoHandlersContext + useCargoHandlers (the cargo table's cells reach the ship's state; throws outside a provider)
-├── fleet/ship-actions.tsx           # Orbit/Dock/Navigate/Refuel, enabled by nav status; Survey (with a surveyor; saves the returned surveys) and Extract (with a mining laser), each with the cooldown countdown, disabled with actionBlock's reason
+├── fleet/ship-actions.tsx           # Orbit/Dock/Navigate/Refuel, enabled by nav status; Survey (with a surveyor; saves the returned surveys) and ExtractAction (with a mining laser), each with the cooldown countdown, disabled with actionBlock's reason
+├── fleet/extract-action.tsx         # ExtractAction: "Extract with" picker of this waypoint's surveys (default from defaultSurvey, or No survey), Extract (with the survey, or plain), the yield in an <output>; a survey the server calls expired or exhausted (4221/4224) is forgotten
 ├── fleet/ship-capabilities.ts       # shipCapabilities (survey, extract, siphon, refine from mounts and modules, typed by the generated symbols), refineProducts, CAPABILITY_LABELS, actionBlock(ship, action, coolingDown): In transit, Not in orbit, Not at an asteroid / a gas giant (the nav's waypoint type), Cooling down, Hold full
 ├── fleet/ship-capabilities.test.ts  # Each mount and module, every tier; each reason in order
 ├── fleet/action-button.tsx          # A ship action button with its reason (aria-describedby) and its error inline
@@ -148,7 +153,8 @@ src/
 ├── test/fixture-fetch.test.ts       # fixtureFetch behavior
 ├── test/ship-fixtures.ts            # recordedShip / recordedShips (typed fixture data), shipFixture, withStatus, atAsteroid (in orbit at BE5F, the engineered asteroid)
 ├── test/spy-fetch.ts                # spyFetch(fetch): counts requests by method and path
-├── test/post-bodies.ts              # postBodies(fetch): records each POST's JSON body
+├── test/post-bodies.ts              # postBodies(fetch): records each POST's JSON body (undefined when sent without one)
+├── test/survey-fixtures.ts          # SURVEY_AGENT, SURVEY_NOW (the survey fixture's time), fixtureSurveys()
 ├── test/waypoint-fixtures.ts        # recordedWaypoint, waypointFixture, syntheticWaypoints(system, n), waypointPages (paged list fixture)
 └── styles.css                       # Tailwind @source for the package (exported as ./styles.css)
 ```

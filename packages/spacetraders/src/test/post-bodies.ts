@@ -1,6 +1,7 @@
 type PostSpy = { fetch: typeof fetch; bodies: Array<unknown> };
 
-// Records the JSON body of each POST before passing the request on.
+// Records the JSON body of each POST (undefined for one sent without a body) before passing the
+// request on.
 export function postBodies(inner: typeof fetch): PostSpy {
   const bodies: Array<unknown> = [];
 
@@ -11,7 +12,9 @@ export function postBodies(inner: typeof fetch): PostSpy {
     const request = new Request(input, init);
 
     if (request.method === "POST") {
-      bodies.push(await request.clone().json());
+      const text = await request.clone().text();
+
+      bodies.push(text === "" ? undefined : JSON.parse(text));
     }
 
     return inner(request);

@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import { memoryStorage } from "@projects/local-store/browser-storage";
 import type { Survey } from "@projects/spacetraders-api/query";
 
-import { createSurveyStore, liveSurveys, saveSurveys } from "./survey-store";
+import { createSurveyStore, forgetSurvey, liveSurveys, saveSurveys } from "./survey-store";
 
 const NOW = Date.parse("2026-12-07T18:00:00Z");
 
@@ -64,4 +64,14 @@ it("survives a reload from the same storage", () => {
   saveSurveys(createSurveyStore(storage), "AGENT-A", [later], NOW);
 
   expect(liveSurveys(createSurveyStore(storage).surveys.toArray, "AGENT-A", NOW)).toEqual([later]);
+});
+
+it("forgets one survey, and a signature it doesn't hold", () => {
+  const store = createSurveyStore(memoryStorage());
+
+  saveSurveys(store, "AGENT-A", [later, sooner], NOW);
+  forgetSurvey(store, "S-LATER");
+  forgetSurvey(store, "S-MISSING");
+
+  expect(liveSurveys(store.surveys.toArray, "AGENT-A", NOW)).toEqual([sooner]);
 });
