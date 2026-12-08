@@ -1,10 +1,13 @@
 import type { ReactElement } from "react";
 
+import type { Ship } from "@projects/spacetraders-api/query";
+
 import { WaypointLink } from "../fleet/waypoint-link";
 import type { PriceRow } from "../market/price-book";
 import { formatAge } from "../time/format-age";
 import { columnHelper } from "../ui/table-features";
 import type { StColumn } from "../ui/table-features";
+import { SendShip } from "./send-ship";
 import { routeSeenAt } from "./trade-filters";
 import type { TradeRoute } from "./trade-routes";
 
@@ -27,8 +30,8 @@ function MarketCell({ row, price, now }: MarketCellProps): ReactElement {
   );
 }
 
-// The routes' columns; ages are as of `now`.
-export function routeColumns(now: number): Array<StColumn<TradeRoute>> {
+// The routes' columns; ages are as of `now`, and Send ship sends `ship` (none without a ship).
+export function routeColumns(now: number, ship: Ship | undefined): Array<StColumn<TradeRoute>> {
   return [
     helper.accessor("good", { header: "Good" }),
     helper.accessor((route) => route.buy.waypointSymbol, {
@@ -58,6 +61,14 @@ export function routeColumns(now: number): Array<StColumn<TradeRoute>> {
       id: "seen",
       header: "Prices seen",
       cell: ({ row }) => formatAge(routeSeenAt(row.original), now),
+    }),
+    helper.display({
+      id: "send",
+      header: "Send",
+      cell: ({ row }) =>
+        ship === undefined ? null : (
+          <SendShip ship={ship} market={row.original.buy.waypointSymbol} />
+        ),
     }),
   ];
 }

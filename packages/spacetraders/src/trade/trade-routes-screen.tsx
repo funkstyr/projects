@@ -55,7 +55,7 @@ export function TradeRoutesScreen(): ReactElement {
 
   const routes = useMemo(() => rankRoutes(prices, cargo), [prices, cargo]);
 
-  const columns = useMemo(() => routeColumns(now), [now]);
+  const columns = useMemo(() => routeColumns(now, ship), [now, ship]);
 
   const facets = useMemo(() => tradeFacets(now), [now]);
 

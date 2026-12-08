@@ -36,8 +36,12 @@ src/
 ├── trade/trade-routes.ts            # rankRoutes(prices, freeCargo): every profitable buy-here / sell-there pair of markets per good; one trip's units (free cargo, at most each market's trade volume); best trip first, then per unit, then id
 ├── trade/trade-routes.test.ts       # Spread, units capped by cargo and both volumes, no profit or one market left out, ranking
 ├── trade/trade-routes-screen.tsx    # TradeRoutesScreen: routes from the price book under the active agent's reset, for the picked ship (default: most free cargo), in a DataTable (URL key `routes`); explains an empty price book
-├── trade/trade-columns.tsx          # routeColumns(now): good, Buy at / Sell at (link, price, age), profit per unit, units, trip profit, the older price's age
+├── trade/trade-columns.tsx          # routeColumns(now, ship): good, Buy at / Sell at (link, price, age), profit per unit, units, trip profit, the older price's age, Send ship
 ├── trade/trade-filters.ts           # tradeFacets(now) (system at either end, good, price age: under an hour / a day / older), tradeSearch, routeSeenAt
+├── trade/send-ship.tsx              # SendShip: the ship's navigate dialog ("Send ship") with the route's buy market chosen, or disabled with sendBlock's reason (aria-describedby)
+├── trade/send-block.ts              # sendBlock(ship, market): In transit, In another system, Already there, Docked: orbit first, or undefined
+├── trade/send-block.test.ts         # Each reason, and a ship that can go
+├── trade/send-ship.test.tsx         # Send ship opens the dialog with the market chosen and Go flies there; disabled with its reason
 ├── trade/route-ship-picker.tsx      # RouteShipPicker ("Ship for the trip", each with its free cargo)
 ├── trade/trade-routes-screen.test.tsx # Ranked rows and links, the ship picker, a chip and the URL, another reset's prices, no profitable route
 ├── overview/overview-screen.tsx     # OverviewScreen: agent, HQ link, credits, active contracts (or why they could not load), reset countdown; a failed agent shows its message and Retry
@@ -114,7 +118,7 @@ src/
 ├── fleet/cargo-handlers.ts          # CargoHandlersContext + useCargoHandlers (the cargo table's cells reach the ship's state; throws outside a provider)
 ├── fleet/ship-actions.tsx           # Orbit/Dock/Navigate/Extract (cooldown countdown)/Refuel, enabled by nav status
 ├── fleet/action-button.tsx          # A ship action button with its error inline
-├── fleet/navigate-dialog.tsx        # Dialog: pick a waypoint in the ship's system, navigate
+├── fleet/navigate-dialog.tsx        # Dialog: pick a waypoint in the ship's system, navigate; `label` (trigger text) and `preset` (a waypoint chosen each time it opens)
 ├── fleet/flight-mode-select.tsx     # Flight mode Select (patchShipNav)
 ├── fleet/system-waypoints-query.ts  # systemWaypointsKey / fetchWaypointsPage; every waypoint of a system (System screen, navigate picker)
 ├── fleet/use-ship-mutation.ts       # useShipMutation: writes returned nav/fuel/cargo/cooldown into the ship cache and its fleet-list entry, agent into /my/agent; apiErrorMessage on failure, cleared on a status change or another success
