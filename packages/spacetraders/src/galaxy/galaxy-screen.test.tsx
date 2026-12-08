@@ -53,7 +53,7 @@ it("lists the HQ system (where the ships are) with its details, linked to its sc
 
   await waitFor(() => {
     expect(rows()).toEqual([
-      ["X1-DG43", "ORANGE_STAR", "X1", "-4210, 7310", "94", "0", "HQ, Ship"],
+      ["X1-DG43", "ORANGE_STAR", "X1", "-4210, 7310", "94", "0", "Yes", "HQ, Ship"],
     ]);
   });
 
@@ -78,6 +78,7 @@ it("looking up a system adds it, with its distance from HQ", async () => {
       "-4510, 7710",
       "2",
       "500",
+      "",
       "Looked up",
     ]);
   });
@@ -138,5 +139,21 @@ it("looking up a system already listed says so", async () => {
   await lookUp("X1-DG43");
 
   expect(await screen.findByText("X1-DG43 is already listed.")).toBeTruthy();
-  expect(rows()[0]?.[6]).toBe("HQ, Ship, Looked up");
+  expect(rows()[0]?.[7]).toBe("HQ, Ship, Looked up");
+});
+
+it("the map draws what the table lists: the HQ and the system your ships are in", async () => {
+  saveAgent(defaultSessionStore(), agent);
+
+  renderSt(<GalaxyScreen />, galaxyFetch());
+
+  const legend = await screen.findByRole("list", { name: "Legend" });
+
+  expect(
+    within(legend)
+      .getAllByRole("listitem")
+      .map((item) => item.textContent),
+  ).toEqual(["Known systems (1)", "HQ (X1-DG43)", "Your ships (1 system)"]);
+  expect(rows()[0]?.[6]).toBe("Yes");
+  expect(rows()[0]?.[7]).toContain("HQ");
 });
