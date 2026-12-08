@@ -13,7 +13,7 @@ Sibling of [[pr-review]] (advisory local review) and [[pr-review-pr]] (active Gi
 
 `$BASE` is the branch the PR merges into: `main`, or for a stacked PR the blocker branch below it (`gh pr view --json baseRefName -q .baseRefName` once the PR exists; before that, the `stack.branch` the `work-issue` skill branched from).
 
-2. **`bun check` clean** — full suite: lint + format + types + tests + build. The Stop hook only covers fix + types; this runs the rest.
+2. **`bun check` clean** — full suite: lint + format + types + tests + build. The Stop hook runs most of it after each turn but skips the `check:*` scripts, build and `db:check`; this runs everything.
 
 3. **Zero must-fix review findings** — apply the [[pr-review]] [Review dimensions](../pr-review/SKILL.md#review-dimensions) against `git diff origin/$BASE...HEAD` (three-dot range). Should-fix and nits don't block the gate but are listed in the report.
 

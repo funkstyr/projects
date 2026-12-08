@@ -4,7 +4,7 @@ status: accepted
 
 # arktype 3, precompiled with `@ark/aot` in every bundle we ship
 
-We moved from arktype 2.2 to 3.0, and every build that ships arktype now precompiles it with `@ark/aot`: `apps/web` and `apps/static` through `precompile.vite()`, `apps/rooms-worker` through `precompile.esbuild()` in `scripts/build.ts`, which wrangler runs as its `build` command. The plugin builds each Type at build time and replaces it with a standalone validator on `arktype/runtime`, so arktype's parser doesn't ship. Definitions don't change. `apps/server` runs on Bun and isn't precompiled.
+We moved from arktype 2.2 to 3.0, and every build that ships arktype now precompiles it with `@ark/aot`: `apps/web` and `apps/static` through `precompile.vite()`, `apps/rooms-worker` through `precompile.esbuild()` in `apps/rooms-worker/scripts/build.ts`, which wrangler runs as its `build` command. The plugin builds each Type at build time and replaces it with a standalone validator on `arktype/runtime`, so arktype's parser doesn't ship. Definitions don't change. `apps/server` runs on Bun and isn't precompiled.
 
 ## Why
 

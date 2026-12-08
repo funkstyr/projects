@@ -327,14 +327,9 @@ Prompts for the package directory (e.g. `royalty`) and the duck filename without
 
 ## Automation
 
-A Stop hook (`.claude/hooks/stop-fix-and-check.sh`, wired in `.claude/settings.local.json`) runs **automatically** when the assistant finishes a turn:
+A Stop hook (`.claude/hooks/stop-fix-and-check.sh`, wired in the shared `.claude/settings.json`) runs **automatically** when the assistant finishes a turn, in the tree the session works in (a `work-issue` worktree included): `bun fix`, then lint, format, types, tests, react-doctor, knip and sherif. Any failure exits 2 and hands every error back, so the assistant fixes them before stopping. Root `CLAUDE.md` ("When you finish a turn") is the authority on what it runs.
 
-1. `bun fix` — applies `oxlint --fix` and `oxfmt --write` across the repo.
-2. `bun check-types` — turbo-cached type check.
-
-If either fails, the hook exits 2 and surfaces the error so the assistant must address it before stopping. **Don't run these manually mid-task** — they fire on stop. Do run them inline if you want fast feedback after a big change.
-
-The hook **does not** run the full `bun check` (which also runs tests and builds). Before declaring a task done, run:
+Run any check yourself mid-task whenever it gives faster feedback: `bun check-types`, one package's tests, `bunx oxlint <file>`. The hook doesn't run the `check:*` scripts, the build or `db:check`, so before declaring a task done, run:
 
 ```sh
 bun check
