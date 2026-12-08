@@ -57,7 +57,11 @@ bun scripts/next-issue.ts --stack-on <PR>   # override: plan every issue on top 
 
 6. **Build** with the `tdd` skill (and `house-style`): one acceptance criterion → one failing test → pass → refactor. UI-visible behaviour also gets a Playwright spec in `apps/e2e`. Stay inside the issue's scope; note follow-ups for the PR body instead of doing them.
 
-7. **Verify.** `bun check` green, then `bun e2e` if UI or realtime behaviour changed, then the `pr-ready` gate against `$BASE`. Fix and repeat until all pass.
+7. **Verify.** `bun check` green, then `bun e2e` if UI or realtime behaviour changed, then the `pr-ready` gate against `$BASE`. Fix and repeat until all pass. Before moving on, tick each of these:
+
+   - [ ] **A test or spec you didn't touch fails?** Check `main` before editing it: `gh run list --branch main --workflow CI --limit 5`. Red there too means it isn't yours. Leave it, say so in the PR body, and link or file the issue for it (as #417 was).
+   - [ ] **Fixing a bug?** Search for siblings of the same pattern and list them in the PR body: the other better-auth calls (Set-Cookie), the other caps or buffers (per kind, per Room), the other Room host (Bun actor ↔ rooms-worker), the other timer and socket cleanups. Fix each in this PR when it's the same small change, or file an issue for it. These classes recurred because each fix stopped at one instance: Set-Cookie three times, the teardown flake twice, the per-kind cap twice.
+   - [ ] **No fix only raises a timeout or adds a sleep.** If the cause is slowness, name what is slow and why in the PR body; a longer wait alone hides the next instance (timeouts were raised three times).
 
 8. **Ship.** Conventional commits (`feat:`, `fix:`, `test:`…). Rebase onto the latest base right before pushing, so the PR never opens behind it (`main` merges only up-to-date branches, and `automerge` waits for that). If the rebase brought in new commits, re-run `bun check` (and `bun e2e` if UI or realtime behaviour changed) before pushing. Then push and open the PR using `.github/pull_request_template.md`. Keep the body's prose short and lead **What** with the smallest visual that makes the change clear (a call tree, file tree, or diff sketch of the shape that changed); **How to verify** shows the evidence: the test that was red and is now green, or before/after output.
 

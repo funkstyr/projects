@@ -136,5 +136,7 @@ Required before declaring done:
 - [ ] All `[DEBUG-...]` instrumentation removed (`grep` the prefix)
 - [ ] Throwaway prototypes deleted (or moved to a clearly-marked debug location)
 - [ ] The hypothesis that turned out correct is stated in the commit / PR message, so the next debugger learns
+- [ ] Sibling instances searched for: the same pattern elsewhere (the other better-auth calls, the other caps or buffers, the other Room host, the other timer and socket cleanups). Each one is fixed in this change or filed as an issue, and the PR lists them. Set-Cookie, the teardown flake and the per-kind cap each came back because a fix stopped at one instance
+- [ ] The fix is not only a raised timeout or an added sleep. If slowness is the cause, the PR says what is slow and why
 
 **Then ask: what would have prevented this bug?** Once the fix is in (you know more now than when you started), name it in the PR body: a missing test seam, tangled callers or hidden coupling is a candidate for the `improve-codebase-architecture` skill; a check that should have caught it is a candidate for a lint rule or a `bun check` step. Propose it as a follow-up; don't widen the fix.
