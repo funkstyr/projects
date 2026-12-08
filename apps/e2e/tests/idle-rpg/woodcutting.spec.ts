@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { expectNoSeriousA11yViolations } from "../a11y";
+import { pauseClock } from "./pause-clock";
 
 // Chop oak takes 3 s per Completion (packages/idle-rpg/src/content/woodcutting.ts).
 const OAK_MS = 3000;
@@ -27,7 +28,7 @@ test("chopping oak fills the inventory with oak logs and raises Woodcutting", as
   // adds exactly three logs.
   const oakLogs = page.getByRole("meter", { name: "Oak log in inventory" });
 
-  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1);
+  await pauseClock(page);
 
   const before =
     (await oakLogs.count()) === 0 ? 0 : Number(await oakLogs.getAttribute("aria-valuenow"));
