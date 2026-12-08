@@ -6,6 +6,7 @@ import type { KnownReason } from "./known-systems";
 export const REASON_LABELS = {
   hq: "HQ",
   ship: "Ship",
+  gate: "Via gate",
   opened: "Opened",
   lookup: "Looked up",
 } as const satisfies Record<KnownReason, string>;

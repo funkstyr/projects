@@ -15,12 +15,13 @@ function isWaypointBody(body: unknown): body is { data: Waypoint } {
   );
 }
 
-// The recorded waypoint (`waypoint` fixture: X1-DG43-A1, a PLANET with a MARKETPLACE).
-export function recordedWaypoint(): Waypoint {
-  const body = loadFixture("waypoint")[0]?.body;
+// The recorded waypoint (`waypoint` fixture: X1-DG43-A1, a PLANET with a MARKETPLACE), or the
+// first entry of another fixture (`jump-gate`: the gate X1-DG43-I58, under construction).
+export function recordedWaypoint(fixture = "waypoint"): Waypoint {
+  const body = loadFixture(fixture)[0]?.body;
 
   if (!isWaypointBody(body)) {
-    throw new Error("Fixture waypoint holds no waypoint");
+    throw new Error(`Fixture ${fixture} holds no waypoint`);
   }
 
   return body.data;

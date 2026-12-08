@@ -9,12 +9,15 @@ import { StLink } from "../nav/link-context";
 import type { StPath } from "../nav/paths";
 import { STATIC_STALE_MS, publicQuery } from "../ui/public-query";
 import { ChartedBy } from "./charted-by";
+import { ConstructionPanel } from "./construction-panel";
+import { JumpGatePanel } from "./jump-gate-panel";
 import { MarketPanel } from "./market-panel";
 import { ShipyardPanel } from "./shipyard-panel";
 
 type WaypointScreenProps = { systemSymbol: string; waypointSymbol: string };
 
-// A waypoint's type, place and traits; its market and shipyard when it has them.
+// A waypoint's type, place and traits; its market and shipyard when it has them; a jump gate's
+// connections; the materials of one under construction.
 export function WaypointScreen({
   systemSymbol,
   waypointSymbol,
@@ -78,6 +81,14 @@ export function WaypointScreen({
       {waypoint.chart?.submittedBy === undefined ? null : (
         <ChartedBy charter={waypoint.chart.submittedBy} submittedOn={waypoint.chart.submittedOn} />
       )}
+
+      {waypoint.type === "JUMP_GATE" ? (
+        <JumpGatePanel systemSymbol={systemSymbol} waypointSymbol={waypointSymbol} />
+      ) : null}
+
+      {waypoint.isUnderConstruction ? (
+        <ConstructionPanel systemSymbol={systemSymbol} waypointSymbol={waypointSymbol} />
+      ) : null}
 
       {has("MARKETPLACE") ? (
         <MarketPanel systemSymbol={systemSymbol} waypointSymbol={waypointSymbol} />

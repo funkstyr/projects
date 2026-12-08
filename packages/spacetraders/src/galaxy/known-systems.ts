@@ -6,9 +6,9 @@ import type { StorageApi } from "@projects/local-store/browser-storage";
 import { createRowCollection } from "@projects/local-store/row-collection";
 import type { RowCollection } from "@projects/local-store/row-collection";
 
-// Why a system is known: the agent's HQ is there, one of its ships is, the player opened it, or
-// looked it up. In the order they're listed.
-const KNOWN_REASONS = ["hq", "ship", "opened", "lookup"] as const;
+// Why a system is known: the agent's HQ is there, one of its ships is, a jump gate the player
+// opened connects to it, the player opened it, or looked it up. In the order they're listed.
+const KNOWN_REASONS = ["hq", "ship", "gate", "opened", "lookup"] as const;
 
 export type KnownReason = (typeof KNOWN_REASONS)[number];
 
@@ -19,7 +19,7 @@ export type KnownSystem = { id: string; resetDate: string; reasons: Array<KnownR
 const knownSchema: Type<KnownSystem> = type({
   id: "string",
   resetDate: "string",
-  reasons: type("'hq' | 'ship' | 'opened' | 'lookup'").array(),
+  reasons: type("'hq' | 'ship' | 'gate' | 'opened' | 'lookup'").array(),
 });
 
 export type KnownSystems = { systems: RowCollection<KnownSystem, string> };

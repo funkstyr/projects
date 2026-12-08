@@ -157,3 +157,18 @@ it("the map draws what the table lists: the HQ and the system your ships are in"
   expect(rows()[0]?.[6]).toBe("Yes");
   expect(rows()[0]?.[7]).toContain("HQ");
 });
+
+it("a system known through a jump gate is listed as Via gate", async () => {
+  saveAgent(defaultSessionStore(), agent);
+  knowSystems(defaultKnownSystems(), RESET, ["X1-QZ2"], "gate");
+
+  renderSt(<GalaxyScreen />, galaxyFetch());
+
+  await waitFor(() => {
+    expect(
+      rows()
+        .find((cells) => cells[0] === "X1-QZ2")
+        ?.at(-1),
+    ).toBe("Via gate");
+  });
+});
