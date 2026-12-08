@@ -1,7 +1,12 @@
 import { expect, test } from "@playwright/test";
 import type { Browser, Page, TestInfo } from "@playwright/test";
 
-import { shipAtAsteroid, shipAtGasGiant, SURVEY_TIME } from "../spacetraders/asteroid";
+import {
+  shipAtAsteroid,
+  shipAtGasGiant,
+  shipWithOreRefinery,
+  SURVEY_TIME,
+} from "../spacetraders/asteroid";
 import { AGENT_SYMBOL, loadFixture, replayFixtures, serveEntries } from "../spacetraders/replay";
 import { MARKET_TO_VISIT, OTHER_MARKET, otherMarkets } from "../spacetraders/two-markets";
 import { recordFlow } from "./media";
@@ -197,6 +202,23 @@ screenFlow("siphon at a gas giant", "siphon", async ({ page, snap }) => {
     "Siphoned 7 HYDROCARBON",
   );
   await snap("siphoned");
+});
+
+screenFlow("refine ore", "refine", async ({ page, snap }) => {
+  await page.clock.install({ time: SURVEY_TIME });
+  await serveEntries(page, [...shipWithOreRefinery(), ...loadFixture("refine")]);
+
+  await page.goto(`spacetraders/fleet/${AGENT_SYMBOL}-1`);
+  await page.getByRole("combobox", { name: "Refine into" }).click();
+  await expect(page.getByRole("option", { name: "IRON · 30 IRON_ORE in the hold" })).toBeVisible();
+  await snap("refine-products");
+
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Refine", exact: true }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Refined" })).toHaveText(
+    "Refined 30 IRON_ORE into 10 IRON",
+  );
+  await snap("refined");
 });
 
 screenFlow("contracts", "contracts", async ({ page, snap }) => {

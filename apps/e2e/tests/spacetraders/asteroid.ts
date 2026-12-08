@@ -13,12 +13,21 @@ export const SURVEY_TIME = new Date("2026-12-07T18:00:00Z");
 const shipBody = type({
   data: {
     nav: { status: "string", waypointSymbol: "string", route: { destination: "object" } },
+    modules: "object[]",
+    cargo: "object",
   },
 });
 
+// What a spec lays over the recorded ship besides its nav.
+type ShipPatch = { modules?: ReadonlyArray<object>; cargo?: object };
+
 // The recorded command ship in orbit at `waypointSymbol`, the nav's destination naming its type.
-// The rest of the ship as recorded.
-function shipOrbiting(waypointSymbol: string, waypointType: string): Array<FixtureEntry> {
+// The rest of the ship as recorded, but for the fields in `patch`.
+function shipOrbiting(
+  waypointSymbol: string,
+  waypointType: string,
+  patch: ShipPatch = {},
+): Array<FixtureEntry> {
   const ship = fixtureBody("ship", type({ data: "object" })).data;
   const { nav } = fixtureBody("ship", shipBody).data;
 
@@ -39,6 +48,7 @@ function shipOrbiting(waypointSymbol: string, waypointType: string): Array<Fixtu
               destination: { ...nav.route.destination, symbol: waypointSymbol, type: waypointType },
             },
           },
+          ...patch,
         },
       },
     },
@@ -54,4 +64,24 @@ export function shipAtAsteroid(): Array<FixtureEntry> {
 // The ship at the system's gas giant: somewhere it can Siphon.
 export function shipAtGasGiant(): Array<FixtureEntry> {
   return shipOrbiting(GAS_GIANT, "GAS_GIANT");
+}
+
+// The ship at the asteroid with an ore refinery fitted (the recorded ships carry none) and 30
+// IRON_ORE in the hold: what the hand-built refine fixture refines.
+export function shipWithOreRefinery(): Array<FixtureEntry> {
+  const { modules, cargo } = fixtureBody("ship", shipBody).data;
+
+  const refinery = {
+    symbol: "MODULE_ORE_REFINERY_I",
+    name: "Ore Refinery",
+    description: "",
+    requirements: {},
+  };
+
+  const ore = { symbol: "IRON_ORE", name: "Iron Ore", description: "", units: 30 };
+
+  return shipOrbiting(ASTEROID, "ENGINEERED_ASTEROID", {
+    modules: [...modules, refinery],
+    cargo: { ...cargo, units: 30, inventory: [ore] },
+  });
 }

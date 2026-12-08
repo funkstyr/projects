@@ -1,0 +1,41 @@
+[
+  {
+    "method": "POST",
+    "path": "/my/ships/PRJ-FX-XDKL258-1/refine",
+    "status": 201,
+    "body": {
+      "data": {
+        "cargo": {
+          "capacity": 40,
+          "units": 10,
+          "inventory": [
+            {
+              "symbol": "IRON",
+              "name": "Iron",
+              "description": "Refined iron.",
+              "units": 10
+            }
+          ]
+        },
+        "cooldown": {
+          "shipSymbol": "PRJ-FX-XDKL258-1",
+          "totalSeconds": 30,
+          "remainingSeconds": 30,
+          "expiration": "2026-12-07T18:00:30.000Z"
+        },
+        "produced": [
+          {
+            "tradeSymbol": "IRON",
+            "units": 10
+          }
+        ],
+        "consumed": [
+          {
+            "tradeSymbol": "IRON_ORE",
+            "units": 30
+          }
+        ]
+      }
+    }
+  }
+]

@@ -16,6 +16,7 @@ import { ActionButton } from "./action-button";
 import { ExtractAction } from "./extract-action";
 import { FlightModeSelect } from "./flight-mode-select";
 import { NavigateDialog } from "./navigate-dialog";
+import { RefineAction } from "./refine-action";
 import { actionBlock, shipCapabilities } from "./ship-capabilities";
 import { SiphonAction } from "./siphon-action";
 import { useShipMutation } from "./use-ship-mutation";
@@ -23,8 +24,8 @@ import { useShipMutation } from "./use-ship-mutation";
 const noop = (): void => undefined;
 
 // Orbit when docked; Dock and Navigate in orbit; Refuel when docked. Survey (with a surveyor),
-// Extract (with a mining laser) and Siphon (with a gas siphon) only for a ship that has them, each disabled with its reason
-// (ship-capabilities) when it can't run now.
+// Extract (with a mining laser), Siphon (with a gas siphon) and Refine (with a refinery) only for
+// a ship that has them, each disabled with its reason (ship-capabilities) when it can't run now.
 export function ShipActions({ ship }: { ship: Ship }): ReactElement {
   const { symbol: shipSymbol } = ship;
 
@@ -51,11 +52,15 @@ export function ShipActions({ ship }: { ship: Ship }): ReactElement {
 
   const canSiphon = capabilities.includes("siphon");
 
+  const canRefine = capabilities.includes("refine");
+
   const surveyBlock = actionBlock(ship, "survey", !cooldown.done);
 
   const extractBlock = actionBlock(ship, "extract", !cooldown.done);
 
   const siphonBlock = actionBlock(ship, "siphon", !cooldown.done);
+
+  const refineBlock = actionBlock(ship, "refine", !cooldown.done);
 
   const cooldownLabel = cooldown.done ? "" : cooldown.label;
 
@@ -128,6 +133,10 @@ export function ShipActions({ ship }: { ship: Ship }): ReactElement {
 
       {canSiphon ? (
         <SiphonAction ship={ship} block={siphonBlock} cooldownLabel={cooldownLabel} />
+      ) : null}
+
+      {canRefine ? (
+        <RefineAction ship={ship} block={refineBlock} cooldownLabel={cooldownLabel} />
       ) : null}
 
       <ActionButton
