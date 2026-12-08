@@ -2,7 +2,6 @@ import "./index.css";
 
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider, createRouter } from "@tanstack/react-router";
 
 import { routeViewTransition } from "@projects/core-ui/view-transition";
@@ -26,10 +25,6 @@ declare module "@tanstack/react-router" {
   }
 }
 
-// Server state from the rooms-worker (the Lobby); everything else on this
-// site is local.
-const queryClient = new QueryClient();
-
 const container = document.getElementById("app");
 
 if (!container) {
@@ -38,8 +33,6 @@ if (!container) {
 
 createRoot(container).render(
   <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>
+    <RouterProvider router={router} />
   </StrictMode>,
 );

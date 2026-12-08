@@ -10,7 +10,7 @@ src/
 ├── routeTree.gen.ts        # GENERATED — do not edit
 ├── index.css               # Tailwind entry: imports each package's styles.css
 ├── routes/                 # Thin file routes around @projects/game-shell pages; __root wires AppShell + NavHeader
-└── components/             # PWA update prompt, room-backend.ts (guest RoomBackend or undefined)
+└── components/             # PWA update prompt, room-backend.ts (guest RoomBackend or undefined), query-provider.tsx (QueryProvider)
 ```
 
 ## Commands
@@ -32,6 +32,7 @@ src/
 - **`/royalty/watch` is dev-only**: the route lazy-imports Watch mode under `import.meta.env.DEV` and is Not Found in production builds (the sim never reaches `dist/`). The home page's Watch link is dev-only too.
 - This app deliberately has **no auth/server dependency** — game routes share the same components as `apps/web` but render standalone. If a route needs auth, it belongs in `apps/web`.
 - **Online tic-tac-toe and Royalty** (`/tic-tac-toe/m/*`, `/royalty/m/*`) play guest Rooms on the Cloudflare `apps/rooms-worker`, set at build time by `VITE_ROOM_HOST` (the Pages workflow reads the `VITE_ROOM_HOST` repo variable; `bun preview` sets it to the matching rooms-worker Preview). Unset, those routes say online play isn't available and the solo page hides its link.
+- **TanStack Query loads only with the routes that fetch.** `main.tsx` mounts no `QueryClientProvider`; the `royalty`, `tic-tac-toe` and `spacetraders` layout routes wrap their pages in `QueryProvider` (one client for the visit), keeping Query out of the entry chunk. A new route that fetches wraps itself the same way.
 - **Runs on TanStack Redact, not React**: `redact()` in `vite.config.ts` swaps `react`/`react-dom` at build time (ADR-0012). Vitest still runs on React, so only `apps/e2e` covers the shipped runtime.
 - PWA service worker via `vite-plugin-pwa`; bump version in `vite.config.ts` when shipping cache-busting changes.
 - **"Ready to use offline."** (`components/pwa-update.tsx`) shows once per install (the `pwa:offline-ready-shown` localStorage flag, since `offlineReady` fires again for a later service worker) and is dismissed after 4s outright: ui-sdk pauses a toast's own timer while the pointer rests on it or the window is inactive. On a phone core-ui's `Toaster` puts it at the top, clear of a game's hand. "New version available." stays until dismissed.
