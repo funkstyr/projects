@@ -1,6 +1,7 @@
 import { expect } from "@playwright/test";
 
 import { AGENT_SYMBOL, replayFixtures, test } from "../spacetraders/replay";
+import { OTHER_MARKET, visitTwoMarkets } from "../spacetraders/two-markets";
 import { expectNoHorizontalOverflow, expectTapTargets, THEMES } from "./layout";
 
 const SHIP = `${AGENT_SYMBOL}-1`;
@@ -109,3 +110,27 @@ test("SpaceTraders' sections are evenly spaced on a 390px phone", async ({ page 
 
   await expectTapTargets(nav, "sections");
 });
+
+// The Trade routes screen at 375px: the ship picker, search, Filters and the route cards fit the
+// width with 44px targets.
+for (const theme of THEMES) {
+  test(`SpaceTraders' trade routes fit a phone (${theme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: theme });
+    await visitTwoMarkets(page);
+
+    await page.goto("spacetraders/trade");
+
+    await expect(page.getByRole("link", { name: OTHER_MARKET }).first()).toBeVisible();
+
+    await expectNoHorizontalOverflow(page, "trade routes");
+    await expectTapTargets(
+      page.getByRole("combobox", { name: "Ship for the trip" }).locator(".."),
+      "ship picker",
+    );
+    await expectTapTargets(
+      page.getByRole("searchbox", { name: "Search routes" }).locator(".."),
+      "search",
+    );
+    await expectTapTargets(page.getByRole("button", { name: "Filters" }).locator(".."), "filters");
+  });
+}

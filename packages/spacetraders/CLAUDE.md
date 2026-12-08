@@ -7,10 +7,10 @@ SpaceTraders client game: session store (account and agent tokens in the browser
 ```
 src/
 ├── tsconfig.json                    # src/ with its tests, for the linter, editors and check-types' second pass (@projects/config/tsconfig.src.json)
-├── spacetraders-app.tsx             # Only top-level entry (subpath-exported): re-exports SpaceTradersProvider, SessionGate, StLink, useStNavigate, href, useHqSystem, session hooks, OverviewScreen, FleetScreen, ShipScreen, ContractsScreen, ContractScreen, SystemScreen, WaypointScreen, AgentsScreen, AgentScreen, AccountScreen
+├── spacetraders-app.tsx             # Only top-level entry (subpath-exported): re-exports SpaceTradersProvider, SessionGate, StLink, useStNavigate, href, useHqSystem, session hooks, OverviewScreen, FleetScreen, ShipScreen, ContractsScreen, ContractScreen, TradeRoutesScreen, SystemScreen, WaypointScreen, AgentsScreen, AgentScreen, AccountScreen
 ├── session/session-store.ts         # TanStack DB collections: spacetraders:account, :agents, :active, :credits; saveAgent, forgetAgent, clearActive, recordCredits (newest 500 per agent), defaultSessionStore
 ├── session/session-store.test.ts    # Store behavior against memoryStorage()
-├── nav/paths.ts                     # StPath union + href(): every route under /spacetraders, symbols URI-encoded
+├── nav/paths.ts                     # StPath union + href(): every route under /spacetraders (Trade routes at /spacetraders/trade), symbols URI-encoded
 ├── nav/system-of-waypoint.ts       # systemOfWaypoint: a waypoint symbol's system (its own module, kept out of the schemas chunk)
 ├── nav/use-hq-system.ts            # useHqSystem: the active agent's HQ system (host sub-nav), undefined until /my/agent answers
 ├── nav/use-hq-system.test.tsx      # HQ system from the my-agent fixture
@@ -28,11 +28,18 @@ src/
 ├── account/account-screen.tsx       # AccountScreen: saved agents (Switch → Overview, Disconnect, confirmed Forget), ConnectScreen inline to add another (account token: last 4 only, Forget); no /my/* queries
 ├── account/saved-agent-row.tsx      # One saved agent: reset date, Active / Wiped badges, its actions
 ├── account/account-screen.test.tsx  # Account screen against the store and fixtures
-├── market/price-book.ts             # TanStack DB collection spacetraders:prices: each market's goods as a ship last saw them (shared by agents, tagged with the server reset, newest 2000); recordMarket, marketPrices, lastSeen, defaultPriceBook
+├── market/price-book.ts             # TanStack DB collection spacetraders:prices: each market's goods as a ship last saw them (shared by agents, tagged with the server reset, newest 2000); recordMarket, pricesUnder, marketPrices, lastSeen, defaultPriceBook
 ├── market/price-book.test.ts        # Replace by a newer sighting, never an older one; another reset dropped; the cap
 ├── market/use-record-market.ts      # useRecordMarket: saves a market response's prices once per fetch (keyed on dataUpdatedAt), under the active agent's reset (Market panel, cargo table)
 ├── market/prices-seen.tsx           # PricesSeen: "Prices seen <age>" on the Market panel when no ship is there
 ├── market/record-market.test.tsx    # Market panel and cargo table save prices; Prices seen from the book
+├── trade/trade-routes.ts            # rankRoutes(prices, freeCargo): every profitable buy-here / sell-there pair of markets per good; one trip's units (free cargo, at most each market's trade volume); best trip first, then per unit, then id
+├── trade/trade-routes.test.ts       # Spread, units capped by cargo and both volumes, no profit or one market left out, ranking
+├── trade/trade-routes-screen.tsx    # TradeRoutesScreen: routes from the price book under the active agent's reset, for the picked ship (default: most free cargo), in a DataTable (URL key `routes`); explains an empty price book
+├── trade/trade-columns.tsx          # routeColumns(now): good, Buy at / Sell at (link, price, age), profit per unit, units, trip profit, the older price's age
+├── trade/trade-filters.ts           # tradeFacets(now) (system at either end, good, price age: under an hour / a day / older), tradeSearch, routeSeenAt
+├── trade/route-ship-picker.tsx      # RouteShipPicker ("Ship for the trip", each with its free cargo)
+├── trade/trade-routes-screen.test.tsx # Ranked rows and links, the ship picker, a chip and the URL, another reset's prices, no profitable route
 ├── overview/overview-screen.tsx     # OverviewScreen: agent, HQ link, credits, active contracts (or why they could not load), reset countdown; a failed agent shows its message and Retry
 ├── overview/credits-chart.tsx       # Credit samples in a ChartFrame with a text legend; the line (credits-plot) loads lazily
 ├── overview/credits-plot.tsx        # TanStack Charts line of the samples (lazy chunk: only *-plot modules import @tanstack/charts)
@@ -86,6 +93,7 @@ src/
 ├── contracts/contracts-screen.tsx   # ContractsScreen: every contract (all pages) in a DataTable (URL key `contracts`) with search and status/type/faction facets (deadline: local date, sorted by the ISO value); rows link to the contract
 ├── time/format-deadline.ts          # formatDeadline(iso, { withTime?, timeZone? }): the local date (and time) via Intl, browser zone by default
 ├── time/format-age.ts               # formatAge(iso, now): "just now", then minutes, hours or days ago
+├── time/use-now.ts                  # useNow(tickMs): the current time, refreshed every minute by default (ages)
 ├── time/format-age.test.ts          # Each unit's boundary; a future time
 ├── time/format-deadline.test.ts     # Local date, not UTC; time on request
 ├── contracts/contract-screen.tsx    # ContractScreen({ contractId }): terms (deadline in local date and time), Accept, Fulfil (once all goods are delivered)
@@ -111,6 +119,7 @@ src/
 ├── fleet/system-waypoints-query.ts  # systemWaypointsKey / fetchWaypointsPage; every waypoint of a system (System screen, navigate picker)
 ├── fleet/use-ship-mutation.ts       # useShipMutation: writes returned nav/fuel/cargo/cooldown into the ship cache and its fleet-list entry, agent into /my/agent; apiErrorMessage on failure, cleared on a status change or another success
 ├── fleet/use-ship-mutation.test.tsx # Cache writes without refetch; failure leaves the cache
+├── fleet/free-cargo.ts              # freeCargo(ship): units the hold can still take
 ├── fleet/ship-labels.ts             # Status labels, amountOf ("current/capacity")
 ├── fleet/waypoint-link.tsx          # StLink to a waypoint by system and waypoint symbol
 ├── fleet/fleet-screen.test.tsx      # Fleet pages, status chips and URL state, search, row links against fixtures

@@ -129,11 +129,19 @@ export function recordMarket(book: PriceBook, sighting: MarketSighting, seenAt: 
   }
 }
 
-// Every saved price under this reset, by market then good.
-export function marketPrices(book: PriceBook, resetDate: string): Array<PriceRow> {
-  return book.prices.toArray
+// The rows seen under this reset, by market then good.
+export function pricesUnder(
+  rows: ReadonlyArray<PriceRow>,
+  resetDate: string,
+): ReadonlyArray<PriceRow> {
+  return rows
     .filter((row) => row.resetDate === resetDate)
     .toSorted((a, b) => a.id.localeCompare(b.id));
+}
+
+// Every saved price under this reset, by market then good.
+export function marketPrices(book: PriceBook, resetDate: string): ReadonlyArray<PriceRow> {
+  return pricesUnder(book.prices.toArray, resetDate);
 }
 
 // When a ship last saw this market's prices under this reset.

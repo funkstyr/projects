@@ -110,5 +110,6 @@ export {
   OverviewScreen as SpaceTradersOverviewPage,
   ShipScreen as SpaceTradersShipPage,
   SystemScreen as SpaceTradersSystemPage,
+  TradeRoutesScreen as SpaceTradersTradePage,
   WaypointScreen as SpaceTradersWaypointPage,
 } from "@projects/spacetraders/spacetraders-app";

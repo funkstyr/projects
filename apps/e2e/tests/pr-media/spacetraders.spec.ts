@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
 import { AGENT_SYMBOL, replayFixtures } from "../spacetraders/replay";
+import { OTHER_MARKET, otherMarket } from "../spacetraders/two-markets";
 import { recordFlow } from "./media";
 
 const SHIP = `${AGENT_SYMBOL}-1`;
@@ -39,7 +40,7 @@ async function blockOtherHosts(page: Page): Promise<Array<string>> {
 }
 
 // SpaceTraders on a phone against replayed fixtures: the overview, the fleet, a ship, the
-// system map and its waypoint Filters sheet, a waypoint's market, contracts, the leaderboard, and the
+// system map and its waypoint Filters sheet, a waypoint's market, Trade routes, contracts, the leaderboard, and the
 // Account screen.
 test(
   "SpaceTraders: overview, fleet, ship, system, contracts, agents, account",
@@ -50,7 +51,7 @@ test(
 
     const missed = await blockOtherHosts(page);
 
-    await replayFixtures(page, FIXTURES, { otherAgents: [SECOND_AGENT] });
+    await replayFixtures(page, FIXTURES, { otherAgents: [SECOND_AGENT], extra: otherMarket() });
 
     await page.goto("spacetraders");
     await expect(page.getByRole("heading", { name: AGENT_SYMBOL, level: 1 })).toBeVisible();
@@ -92,6 +93,17 @@ test(
     await page.goto(`spacetraders/systems/${SYSTEM}/${SYSTEM}-A1`);
     await expect(page.getByRole("heading", { name: `${SYSTEM}-A1` })).toBeVisible();
     await flow.snap("waypoint-market");
+
+    // A second market seen, so Trade routes has a route: FOOD from HQ to it.
+    await page.goto(`spacetraders/systems/${SYSTEM}/${OTHER_MARKET}`);
+    await expect(page.getByRole("cell", { name: "FOOD" }).first()).toBeVisible();
+
+    await page
+      .getByRole("navigation", { name: "SpaceTraders" })
+      .getByRole("link", { name: "Trade" })
+      .click();
+    await expect(page.getByRole("link", { name: OTHER_MARKET }).first()).toBeVisible();
+    await flow.snap("trade-routes");
 
     await page.goto("spacetraders/contracts");
     await expect(page.getByRole("heading", { name: "Contracts" })).toBeVisible();

@@ -114,6 +114,9 @@ it("an agent's session shows the sections, System once its HQ is known", async (
   expect(screen.getByRole("link", { name: "Fleet" }).getAttribute("href")).toBe(
     "/projects/spacetraders/fleet",
   );
+  expect(screen.getByRole("link", { name: "Trade" }).getAttribute("href")).toBe(
+    "/projects/spacetraders/trade",
+  );
   expect(screen.getByRole("link", { name: "Account" }).getAttribute("href")).toBe(
     "/projects/spacetraders/account",
   );

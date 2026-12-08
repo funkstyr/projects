@@ -1,0 +1,63 @@
+import type { ReactElement } from "react";
+
+import { WaypointLink } from "../fleet/waypoint-link";
+import type { PriceRow } from "../market/price-book";
+import { formatAge } from "../time/format-age";
+import { columnHelper } from "../ui/table-features";
+import type { StColumn } from "../ui/table-features";
+import { routeSeenAt } from "./trade-filters";
+import type { TradeRoute } from "./trade-routes";
+
+const helper = columnHelper<TradeRoute>();
+
+const credits = (value: number) => value.toLocaleString("en-US");
+
+type MarketCellProps = { row: PriceRow; price: number; now: number };
+
+// A route's market: its link, then the price paid or got there and how old it is.
+function MarketCell({ row, price, now }: MarketCellProps): ReactElement {
+  return (
+    <span className="flex flex-col">
+      <WaypointLink systemSymbol={row.systemSymbol} waypointSymbol={row.waypointSymbol} />
+
+      <span className="text-muted-foreground text-xs">
+        {credits(price)} · {formatAge(row.seenAt, now)}
+      </span>
+    </span>
+  );
+}
+
+// The routes' columns; ages are as of `now`.
+export function routeColumns(now: number): Array<StColumn<TradeRoute>> {
+  return [
+    helper.accessor("good", { header: "Good" }),
+    helper.accessor((route) => route.buy.waypointSymbol, {
+      id: "buy",
+      header: "Buy at",
+      cell: ({ row }) => (
+        <MarketCell row={row.original.buy} price={row.original.buy.purchasePrice} now={now} />
+      ),
+    }),
+    helper.accessor((route) => route.sell.waypointSymbol, {
+      id: "sell",
+      header: "Sell at",
+      cell: ({ row }) => (
+        <MarketCell row={row.original.sell} price={row.original.sell.sellPrice} now={now} />
+      ),
+    }),
+    helper.accessor("profitPerUnit", {
+      header: "Profit / unit",
+      cell: ({ row }) => credits(row.original.profitPerUnit),
+    }),
+    helper.accessor("units", { header: "Units" }),
+    helper.accessor("profit", {
+      header: "Trip profit",
+      cell: ({ row }) => credits(row.original.profit),
+    }),
+    helper.accessor(routeSeenAt, {
+      id: "seen",
+      header: "Prices seen",
+      cell: ({ row }) => formatAge(routeSeenAt(row.original), now),
+    }),
+  ];
+}

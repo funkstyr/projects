@@ -28,6 +28,8 @@ export { ContractsScreen } from "./contracts/contracts-screen";
 
 export { ContractScreen } from "./contracts/contract-screen";
 
+export { TradeRoutesScreen } from "./trade/trade-routes-screen";
+
 export { SystemScreen } from "./system/system-screen";
 
 export { WaypointScreen } from "./system/waypoint-screen";
