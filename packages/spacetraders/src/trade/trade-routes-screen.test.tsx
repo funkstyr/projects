@@ -54,6 +54,7 @@ function routeRows(): Array<Array<string>> {
     .map((row) =>
       within(row)
         .getAllByRole("cell")
+        .slice(0, 7)
         .map((cell) => cell.textContent),
     );
 }

@@ -25,16 +25,28 @@ import type { Ship } from "@projects/spacetraders-api/query";
 import { systemWaypointsQuery } from "./system-waypoints-query";
 import { useShipMutation } from "./use-ship-mutation";
 
-type NavigateDialogProps = { ship: Ship; disabled: boolean };
+type NavigateDialogProps = {
+  ship: Ship;
+  disabled: boolean;
+  // The trigger's text (default "Navigate").
+  label?: string;
+  // The waypoint chosen each time the dialog opens (a trade route's market); none by default.
+  preset?: string;
+};
 
 // Pick a waypoint in the ship's current system and fly there.
-export function NavigateDialog({ ship, disabled }: NavigateDialogProps): ReactElement {
+export function NavigateDialog({
+  ship,
+  disabled,
+  label = "Navigate",
+  preset,
+}: NavigateDialogProps): ReactElement {
   const { symbol: shipSymbol } = ship;
   const { systemSymbol, waypointSymbol } = ship.nav;
 
   const [open, setOpen] = useState(false);
 
-  const [destination, setDestination] = useState<string | null>(null);
+  const [destination, setDestination] = useState<string | null>(preset ?? null);
 
   const waypointsQuery = useQuery(systemWaypointsQuery(systemSymbol, open));
 
@@ -54,16 +66,18 @@ export function NavigateDialog({ ship, disabled }: NavigateDialogProps): ReactEl
     navigateShipMutation(),
   );
 
-  // A new attempt starts clean: no error left from the last time the dialog was open.
+  // A new attempt starts clean: no error left from the last time the dialog was open, and the
+  // preset (if any) chosen again.
   const changeOpen = useCallback(
     (next: boolean) => {
       if (next) {
         reset();
+        setDestination(preset ?? null);
       }
 
       setOpen(next);
     },
-    [reset],
+    [preset, reset],
   );
 
   const go = useCallback(() => {
@@ -80,7 +94,7 @@ export function NavigateDialog({ ship, disabled }: NavigateDialogProps): ReactEl
   return (
     <Dialog open={open} onOpenChange={changeOpen}>
       <DialogTrigger size="sm" disabled={disabled}>
-        Navigate
+        {label}
       </DialogTrigger>
 
       <DialogContent>

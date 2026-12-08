@@ -22,6 +22,10 @@ test("markets a ship has seen make a ranked trade route", async ({ page }) => {
   await expect(route.getByRole("link", { name: OTHER_MARKET })).toBeVisible();
   await expect(route).toContainText((40 * FOOD_PROFIT_PER_UNIT).toLocaleString("en-US"));
 
+  // The first ship is docked at HQ, the route's buying market: nothing to send it to.
+  await expect(route.getByRole("button", { name: "Send ship" })).toBeDisabled();
+  await expect(route).toContainText("Already there");
+
   await expectNoSeriousA11yViolations(page, "SpaceTraders trade routes");
 
   await page.reload();
