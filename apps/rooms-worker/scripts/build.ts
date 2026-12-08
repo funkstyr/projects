@@ -26,6 +26,8 @@ const result = await build({
   sourcemap: true,
   logLevel: "warning",
   plugins: [precompile.esbuild()],
+  // Every bundled input, for check-bundle.ts: nothing from the UI may reach workerd.
+  metafile: true,
   write: false,
 });
 
@@ -37,4 +39,7 @@ async function writeAtomically(path: string, contents: Uint8Array): Promise<void
   await rename(temporary, path);
 }
 
-await Promise.all(result.outputFiles.map((file) => writeAtomically(file.path, file.contents)));
+await Promise.all([
+  ...result.outputFiles.map(async (file) => await writeAtomically(file.path, file.contents)),
+  writeAtomically("dist/meta.json", new TextEncoder().encode(JSON.stringify(result.metafile))),
+]);
