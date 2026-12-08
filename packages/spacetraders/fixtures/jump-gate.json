@@ -1,0 +1,97 @@
+[
+  {
+    "method": "GET",
+    "path": "/systems/X1-DG43/waypoints/X1-DG43-I58",
+    "status": 200,
+    "body": {
+      "data": {
+        "symbol": "X1-DG43-I58",
+        "type": "JUMP_GATE",
+        "systemSymbol": "X1-DG43",
+        "x": -317,
+        "y": -315,
+        "orbitals": [],
+        "traits": [
+          {
+            "symbol": "MARKETPLACE",
+            "name": "Marketplace",
+            "description": "A thriving center of commerce where traders from across the galaxy gather to buy, sell, and exchange goods."
+          }
+        ],
+        "isUnderConstruction": true,
+        "faction": {
+          "symbol": "COSMIC"
+        },
+        "modifiers": [],
+        "chart": {
+          "waypointSymbol": "X1-DG43-I58",
+          "submittedBy": "COSMIC",
+          "submittedOn": "2026-12-06T13:02:32.517Z"
+        }
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/systems/X1-DG43/waypoints/X1-DG43-I58/jump-gate",
+    "status": 200,
+    "body": {
+      "data": {
+        "symbol": "X1-DG43-I58",
+        "connections": ["X1-KV7-I52", "X1-QZ2-I52"]
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/systems/X1-DG43/waypoints/X1-DG43-I58/construction",
+    "status": 200,
+    "body": {
+      "data": {
+        "symbol": "X1-DG43-I58",
+        "isComplete": false,
+        "materials": [
+          {
+            "tradeSymbol": "FAB_MATS",
+            "required": 4000,
+            "fulfilled": 1200
+          },
+          {
+            "tradeSymbol": "ADVANCED_CIRCUITRY",
+            "required": 1200,
+            "fulfilled": 0
+          },
+          {
+            "tradeSymbol": "QUANTUM_STABILIZERS",
+            "required": 1,
+            "fulfilled": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/systems/X1-DG43/waypoints/X1-DG43-I58/market",
+    "status": 200,
+    "body": {
+      "data": {
+        "symbol": "X1-DG43-I58",
+        "exports": [],
+        "imports": [
+          {
+            "symbol": "FAB_MATS",
+            "name": "Fabrication Materials",
+            "description": "High-grade construction materials, such as reinforced concrete and machine-cut stone, designed for use in the construction of buildings and structures."
+          },
+          {
+            "symbol": "ADVANCED_CIRCUITRY",
+            "name": "Advanced Circuitry",
+            "description": "Highly advanced electronic components, such as microprocessors and memory chips, used in a variety of advanced technologies and devices."
+          }
+        ],
+        "exchange": []
+      }
+    }
+  }
+]

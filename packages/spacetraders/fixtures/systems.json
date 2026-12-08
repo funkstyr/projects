@@ -755,6 +755,37 @@
   },
   {
     "method": "GET",
+    "path": "/systems/X1-QZ2",
+    "status": 200,
+    "body": {
+      "data": {
+        "symbol": "X1-QZ2",
+        "sectorSymbol": "X1",
+        "type": "BLUE_STAR",
+        "x": -3800,
+        "y": 7010,
+        "waypoints": [
+          {
+            "symbol": "X1-QZ2-A1",
+            "type": "PLANET",
+            "x": 3,
+            "y": -9,
+            "orbitals": []
+          },
+          {
+            "symbol": "X1-QZ2-I52",
+            "type": "JUMP_GATE",
+            "x": -30,
+            "y": 12,
+            "orbitals": []
+          }
+        ],
+        "factions": []
+      }
+    }
+  },
+  {
+    "method": "GET",
     "path": "/systems/X1-NOPE",
     "status": 404,
     "body": {

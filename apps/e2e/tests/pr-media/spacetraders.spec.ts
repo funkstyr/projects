@@ -279,6 +279,21 @@ screenFlow("chart an uncharted waypoint", "chart", async ({ page, snap }) => {
   await snap("waypoint");
 });
 
+screenFlow("jump gate", "jump-gate", async ({ page, snap }) => {
+  await serveEntries(page, [...loadFixture("jump-gate"), ...loadFixture("systems")]);
+  await page.goto("spacetraders/systems/X1-DG43/X1-DG43-I58");
+
+  const construction = page.getByRole("region", { name: "Construction" });
+
+  await expect(construction).toContainText("1 of 3 materials delivered");
+  await construction.scrollIntoViewIfNeeded();
+  await snap("gate");
+
+  await page.goto("spacetraders/galaxy");
+  await expect(page.getByRole("row").filter({ hasText: "X1-QZ2" })).toContainText("Via gate");
+  await snap("galaxy");
+});
+
 screenFlow("contracts", "contracts", async ({ page, snap }) => {
   await page.goto("spacetraders/contracts");
   await expect(page.getByRole("heading", { name: "Contracts" })).toBeVisible();
