@@ -212,12 +212,14 @@ jobs:
           read -ra filters <<< "$TEST_FILTER"
           bun run test "${filters[@]}"
 
-      # Each workspace's summary, at its path, for the coverage job.
+      # Each workspace's summary, at its path, for the coverage job (and apps/server's
+      # bun:test lcov, which scripts/coverage.ts merges into its summary).
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: coverage-summary-${{ matrix.shard }}
           path: |
             apps/*/coverage/coverage-summary.json
+            apps/*/coverage-bun/lcov.info
             packages/*/coverage/coverage-summary.json
           retention-days: 1
           if-no-files-found: ignore

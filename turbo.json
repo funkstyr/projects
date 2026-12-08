@@ -28,10 +28,11 @@
     },
     "coverage": {
       "dependsOn": ["^build"],
-      "outputs": ["coverage/**"]
+      "outputs": ["coverage/**", "coverage-bun/**"]
     },
     "test:bun": {
-      "dependsOn": ["^build"]
+      "dependsOn": ["^build"],
+      "outputs": ["coverage-bun/**"]
     },
     "//#test:bun": {
       "inputs": ["scripts/**", ".claude/hooks/**", "tools/oxlint/local/**"]

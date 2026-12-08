@@ -23,8 +23,10 @@
  *   changed; missing is fine.
  */
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { z } from "zod";
 
+import { lcovSummary, mergeSummaries } from "./bun-coverage";
 import { changedFiles } from "./changed-files";
 import { checkChangedFiles, isTypesOnly, repoPath, selectChangedSources } from "./coverage-floor";
 import type { FileCoverage, FileResult } from "./coverage-floor";
@@ -34,10 +36,16 @@ import { renderReport } from "./coverage-report";
 import { writeQualityFile } from "./quality-section";
 
 const BASELINE_PATH = "coverage-baseline.json";
+const BUN_LCOV = "coverage-bun/lcov.info";
 const POLICY_PATH = "coverage-policy.json";
 const DEFAULT_BASE = "origin/main";
 
-const count = z.object({ total: z.number(), pct: z.number() });
+const count = z.object({
+  total: z.number(),
+  covered: z.number(),
+  skipped: z.number(),
+  pct: z.number(),
+});
 
 const entrySchema = z.object({
   lines: count,
@@ -102,20 +110,31 @@ const totalsOf = (entry: SummaryEntry): Coverage => ({
 });
 
 const readCoverage = async ({ name, dir }: Workspace): Promise<WorkspaceCoverage | null> => {
-  const file = Bun.file(`${dir}/coverage/coverage-summary.json`);
+  const summary = Bun.file(`${dir}/coverage/coverage-summary.json`);
 
-  if (!(await file.exists())) {
+  if (!(await summary.exists())) {
     return null;
   }
 
-  const { total, ...perFile } = summarySchema.parse(await file.json());
+  const vitest = summarySchema.parse(await summary.json());
+
+  // A workspace whose bun:test suite writes lcov (apps/server's test:bun): each file's
+  // better run of the two counts.
+  const lcov = Bun.file(`${dir}/${BUN_LCOV}`);
+
+  const merged = (await lcov.exists())
+    ? mergeSummaries(vitest, lcovSummary(await lcov.text(), resolve(dir)))
+    : { total: vitest["total"], files: new Map(Object.entries(vitest)) };
+
+  const { total } = merged;
+  const perFile = [...merged.files].filter(([key]) => key !== "total");
 
   if (total === undefined) {
     throw new Error(`${dir}/coverage/coverage-summary.json has no "total" entry.`);
   }
 
-  const files = Object.entries(perFile).map(([path, entry]): [string, FileCoverage] => [
-    repoPath(path, dir),
+  const files = perFile.map(([file, entry]): [string, FileCoverage] => [
+    repoPath(file, dir),
     { linePct: entry.lines.pct, statements: entry.statements.total },
   ]);
 
