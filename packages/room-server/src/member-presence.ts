@@ -122,7 +122,13 @@ export function isOpenRoom(roomId: AnyColumn): SQL {
 
 // Count of Memberships owned by this User across open Rooms — drives the soft
 // cap. A closed Room frees its Members' slots.
-export async function countMembershipsForUser(db: RoomServerDb, userId: string): Promise<number> {
+// Either the db or a transaction on it: room.create recounts inside its insert transaction.
+export type MembershipCountDb = Pick<RoomServerDb, "select">;
+
+export async function countMembershipsForUser(
+  db: MembershipCountDb,
+  userId: string,
+): Promise<number> {
   const rows = await db
     .select({ count: sql<number>`count(*)`.mapWith(Number) })
     .from(roomMember)

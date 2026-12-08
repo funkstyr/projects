@@ -72,6 +72,17 @@ const capErrorData = type({
   cap: "number.integer",
 });
 
+// Thrown inside the insert transaction to roll it back: a parallel create took the last
+// slot between the fast-path count and this one.
+class CapTaken extends Error {
+  readonly count: number;
+
+  constructor(count: number) {
+    super("membership_cap_taken");
+    this.count = count;
+  }
+}
+
 const create = protectedProcedure
   .errors({
     MEMBERSHIP_CAP_EXCEEDED: {
@@ -84,14 +95,19 @@ const create = protectedProcedure
   .handler(async ({ context, input, errors }): Promise<CreateResult> => {
     const userId = context.session.user.id;
 
+    const capExceeded = async (count: number): Promise<never> => {
+      const memberships = await loadOwnMemberships(userId);
+
+      throw errors.MEMBERSHIP_CAP_EXCEEDED({
+        message: `You're already a Member of ${count} Rooms (cap: ${MEMBERSHIP_CAP}). Leave one first.`,
+        data: { memberships, cap: MEMBERSHIP_CAP },
+      });
+    };
+
     const ownCount = await countMembershipsForUser(db, userId);
 
     if (ownCount >= MEMBERSHIP_CAP) {
-      const memberships = await loadOwnMemberships(userId);
-      throw errors.MEMBERSHIP_CAP_EXCEEDED({
-        message: `You're already a Member of ${ownCount} Rooms (cap: ${MEMBERSHIP_CAP}). Leave one first.`,
-        data: { memberships, cap: MEMBERSHIP_CAP },
-      });
+      return capExceeded(ownCount);
     }
 
     const tryInsert = async (slug: string): Promise<{ collided: boolean }> => {
@@ -113,6 +129,15 @@ const create = protectedProcedure
             joinedAt: new Date(),
             lastSeenAt: null,
           });
+
+          // The count above ran outside this transaction, so parallel creates can all pass
+          // it. Recount now that this row is written: SQLite has one writer, so this sees
+          // every committed Membership, and an over-cap create rolls back.
+          const counted = await countMembershipsForUser(tx, userId);
+
+          if (counted > MEMBERSHIP_CAP) {
+            throw new CapTaken(counted - 1);
+          }
         });
 
         return { collided: false };
@@ -132,6 +157,10 @@ const create = protectedProcedure
     try {
       slug = await generateSlugWithRetry(tryInsert);
     } catch (error) {
+      if (error instanceof CapTaken) {
+        return capExceeded(error.count);
+      }
+
       if (error instanceof Error && error.message === "slug_collision_after_retry") {
         throw new ORPCError("INTERNAL_SERVER_ERROR", { message: "slug_collision_after_retry" });
       }
