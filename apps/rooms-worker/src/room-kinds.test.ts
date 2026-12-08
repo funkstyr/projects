@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { GUEST_ROOM_CHAT } from "@projects/room-protocol/features";
+import { ROOM_KINDS } from "@projects/room-protocol/room-kind";
 
 import { moduleFor, roomKindOf } from "./room-kinds";
 
@@ -14,6 +15,18 @@ describe("roomKindOf", () => {
 });
 
 describe("moduleFor", () => {
+  it("hosts every protocol game kind under its own name", () => {
+    const games = ROOM_KINDS.filter((kind) => kind !== "chat");
+
+    const hosted = games.map((kind) => {
+      const workerKind = roomKindOf(kind);
+
+      return workerKind === null ? null : moduleFor(workerKind).kind;
+    });
+
+    expect(hosted).toEqual(games);
+  });
+
   it("hands back each hosted kind's module from its game package", () => {
     expect(moduleFor("royalty").kind).toBe("royalty");
     expect(moduleFor("tictactoe").kind).toBe("tictactoe");

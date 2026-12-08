@@ -49,14 +49,12 @@ import {
   onRoomOpen,
 } from "@projects/room-server/ws-upgrade";
 import type { WsClose, WsSend } from "@projects/room-server/ws-upgrade";
-import { royaltyRoomKind } from "@projects/royalty/room";
-import { tictactoeRoomKind } from "@projects/tic-tac-toe/room";
 
+import { gameRoomKinds } from "./room-kinds";
 import { royaltyArchiveSink } from "./royalty-archive-sink";
 import { shutdownTelemetry, telemetryEnabled } from "./telemetry";
 
-// The game kinds this server hosts besides chat (room-server's own).
-registerRoomKinds([royaltyRoomKind, tictactoeRoomKind]);
+registerRoomKinds(Object.values(gameRoomKinds));
 
 if (env.ROYALTY_ARCHIVE_DIR !== undefined) {
   setSignalSink(royaltyArchiveSink(env.ROYALTY_ARCHIVE_DIR));

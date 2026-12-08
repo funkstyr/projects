@@ -16,6 +16,9 @@ export const ROOM_KINDS = ["chat", "royalty", "tictactoe"] as const;
 
 export type RoomKind = (typeof ROOM_KINDS)[number];
 
+// The kinds a game package supplies: every Room kind but chat, room-server's own.
+export type GameRoomKind = Exclude<RoomKind, "chat">;
+
 export function isRoomKind(value: string): value is RoomKind {
   return ROOM_KINDS.some((kind) => kind === value);
 }
@@ -121,6 +124,11 @@ export type KindMetrics = (signal: KindSignal, labels: Attributes) => void;
 
 // One Room kind, as both hosts run it. Only `kind` and `reducer` are
 // required; the rest are rules some kinds have.
+// One module per game kind: what each host (the Bun server, the rooms-worker)
+// registers, typed with `satisfies GameRoomKinds`, so a kind added to
+// `ROOM_KINDS` fails tsc at both until each hosts it.
+export type GameRoomKinds = { readonly [K in GameRoomKind]: RoomKindModule };
+
 export type RoomKindModule<TState = unknown> = {
   readonly kind: RoomKind;
   readonly reducer: KindReducer<TState>;
