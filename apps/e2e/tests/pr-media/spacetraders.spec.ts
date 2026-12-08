@@ -1,9 +1,10 @@
 import { expect, test } from "@playwright/test";
-import type { Page } from "@playwright/test";
+import type { Browser, Page, TestInfo } from "@playwright/test";
 
 import { AGENT_SYMBOL, replayFixtures } from "../spacetraders/replay";
 import { MARKET_TO_VISIT, OTHER_MARKET, otherMarkets } from "../spacetraders/two-markets";
 import { recordFlow } from "./media";
+import type { MediaFlow } from "./media";
 
 const SHIP = `${AGENT_SYMBOL}-1`;
 const SYSTEM = "X1-DG43";
@@ -39,92 +40,122 @@ async function blockOtherHosts(page: Page): Promise<Array<string>> {
   return missed;
 }
 
-// SpaceTraders on a phone against replayed fixtures: the overview, the fleet, a ship, the
-// system map and its waypoint Filters sheet, a waypoint's market, Trade routes, contracts, the leaderboard, and the
-// Account screen.
-test(
-  "SpaceTraders: overview, fleet, ship, system, contracts, agents, account",
-  { tag: "@pr-media" },
-  async ({ browser }, testInfo) => {
-    const flow = await recordFlow(browser, testInfo, "spacetraders");
-    const { page } = flow;
+type Screen = (flow: MediaFlow) => Promise<void>;
 
-    const missed = await blockOtherHosts(page);
+// One SpaceTraders flow on a phone against replayed fixtures, so `bun pr-media --grep` can post
+// only the screens a change touches (`--grep "SpaceTraders: trade"`); "SpaceTraders" takes all.
+function screenFlow(title: string, name: string, screen: Screen): void {
+  test(`SpaceTraders: ${title}`, { tag: "@pr-media" }, async ({ browser }, testInfo) => {
+    await recordScreen(browser, testInfo, name, screen);
+  });
+}
 
-    await replayFixtures(page, FIXTURES, { otherAgents: [SECOND_AGENT], extra: otherMarkets() });
+async function recordScreen(
+  browser: Browser,
+  testInfo: TestInfo,
+  name: string,
+  screen: Screen,
+): Promise<void> {
+  const flow = await recordFlow(browser, testInfo, `spacetraders-${name}`);
 
-    await page.goto("spacetraders");
-    await expect(page.getByRole("heading", { name: AGENT_SYMBOL, level: 1 })).toBeVisible();
-    await flow.snap("overview");
+  const missed = await blockOtherHosts(flow.page);
 
-    await page.goto("spacetraders/fleet");
-    await expect(page.getByRole("link", { name: SHIP })).toBeVisible();
-    await flow.snap("fleet");
+  await replayFixtures(flow.page, FIXTURES, {
+    otherAgents: [SECOND_AGENT],
+    extra: otherMarkets(),
+  });
 
-    await page.goto(`spacetraders/fleet/${SHIP}`);
-    await expect(page.getByRole("heading", { name: SHIP })).toBeVisible();
-    await flow.snap("ship");
+  await screen(flow);
 
-    await page.goto(`spacetraders/systems/${SYSTEM}`);
-    await expect(page.getByRole("heading", { name: SYSTEM })).toBeVisible();
-    await flow.snap("system");
+  await flow.finish();
 
-    // On a phone the waypoint table's Type and Trait chips sit behind one Filters button.
-    const filters = page.getByRole("button", { name: "Filters" });
+  expect(missed, "requests no fixture answered").toEqual([]);
+}
 
-    await filters.scrollIntoViewIfNeeded();
-    await flow.snap("system-filters");
+screenFlow("overview", "overview", async ({ page, snap }) => {
+  await page.goto("spacetraders");
+  await expect(page.getByRole("heading", { name: AGENT_SYMBOL, level: 1 })).toBeVisible();
+  await snap("overview");
+});
 
-    await filters.click();
+screenFlow("fleet and a ship", "fleet", async ({ page, snap }) => {
+  await page.goto("spacetraders/fleet");
+  await expect(page.getByRole("link", { name: SHIP })).toBeVisible();
+  await snap("fleet");
 
-    const sheet = page.getByRole("dialog", { name: "Filters" });
+  await page.goto(`spacetraders/fleet/${SHIP}`);
+  await expect(page.getByRole("heading", { name: SHIP })).toBeVisible();
+  await snap("ship");
+});
 
-    await expect(sheet).toBeVisible();
-    await flow.snap("system-filters-sheet");
+// On a phone the waypoint table's Type and Trait chips sit behind one Filters button.
+screenFlow("system map and its waypoint filters", "system", async ({ page, snap }) => {
+  await page.goto(`spacetraders/systems/${SYSTEM}`);
+  await expect(page.getByRole("heading", { name: SYSTEM })).toBeVisible();
+  await snap("system");
 
-    await sheet.getByRole("button", { name: /^Marketplace \d+$/ }).click();
-    await flow.snap("system-filters-chosen");
+  const filters = page.getByRole("button", { name: "Filters" });
 
-    await sheet.getByRole("button", { name: /^Show \d+ waypoints$/ }).click();
-    await expect(sheet).toBeHidden();
-    await expect(page.getByRole("button", { name: "Filters, 1 on" })).toBeVisible();
-    await flow.snap("system-filtered");
+  await filters.scrollIntoViewIfNeeded();
+  await snap("system-filters");
 
-    await page.goto(`spacetraders/systems/${SYSTEM}/${SYSTEM}-A1`);
-    await expect(page.getByRole("heading", { name: `${SYSTEM}-A1` })).toBeVisible();
-    await flow.snap("waypoint-market");
+  await filters.click();
 
-    // A second market seen, so Trade routes has a route: FOOD from HQ to it.
-    await page.goto(`spacetraders/systems/${SYSTEM}/${OTHER_MARKET}`);
+  const sheet = page.getByRole("dialog", { name: "Filters" });
+
+  await expect(sheet).toBeVisible();
+  await snap("system-filters-sheet");
+
+  await sheet.getByRole("button", { name: /^Marketplace \d+$/ }).click();
+  await snap("system-filters-chosen");
+
+  await sheet.getByRole("button", { name: /^Show \d+ waypoints$/ }).click();
+  await expect(sheet).toBeHidden();
+  await expect(page.getByRole("button", { name: "Filters, 1 on" })).toBeVisible();
+  await snap("system-filtered");
+});
+
+screenFlow("a waypoint's market", "market", async ({ page, snap }) => {
+  await page.goto(`spacetraders/systems/${SYSTEM}/${SYSTEM}-A1`);
+  await expect(page.getByRole("heading", { name: `${SYSTEM}-A1` })).toBeVisible();
+  await snap("waypoint-market");
+});
+
+// Both markets seen first (not snapped), so Trade routes has a route: FOOD from HQ to the other.
+screenFlow("trade routes and markets to visit", "trade", async ({ page, snap }) => {
+  for (const market of [`${SYSTEM}-A1`, OTHER_MARKET]) {
+    await page.goto(`spacetraders/systems/${SYSTEM}/${market}`);
     await expect(page.getByRole("cell", { name: "FOOD" }).first()).toBeVisible();
+  }
 
-    await page
-      .getByRole("navigation", { name: "SpaceTraders" })
-      .getByRole("link", { name: "Trade" })
-      .click();
-    await expect(page.getByRole("link", { name: OTHER_MARKET }).first()).toBeVisible();
-    await flow.snap("trade-routes");
+  await page
+    .getByRole("navigation", { name: "SpaceTraders" })
+    .getByRole("link", { name: "Trade" })
+    .click();
+  await expect(page.getByRole("link", { name: OTHER_MARKET }).first()).toBeVisible();
+  await snap("trade-routes");
 
-    const toVisit = page.getByRole("region", { name: "Markets to visit" });
+  const toVisit = page.getByRole("region", { name: "Markets to visit" });
 
-    await expect(toVisit.getByRole("link", { name: MARKET_TO_VISIT })).toBeVisible();
-    await toVisit.scrollIntoViewIfNeeded();
-    await flow.snap("markets-to-visit");
+  await expect(toVisit.getByRole("link", { name: MARKET_TO_VISIT })).toBeVisible();
+  await toVisit.scrollIntoViewIfNeeded();
+  await snap("markets-to-visit");
+});
 
-    await page.goto("spacetraders/contracts");
-    await expect(page.getByRole("heading", { name: "Contracts" })).toBeVisible();
-    await flow.snap("contracts");
+screenFlow("contracts", "contracts", async ({ page, snap }) => {
+  await page.goto("spacetraders/contracts");
+  await expect(page.getByRole("heading", { name: "Contracts" })).toBeVisible();
+  await snap("contracts");
+});
 
-    await page.goto("spacetraders/agents");
-    await expect(page.getByRole("heading", { name: "Agents" })).toBeVisible();
-    await flow.snap("agents");
+screenFlow("agents leaderboard", "agents", async ({ page, snap }) => {
+  await page.goto("spacetraders/agents");
+  await expect(page.getByRole("heading", { name: "Agents" })).toBeVisible();
+  await snap("agents");
+});
 
-    await page.goto("spacetraders/account");
-    await expect(page.getByRole("list", { name: "Saved agents" })).toBeVisible();
-    await flow.snap("account");
-
-    await flow.finish();
-
-    expect(missed, "requests no fixture answered").toEqual([]);
-  },
-);
+screenFlow("account", "account", async ({ page, snap }) => {
+  await page.goto("spacetraders/account");
+  await expect(page.getByRole("list", { name: "Saved agents" })).toBeVisible();
+  await snap("account");
+});
