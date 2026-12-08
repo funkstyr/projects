@@ -18,9 +18,19 @@
 # run the hook stores a fingerprint of HEAD + the working tree, and exits
 # early while that fingerprint still matches.
 
+#
+# The tree it gates is the one the session works in: the hook input's `cwd`
+# (a `work-issue` worktree, say), resolved to its git top level. Without a
+# `cwd` it falls back to the project dir.
+
 set -u
 
-cd "${CLAUDE_PROJECT_DIR:-$(pwd)}" || exit 0
+input=$(cat)
+cwd=$(printf '%s' "$input" | jq -r '.cwd // empty' 2>/dev/null)
+dir="${cwd:-${CLAUDE_PROJECT_DIR:-$(pwd)}}"
+
+root=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null) || exit 0
+cd "$root" || exit 0
 
 stamp_file="$(git rev-parse --git-path claude-quality-stamp 2>/dev/null)" || stamp_file=""
 
