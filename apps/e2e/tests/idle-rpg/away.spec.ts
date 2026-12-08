@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
 import { expectNoSeriousA11yViolations } from "../a11y";
+import { pauseClock } from "./pause-clock";
 
 // Mine copper ore takes 3 s per Completion (packages/idle-rpg/src/content/mining.ts).
 const COPPER_MS = 3000;
@@ -46,8 +47,12 @@ test("an hour away credits an hour of mining and shows the Away Summary", async 
   const summary = page.getByRole("dialog", { name: "Away Summary" });
 
   await expect(summary).toBeVisible();
+
+  // The installed clock keeps flowing, and mining with it: stop it within the first Completion
+  // after the hour, so the inventory holds exactly the hour's ore.
+  await pauseClock(page);
+
   await expect(summary).toContainText(`+${mined} Copper ore`);
-  await expectNoSeriousA11yViolations(page, "idle: Away Summary dialog");
 
   await summary.getByRole("button", { name: "Continue" }).click();
 
@@ -56,6 +61,17 @@ test("an hour away credits an hour of mining and shows the Away Summary", async 
   await expect(
     page.getByRole("progressbar", { name: "Active Action: Mine copper ore" }),
   ).toBeVisible();
+});
+
+// Apart from the count above: the scan runs on the page's clock (it waits for the page to be
+// still), so the clock flows here and mining goes on while it scans.
+test("the Away Summary passes the accessibility scan", async ({ page }) => {
+  const started = await startMining(page);
+
+  await awayFor(page, started, HOUR);
+
+  await expect(page.getByRole("dialog", { name: "Away Summary" })).toBeVisible();
+  await expectNoSeriousA11yViolations(page, "idle: Away Summary dialog");
 });
 
 test("a short absence is credited without the Away Summary", async ({ page }) => {
