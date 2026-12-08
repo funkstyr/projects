@@ -6,6 +6,7 @@ import { Button } from "@projects/core-ui/button";
 import { getMyShipOptions } from "@projects/spacetraders-api/query";
 import type { Ship } from "@projects/spacetraders-api/query";
 
+import { useKnowSystems } from "../galaxy/use-know-systems";
 import { myQuery } from "../session/reset";
 import { SurveyList } from "../survey/survey-list";
 import { CargoTable } from "./cargo-table";
@@ -34,6 +35,8 @@ export function ShipScreen({ shipSymbol }: { shipSymbol: string }): ReactElement
   }, [refetch]);
 
   const ship = shipQuery.data?.data;
+
+  useKnowSystems(ship === undefined ? [] : [ship.nav.systemSymbol], "ship");
 
   if (ship === undefined) {
     if (shipQuery.isError) {

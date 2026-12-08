@@ -32,6 +32,8 @@ export { TradeRoutesScreen } from "./trade/trade-routes-screen";
 
 export { SystemScreen } from "./system/system-screen";
 
+export { GalaxyScreen } from "./galaxy/galaxy-screen";
+
 export { WaypointScreen } from "./system/waypoint-screen";
 
 export { AgentsScreen } from "./agents/agents-screen";

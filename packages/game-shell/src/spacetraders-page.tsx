@@ -107,6 +107,7 @@ export {
   ContractScreen as SpaceTradersContractPage,
   ContractsScreen as SpaceTradersContractsPage,
   FleetScreen as SpaceTradersFleetPage,
+  GalaxyScreen as SpaceTradersGalaxyPage,
   OverviewScreen as SpaceTradersOverviewPage,
   ShipScreen as SpaceTradersShipPage,
   SystemScreen as SpaceTradersSystemPage,

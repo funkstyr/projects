@@ -7,6 +7,7 @@ import type { Ship, Waypoint } from "@projects/spacetraders-api/query";
 
 import { allShipsQuery } from "../fleet/all-ships-query";
 import { fetchWaypointsPage, systemWaypointsKey } from "../fleet/system-waypoints-query";
+import { useKnowSystems } from "../galaxy/use-know-systems";
 import { href } from "../nav/paths";
 import { DataTable } from "../ui/data-table";
 import { STATIC_STALE_MS } from "../ui/public-query";
@@ -54,6 +55,9 @@ export function SystemScreen({ systemSymbol }: { systemSymbol: string }): ReactE
   const ships = useQuery(allShipsQuery()).data ?? NO_SHIPS;
 
   const waypoints = all.data;
+
+  // Opened: known once its waypoints answer (a mistyped symbol never is).
+  useKnowSystems(waypoints === undefined ? [] : [systemSymbol], "opened");
 
   const facets = useMemo(() => waypointFacets(waypoints ?? []), [waypoints]);
 

@@ -25,6 +25,7 @@ import { Route as RoyaltyIndexRouteImport } from './routes/royalty.index'
 import { Route as RoyaltyWatchRouteImport } from './routes/royalty.watch'
 import { Route as SpacetradersIndexRouteImport } from './routes/spacetraders.index'
 import { Route as SpacetradersAccountRouteImport } from './routes/spacetraders.account'
+import { Route as SpacetradersGalaxyRouteImport } from './routes/spacetraders.galaxy'
 import { Route as SpacetradersTradeRouteImport } from './routes/spacetraders.trade'
 import { Route as TicTacToeIndexRouteImport } from './routes/tic-tac-toe.index'
 import { Route as ChatRSlugRouteImport } from './routes/chat.r.$slug'
@@ -119,6 +120,11 @@ const SpacetradersIndexRoute = SpacetradersIndexRouteImport.update({
 const SpacetradersAccountRoute = SpacetradersAccountRouteImport.update({
   id: '/account',
   path: '/account',
+  getParentRoute: () => SpacetradersRoute,
+} as any)
+const SpacetradersGalaxyRoute = SpacetradersGalaxyRouteImport.update({
+  id: '/galaxy',
+  path: '/galaxy',
   getParentRoute: () => SpacetradersRoute,
 } as any)
 const SpacetradersTradeRoute = SpacetradersTradeRouteImport.update({
@@ -217,6 +223,7 @@ export interface FileRoutesByFullPath {
   '/timer': typeof TimerRoute
   '/royalty/watch': typeof RoyaltyWatchRoute
   '/spacetraders/account': typeof SpacetradersAccountRoute
+  '/spacetraders/galaxy': typeof SpacetradersGalaxyRoute
   '/spacetraders/trade': typeof SpacetradersTradeRoute
   '/chat/': typeof ChatIndexRoute
   '/royalty/': typeof RoyaltyIndexRoute
@@ -246,6 +253,7 @@ export interface FileRoutesByTo {
   '/timer': typeof TimerRoute
   '/royalty/watch': typeof RoyaltyWatchRoute
   '/spacetraders/account': typeof SpacetradersAccountRoute
+  '/spacetraders/galaxy': typeof SpacetradersGalaxyRoute
   '/spacetraders/trade': typeof SpacetradersTradeRoute
   '/chat': typeof ChatIndexRoute
   '/royalty': typeof RoyaltyIndexRoute
@@ -280,6 +288,7 @@ export interface FileRoutesById {
   '/timer': typeof TimerRoute
   '/royalty/watch': typeof RoyaltyWatchRoute
   '/spacetraders/account': typeof SpacetradersAccountRoute
+  '/spacetraders/galaxy': typeof SpacetradersGalaxyRoute
   '/spacetraders/trade': typeof SpacetradersTradeRoute
   '/chat/': typeof ChatIndexRoute
   '/royalty/': typeof RoyaltyIndexRoute
@@ -315,6 +324,7 @@ export interface FileRouteTypes {
     | '/timer'
     | '/royalty/watch'
     | '/spacetraders/account'
+    | '/spacetraders/galaxy'
     | '/spacetraders/trade'
     | '/chat/'
     | '/royalty/'
@@ -344,6 +354,7 @@ export interface FileRouteTypes {
     | '/timer'
     | '/royalty/watch'
     | '/spacetraders/account'
+    | '/spacetraders/galaxy'
     | '/spacetraders/trade'
     | '/chat'
     | '/royalty'
@@ -377,6 +388,7 @@ export interface FileRouteTypes {
     | '/timer'
     | '/royalty/watch'
     | '/spacetraders/account'
+    | '/spacetraders/galaxy'
     | '/spacetraders/trade'
     | '/chat/'
     | '/royalty/'
@@ -525,6 +537,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SpacetradersAccountRouteImport
       parentRoute: typeof SpacetradersRoute
     }
+    '/spacetraders/galaxy': {
+      id: '/spacetraders/galaxy'
+      path: '/galaxy'
+      fullPath: '/spacetraders/galaxy'
+      preLoaderRoute: typeof SpacetradersGalaxyRouteImport
+      parentRoute: typeof SpacetradersRoute
+    }
     '/spacetraders/trade': {
       id: '/spacetraders/trade'
       path: '/trade'
@@ -664,6 +683,7 @@ const RoyaltyRouteWithChildren =
 
 interface SpacetradersRouteChildren {
   SpacetradersAccountRoute: typeof SpacetradersAccountRoute
+  SpacetradersGalaxyRoute: typeof SpacetradersGalaxyRoute
   SpacetradersTradeRoute: typeof SpacetradersTradeRoute
   SpacetradersIndexRoute: typeof SpacetradersIndexRoute
   SpacetradersAgentsAgentSymbolRoute: typeof SpacetradersAgentsAgentSymbolRoute
@@ -678,6 +698,7 @@ interface SpacetradersRouteChildren {
 
 const SpacetradersRouteChildren: SpacetradersRouteChildren = {
   SpacetradersAccountRoute: SpacetradersAccountRoute,
+  SpacetradersGalaxyRoute: SpacetradersGalaxyRoute,
   SpacetradersTradeRoute: SpacetradersTradeRoute,
   SpacetradersIndexRoute: SpacetradersIndexRoute,
   SpacetradersAgentsAgentSymbolRoute: SpacetradersAgentsAgentSymbolRoute,

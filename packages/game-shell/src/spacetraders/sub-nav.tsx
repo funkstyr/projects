@@ -7,6 +7,7 @@ const OVERVIEW = href({ to: "overview" });
 const FLEET = href({ to: "fleet" });
 const CONTRACTS = href({ to: "contracts" });
 const TRADE = href({ to: "trade" });
+const GALAXY = href({ to: "galaxy" });
 const AGENTS = href({ to: "agents" });
 const ACCOUNT = href({ to: "account" });
 
@@ -54,6 +55,8 @@ export function SpaceTradersSubNav(): ReactElement {
         {hqSystem === undefined ? null : (
           <SubNavLink to={href({ to: "system", systemSymbol: hqSystem })}>System</SubNavLink>
         )}
+
+        <SubNavLink to={GALAXY}>Galaxy</SubNavLink>
 
         <SubNavLink to={AGENTS}>Agents</SubNavLink>
 
