@@ -9,9 +9,13 @@ import { apiErrorMessage, getSystemOptions } from "@projects/spacetraders-api/qu
 
 import { isNotFound } from "../ui/not-found";
 import { publicQuery, STATIC_STALE_MS } from "../ui/public-query";
-import { defaultKnownSystems, knowSystems } from "./known-systems";
+import { defaultKnownSystems, knowSystems, systemsUnder } from "./known-systems";
 
-type Outcome = { added: string } | { failed: string } | undefined;
+type Outcome = { added: string; listed: boolean } | { failed: string } | undefined;
+
+function addedText(symbol: string, listed: boolean): string {
+  return listed ? `${symbol} is already listed.` : `Added ${symbol}.`;
+}
 
 function failure(error: Error, symbol: string): string {
   return isNotFound(error) ? `No system ${symbol}.` : apiErrorMessage(error);
@@ -48,8 +52,14 @@ export function SystemLookup({ resetDate }: { resetDate: string }): ReactElement
             retry: false,
           });
 
-          knowSystems(defaultKnownSystems(), resetDate, [wanted], "lookup");
-          setOutcome({ added: wanted });
+          const known = defaultKnownSystems();
+
+          const listed = systemsUnder(known.systems.toArray, resetDate).some(
+            (row) => row.id === wanted,
+          );
+
+          knowSystems(known, resetDate, [wanted], "lookup");
+          setOutcome({ added: wanted, listed });
           setSymbol("");
         } catch (error) {
           if (!(error instanceof Error)) {
@@ -94,7 +104,9 @@ export function SystemLookup({ resetDate }: { resetDate: string }): ReactElement
       ) : null}
 
       <output className="text-muted-foreground text-xs">
-        {outcome !== undefined && "added" in outcome ? `Added ${outcome.added}.` : ""}
+        {outcome !== undefined && "added" in outcome
+          ? addedText(outcome.added, outcome.listed)
+          : ""}
       </output>
     </form>
   );

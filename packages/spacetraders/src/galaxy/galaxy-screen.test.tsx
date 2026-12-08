@@ -128,3 +128,15 @@ it("another reset's systems aren't listed", async () => {
 
   expect(rows().map((cells) => cells[0])).toEqual(["X1-DG43"]);
 });
+
+it("looking up a system already listed says so", async () => {
+  saveAgent(defaultSessionStore(), agent);
+
+  renderSt(<GalaxyScreen />, galaxyFetch());
+
+  await screen.findByRole("link", { name: "X1-DG43" });
+  await lookUp("X1-DG43");
+
+  expect(await screen.findByText("X1-DG43 is already listed.")).toBeTruthy();
+  expect(rows()[0]?.[6]).toBe("HQ, Ship, Looked up");
+});

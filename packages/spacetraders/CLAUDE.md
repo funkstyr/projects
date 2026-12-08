@@ -50,8 +50,8 @@ src/
 ├── galaxy/galaxy-rows.test.ts      # Details, distance and ships joined; none loaded yet
 ├── galaxy/galaxy-filters.ts        # GALAXY_FACETS (type, My ships), galaxySearch, REASON_LABELS, systemHref
 ├── galaxy/galaxy-screen.tsx        # GalaxyScreen: SystemLookup, then the known systems of the active agent's reset in a DataTable (URL key `galaxy`): symbol, type, sector, coordinates, waypoints, distance from HQ, known as; each system's details a silent public query (1h stale); never pages the galaxy
-├── galaxy/system-lookup.tsx        # SystemLookup: "System symbol" + Look up (upper-cased); found, known as lookup and "Added …" in an <output>; a 404 is "No system …" (role=alert), not retried
-├── galaxy/galaxy-screen.test.tsx   # HQ row and link, look-up adds with distance, not found, My ships chip and URL, another reset
+├── galaxy/system-lookup.tsx        # SystemLookup: "System symbol" + Look up (upper-cased); found, known as lookup and "Added …" (or "… is already listed.") in an <output>; a 404 is "No system …" (role=alert), not retried
+├── galaxy/galaxy-screen.test.tsx   # HQ row and link, look-up adds with distance, already listed, not found, My ships chip and URL, another reset
 ├── trade/trade-routes.ts            # rankRoutes(prices, freeCargo): every profitable buy-here / sell-there pair of markets per good; one trip's units (free cargo, at most each market's trade volume); best trip first, then per unit, then id
 ├── trade/trade-routes.test.ts       # Spread, units capped by cargo and both volumes, no profit or one market left out, ranking
 ├── trade/trade-routes-screen.tsx    # TradeRoutesScreen: routes from the price book under the active agent's reset, for the picked ship (default: most free cargo), in a DataTable (URL key `routes`), then Markets to visit; explains an empty price book
