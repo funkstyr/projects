@@ -2,6 +2,7 @@ import { useCallback, useMemo } from "react";
 import type { ReactElement } from "react";
 
 import {
+  createSurveyMutation,
   dockShipMutation,
   extractResourcesMutation,
   orbitShipMutation,
@@ -9,6 +10,8 @@ import {
 } from "@projects/spacetraders-api/query";
 import type { Ship } from "@projects/spacetraders-api/query";
 
+import { activeAgent, defaultSessionStore } from "../session/session-store";
+import { defaultSurveyStore, saveSurveys } from "../survey/survey-store";
 import { useCountdown } from "../time/use-countdown";
 import { ActionButton } from "./action-button";
 import { FlightModeSelect } from "./flight-mode-select";
@@ -18,8 +21,9 @@ import { useShipMutation } from "./use-ship-mutation";
 
 const noop = (): void => undefined;
 
-// Orbit when docked; Dock and Navigate in orbit; Refuel when docked. Extract only for a ship with
-// a mining laser, disabled with its reason (ship-capabilities) when it can't run now.
+// Orbit when docked; Dock and Navigate in orbit; Refuel when docked. Survey (with a surveyor) and
+// Extract (with a mining laser) only for a ship that has them, each disabled with its reason
+// (ship-capabilities) when it can't run now.
 export function ShipActions({ ship }: { ship: Ship }): ReactElement {
   const { symbol: shipSymbol } = ship;
 
@@ -38,7 +42,15 @@ export function ShipActions({ ship }: { ship: Ship }): ReactElement {
 
   const refuel = useShipMutation(shipSymbol, refuelShipMutation());
 
-  const canExtract = shipCapabilities(ship).includes("extract");
+  const survey = useShipMutation(shipSymbol, createSurveyMutation());
+
+  const capabilities = shipCapabilities(ship);
+
+  const canSurvey = capabilities.includes("survey");
+
+  const canExtract = capabilities.includes("extract");
+
+  const surveyBlock = actionBlock(ship, "survey", !cooldown.done);
 
   const extractBlock = actionBlock(ship, "extract", !cooldown.done);
 
@@ -53,6 +65,23 @@ export function ShipActions({ ship }: { ship: Ship }): ReactElement {
   const { mutate: extractMutate } = extract;
 
   const runExtract = useCallback(() => extractMutate(vars), [extractMutate, vars]);
+
+  const { mutate: surveyMutate } = survey;
+
+  // The returned surveys are saved under the active agent, until they expire.
+  const runSurvey = useCallback(
+    () =>
+      surveyMutate(vars, {
+        onSuccess: ({ data }) => {
+          const agent = activeAgent(defaultSessionStore());
+
+          if (agent !== undefined) {
+            saveSurveys(defaultSurveyStore(), agent.id, data.surveys, Date.now());
+          }
+        },
+      }),
+    [surveyMutate, vars],
+  );
 
   const { mutate: refuelMutate } = refuel;
 
@@ -79,6 +108,18 @@ export function ShipActions({ ship }: { ship: Ship }): ReactElement {
       </ActionButton>
 
       <NavigateDialog ship={ship} disabled={!inOrbit} />
+
+      {canSurvey ? (
+        <ActionButton
+          disabled={surveyBlock !== undefined}
+          pending={survey.isPending}
+          errorMessage={survey.errorMessage}
+          reason={surveyBlock}
+          onClick={runSurvey}
+        >
+          {cooldown.done ? "Survey" : `Survey (${cooldown.label})`}
+        </ActionButton>
+      ) : null}
 
       {canExtract ? (
         <ActionButton

@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
 
+import { ASTEROID, shipAtAsteroid, SURVEY_TIME } from "../spacetraders/asteroid";
 import { AGENT_SYMBOL, replayFixtures, test } from "../spacetraders/replay";
 import { OTHER_MARKET, visitTwoMarkets } from "../spacetraders/two-markets";
 import { expectNoHorizontalOverflow, expectTapTargets, THEMES } from "./layout";
@@ -132,5 +133,27 @@ for (const theme of THEMES) {
       "search",
     );
     await expectTapTargets(page.getByRole("button", { name: "Filters" }).locator(".."), "filters");
+  });
+}
+
+// A ship's surveys at 375px: each a waypoint link (44px on a phone), its size, deposits and time
+// left, wrapping within the width.
+for (const theme of THEMES) {
+  test(`SpaceTraders' survey list fits a phone (${theme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: theme });
+    await page.clock.install({ time: SURVEY_TIME });
+    await replayFixtures(page, ["status", "my-agent", "survey"], { extra: shipAtAsteroid() });
+
+    await page.goto(`spacetraders/fleet/${SHIP}`);
+
+    await page.getByRole("button", { name: "Survey" }).click();
+
+    const surveys = page.getByRole("region", { name: "Surveys" });
+
+    await expect(surveys.getByRole("listitem")).toHaveCount(2);
+    await expect(surveys.getByRole("link", { name: ASTEROID }).first()).toBeVisible();
+
+    await expectNoHorizontalOverflow(page, "survey list");
+    await expectTapTargets(surveys, "survey list");
   });
 }

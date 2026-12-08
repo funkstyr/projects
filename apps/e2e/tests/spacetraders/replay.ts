@@ -29,7 +29,8 @@ export const AGENT_TOKEN = "e2e-agent-token";
 // status.json's resetDate: an agent from an earlier reset would read as wiped.
 const RESET_DATE = "2026-12-06";
 
-function loadFixture(name: string): Array<FixtureEntry> {
+// A fixture's entries as recorded (or hand-built), for serveEntries.
+export function loadFixture(name: string): Array<FixtureEntry> {
   const json: unknown = JSON.parse(readFileSync(`${FIXTURES}${name}.json`, "utf8"));
 
   return fixtureSchema.assert(json);

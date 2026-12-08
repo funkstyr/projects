@@ -1,0 +1,53 @@
+[
+  {
+    "method": "POST",
+    "path": "/my/ships/PRJ-FX-XDKL258-1/survey",
+    "status": 201,
+    "body": {
+      "data": {
+        "cooldown": {
+          "shipSymbol": "PRJ-FX-XDKL258-1",
+          "totalSeconds": 70,
+          "remainingSeconds": 70,
+          "expiration": "2026-12-07T18:01:10.000Z"
+        },
+        "surveys": [
+          {
+            "signature": "X1-DG43-BE5F-4A1C2D",
+            "symbol": "X1-DG43-BE5F",
+            "deposits": [
+              {
+                "symbol": "IRON_ORE"
+              },
+              {
+                "symbol": "IRON_ORE"
+              },
+              {
+                "symbol": "COPPER_ORE"
+              },
+              {
+                "symbol": "QUARTZ_SAND"
+              }
+            ],
+            "expiration": "2026-12-07T18:30:00.000Z",
+            "size": "MODERATE"
+          },
+          {
+            "signature": "X1-DG43-BE5F-7F3E90",
+            "symbol": "X1-DG43-BE5F",
+            "deposits": [
+              {
+                "symbol": "ICE_WATER"
+              },
+              {
+                "symbol": "SILICON_CRYSTALS"
+              }
+            ],
+            "expiration": "2026-12-07T18:15:00.000Z",
+            "size": "SMALL"
+          }
+        ]
+      }
+    }
+  }
+]

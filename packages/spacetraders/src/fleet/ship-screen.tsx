@@ -4,13 +4,23 @@ import { useQuery } from "@tanstack/react-query";
 
 import { Button } from "@projects/core-ui/button";
 import { getMyShipOptions } from "@projects/spacetraders-api/query";
+import type { Ship } from "@projects/spacetraders-api/query";
 
 import { myQuery } from "../session/reset";
+import { SurveyList } from "../survey/survey-list";
 import { CargoTable } from "./cargo-table";
 import { NavPanel } from "./nav-panel";
 import { ShipActions } from "./ship-actions";
+import { shipCapabilities } from "./ship-capabilities";
 import { ShipMeters } from "./ship-meters";
 import { useArrivalRefetch } from "./use-arrival-refetch";
+
+// A ship that surveys or extracts: the agent's surveys are listed on its screen.
+function mines(ship: Ship): boolean {
+  return shipCapabilities(ship).some(
+    (capability) => capability === "survey" || capability === "extract",
+  );
+}
 
 export function ShipScreen({ shipSymbol }: { shipSymbol: string }): ReactElement {
   const shipQuery = useQuery(myQuery(getMyShipOptions({ path: { shipSymbol } })));
@@ -52,6 +62,8 @@ export function ShipScreen({ shipSymbol }: { shipSymbol: string }): ReactElement
       <NavPanel ship={ship} onArrive={refetchShip} />
 
       <ShipActions ship={ship} />
+
+      {mines(ship) ? <SurveyList /> : null}
 
       <ShipMeters ship={ship} />
 
