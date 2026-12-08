@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 
 import type { Market, MarketTradeGood, TradeSymbol } from "@projects/spacetraders-api/query";
 
-import { defaultPriceBook, recordMarket } from "../market/price-book";
+import { defaultPriceBook, marketPrices, recordMarket } from "../market/price-book";
 import { defaultSessionStore, saveAgent } from "../session/session-store";
 import { fixtureFetch } from "../test/fixture-fetch";
 import type { Fixture } from "../test/fixture-fetch";
@@ -130,4 +130,44 @@ it("a market drops off the list once a ship sees its prices", async () => {
     expect(within(marketsSection()).queryByRole("link", { name: W2 })).toBeNull();
   });
   expect(within(marketsSection()).getByText(/No unvisited market/)).toBeTruthy();
+});
+
+it("saves the prices a market answers with when one of your ships is there, and doesn't list it", async () => {
+  saveAgent(defaultSessionStore(), agent);
+  seePrices(W1);
+
+  renderSt(
+    <TradeRoutesScreen />,
+    fixtureFetch(noShips, waypointPages(SYSTEM, syntheticWaypoints(SYSTEM, 3)), [
+      publicMarket(W2, { exports: tradeList("FOOD"), tradeGoods: [{ ...food(), sellPrice: 500 }] }),
+      publicMarket(W3, { imports: tradeList("IRON_ORE") }),
+    ]),
+  );
+
+  await waitFor(() => {
+    expect(marketPrices(defaultPriceBook(), RESET).map((row) => row.waypointSymbol)).toContain(W2);
+  });
+
+  expect(await within(marketsSection()).findByText(/No unvisited market/)).toBeTruthy();
+  expect(within(marketsSection()).queryByRole("link", { name: W2 })).toBeNull();
+});
+
+it("says the lookup failed rather than that no market trades the goods", async () => {
+  saveAgent(defaultSessionStore(), agent);
+  seePrices(W1);
+
+  renderSt(
+    <TradeRoutesScreen />,
+    fixtureFetch(noShips, [
+      {
+        method: "GET",
+        path: `/systems/${SYSTEM}/waypoints?page=1&limit=20`,
+        status: 500,
+        body: { error: { message: "Server error", code: 500 } },
+      },
+    ]),
+  );
+
+  expect(await within(marketsSection()).findByText(/Could not look up every market/)).toBeTruthy();
+  expect(within(marketsSection()).queryByText(/No unvisited market/)).toBeNull();
 });
