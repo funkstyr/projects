@@ -1,3 +1,5 @@
+import type { GameRoomKind } from "@projects/room-protocol/room-kind";
+
 export type RoomSocketOptions = {
   host: string;
   room: string;
@@ -17,7 +19,7 @@ export type RoomEndpointConfig = {
   visibility?: RoomVisibility;
   // The Room kind a guest founds the Room as (default tic-tac-toe). The Bun
   // server knows each Room's kind from its row, so this is guest-only.
-  kind?: "tictactoe" | "royalty";
+  kind?: GameRoomKind;
 };
 
 // Where a Room's socket goes. Both hosts serve `/ws/room/:slug`:

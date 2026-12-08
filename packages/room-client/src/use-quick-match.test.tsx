@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import type { LobbyKind } from "./use-open-games";
 import { useQuickMatch } from "./use-quick-match";
 import type { QuickMatchRoom } from "./use-quick-match";
 
@@ -22,7 +23,7 @@ function withQueryClient({ children }: { children: React.ReactNode }): React.Rea
 }
 
 // Starts a Quick match and returns the Room it lands on.
-async function landOn(kind: "royalty" | "tictactoe"): Promise<QuickMatchRoom> {
+async function landOn(kind: LobbyKind): Promise<QuickMatchRoom> {
   const goToRoom = vi.fn<(room: QuickMatchRoom) => void>();
 
   const { result } = renderHook(() => useQuickMatch(HOST, kind, goToRoom), {

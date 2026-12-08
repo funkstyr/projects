@@ -1,12 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { type } from "arktype";
 
+import type { GameRoomKind } from "@projects/room-protocol/room-kind";
+
 // TanStack Query pauses the interval while the tab is hidden and reads again
 // when it is shown, so a background tab costs the Lobby nothing.
 const POLL_MS = 5000;
 
 // The games with a Lobby: their Open games lists and Quick match.
-export type LobbyKind = "tictactoe" | "royalty";
+export type LobbyKind = GameRoomKind;
 
 // A Royalty table also says how full it is: human Seats and queued Players.
 const lobbyResponse = type({
