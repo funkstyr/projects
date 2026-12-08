@@ -9,6 +9,7 @@ import {
 } from "@projects/spacetraders-api/query";
 import type { Ship, ShipCargoItem } from "@projects/spacetraders-api/query";
 
+import { useRecordMarket } from "../market/use-record-market";
 import { DataTable } from "../ui/data-table";
 import { isNotFound, retryUnlessNotFound } from "../ui/not-found";
 import { publicQuery } from "../ui/public-query";
@@ -51,6 +52,8 @@ export function CargoTable({ ship }: { ship: Ship }): ReactElement {
   });
 
   const { data: marketData, error: marketError } = marketQuery;
+
+  useRecordMarket(marketData?.data, marketQuery.dataUpdatedAt);
 
   const market = useMemo((): DockedMarket => {
     if (marketData !== undefined) {

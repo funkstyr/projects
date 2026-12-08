@@ -12,8 +12,8 @@ import {
 
 import { allContractsQuery } from "../contracts/all-contracts-query";
 import { StLink } from "../nav/link-context";
-import { systemOfWaypoint } from "../nav/paths";
 import type { StPath } from "../nav/paths";
+import { systemOfWaypoint } from "../nav/system-of-waypoint";
 import { myQuery } from "../session/reset";
 import { defaultSessionStore } from "../session/session-store";
 import { useServerStatus } from "../session/use-server-status";

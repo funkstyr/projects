@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { href, systemOfWaypoint } from "./paths";
+import { href } from "./paths";
 import type { StPath } from "./paths";
+import { systemOfWaypoint } from "./system-of-waypoint";
 
 const cases: Array<[StPath, string]> = [
   [{ to: "overview" }, "/spacetraders"],
