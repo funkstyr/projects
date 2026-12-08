@@ -10,6 +10,7 @@
     "start": "bun run dist/index.mjs",
     "test": "vitest run",
     "test:bun": "bun test --parallel test-bun/",
+    "coverage": "vitest run --coverage && bun test --parallel --coverage --coverage-reporter=lcov --coverage-dir=coverage/bun test-bun/ && bun ../../scripts/merge-bun-coverage.ts",
     "load": "bun load-test/run.ts"
   },
   "dependencies": {

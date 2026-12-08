@@ -11,6 +11,12 @@
     "functions": 39.63,
     "statements": 26.67
   },
+  "server": {
+    "lines": 63.86,
+    "branches": 55.56,
+    "functions": 57.69,
+    "statements": 63.86
+  },
   "web": {
     "lines": 56.27,
     "branches": 50.78,
