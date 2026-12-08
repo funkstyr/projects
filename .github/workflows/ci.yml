@@ -81,6 +81,10 @@ jobs:
       - name: CLAUDE.md listings
         run: bun check:claude-md
 
+      # Routes apps/web and apps/static share must match (scripts/route-parity.ts).
+      - name: Route parity
+        run: bun check:route-parity
+
       - name: DB schema drift
         run: bun db:check
 
