@@ -42,6 +42,11 @@ function surveyOfSize(size: Survey["size"]): Survey {
   return found;
 }
 
+// Each live status line's text (Extract and Siphon each announce their yield in one).
+function statusTexts(): Array<string> {
+  return screen.getAllByRole("status").map((status) => status.textContent);
+}
+
 function picker(): HTMLElement {
   return screen.getByRole("combobox", { name: "Extract with" });
 }
@@ -65,7 +70,7 @@ it("picks the survey with the most deposits and extracts with it: the yield is a
   fireEvent.click(screen.getByRole("button", { name: "Extract" }));
 
   await waitFor(() => {
-    expect(screen.getByRole("status").textContent).toBe("Extracted 5 IRON_ORE");
+    expect(statusTexts()).toContain("Extracted 5 IRON_ORE");
   });
 
   expect(posts.bodies).toEqual([surveyOfSize("MODERATE")]);
@@ -85,7 +90,7 @@ it("No survey extracts without one", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Extract" }));
 
   await waitFor(() => {
-    expect(screen.getByRole("status").textContent).toBe("Extracted 3 COPPER_ORE");
+    expect(statusTexts()).toContain("Extracted 3 COPPER_ORE");
   });
 
   expect(posts.bodies).toEqual([undefined]);

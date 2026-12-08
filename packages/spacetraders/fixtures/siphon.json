@@ -1,0 +1,37 @@
+[
+  {
+    "method": "POST",
+    "path": "/my/ships/PRJ-FX-XDKL258-1/siphon",
+    "status": 201,
+    "body": {
+      "data": {
+        "siphon": {
+          "shipSymbol": "PRJ-FX-XDKL258-1",
+          "yield": {
+            "symbol": "HYDROCARBON",
+            "units": 7
+          }
+        },
+        "cooldown": {
+          "shipSymbol": "PRJ-FX-XDKL258-1",
+          "totalSeconds": 60,
+          "remainingSeconds": 60,
+          "expiration": "2026-12-07T18:01:00.000Z"
+        },
+        "cargo": {
+          "capacity": 40,
+          "units": 7,
+          "inventory": [
+            {
+              "symbol": "HYDROCARBON",
+              "name": "Hydrocarbon",
+              "description": "Hydrocarbon gas.",
+              "units": 7
+            }
+          ]
+        },
+        "events": []
+      }
+    }
+  }
+]
