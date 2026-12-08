@@ -15,7 +15,7 @@ Reviews not-yet-pushed work against the project's actual standards, not generic 
    - If the user passed a ref (e.g. `/pr-review HEAD~3`), use `git diff <ref>...HEAD`.
    - Also include uncommitted changes if any: `git diff` + `git diff --cached`. Flag them as "uncommitted" in the report — they won't be in the push.
 
-2. **Run `bun check`** before reviewing. If it fails, stop and report the failure as a must-fix; reviewing code that doesn't compile / lint / test is wasted work. The Stop hook already runs format + types after each turn, but `bun check` also runs tests and builds, which the hook skips.
+2. **Run `bun check`** before reviewing. If it fails, stop and report the failure as a must-fix; reviewing code that doesn't compile / lint / test is wasted work. The Stop hook runs fix, lint, format, types, tests, doctor, knip and sherif after each turn; `bun check` also runs the `check:*` scripts, the build and `db:check`, which the hook skips.
 
 3. **Walk the diff** applying [Review dimensions](#review-dimensions). For each finding capture: `file:line`, the rule (quote the source), severity (**must-fix / should-fix / nit**).
 

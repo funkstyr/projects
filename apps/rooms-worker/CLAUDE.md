@@ -2,7 +2,7 @@
 
 Cloudflare Worker that hosts realtime **Rooms** in Durable Objects, as signed-out **guests**. It is the Cloudflare twin of the Bun `RoomActor` (`@projects/room-server`): the same wire protocol (`@projects/room-protocol`) and the same per-kind reducers, but no database, no better-auth and no Member caps. One SQLite-backed Durable Object per Room slug, with WebSocket hibernation, fits the Workers Free plan.
 
-It hosts the `tictactoe` and `royalty` kinds. The web app uses it when `VITE_ROOM_HOST` is set (see `apps/web/src/components/rooms/room-endpoint.ts`); the static site always does (`apps/static/src/components/rooms/guest-rooms.ts`).
+It hosts the `tictactoe` and `royalty` kinds. The web app uses it when `VITE_ROOM_HOST` is set (see `apps/web/src/components/rooms/room-endpoint.ts`); the static site always does (`apps/static/src/components/room-backend.ts`).
 
 ## Layout
 

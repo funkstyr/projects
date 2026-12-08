@@ -33,7 +33,6 @@ All workspace packages and apps have been audited to the current style. Re-run t
 | ---------------------------------------- | ----- | ---------------------------------------------------------------- |
 | `packages/royalty/src/engine.ts`         | 629   | Pure game engine — single concern, all functions tightly related |
 | `packages/royalty/src/engine.test.ts`    | 1315  | Behavior coverage of the engine                                  |
-| `packages/core-ui/src/dropdown-menu.tsx` | 241   | Single compound — 15 small wrappers for one Base-UI primitive    |
 | `packages/core-ui/src/confetti.tsx`      | 168   | Single component                                                 |
 
 ## Barrel `index.ts` files
