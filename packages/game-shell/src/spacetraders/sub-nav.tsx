@@ -6,6 +6,7 @@ import { href, useHqSystem } from "@projects/spacetraders/spacetraders-app";
 const OVERVIEW = href({ to: "overview" });
 const FLEET = href({ to: "fleet" });
 const CONTRACTS = href({ to: "contracts" });
+const TRADE = href({ to: "trade" });
 const AGENTS = href({ to: "agents" });
 const ACCOUNT = href({ to: "account" });
 
@@ -47,6 +48,8 @@ export function SpaceTradersSubNav(): ReactElement {
         <SubNavLink to={FLEET}>Fleet</SubNavLink>
 
         <SubNavLink to={CONTRACTS}>Contracts</SubNavLink>
+
+        <SubNavLink to={TRADE}>Trade</SubNavLink>
 
         {hqSystem === undefined ? null : (
           <SubNavLink to={href({ to: "system", systemSymbol: hqSystem })}>System</SubNavLink>
