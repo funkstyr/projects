@@ -176,3 +176,87 @@ it("prices survive a new book on the same storage", () => {
 
   expect(marketPrices(createPriceBook(storage), RESET).map((row) => row.symbol)).toEqual(["FOOD"]);
 });
+
+// Every write rewrites the whole stored book, so one sighting must cost a bounded number of
+// writes however many rows it drops or adds (#400 review: per-row writes froze the tab).
+function countingStorage() {
+  const inner = memoryStorage();
+  const counter = { writes: 0 };
+
+  const storage = {
+    ...inner,
+    setItem: (key: string, value: string) => {
+      counter.writes += 1;
+      inner.setItem(key, value);
+    },
+  };
+
+  return { storage, counter };
+}
+
+const TWENTY_GOODS: ReadonlyArray<MarketTradeGood["symbol"]> = [
+  "FOOD",
+  "FUEL",
+  "IRON",
+  "IRON_ORE",
+  "COPPER",
+  "COPPER_ORE",
+  "ALUMINUM",
+  "ALUMINUM_ORE",
+  "SILVER",
+  "SILVER_ORE",
+  "GOLD",
+  "GOLD_ORE",
+  "PLATINUM",
+  "PLATINUM_ORE",
+  "DIAMONDS",
+  "URANITE",
+  "URANITE_ORE",
+  "MERITIUM",
+  "MERITIUM_ORE",
+  "HYDROCARBON",
+];
+
+const twentyGoods: Array<MarketTradeGood> = TWENTY_GOODS.map((symbol) => ({
+  symbol,
+  type: "EXCHANGE",
+  tradeVolume: 100,
+  supply: "HIGH",
+  purchasePrice: 72,
+  sellPrice: 68,
+}));
+
+it("one sighting writes the stored book at most twice, however many rows change", () => {
+  const { storage, counter } = countingStorage();
+  const book = createPriceBook(storage, { maxRows: 1000 });
+
+  for (let market = 0; market < 60; market++) {
+    recordMarket(
+      book,
+      { waypointSymbol: `X1-A-${market}`, goods: twentyGoods, resetDate: RESET },
+      new Date(Date.parse("2026-12-07T10:00:00Z") + market * 1000),
+    );
+  }
+
+  expect(book.prices.size).toBe(1000);
+
+  counter.writes = 0;
+  recordMarket(
+    book,
+    { waypointSymbol: "X1-A-0", goods: twentyGoods, resetDate: RESET },
+    at("2026-12-07T12:00:00Z"),
+  );
+
+  expect(counter.writes).toBeLessThanOrEqual(2);
+
+  counter.writes = 0;
+  recordMarket(
+    book,
+    { waypointSymbol: "X1-B-1", goods: twentyGoods, resetDate: "2027-01-01" },
+    at("2027-01-02T10:00:00Z"),
+  );
+
+  expect(counter.writes).toBeLessThanOrEqual(2);
+  expect(book.prices.size).toBe(20);
+  expect(marketPrices(book, "2027-01-01")).toHaveLength(20);
+});

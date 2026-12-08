@@ -3,7 +3,7 @@ import type { Type } from "arktype";
 
 import { perStorage } from "@projects/local-store/browser-storage";
 import type { StorageApi } from "@projects/local-store/browser-storage";
-import { createRowCollection, upsert } from "@projects/local-store/row-collection";
+import { createRowCollection } from "@projects/local-store/row-collection";
 import type { RowCollection } from "@projects/local-store/row-collection";
 import type { MarketTradeGood } from "@projects/spacetraders-api/query";
 
@@ -87,7 +87,8 @@ function priceRow(sighting: MarketSighting, good: MarketTradeGood, seenAt: strin
 }
 
 // Replaces the market's rows with this sighting, unless the book already holds a newer one.
-// Rows of another reset go, then the oldest sightings beyond the cap.
+// Rows of another reset go, then the oldest sightings beyond the cap. Each collection write
+// rewrites the whole stored book, so the sighting is one delete and one insert, never one per row.
 export function recordMarket(book: PriceBook, sighting: MarketSighting, seenAt: Date): void {
   const iso = seenAt.toISOString();
   const rows = book.prices.toArray;
@@ -103,20 +104,28 @@ export function recordMarket(book: PriceBook, sighting: MarketSighting, seenAt: 
     return;
   }
 
-  for (const row of rows) {
-    if (row.resetDate !== sighting.resetDate || row.waypointSymbol === sighting.waypointSymbol) {
-      book.prices.delete(row.id);
-    }
+  const added = sighting.goods.map((good) => priceRow(sighting, good, iso));
+
+  const kept = rows.filter(
+    (row) => row.resetDate === sighting.resetDate && row.waypointSymbol !== sighting.waypointSymbol,
+  );
+
+  const overCap = [...kept, ...added]
+    .toSorted((x, y) => x.seenAt.localeCompare(y.seenAt))
+    .slice(0, Math.max(0, kept.length + added.length - book.maxRows));
+
+  const dropped = new Set(overCap.map((row) => row.id));
+  const keptIds = new Set(kept.map((row) => row.id));
+
+  const deletes = rows.map((row) => row.id).filter((id) => !keptIds.has(id) || dropped.has(id));
+  const inserts = added.filter((row) => !dropped.has(row.id));
+
+  if (deletes.length > 0) {
+    book.prices.delete(deletes);
   }
 
-  for (const good of sighting.goods) {
-    upsert(book.prices, priceRow(sighting, good, iso));
-  }
-
-  const kept = book.prices.toArray.toSorted((a, b) => a.seenAt.localeCompare(b.seenAt));
-
-  for (const old of kept.slice(0, Math.max(0, kept.length - book.maxRows))) {
-    book.prices.delete(old.id);
+  if (inserts.length > 0) {
+    book.prices.insert(inserts);
   }
 }
 
