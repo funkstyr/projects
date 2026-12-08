@@ -118,6 +118,11 @@ jobs:
       - name: Build
         run: bun run build
 
+      # No React, ui-sdk, core-ui, room-client or .tsx in the rooms-worker's
+      # bundle, from the metafile its build just wrote.
+      - name: Worker bundle check
+        run: bun check:worker-bundle
+
       # ADR 0013: every arktype definition the web, static and rooms-worker
       # builds would refuse to precompile, all at once. Reads the packages'
       # dist/, so it runs after Build. Seconds.

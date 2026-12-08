@@ -3,8 +3,8 @@
 // scripts/import-closure.test.ts checks that each list holds every module its
 // modules import, since no-restricted-imports doesn't follow imports.
 export const SERVER_SAFE_MODULES = {
-  // The Room kinds: registered by apps/server and bundled into the
-  // rooms-worker (workerd), with everything they import.
+  // Bundled into the rooms-worker (workerd), with everything they import: the
+  // Room kinds (also registered by apps/server), the Room runtime and the Worker.
   worker: [
     "packages/royalty/src/room-kind/**",
     "packages/royalty/src/room.ts",
@@ -21,6 +21,12 @@ export const SERVER_SAFE_MODULES = {
     "packages/tic-tac-toe/src/room-kind/**",
     "packages/tic-tac-toe/src/room.ts",
     "packages/tic-tac-toe/src/engine.ts",
+    // The Room runtime the Worker bundles (its bundle's inputs, which
+    // apps/rooms-worker/scripts/check-bundle.ts reads, name them).
+    "packages/room-protocol/src/{chat,envelope,features,kinds,limits,member-events,room-intents,royalty,system,tictactoe}.ts",
+    "packages/room-server/src/{chat-kind,chat-reducer,client-error-beacon,debounce,kind-dispatch,next-room,origin,room-kinds,room-step,send-rate-limit}.ts",
+    // The Worker itself.
+    "apps/rooms-worker/src/**",
   ],
   // Pure engines (see each package's CLAUDE.md).
   engine: [
