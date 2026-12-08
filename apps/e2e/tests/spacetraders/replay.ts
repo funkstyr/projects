@@ -40,6 +40,11 @@ export function fixtureBody<T extends Type>(name: string, schema: T): T["infer"]
   return schema.assert(loadFixture(name)[0]?.body);
 }
 
+// Every entry's body of a fixture (a paged list's pages), each checked against `schema`.
+export function fixtureBodies<T extends Type>(name: string, schema: T): Array<T["infer"]> {
+  return loadFixture(name).map((entry) => schema.assert(entry.body));
+}
+
 // Serves `entries` for api.spacetraders.io. A later call's entries win over earlier ones (as a
 // later route does in Playwright); a request none of them answers falls through to the guard.
 export async function serveEntries(
