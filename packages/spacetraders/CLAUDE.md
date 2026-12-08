@@ -35,13 +35,18 @@ src/
 ├── market/record-market.test.tsx    # Market panel and cargo table save prices; Prices seen from the book
 ├── trade/trade-routes.ts            # rankRoutes(prices, freeCargo): every profitable buy-here / sell-there pair of markets per good; one trip's units (free cargo, at most each market's trade volume); best trip first, then per unit, then id
 ├── trade/trade-routes.test.ts       # Spread, units capped by cargo and both volumes, no profit or one market left out, ranking
-├── trade/trade-routes-screen.tsx    # TradeRoutesScreen: routes from the price book under the active agent's reset, for the picked ship (default: most free cargo), in a DataTable (URL key `routes`); explains an empty price book
+├── trade/trade-routes-screen.tsx    # TradeRoutesScreen: routes from the price book under the active agent's reset, for the picked ship (default: most free cargo), in a DataTable (URL key `routes`), then Markets to visit; explains an empty price book
 ├── trade/trade-columns.tsx          # routeColumns(now, ship): good, Buy at / Sell at (link, price, age), profit per unit, units, trip profit, the older price's age, Send ship
 ├── trade/trade-filters.ts           # tradeFacets(now) (system at either end, good, price age: under an hour / a day / older), tradeSearch, routeSeenAt
 ├── trade/send-ship.tsx              # SendShip: the ship's navigate dialog ("Send ship") with the route's buy market chosen, or disabled with sendBlock's reason (aria-describedby)
 ├── trade/send-block.ts              # sendBlock(ship, market): In transit, In another system, Already there, Docked: orbit first, or undefined
 ├── trade/send-block.test.ts         # Each reason, and a ship that can go
 ├── trade/send-ship.test.tsx         # Send ship opens the dialog with the market chosen and Go flies there; disabled with its reason
+├── trade/markets-to-visit.ts         # marketsToVisit(prices, markets): unseen markets whose public trade lists name a priced good, with those goods; most goods first
+├── trade/markets-to-visit.test.ts    # Listed only with a priced good and no saved prices; goods once; order
+├── trade/use-markets-to-visit.ts     # useMarketsToVisit(prices): waypoints of the systems with saved prices, then each unseen marketplace's public market (silent, 1h stale); no other system asked
+├── trade/markets-to-visit-section.tsx # MarketsToVisitSection: "Markets to visit" below the routes, each a waypoint link and "Trades …"
+├── trade/markets-to-visit-screen.test.tsx # The list, its links and goods, only the priced system asked; a market drops off once its prices are seen
 ├── trade/route-ship-picker.tsx      # RouteShipPicker ("Ship for the trip", each with its free cargo)
 ├── trade/trade-routes-screen.test.tsx # Ranked rows and links, the ship picker, a chip and the URL, another reset's prices, no profitable route
 ├── overview/overview-screen.tsx     # OverviewScreen: agent, HQ link, credits, active contracts (or why they could not load), reset countdown; a failed agent shows its message and Retry

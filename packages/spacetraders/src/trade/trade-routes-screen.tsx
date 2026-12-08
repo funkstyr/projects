@@ -14,6 +14,7 @@ import type { StPath } from "../nav/paths";
 import { activeAgent, defaultSessionStore } from "../session/session-store";
 import { useNow } from "../time/use-now";
 import { DataTable } from "../ui/data-table";
+import { MarketsToVisitSection } from "./markets-to-visit-section";
 import { RouteShipPicker } from "./route-ship-picker";
 import { routeColumns } from "./trade-columns";
 import { tradeFacets, tradeSearch } from "./trade-filters";
@@ -95,6 +96,8 @@ export function TradeRoutesScreen(): ReactElement {
         search={tradeSearch}
         facets={facets}
       />
+
+      <MarketsToVisitSection prices={prices} />
     </section>
   );
 }

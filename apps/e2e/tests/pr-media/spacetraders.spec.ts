@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
 import { AGENT_SYMBOL, replayFixtures } from "../spacetraders/replay";
-import { OTHER_MARKET, otherMarket } from "../spacetraders/two-markets";
+import { MARKET_TO_VISIT, OTHER_MARKET, otherMarkets } from "../spacetraders/two-markets";
 import { recordFlow } from "./media";
 
 const SHIP = `${AGENT_SYMBOL}-1`;
@@ -51,7 +51,7 @@ test(
 
     const missed = await blockOtherHosts(page);
 
-    await replayFixtures(page, FIXTURES, { otherAgents: [SECOND_AGENT], extra: otherMarket() });
+    await replayFixtures(page, FIXTURES, { otherAgents: [SECOND_AGENT], extra: otherMarkets() });
 
     await page.goto("spacetraders");
     await expect(page.getByRole("heading", { name: AGENT_SYMBOL, level: 1 })).toBeVisible();
@@ -104,6 +104,12 @@ test(
       .click();
     await expect(page.getByRole("link", { name: OTHER_MARKET }).first()).toBeVisible();
     await flow.snap("trade-routes");
+
+    const toVisit = page.getByRole("region", { name: "Markets to visit" });
+
+    await expect(toVisit.getByRole("link", { name: MARKET_TO_VISIT })).toBeVisible();
+    await toVisit.scrollIntoViewIfNeeded();
+    await flow.snap("markets-to-visit");
 
     await page.goto("spacetraders/contracts");
     await expect(page.getByRole("heading", { name: "Contracts" })).toBeVisible();
