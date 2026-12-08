@@ -1,0 +1,79 @@
+# Alert rules for the apps' OTel metrics (Prometheus evaluates them; Grafana's Alerting
+# page lists them through the Prometheus datasource). Each alert's queries and the SLO they
+# defend are in infra/observability/CLAUDE.md ("Alerts and the SLO"). Unit tests: alerts.test.yaml
+# (`bun check:alerts` runs promtool check + test).
+groups:
+  - name: room-slo
+    interval: 30s
+    rules:
+      # SLO: 99% of intents get a broadcast or a rejection within 500 ms. A rejected intent
+      # is recorded in room_intent_duration too, so both outcomes count.
+      - record: room:intents_within_500ms:ratio_rate5m
+        expr: |
+          sum(rate(room_intent_duration_milliseconds_bucket{le="500"}[5m]))
+            / sum(rate(room_intent_duration_milliseconds_count[5m]))
+      - record: room:intents_within_500ms:ratio_rate1h
+        expr: |
+          sum(rate(room_intent_duration_milliseconds_bucket{le="500"}[1h]))
+            / sum(rate(room_intent_duration_milliseconds_count[1h]))
+
+      # Burning the 1% error budget 14.4 times too fast (2% of a 30-day budget in an hour),
+      # confirmed over the last 5 minutes so it clears quickly once fixed.
+      - alert: RoomIntentSloBurn
+        expr: |
+          (1 - room:intents_within_500ms:ratio_rate1h) > 14.4 * 0.01
+            and (1 - room:intents_within_500ms:ratio_rate5m) > 14.4 * 0.01
+        for: 2m
+        labels:
+          severity: page
+        annotations:
+          summary: Room intents are missing the 500 ms SLO
+          description: >-
+            {{ $value | humanizePercentage }} of intents in the last hour took over 500 ms
+            to a broadcast or a rejection (SLO: at most 1%).
+
+  - name: room-health
+    interval: 30s
+    rules:
+      - alert: RoomIntentRejectionRatioHigh
+        expr: |
+          sum(rate(room_intents_total{room_intent_outcome="rejected"}[10m]))
+            / sum(rate(room_intents_total[10m]))
+            > 0.2
+        for: 10m
+        labels:
+          severity: warn
+        annotations:
+          summary: Over 20% of Room intents are rejected
+          description: >-
+            {{ $value | humanizePercentage }} of intents were rejected over 10 minutes: a
+            client and server out of step, or a bot sending illegal moves. The Rooms
+            dashboard breaks rejections down by reason.
+
+      - alert: RoomIntentLatencyP95High
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(room_intent_duration_milliseconds_bucket[5m])))
+            > 250
+        for: 10m
+        labels:
+          severity: warn
+        annotations:
+          summary: Room intent p95 latency is over 250 ms
+          description: >-
+            p95 was {{ $value | humanize }} ms over 5 minutes. The alert is at 250 ms, half the
+            SLO's 500 ms, so it warns before the SLO burns.
+
+  - name: http
+    interval: 30s
+    rules:
+      - alert: ServerErrorRateHigh
+        expr: |
+          sum(rate(http_server_request_duration_seconds_count{http_response_status_code=~"5.."}[5m]))
+            / sum(rate(http_server_request_duration_seconds_count[5m]))
+            > 0.05
+        for: 5m
+        labels:
+          severity: page
+        annotations:
+          summary: Over 5% of API requests fail with a 5xx
+          description: "{{ $value | humanizePercentage }} of requests answered 5xx over 5 minutes."

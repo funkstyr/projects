@@ -9,6 +9,8 @@ datasources:
     isDefault: true
     jsonData:
       timeInterval: 15s
+      # Lists Prometheus's alert rules (prometheus/rules/) in Grafana's Alerting page.
+      manageAlerts: true
 
   - name: Tempo
     uid: tempo

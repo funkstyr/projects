@@ -30,6 +30,9 @@ configMapGenerator:
   - name: prometheus-config
     files:
       - prometheus.yaml=prometheus/prometheus.yaml
+  - name: prometheus-rules
+    files:
+      - alerts.yaml=prometheus/rules/alerts.yaml
   - name: tempo-config
     files:
       - tempo.yaml=tempo/tempo.yaml
