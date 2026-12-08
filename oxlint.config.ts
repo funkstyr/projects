@@ -161,6 +161,9 @@ export default defineConfig({
     // Every disable comment says why (` -- <reason>`); unused ones fail through the CLI's
     // --report-unused-disable-directives-severity=error (root `oxlint` script).
     "local/require-disable-reason": "error",
+    // better-auth mutations go through packages/api's session wrappers, so Set-Cookie reaches
+    // the browser (dropped three times: #178, #199, #217).
+    "local/auth-mutation-through-wrapper": "error",
   },
   overrides: [
     // Package boundaries, broadest first (see `restrict` above).

@@ -37,7 +37,7 @@ src/
 - One router file per feature in `src/routers/`, composed in `src/routers/index.ts`.
 - Schemas use **arktype** by default; zod is allowed where ecosystem (better-auth, drizzle) expects it.
 - Pure helpers in `src/lib/` co-locate `.test.ts` next to source — keep tests fast (no network, no real DB).
-- A procedure sets response headers (cookies) by writing `context.resHeaders`; the server's handlers run oRPC's `ResponseHeadersPlugin`, which merges them in. Call better-auth with `returnHeaders: true` and `forwardSetCookies` when it changes the session.
+- A procedure sets response headers (cookies) by writing `context.resHeaders`; the server's handlers run oRPC's `ResponseHeadersPlugin`, which merges them in. Call better-auth with `returnHeaders: true` and `forwardSetCookies` when it changes the session. Lint enforces it: an `auth.api.*` call other than `getSession` / `listSessions` must be the body of an arrow passed to a `src/lib` wrapper named `…KeepingSession`, `…KeepingCookies` or `…ClearingSession` (`local/auth-mutation-through-wrapper`), and `src/lib/session-wrappers.test.ts` fails until a new wrapper has a case proving it forwards Set-Cookie.
 - Tests don't mock modules (`anti-slop/no-module-mocking`). Put a procedure's logic in `src/lib/` with the better-auth call passed in (see `change-password.ts`, `update-profile.ts`, `revoke-sessions.ts`, `delete-account.ts`); the procedure itself is covered by `apps/server`'s `test-bun/` integration suite.
 - Context shape is the single source of truth — don't grow it ad-hoc; thread dependencies through the context.
 - This package is imported by both server (mount) and web (typed client). Don't import Node-only or Bun-only APIs here.
