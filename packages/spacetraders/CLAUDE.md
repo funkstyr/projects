@@ -31,6 +31,7 @@ src/
 ├── market/price-book.ts             # TanStack DB collection spacetraders:prices: each market's goods as a ship last saw them (shared by agents, tagged with the server reset, newest 2000); recordMarket, pricesUnder, marketPrices, lastSeen, defaultPriceBook
 ├── market/price-book.test.ts        # Replace by a newer sighting, never an older one; another reset dropped; the cap
 ├── market/use-record-market.ts      # useRecordMarket: saves a market response's prices once per fetch (keyed on dataUpdatedAt), under the active agent's reset (Market panel, cargo table)
+├── market/save-market-prices.ts     # saveMarketPrices(market, at): a response's tradeGoods into the price book under the active agent's reset; false when it has none or no agent is active
 ├── market/prices-seen.tsx           # PricesSeen: "Prices seen <age>" on the Market panel when no ship is there
 ├── market/record-market.test.tsx    # Market panel and cargo table save prices; Prices seen from the book
 ├── trade/trade-routes.ts            # rankRoutes(prices, freeCargo): every profitable buy-here / sell-there pair of markets per good; one trip's units (free cargo, at most each market's trade volume); best trip first, then per unit, then id
@@ -44,9 +45,9 @@ src/
 ├── trade/send-ship.test.tsx         # Send ship opens the dialog with the market chosen and Go flies there; disabled with its reason
 ├── trade/markets-to-visit.ts         # marketsToVisit(prices, markets): unseen markets whose public trade lists name a priced good, with those goods; most goods first
 ├── trade/markets-to-visit.test.ts    # Listed only with a priced good and no saved prices; goods once; order
-├── trade/use-markets-to-visit.ts     # useMarketsToVisit(prices): waypoints of the systems with saved prices, then each unseen marketplace's public market (silent, 1h stale); no other system asked
-├── trade/markets-to-visit-section.tsx # MarketsToVisitSection: "Markets to visit" below the routes, each a waypoint link and "Trades …"
-├── trade/markets-to-visit-screen.test.tsx # The list, its links and goods, only the priced system asked; a market drops off once its prices are seen
+├── trade/use-markets-to-visit.ts     # useMarketsToVisit(prices): waypoints of the systems with saved prices, then each unseen marketplace's public market (silent, 1h stale), saving the prices of one a ship is at; `failed` when a lookup fails; no other system asked
+├── trade/markets-to-visit-section.tsx # MarketsToVisitSection: "Markets to visit" below the routes, each a waypoint link and "Trades …"; says when a lookup failed
+├── trade/markets-to-visit-screen.test.tsx # The list, its links and goods, only the priced system asked; a market drops off once its prices are seen; a market with a ship there saved, not listed; a failed lookup said
 ├── trade/route-ship-picker.tsx      # RouteShipPicker ("Ship for the trip", each with its free cargo)
 ├── trade/trade-routes-screen.test.tsx # Ranked rows and links, the ship picker, a chip and the URL, another reset's prices, no profitable route
 ├── overview/overview-screen.tsx     # OverviewScreen: agent, HQ link, credits, active contracts (or why they could not load), reset countdown; a failed agent shows its message and Retry
