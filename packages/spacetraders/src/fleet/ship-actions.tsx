@@ -13,11 +13,13 @@ import { useCountdown } from "../time/use-countdown";
 import { ActionButton } from "./action-button";
 import { FlightModeSelect } from "./flight-mode-select";
 import { NavigateDialog } from "./navigate-dialog";
+import { actionBlock, shipCapabilities } from "./ship-capabilities";
 import { useShipMutation } from "./use-ship-mutation";
 
 const noop = (): void => undefined;
 
-// Orbit when docked; Dock, Navigate and Extract in orbit; Refuel when docked.
+// Orbit when docked; Dock and Navigate in orbit; Refuel when docked. Extract only for a ship with
+// a mining laser, disabled with its reason (ship-capabilities) when it can't run now.
 export function ShipActions({ ship }: { ship: Ship }): ReactElement {
   const { symbol: shipSymbol } = ship;
 
@@ -35,6 +37,10 @@ export function ShipActions({ ship }: { ship: Ship }): ReactElement {
   const extract = useShipMutation(shipSymbol, extractResourcesMutation());
 
   const refuel = useShipMutation(shipSymbol, refuelShipMutation());
+
+  const canExtract = shipCapabilities(ship).includes("extract");
+
+  const extractBlock = actionBlock(ship, "extract", !cooldown.done);
 
   const { mutate: orbitMutate } = orbit;
 
@@ -74,14 +80,17 @@ export function ShipActions({ ship }: { ship: Ship }): ReactElement {
 
       <NavigateDialog ship={ship} disabled={!inOrbit} />
 
-      <ActionButton
-        disabled={!inOrbit || !cooldown.done}
-        pending={extract.isPending}
-        errorMessage={extract.errorMessage}
-        onClick={runExtract}
-      >
-        {cooldown.done ? "Extract" : `Extract (${cooldown.label})`}
-      </ActionButton>
+      {canExtract ? (
+        <ActionButton
+          disabled={extractBlock !== undefined}
+          pending={extract.isPending}
+          errorMessage={extract.errorMessage}
+          reason={extractBlock}
+          onClick={runExtract}
+        >
+          {cooldown.done ? "Extract" : `Extract (${cooldown.label})`}
+        </ActionButton>
+      ) : null}
 
       <ActionButton
         disabled={!docked}

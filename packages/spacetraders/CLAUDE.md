@@ -55,8 +55,8 @@ src/
 ├── overview/credits-plot.tsx        # TanStack Charts line of the samples (lazy chunk: only *-plot modules import @tanstack/charts)
 ├── overview/use-record-credits.ts   # One credit sample per agent fetch (keyed on dataUpdatedAt)
 ├── overview/overview-screen.test.tsx # Overview against fixtures
-├── fleet/fleet-screen.tsx           # FleetScreen: every ship (all pages) in a DataTable (URL key `fleet`) with search and role/status/system facets; rows link to the ship
-├── fleet/fleet-filters.ts           # FLEET_FACETS (role, status, system), fleetSearch, shipHref
+├── fleet/fleet-screen.tsx           # FleetScreen: every ship (all pages) in a DataTable (URL key `fleet`) with search and role/status/system/capability facets; rows link to the ship
+├── fleet/fleet-filters.ts           # FLEET_FACETS (role, status, system, capability), fleetSearch, shipHref
 ├── fleet/all-ships-query.ts         # allShipsQuery(): GET /my/ships across every page, keyed under getMyShips
 ├── ui/data-table.tsx                # DataTable: search box, facet chips with counts, active filters + "n of total", sortable headers (sm+) / SortControl (phones), 20-row pages; state in the URL under `urlKey` (else in memory)
 ├── ui/data-table.test.tsx           # Search, facet counts and multi-select, clear all, header sort, paging and its reset, URL round trip, bad URL values
@@ -122,8 +122,10 @@ src/
 ├── fleet/cargo-actions.tsx          # Per-row Sell (units from cargoSale, or why not) and confirmed Jettison; handlers via CargoHandlersContext
 ├── fleet/cargo-sale.ts              # cargoSale(ship, item, docked market): units to sell (clamped by tradeUnits) or the reason it can't
 ├── fleet/cargo-handlers.ts          # CargoHandlersContext + useCargoHandlers (the cargo table's cells reach the ship's state; throws outside a provider)
-├── fleet/ship-actions.tsx           # Orbit/Dock/Navigate/Extract (cooldown countdown)/Refuel, enabled by nav status
-├── fleet/action-button.tsx          # A ship action button with its error inline
+├── fleet/ship-actions.tsx           # Orbit/Dock/Navigate/Refuel, enabled by nav status; Extract (cooldown countdown) only with a mining laser, disabled with actionBlock's reason
+├── fleet/ship-capabilities.ts       # shipCapabilities (survey, extract, siphon, refine from mounts and modules, typed by the generated symbols), refineProducts, CAPABILITY_LABELS, actionBlock(ship, action, coolingDown): In transit, Not in orbit, Not at an asteroid / a gas giant (the nav's waypoint type), Cooling down, Hold full
+├── fleet/ship-capabilities.test.ts  # Each mount and module, every tier; each reason in order
+├── fleet/action-button.tsx          # A ship action button with its reason (aria-describedby) and its error inline
 ├── fleet/navigate-dialog.tsx        # Dialog: pick a waypoint in the ship's system, navigate; `label` (trigger text) and `preset` (a waypoint chosen each time it opens)
 ├── fleet/flight-mode-select.tsx     # Flight mode Select (patchShipNav)
 ├── fleet/system-waypoints-query.ts  # systemWaypointsKey / fetchWaypointsPage; every waypoint of a system (System screen, navigate picker)
@@ -132,13 +134,13 @@ src/
 ├── fleet/free-cargo.ts              # freeCargo(ship): units the hold can still take
 ├── fleet/ship-labels.ts             # Status labels, amountOf ("current/capacity")
 ├── fleet/waypoint-link.tsx          # StLink to a waypoint by system and waypoint symbol
-├── fleet/fleet-screen.test.tsx      # Fleet pages, status chips and URL state, search, row links against fixtures
-├── fleet/ship-screen.test.tsx       # Ship details and actions (arrival refetch and its one retry, extract cooldown, inline errors, cargo sell clamp) against fixtures
+├── fleet/fleet-screen.test.tsx      # Fleet pages, status and capability chips and URL state, search, row links against fixtures
+├── fleet/ship-screen.test.tsx       # Ship details and actions (arrival refetch and its one retry, extract cooldown, Extract hidden without a laser and its reasons, inline errors, cargo sell clamp) against fixtures
 ├── test/render-st.tsx               # renderSt(ui, fetch, { search, onSearch }): fresh QueryClient + provider, the URL search kept in memory (onSearch sees each change)
 ├── test/setup.ts                   # vitest setup file: DOM cleanup and an empty session store after every test
 ├── test/fixture-fetch.ts            # fixtureFetch(...scenarios) serves recorded API responses (last match wins); loadFixture(name) reads fixtures/<name>.json
 ├── test/fixture-fetch.test.ts       # fixtureFetch behavior
-├── test/ship-fixtures.ts            # recordedShip / recordedShips (typed fixture data), shipFixture, withStatus
+├── test/ship-fixtures.ts            # recordedShip / recordedShips (typed fixture data), shipFixture, withStatus, atAsteroid (in orbit at BE5F, the engineered asteroid)
 ├── test/spy-fetch.ts                # spyFetch(fetch): counts requests by method and path
 ├── test/post-bodies.ts              # postBodies(fetch): records each POST's JSON body
 ├── test/waypoint-fixtures.ts        # recordedWaypoint, waypointFixture, syntheticWaypoints(system, n), waypointPages (paged list fixture)

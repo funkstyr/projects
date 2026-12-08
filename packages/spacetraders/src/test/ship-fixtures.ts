@@ -52,3 +52,24 @@ export function withStatus(ship: Ship, status: Ship["nav"]["status"]): Ship {
 export function shipFixture(ship: Ship): Fixture {
   return [{ method: "GET", path: `/my/ships/${ship.symbol}`, status: 200, body: { data: ship } }];
 }
+
+// The ship in orbit at X1-DG43-BE5F, the recorded system's engineered asteroid (where the
+// recorded navigate flies it): somewhere Survey and Extract can run.
+export function atAsteroid(ship: Ship): Ship {
+  const inOrbit = withStatus(ship, "IN_ORBIT");
+
+  const asteroid = {
+    ...inOrbit.nav.route.destination,
+    symbol: "X1-DG43-BE5F",
+    type: "ENGINEERED_ASTEROID" as const,
+  };
+
+  return {
+    ...inOrbit,
+    nav: {
+      ...inOrbit.nav,
+      waypointSymbol: asteroid.symbol,
+      route: { ...inOrbit.nav.route, destination: asteroid },
+    },
+  };
+}
