@@ -38,4 +38,6 @@ test("a jump gate lists its connections and construction, and the Galaxy knows t
   await page.goBack();
   await connections.getByRole("link", { name: "X1-KV7" }).click();
   await expect(page).toHaveURL(/\/spacetraders\/systems\/X1-KV7$/);
+  // The system's waypoints load (the fixtures answer them), so the request can't outlive the test.
+  await expect(page.getByRole("heading", { name: "X1-KV7", level: 1 })).toBeVisible();
 });

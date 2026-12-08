@@ -64,6 +64,7 @@ test("the Galaxy lists known systems and looks one up", async ({ page }) => {
     (mark?.y ?? 0) + (mark?.height ?? 0) / 2,
   );
   await expect(page).toHaveURL(/\/spacetraders\/systems\/X1-KV7$/);
+  await expect(page.getByRole("heading", { name: "X1-KV7", level: 1 })).toBeVisible();
   await page.goBack();
 
   await page.reload();
@@ -71,4 +72,5 @@ test("the Galaxy lists known systems and looks one up", async ({ page }) => {
 
   await neighbour.getByRole("link", { name: "X1-KV7" }).click();
   await expect(page).toHaveURL(/\/spacetraders\/systems\/X1-KV7$/);
+  await expect(page.getByRole("heading", { name: "X1-KV7", level: 1 })).toBeVisible();
 });
