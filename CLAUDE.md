@@ -135,11 +135,11 @@ Shared plugins (`enabledPlugins` in `.claude/settings.json`): `security-guidance
 
 ## Protected files
 
-A `PreToolUse` hook (`.claude/hooks/guard-protected-files.sh`) blocks hand edits to `.env` / `.env.*` (templates allowed), `bun.lock` (run `bun install`), and drizzle migrations under `*/migrations/` (edit the schema, run `bun db:generate`).
+A `PreToolUse` hook (`.claude/hooks/guard-protected-files.sh`) blocks hand edits to `.env` / `.env.*` (templates allowed), `bun.lock` (run `bun install`), and drizzle migrations under `*/migrations/` (edit the schema, run `bun db:generate`), whether by Edit/Write or by a Bash command that writes them (redirects, `tee`, `sed -i`, `cp`/`mv` onto them). The rules are `scripts/protected-paths.ts`; `scripts/shell-writes.ts` reads which files a command writes.
 
 ## When you finish a turn
 
-A `Stop` hook (`.claude/hooks/stop-fix-and-check.sh`) runs the full quality gate: `bun fix`, then `bun lint` (oxlint + anti-slop), `bun format`, `bun check-types`, `bun run test`, `bun doctor` (react-doctor, warnings block), `bun knip`, and `bun sherif`. `bun db:check` runs in CI only. Any failure blocks Stop and surfaces every error so you can resolve them before declaring done. Turns that leave HEAD and the working tree unchanged skip the gate.
+A `Stop` hook (`.claude/hooks/stop-fix-and-check.sh`) runs the full quality gate: `bun fix`, then `bun lint` (oxlint + anti-slop), `bun format`, `bun check-types`, `bun run test`, `bun doctor` (react-doctor, warnings block), `bun knip`, and `bun sherif`. `bun db:check` runs in CI only. Any failure blocks Stop and surfaces every error so you can resolve them before declaring done. It gates the tree the session works in (the hook input's `cwd`, so a `work-issue` worktree, resolved to its git top level), falling back to the project dir. Turns that leave HEAD and the working tree unchanged skip the gate.
 
 ## Maintenance
 

@@ -34,7 +34,7 @@
       "dependsOn": ["^build"]
     },
     "//#test:bun": {
-      "inputs": ["scripts/**"]
+      "inputs": ["scripts/**", ".claude/hooks/**"]
     },
     "test:e2e": {
       "dependsOn": [
