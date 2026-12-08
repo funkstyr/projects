@@ -66,6 +66,28 @@ it("fleet filters by a status chip, with counts and the result count", async () 
   expect(onSearch).toHaveBeenLastCalledWith({ "fleet.status": "IN_ORBIT" }, { replace: false });
 });
 
+it("fleet filters by capability: the ships that can extract, kept in the URL", async () => {
+  saveAgent(defaultSessionStore(), agent);
+
+  const onSearch = vi.fn<OnSearch>();
+
+  renderSt(<FleetScreen />, fixtureFetch(myShips), { onSearch });
+
+  await screen.findByText("PRJ-FX-XDKL258-2");
+
+  const capability = screen.getByRole("group", { name: "Capability" });
+
+  expect(within(capability).getByRole("button", { name: "Survey 1" })).toBeTruthy();
+  expect(within(capability).getByRole("button", { name: "Siphon 1" })).toBeTruthy();
+
+  fireEvent.click(within(capability).getByRole("button", { name: "Extract 1" }));
+
+  await waitFor(() => {
+    expect(shipSymbols()).toEqual(["PRJ-FX-XDKL258-1"]);
+  });
+  expect(onSearch).toHaveBeenLastCalledWith({ "fleet.capability": "extract" }, { replace: false });
+});
+
 it("a fleet URL with a role filter renders filtered", async () => {
   saveAgent(defaultSessionStore(), agent);
 

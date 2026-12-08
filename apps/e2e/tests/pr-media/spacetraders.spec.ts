@@ -83,6 +83,18 @@ screenFlow("fleet and a ship", "fleet", async ({ page, snap }) => {
   await expect(page.getByRole("link", { name: SHIP })).toBeVisible();
   await snap("fleet");
 
+  // On a phone the facets sit behind Filters: Role, Status, System and Capability.
+  await page.getByRole("button", { name: "Filters" }).click();
+
+  const sheet = page.getByRole("dialog", { name: "Filters" });
+
+  await expect(sheet.getByRole("group", { name: "Capability" })).toBeVisible();
+  await sheet.getByRole("group", { name: "Capability" }).scrollIntoViewIfNeeded();
+  await snap("fleet-filters");
+
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+
   await page.goto(`spacetraders/fleet/${SHIP}`);
   await expect(page.getByRole("heading", { name: SHIP })).toBeVisible();
   await snap("ship");

@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { getMyShipQueryKey } from "@projects/spacetraders-api/query";
@@ -10,9 +10,11 @@ import type { Fixture } from "../test/fixture-fetch";
 import { postBodies } from "../test/post-bodies";
 import { renderSt } from "../test/render-st";
 import {
+  atAsteroid,
   SHIP_PATH,
   SHIP_SYMBOL,
   recordedShip,
+  recordedShips,
   shipFixture,
   withStatus,
 } from "../test/ship-fixtures";
@@ -87,7 +89,9 @@ it("a cached in-transit ship past its arrival shows Arrived and refetches once",
 
   expect(await screen.findByText("Arrived")).toBeTruthy();
   expect(screen.queryByText(/Arrives in/)).toBeNull();
-  expect(screen.getByText("In transit")).toBeTruthy();
+  expect(
+    within(screen.getByRole("region", { name: "Navigation" })).getByText("In transit"),
+  ).toBeTruthy();
   expect(screen.getByRole("button", { name: "Dock" }).hasAttribute("disabled")).toBe(true);
 
   await waitFor(() => {
@@ -274,7 +278,9 @@ describe("ship actions", () => {
     fireEvent.click(screen.getByRole("button", { name: "Go" }));
 
     expect(await screen.findByText(/^Arrives in \d+s$/)).toBeTruthy();
-    expect(screen.getByText("In transit")).toBeTruthy();
+    expect(
+      within(screen.getByRole("region", { name: "Navigation" })).getByText("In transit"),
+    ).toBeTruthy();
     expect(spy.count("GET", SHIP_PATH)).toBe(1);
 
     act(() => {
@@ -295,7 +301,7 @@ describe("ship actions", () => {
     vi.setSystemTime(Date.parse("2026-12-07T17:55:14Z"));
     saveAgent(defaultSessionStore(), agent);
 
-    const inOrbit = withStatus(recordedShip(), "IN_ORBIT");
+    const inOrbit = atAsteroid(recordedShip());
 
     renderSt(
       <ShipScreen shipSymbol={SHIP_SYMBOL} />,
@@ -307,6 +313,7 @@ describe("ship actions", () => {
     const cooling = await screen.findByRole("button", { name: "Extract (1m 20s)" });
 
     expect(cooling.hasAttribute("disabled")).toBe(true);
+    expect(cooling.getAttribute("aria-describedby")).toBe(screen.getByText("Cooling down").id);
     expect(screen.getByRole("cell", { name: "COPPER_ORE" })).toBeTruthy();
 
     act(() => {
@@ -316,6 +323,49 @@ describe("ship actions", () => {
     const ready = await screen.findByRole("button", { name: "Extract" });
 
     expect(ready.hasAttribute("disabled")).toBe(false);
+  });
+
+  it("a ship without a mining laser has no Extract", async () => {
+    saveAgent(defaultSessionStore(), agent);
+
+    const satellite = recordedShips()[1];
+
+    if (satellite === undefined) {
+      throw new Error("the recorded fleet has no second ship");
+    }
+
+    renderSt(
+      <ShipScreen shipSymbol={satellite.symbol} />,
+      fixtureFetch(shipFixture(withStatus(satellite, "IN_ORBIT"))),
+    );
+
+    expect(await screen.findByRole("button", { name: "Dock" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^Extract/ })).toBeNull();
+  });
+
+  it("Extract is disabled with its reason: docked, or in orbit away from an asteroid", async () => {
+    saveAgent(defaultSessionStore(), agent);
+
+    renderSt(<ShipScreen shipSymbol={SHIP_SYMBOL} />, fixtureFetch(shipFixture(recordedShip())));
+
+    const docked = await screen.findByRole("button", { name: "Extract" });
+
+    expect(docked.hasAttribute("disabled")).toBe(true);
+    expect(docked.getAttribute("aria-describedby")).toBe(screen.getByText("Not in orbit").id);
+  });
+
+  it("Extract in orbit at a planet says it isn't at an asteroid", async () => {
+    saveAgent(defaultSessionStore(), agent);
+
+    renderSt(
+      <ShipScreen shipSymbol={SHIP_SYMBOL} />,
+      fixtureFetch(shipFixture(withStatus(recordedShip(), "IN_ORBIT"))),
+    );
+
+    expect((await screen.findByRole("button", { name: "Extract" })).hasAttribute("disabled")).toBe(
+      true,
+    );
+    expect(screen.getByText("Not at an asteroid")).toBeTruthy();
   });
 
   it("sell while in orbit shows 'Ship is not docked'-style message and ship unchanged", async () => {

@@ -40,6 +40,8 @@ function ship(symbol: string, role: string, status: string) {
     nav: { systemSymbol: "X1-DG43", waypointSymbol: "X1-DG43-A1", status, flightMode: "CRUISE" },
     fuel: { current: 10, capacity: 100 },
     cargo: { units: 0, capacity: 40, inventory: [] },
+    mounts: [],
+    modules: [],
   };
 }
 
