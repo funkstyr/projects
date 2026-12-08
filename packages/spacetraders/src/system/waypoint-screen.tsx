@@ -76,10 +76,7 @@ export function WaypointScreen({
       </section>
 
       {waypoint.chart?.submittedBy === undefined ? null : (
-        <ChartedBy
-          agentSymbol={waypoint.chart.submittedBy}
-          submittedOn={waypoint.chart.submittedOn}
-        />
+        <ChartedBy charter={waypoint.chart.submittedBy} submittedOn={waypoint.chart.submittedOn} />
       )}
 
       {has("MARKETPLACE") ? (

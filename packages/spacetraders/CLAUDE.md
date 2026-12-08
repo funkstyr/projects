@@ -108,7 +108,8 @@ src/
 ├── system/map-points.ts             # MAP_GROUPS (fixed colour order, 8 incl. Other), waypointSeries, shipPoints, shipsAt
 ├── system/waypoint-filters.ts       # waypointFacets (type, trait with trait names), waypointSearch, WaypointRow
 ├── system/waypoint-screen.tsx       # WaypointScreen({ systemSymbol, waypointSymbol }): type, traits, who charted it (ChartedBy); MarketPanel (MARKETPLACE), ShipyardPanel (SHIPYARD)
-├── system/charted-by.tsx            # ChartedBy: "Charted by <agent link> on <local date and time>"
+├── system/charted-by.tsx            # ChartedBy: "Charted by <charter> on <local date and time>": an agent as a link, a faction (the game's own charts; every FactionSymbol, checked against the generated type) as plain text
+├── system/charted-by.test.tsx       # A faction-charted waypoint names the faction, no agent link
 ├── system/market-panel.tsx          # Goods table (URL key `goods`), credits, docked-ship picker, spread chart
 ├── system/market-filters.ts         # MARKET_FACETS (supply, trade type), goodSearch
 ├── system/market-actions.tsx        # Per-good Buy (free hold) / Sell (the ship's stack), each clamped to the trade volume, and that good's last trade failure; handlers via MarketHandlersContext
