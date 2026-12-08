@@ -146,7 +146,7 @@ export function NavigateDialog({
           </p>
         )}
 
-        <DialogFooter className="flex-col items-end gap-1">
+        <DialogFooter>
           <Button
             type="button"
             disabled={destination === null || unaffordable || isPending}
