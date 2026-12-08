@@ -17,12 +17,13 @@ import { ExtractAction } from "./extract-action";
 import { FlightModeSelect } from "./flight-mode-select";
 import { NavigateDialog } from "./navigate-dialog";
 import { actionBlock, shipCapabilities } from "./ship-capabilities";
+import { SiphonAction } from "./siphon-action";
 import { useShipMutation } from "./use-ship-mutation";
 
 const noop = (): void => undefined;
 
-// Orbit when docked; Dock and Navigate in orbit; Refuel when docked. Survey (with a surveyor) and
-// Extract (with a mining laser) only for a ship that has them, each disabled with its reason
+// Orbit when docked; Dock and Navigate in orbit; Refuel when docked. Survey (with a surveyor),
+// Extract (with a mining laser) and Siphon (with a gas siphon) only for a ship that has them, each disabled with its reason
 // (ship-capabilities) when it can't run now.
 export function ShipActions({ ship }: { ship: Ship }): ReactElement {
   const { symbol: shipSymbol } = ship;
@@ -48,9 +49,15 @@ export function ShipActions({ ship }: { ship: Ship }): ReactElement {
 
   const canExtract = capabilities.includes("extract");
 
+  const canSiphon = capabilities.includes("siphon");
+
   const surveyBlock = actionBlock(ship, "survey", !cooldown.done);
 
   const extractBlock = actionBlock(ship, "extract", !cooldown.done);
+
+  const siphonBlock = actionBlock(ship, "siphon", !cooldown.done);
+
+  const cooldownLabel = cooldown.done ? "" : cooldown.label;
 
   const { mutate: orbitMutate } = orbit;
 
@@ -116,11 +123,11 @@ export function ShipActions({ ship }: { ship: Ship }): ReactElement {
       ) : null}
 
       {canExtract ? (
-        <ExtractAction
-          ship={ship}
-          block={extractBlock}
-          cooldownLabel={cooldown.done ? "" : cooldown.label}
-        />
+        <ExtractAction ship={ship} block={extractBlock} cooldownLabel={cooldownLabel} />
+      ) : null}
+
+      {canSiphon ? (
+        <SiphonAction ship={ship} block={siphonBlock} cooldownLabel={cooldownLabel} />
       ) : null}
 
       <ActionButton

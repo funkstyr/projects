@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import type { Browser, Page, TestInfo } from "@playwright/test";
 
-import { shipAtAsteroid, SURVEY_TIME } from "../spacetraders/asteroid";
+import { shipAtAsteroid, shipAtGasGiant, SURVEY_TIME } from "../spacetraders/asteroid";
 import { AGENT_SYMBOL, loadFixture, replayFixtures, serveEntries } from "../spacetraders/replay";
 import { MARKET_TO_VISIT, OTHER_MARKET, otherMarkets } from "../spacetraders/two-markets";
 import { recordFlow } from "./media";
@@ -182,6 +182,21 @@ screenFlow("surveys and extracting with one", "surveys", async ({ page, snap }) 
   );
   await page.getByRole("region", { name: "Actions" }).scrollIntoViewIfNeeded();
   await snap("extracted-with-survey");
+});
+
+screenFlow("siphon at a gas giant", "siphon", async ({ page, snap }) => {
+  await page.clock.install({ time: SURVEY_TIME });
+  await serveEntries(page, [...shipAtGasGiant(), ...loadFixture("siphon")]);
+
+  await page.goto(`spacetraders/fleet/${AGENT_SYMBOL}-1`);
+  await expect(page.getByRole("button", { name: "Siphon" })).toBeEnabled();
+  await snap("siphon-ready");
+
+  await page.getByRole("button", { name: "Siphon" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Siphoned" })).toHaveText(
+    "Siphoned 7 HYDROCARBON",
+  );
+  await snap("siphoned");
 });
 
 screenFlow("contracts", "contracts", async ({ page, snap }) => {

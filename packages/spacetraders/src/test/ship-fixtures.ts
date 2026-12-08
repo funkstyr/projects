@@ -53,23 +53,33 @@ export function shipFixture(ship: Ship): Fixture {
   return [{ method: "GET", path: `/my/ships/${ship.symbol}`, status: 200, body: { data: ship } }];
 }
 
-// The ship in orbit at X1-DG43-BE5F, the recorded system's engineered asteroid (where the
-// recorded navigate flies it): somewhere Survey and Extract can run.
-export function atAsteroid(ship: Ship): Ship {
+// The ship in orbit at a waypoint of the recorded system, the nav's destination naming its type.
+function orbitingAt(
+  ship: Ship,
+  symbol: string,
+  type: Ship["nav"]["route"]["destination"]["type"],
+): Ship {
   const inOrbit = withStatus(ship, "IN_ORBIT");
 
-  const asteroid = {
-    ...inOrbit.nav.route.destination,
-    symbol: "X1-DG43-BE5F",
-    type: "ENGINEERED_ASTEROID" as const,
-  };
+  const destination = { ...inOrbit.nav.route.destination, symbol, type };
 
   return {
     ...inOrbit,
     nav: {
       ...inOrbit.nav,
-      waypointSymbol: asteroid.symbol,
-      route: { ...inOrbit.nav.route, destination: asteroid },
+      waypointSymbol: symbol,
+      route: { ...inOrbit.nav.route, destination },
     },
   };
+}
+
+// The ship in orbit at X1-DG43-BE5F, the recorded system's engineered asteroid (where the
+// recorded navigate flies it): somewhere Survey and Extract can run.
+export function atAsteroid(ship: Ship): Ship {
+  return orbitingAt(ship, "X1-DG43-BE5F", "ENGINEERED_ASTEROID");
+}
+
+// The ship in orbit at X1-DG43-C40, the recorded system's gas giant: somewhere Siphon can run.
+export function atGasGiant(ship: Ship): Ship {
+  return orbitingAt(ship, "X1-DG43-C40", "GAS_GIANT");
 }
