@@ -3,7 +3,8 @@ pre-commit:
   commands:
     oxlint:
       glob: "*.{ts,tsx,js,jsx,mjs,cjs}"
-      run: bunx oxlint --fix --no-error-on-unmatched-pattern {staged_files} || true
+      # Blocks agents (CLAUDECODE set) on a lint error; warns people. See the script.
+      run: scripts/pre-commit-oxlint.sh {staged_files}
       stage_fixed: true
     oxfmt:
       glob: "*.{ts,tsx,js,jsx,mjs,cjs,json,jsonc,md,css,html}"

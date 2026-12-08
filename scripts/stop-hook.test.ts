@@ -10,16 +10,25 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { z } from "zod";
 
 const HOOK = join(import.meta.dir, "../.claude/hooks/stop-fix-and-check.sh");
 
 // A `bun` on PATH that stands in for the gate: `check-types` fails when the tree it runs in has
-// a BROKEN file, every other command passes. It logs each command's directory.
+// a BROKEN file, `check:claude-md` when it has a STALE_LISTING file, and `fix` reformats
+// ugly.ts when there is one. Every other command passes. It logs each command's directory.
 const STUB_BUN = `#!/usr/bin/env bash
 echo "$PWD $*" >> "$STUB_LOG"
 if [ "$1" = "check-types" ] && [ -f BROKEN ]; then
   echo "src/a.ts(1,7): error TS2322: Type 'string' is not assignable to type 'number'."
   exit 1
+fi
+if [ "$1" = "check:claude-md" ] && [ -f STALE_LISTING ]; then
+  echo "packages/x/CLAUDE.md: lists src/gone.ts, which does not exist"
+  exit 1
+fi
+if [ "$1" = "fix" ] && [ -f ugly.ts ]; then
+  echo "export const ugly = 1;" > ugly.ts
 fi
 exit 0
 `;
@@ -57,7 +66,7 @@ function repo(files: Record<string, string> = {}): string {
   return dir;
 }
 
-type HookRun = { code: number; stderr: string; ranIn: Array<string> };
+type HookRun = { code: number; stdout: string; stderr: string; ranIn: Array<string> };
 
 function runHook(projectDir: string, input: string): HookRun {
   const bin = tempDir();
@@ -86,7 +95,12 @@ function runHook(projectDir: string, input: string): HookRun {
     ),
   ];
 
-  return { code: proc.exitCode, stderr: proc.stderr.toString(), ranIn };
+  return {
+    code: proc.exitCode,
+    stdout: proc.stdout.toString(),
+    stderr: proc.stderr.toString(),
+    ranIn,
+  };
 }
 
 describe("Stop hook", () => {
@@ -134,5 +148,39 @@ describe("Stop hook", () => {
 
     expect(again.code).toBe(0);
     expect(again.ranIn).toEqual([]);
+  });
+
+  test("lists the files bun fix changed", () => {
+    const worktree = repo({
+      "ugly.ts": "export   const ugly=1\n",
+      "tidy.ts": "export const t = 1;\n",
+    });
+
+    const run = runHook(repo(), JSON.stringify({ cwd: worktree }));
+
+    // A green Stop hook reaches the user only through JSON `systemMessage`.
+    const { systemMessage } = z.object({ systemMessage: z.string() }).parse(JSON.parse(run.stdout));
+
+    expect(run.code).toBe(0);
+    expect(systemMessage).toContain("ugly.ts");
+    expect(systemMessage).not.toContain("tidy.ts");
+  });
+
+  test("says nothing about fix when it changed nothing", () => {
+    const run = runHook(
+      repo(),
+      JSON.stringify({ cwd: repo({ "tidy.ts": "export const t = 1;\n" }) }),
+    );
+
+    expect(run.code).toBe(0);
+    expect(run.stdout).toBe("");
+  });
+
+  test("fails on a stale CLAUDE.md layout listing", () => {
+    const run = runHook(repo(), JSON.stringify({ cwd: repo({ STALE_LISTING: "" }) }));
+
+    expect(run.code).toBe(2);
+    expect(run.stderr).toContain("check:claude-md");
+    expect(run.stderr).toContain("src/gone.ts");
   });
 });

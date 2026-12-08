@@ -145,7 +145,9 @@ A `PostToolUse` hook (`.claude/hooks/check-edited-file.sh` → `scripts/check-ed
 
 ## When you finish a turn
 
-A `Stop` hook (`.claude/hooks/stop-fix-and-check.sh`) runs the full quality gate: `bun fix`, then `bun lint` (oxlint + anti-slop), `bun format`, `bun check-types`, `bun run test`, `bun doctor` (react-doctor, warnings block), `bun knip`, and `bun sherif`. `bun db:check` runs in CI only. Any failure blocks Stop and surfaces every error so you can resolve them before declaring done. It gates the tree the session works in (the hook input's `cwd`, so a `work-issue` worktree, resolved to its git top level), falling back to the project dir. Turns that leave HEAD and the working tree unchanged skip the gate.
+A `Stop` hook (`.claude/hooks/stop-fix-and-check.sh`) runs the full quality gate: `bun fix`, then `bun lint` (oxlint + anti-slop), `bun format`, `bun check-types`, `bun run test`, `bun doctor` (react-doctor, warnings block), `bun knip`, `bun sherif`, and the source-only `check:exports`, `check:claude-md` and `check:route-parity`. It names every file `bun fix` changed: to Claude with a failure (stderr), to you on a green run (`systemMessage`). `bun db:check` runs in CI only. Any failure blocks Stop and surfaces every error so you can resolve them before declaring done. It gates the tree the session works in (the hook input's `cwd`, so a `work-issue` worktree, resolved to its git top level), falling back to the project dir. Turns that leave HEAD and the working tree unchanged skip the gate.
+
+The lefthook pre-commit (`scripts/pre-commit-oxlint.sh`) runs `oxlint --fix` on the staged files. A lint error blocks the commit when an agent makes it (`CLAUDECODE` set); for a person it only warns.
 
 ## Maintenance
 
