@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useId, useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useQuery } from "@tanstack/react-query";
 
@@ -22,6 +22,8 @@ import {
 import { navigateShipMutation } from "@projects/spacetraders-api/query";
 import type { Ship } from "@projects/spacetraders-api/query";
 
+import { destinationItems } from "./destination-items";
+import { FlightModeSelect } from "./flight-mode-select";
 import { systemWaypointsQuery } from "./system-waypoints-query";
 import { useShipMutation } from "./use-ship-mutation";
 
@@ -34,7 +36,8 @@ type NavigateDialogProps = {
   preset?: string;
 };
 
-// Pick a waypoint in the ship's current system and fly there.
+// Pick a waypoint in the ship's current system and fly there, each with its estimated fuel and
+// time in the ship's flight mode (changeable here); one the tank can't cover is disabled.
 export function NavigateDialog({
   ship,
   disabled,
@@ -42,7 +45,7 @@ export function NavigateDialog({
   preset,
 }: NavigateDialogProps): ReactElement {
   const { symbol: shipSymbol } = ship;
-  const { systemSymbol, waypointSymbol } = ship.nav;
+  const { systemSymbol } = ship.nav;
 
   const [open, setOpen] = useState(false);
 
@@ -50,16 +53,16 @@ export function NavigateDialog({
 
   const waypointsQuery = useQuery(systemWaypointsQuery(systemSymbol, open));
 
+  // Recomputed when the ship changes: a new flight mode or fuel level changes every estimate.
   const items = useMemo(
-    () =>
-      (waypointsQuery.data ?? [])
-        .filter((waypoint) => waypoint.symbol !== waypointSymbol)
-        .map((waypoint) => ({
-          value: waypoint.symbol,
-          label: `${waypoint.symbol} (${waypoint.type})`,
-        })),
-    [waypointsQuery.data, waypointSymbol],
+    () => destinationItems(waypointsQuery.data ?? [], ship),
+    [waypointsQuery.data, ship],
   );
+
+  // The chosen waypoint became too far for the tank (a costlier flight mode, or a preset).
+  const unaffordable = items.some((item) => item.value === destination && item.disabled);
+
+  const reasonId = useId();
 
   const { mutate, reset, isPending, errorMessage } = useShipMutation(
     shipSymbol,
@@ -101,8 +104,19 @@ export function NavigateDialog({
         <DialogHeader>
           <DialogTitle>Navigate {shipSymbol}</DialogTitle>
 
-          <DialogDescription>Fly to another waypoint in {systemSymbol}.</DialogDescription>
+          <DialogDescription>
+            Fly to another waypoint in {systemSymbol}. Fuel and time are estimates for the flight
+            mode; the ship shows the real figures once it flies.
+          </DialogDescription>
         </DialogHeader>
+
+        <div className="flex flex-col gap-1">
+          <p className="text-xs font-medium" aria-hidden="true">
+            Flight mode
+          </p>
+
+          <FlightModeSelect ship={ship} />
+        </div>
 
         {waypointsQuery.isError ? (
           <p role="alert" className="text-destructive text-xs">
@@ -118,7 +132,7 @@ export function NavigateDialog({
 
             <SelectContent>
               {items.map((item) => (
-                <SelectItem key={item.value} value={item.value}>
+                <SelectItem key={item.value} value={item.value} disabled={item.disabled}>
                   {item.label}
                 </SelectItem>
               ))}
@@ -133,9 +147,20 @@ export function NavigateDialog({
         )}
 
         <DialogFooter>
-          <Button type="button" disabled={destination === null || isPending} onClick={go}>
+          <Button
+            type="button"
+            disabled={destination === null || unaffordable || isPending}
+            aria-describedby={unaffordable ? reasonId : undefined}
+            onClick={go}
+          >
             Go
           </Button>
+
+          {unaffordable ? (
+            <p id={reasonId} className="text-muted-foreground text-xs">
+              Not enough fuel
+            </p>
+          ) : null}
         </DialogFooter>
       </DialogContent>
     </Dialog>

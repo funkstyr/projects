@@ -88,7 +88,11 @@ test("open a ship, orbit, navigate, see the arrival countdown", async ({ page })
 
   await page.getByRole("button", { name: "Navigate" }).click();
   await page.getByRole("combobox", { name: "Destination" }).click();
-  await page.getByRole("option", { name: `${DESTINATION} (ENGINEERED_ASTEROID)` }).click();
+  const option = page.getByRole("option", { name: `${DESTINATION} (ENGINEERED_ASTEROID)` });
+
+  // The recorded flight's own figures, estimated before it flies.
+  await expect(option).toHaveText(/· ~44 fuel · ~46s \(est\.\)$/);
+  await option.click();
   await page.getByRole("button", { name: "Go", exact: true }).click();
 
   await expect(navigation.getByText("In transit")).toBeVisible();
