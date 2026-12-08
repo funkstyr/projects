@@ -28,19 +28,34 @@ for (const theme of THEMES) {
   });
 }
 
-// The waypoints table at 375px: its search, filter chips (wrapping), active-filter chips and
-// pager fit the width with 44px targets.
+// The waypoints table at 375px: its search, one Filters button (the Type and Trait chips are in its
+// sheet, not ahead of the rows), active-filter chips and pager fit the width with 44px targets.
 test("SpaceTraders' table filters and pager fit a phone", async ({ page }) => {
   await replayFixtures(page, ["status", "my-agent", "my-ships", "system-waypoints"]);
 
   await page.goto("spacetraders/systems/X1-DG43");
 
-  const types = page.getByRole("group", { name: "Type" });
-
   await expect(page.getByText("Page 1 of 5")).toBeVisible();
+
+  // No chips on the page itself: the rows follow the search box and the Filters button.
+  await expect(page.getByRole("group", { name: "Trait" })).toBeHidden();
+
+  const filters = page.getByRole("button", { name: "Filters" });
+
+  await filters.click();
+
+  const sheet = page.getByRole("dialog", { name: "Filters" });
+  const types = sheet.getByRole("group", { name: "Type" });
 
   await types.getByRole("button", { name: "ASTEROID 64" }).click();
 
+  await expectTapTargets(types, "type chips");
+  await expectTapTargets(sheet.getByRole("group", { name: "Trait" }), "trait chips");
+
+  await sheet.getByRole("button", { name: "Show 64 waypoints" }).click();
+
+  await expect(sheet).toBeHidden();
+  await expect(page.getByRole("button", { name: "Filters, 1 on" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Remove Type: ASTEROID" })).toBeVisible();
   await expect(page.getByText("Page 1 of 4")).toBeVisible();
 
@@ -50,8 +65,10 @@ test("SpaceTraders' table filters and pager fit a phone", async ({ page }) => {
     page.getByRole("searchbox", { name: "Search waypoints" }).locator(".."),
     "search",
   );
-  await expectTapTargets(types, "type chips");
-  await expectTapTargets(page.getByRole("group", { name: "Trait" }), "trait chips");
+  await expectTapTargets(
+    page.getByRole("button", { name: "Filters, 1 on" }).locator(".."),
+    "filters",
+  );
   await expectTapTargets(
     page.getByRole("button", { name: "Clear all" }).locator(".."),
     "active filters",

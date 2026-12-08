@@ -39,7 +39,8 @@ async function blockOtherHosts(page: Page): Promise<Array<string>> {
 }
 
 // SpaceTraders on a phone against replayed fixtures: the overview, the fleet, a ship, the
-// system map, a waypoint's market, contracts, the leaderboard, and the Account screen.
+// system map and its waypoint Filters sheet, a waypoint's market, contracts, the leaderboard, and the
+// Account screen.
 test(
   "SpaceTraders: overview, fleet, ship, system, contracts, agents, account",
   { tag: "@pr-media" },
@@ -66,6 +67,27 @@ test(
     await page.goto(`spacetraders/systems/${SYSTEM}`);
     await expect(page.getByRole("heading", { name: SYSTEM })).toBeVisible();
     await flow.snap("system");
+
+    // On a phone the waypoint table's Type and Trait chips sit behind one Filters button.
+    const filters = page.getByRole("button", { name: "Filters" });
+
+    await filters.scrollIntoViewIfNeeded();
+    await flow.snap("system-filters");
+
+    await filters.click();
+
+    const sheet = page.getByRole("dialog", { name: "Filters" });
+
+    await expect(sheet).toBeVisible();
+    await flow.snap("system-filters-sheet");
+
+    await sheet.getByRole("button", { name: /^Marketplace \d+$/ }).click();
+    await flow.snap("system-filters-chosen");
+
+    await sheet.getByRole("button", { name: /^Show \d+ waypoints$/ }).click();
+    await expect(sheet).toBeHidden();
+    await expect(page.getByRole("button", { name: "Filters, 1 on" })).toBeVisible();
+    await flow.snap("system-filtered");
 
     await page.goto(`spacetraders/systems/${SYSTEM}/${SYSTEM}-A1`);
     await expect(page.getByRole("heading", { name: `${SYSTEM}-A1` })).toBeVisible();

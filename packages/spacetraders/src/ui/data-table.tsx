@@ -5,7 +5,8 @@ import type { SortingState, Updater } from "@tanstack/react-table";
 
 import { ActiveFilters } from "./active-filters";
 import type { ActiveFilter } from "./active-filters";
-import { FacetChips } from "./facet-chips";
+import { FacetFilters } from "./facet-filters";
+import type { FacetGroup } from "./facet-filters";
 import { SearchBox } from "./search-box";
 import { SortControl } from "./sort-control";
 import {
@@ -161,6 +162,15 @@ export function DataTable<T extends object>({
     [setQuery, setFacet, chosen],
   );
 
+  // A facet with no values in the data (still loading, or empty) has no chips to show.
+  const groups = facets.flatMap((facet): Array<FacetGroup> => {
+    const options = optionsOf(facet, table.getColumn(facetColumnId(facet.id)));
+
+    return options.length === 0
+      ? []
+      : [{ id: facet.id, label: facet.label, options, chosen: chosen[facet.id] ?? NO_VALUES }];
+  });
+
   const filtering = search !== undefined || facets.length > 0;
 
   return (
@@ -169,21 +179,9 @@ export function DataTable<T extends object>({
         <SearchBox name={name} value={urlState.query} onCommit={setQuery} />
       )}
 
-      {facets.map((facet) => {
-        const options = optionsOf(facet, table.getColumn(facetColumnId(facet.id)));
-
-        // A facet with no values in the data (still loading, or empty) has no chips to show.
-        return options.length === 0 ? null : (
-          <FacetChips
-            key={facet.id}
-            id={facet.id}
-            label={facet.label}
-            options={options}
-            chosen={chosen[facet.id] ?? NO_VALUES}
-            onChange={setFacet}
-          />
-        );
-      })}
+      {groups.length === 0 ? null : (
+        <FacetFilters groups={groups} onChange={setFacet} shown={shown} name={name} />
+      )}
 
       {filtering ? (
         <ActiveFilters
