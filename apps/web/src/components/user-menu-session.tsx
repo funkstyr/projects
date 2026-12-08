@@ -10,7 +10,9 @@ import { UserMenuLabel } from "./user-menu-label";
 
 const userMenuPopup = lazyModule(() => import("./user-menu-popup"));
 
-export default function UserMenu() {
+// The header's account control: Sign In, or the signed-in user's menu. Loaded by user-menu.tsx
+// right after the first paint, so the sign-in client (better-auth) stays out of the entry chunk.
+export function UserMenuSession() {
   const { data: session, isPending } = authClient.useSession();
 
   if (isPending) {
