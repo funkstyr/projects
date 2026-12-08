@@ -14,6 +14,7 @@ import { getOrCreateActorBySlug } from "@projects/room-server/room-registry";
 import { generateSlugWithRetry } from "@projects/room-server/slug";
 
 import { protectedProcedure } from "../index";
+import { assertWithinCap, refusingCapTaken } from "../lib/membership-cap";
 
 const idAlphabet = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ0123456789";
 
@@ -84,14 +85,19 @@ const create = protectedProcedure
   .handler(async ({ context, input, errors }): Promise<CreateResult> => {
     const userId = context.session.user.id;
 
+    const capExceeded = async (count: number): Promise<never> => {
+      const memberships = await loadOwnMemberships(userId);
+
+      throw errors.MEMBERSHIP_CAP_EXCEEDED({
+        message: `You're already a Member of ${count} Rooms (cap: ${MEMBERSHIP_CAP}). Leave one first.`,
+        data: { memberships, cap: MEMBERSHIP_CAP },
+      });
+    };
+
     const ownCount = await countMembershipsForUser(db, userId);
 
     if (ownCount >= MEMBERSHIP_CAP) {
-      const memberships = await loadOwnMemberships(userId);
-      throw errors.MEMBERSHIP_CAP_EXCEEDED({
-        message: `You're already a Member of ${ownCount} Rooms (cap: ${MEMBERSHIP_CAP}). Leave one first.`,
-        data: { memberships, cap: MEMBERSHIP_CAP },
-      });
+      return capExceeded(ownCount);
     }
 
     const tryInsert = async (slug: string): Promise<{ collided: boolean }> => {
@@ -113,6 +119,9 @@ const create = protectedProcedure
             joinedAt: new Date(),
             lastSeenAt: null,
           });
+
+          // The count above can be raced; this one can't (see lib/membership-cap).
+          await assertWithinCap(() => countMembershipsForUser(tx, userId), MEMBERSHIP_CAP);
         });
 
         return { collided: false };
@@ -130,7 +139,7 @@ const create = protectedProcedure
     let slug: string;
 
     try {
-      slug = await generateSlugWithRetry(tryInsert);
+      slug = await refusingCapTaken(() => generateSlugWithRetry(tryInsert), capExceeded);
     } catch (error) {
       if (error instanceof Error && error.message === "slug_collision_after_retry") {
         throw new ORPCError("INTERNAL_SERVER_ERROR", { message: "slug_collision_after_retry" });

@@ -20,7 +20,8 @@ src/
     ├── update-profile.ts     # + .test.ts — account.updateProfile's logic, better-auth call injected
     ├── revoke-sessions.ts    # + .test.ts — account.revokeSession / revokeOtherSessions' logic, better-auth calls injected
     ├── delete-account.ts     # + .test.ts — account.deleteAccount's logic, better-auth call injected
-    └── forward-set-cookies.ts # + .test.ts — better-auth Set-Cookie → oRPC response
+    ├── forward-set-cookies.ts # + .test.ts — better-auth Set-Cookie → oRPC response
+    └── membership-cap.ts     # + .test.ts — room.create's in-transaction Membership recount (assertWithinCap, refusingCapTaken)
 ```
 
 ## Commands

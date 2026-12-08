@@ -16,6 +16,7 @@ import { resolve as resolvePath } from "node:path";
 
 import type { AppRouter } from "@projects/api/routers/index";
 import { applyMigrations } from "@projects/db/test-migrate";
+import { MEMBERSHIP_CAP } from "@projects/room-protocol/limits";
 
 import { freePort } from "./free-port";
 
@@ -68,6 +69,9 @@ beforeAll(async () => {
 afterAll(async () => {
   await server?.stop(true);
 });
+
+// More creates at once than the cap allows, for the race on the Membership count.
+const PARALLEL_CREATES = 15;
 
 const signupResponse = type({ user: { id: "string" } });
 
@@ -186,6 +190,25 @@ describe("room.create — 10-Membership soft cap + room.leave", () => {
 
     expect(capError.data.memberships).toHaveLength(10);
     expect(capError.data.memberships.map((m) => m.slug)).not.toContain(closedSlug);
+  });
+
+  it("lets exactly the cap's worth of parallel creates through", async () => {
+    const racer = await signup("racer-cap");
+    const client = rpcClient(racer.cookie);
+
+    const results = await Promise.all(
+      Array.from({ length: PARALLEL_CREATES }, () => safe(client.room.create({ kind: "chat" }))),
+    );
+
+    const refusals = results.flatMap(({ error }) =>
+      isDefinedError(error) ? [error.code] : error === null ? [] : [String(error)],
+    );
+
+    expect(results.filter(({ error }) => error === null)).toHaveLength(MEMBERSHIP_CAP);
+    expect(refusals).toEqual(
+      Array.from({ length: PARALLEL_CREATES - MEMBERSHIP_CAP }, () => "MEMBERSHIP_CAP_EXCEEDED"),
+    );
+    expect(await client.room.list()).toHaveLength(10);
   });
 
   it("room.leave rejects callers who are not a Member of the Room", async () => {
