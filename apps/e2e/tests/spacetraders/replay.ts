@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 
 import { findEntry } from "./fixture-match";
 import type { FixtureEntry } from "./fixture-match";
+import { trackRequests } from "./settle";
 
 const fixtureSchema: Type<Array<FixtureEntry>> = type({
   method: "string",
@@ -155,9 +156,15 @@ export const test = base.extend<{ hostGuard: void }>({
         },
       );
 
+      const requests = trackRequests(page);
+
       await use();
 
-      expect(missed, "requests no fixture answered").toEqual([]);
+      // A request the last step started (a navigation's fetch) is answered or aborted before
+      // the check, so a missing fixture fails every run, not only when the request was quick.
+      const stillOpen = await requests.settle();
+
+      expect([...missed, ...stillOpen], "requests no fixture answered").toEqual([]);
     },
     { auto: true },
   ],
