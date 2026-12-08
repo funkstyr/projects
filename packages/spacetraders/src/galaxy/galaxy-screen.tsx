@@ -13,6 +13,7 @@ import { DataTable } from "../ui/data-table";
 import { publicQuery, STATIC_STALE_MS } from "../ui/public-query";
 import { columnHelper } from "../ui/table-features";
 import { GALAXY_FACETS, galaxySearch, REASON_LABELS, systemHref } from "./galaxy-filters";
+import { GalaxyMap } from "./galaxy-map";
 import { galaxyRows } from "./galaxy-rows";
 import type { GalaxyRow } from "./galaxy-rows";
 import { defaultKnownSystems, systemsUnder } from "./known-systems";
@@ -41,6 +42,11 @@ const COLUMNS = [
     header: "Distance from HQ",
     cell: ({ row }) => row.original.distance ?? "",
   }),
+  helper.accessor((row) => (row.hasShips ? "Yes" : ""), {
+    id: "hasShips",
+    header: "My ships",
+    enableSorting: false,
+  }),
   helper.accessor((row) => row.reasons.map((reason) => REASON_LABELS[reason]).join(", "), {
     id: "reasons",
     header: "Known as",
@@ -68,7 +74,7 @@ function loadedSystems(results: ReadonlyArray<SystemResult>): ReadonlyMap<string
 }
 
 // The systems you know of (your HQ, your ships', the ones you opened or looked up), with each
-// one's type, sector, coordinates, waypoints and distance from HQ.
+// one's type, sector, coordinates, waypoints and distance from HQ; the same systems on a map.
 export function GalaxyScreen(): ReactElement {
   const resetDate = useSession().agent?.resetDate;
 
@@ -104,6 +110,8 @@ export function GalaxyScreen(): ReactElement {
       <h1 className="text-xl font-semibold">Galaxy</h1>
 
       {resetDate === undefined ? null : <SystemLookup resetDate={resetDate} />}
+
+      <GalaxyMap rows={rows} hqSymbol={hqSymbol} />
 
       <DataTable
         data={rows}

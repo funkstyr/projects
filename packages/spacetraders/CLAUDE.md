@@ -48,10 +48,15 @@ src/
 ├── galaxy/ship-systems.ts          # shipSystems(ships): the systems your ships are in, once each
 ├── galaxy/galaxy-rows.ts           # galaxyRows(known, details, hq, shipSystems): GalaxyRow (details once loaded, distance from HQ rounded, hasShips)
 ├── galaxy/galaxy-rows.test.ts      # Details, distance and ships joined; none loaded yet
+├── galaxy/galaxy-points.ts         # GALAXY_COLORS (systems, HQ, ship rings); galaxyPoints(rows, hq): the table's loaded systems at their x/y, the HQ and the systems with your ships as their own marks
+├── galaxy/galaxy-points.test.ts    # Loaded systems only, HQ and ship marks, no HQ
+├── galaxy/galaxy-map.tsx           # GalaxyMap: map frame and text legend (known systems, HQ, Your ships); the scatter (galaxy-map-plot) loads lazily; a mark click opens the system; nothing until a system loads
+├── galaxy/galaxy-map-plot.tsx      # TanStack Charts scatter of known systems, the HQ, rings where your ships are (lazy chunk)
+├── galaxy/galaxy-map.test.tsx      # A mark click navigates to its system; the legend; no map before a system loads
 ├── galaxy/galaxy-filters.ts        # GALAXY_FACETS (type, My ships), galaxySearch, REASON_LABELS, systemHref
-├── galaxy/galaxy-screen.tsx        # GalaxyScreen: SystemLookup, then the known systems of the active agent's reset in a DataTable (URL key `galaxy`): symbol, type, sector, coordinates, waypoints, distance from HQ, known as; each system's details a silent public query (1h stale); never pages the galaxy
+├── galaxy/galaxy-screen.tsx        # GalaxyScreen: SystemLookup, then the known systems of the active agent's reset on the GalaxyMap, then in a DataTable (URL key `galaxy`): symbol, type, sector, coordinates, waypoints, distance from HQ, My ships, known as; each system's details a silent public query (1h stale); never pages the galaxy
 ├── galaxy/system-lookup.tsx        # SystemLookup: "System symbol" + Look up (upper-cased); found, known as lookup and "Added …" (or "… is already listed.") in an <output>; a 404 is "No system …" (role=alert), not retried
-├── galaxy/galaxy-screen.test.tsx   # HQ row and link, look-up adds with distance, already listed, not found, My ships chip and URL, another reset
+├── galaxy/galaxy-screen.test.tsx   # HQ row and link, look-up adds with distance, already listed, not found, My ships chip and URL, another reset; the map's legend matches the table
 ├── trade/trade-routes.ts            # rankRoutes(prices, freeCargo): every profitable buy-here / sell-there pair of markets per good; one trip's units (free cargo, at most each market's trade volume); best trip first, then per unit, then id
 ├── trade/trade-routes.test.ts       # Spread, units capped by cargo and both volumes, no profit or one market left out, ranking
 ├── trade/trade-routes-screen.tsx    # TradeRoutesScreen: routes from the price book under the active agent's reset, for the picked ship (default: most free cargo), in a DataTable (URL key `routes`), then Markets to visit; explains an empty price book
