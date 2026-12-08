@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
 
+import { expectNoSeriousA11yViolations } from "../a11y";
 import { ASTEROID, shipAtAsteroid, SURVEY_TIME } from "../spacetraders/asteroid";
 import { AGENT_SYMBOL, replayFixtures, test } from "../spacetraders/replay";
 import { OTHER_MARKET, visitTwoMarkets } from "../spacetraders/two-markets";
@@ -27,6 +28,22 @@ for (const theme of THEMES) {
 
     await expectNoHorizontalOverflow(page, "ship");
     await expectTapTargets(page.getByRole("region", { name: "Actions" }), "ship actions");
+  });
+}
+
+// The Galaxy at 375px: the look-up and the systems table fit the width, the look-up full-size.
+for (const theme of THEMES) {
+  test(`SpaceTraders' galaxy fits a phone (${theme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: theme });
+    await replayFixtures(page, ["status", "my-agent", "my-ships", "systems"]);
+
+    await page.goto("spacetraders/galaxy");
+
+    await expect(page.getByRole("link", { name: "X1-DG43" })).toBeVisible();
+
+    await expectNoHorizontalOverflow(page, "galaxy");
+    await expectTapTargets(page.locator("form").filter({ hasText: "System symbol" }), "look-up");
+    await expectNoSeriousA11yViolations(page, `SpaceTraders galaxy (${theme})`);
   });
 }
 

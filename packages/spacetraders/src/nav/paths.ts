@@ -5,6 +5,7 @@ export type StPath =
   | { to: "contracts" }
   | { to: "contract"; contractId: string }
   | { to: "trade" }
+  | { to: "galaxy" }
   | { to: "system"; systemSymbol: string }
   | { to: "waypoint"; systemSymbol: string; waypointSymbol: string }
   | { to: "agents" }
@@ -27,6 +28,8 @@ export function href(path: StPath): string {
       return `${ROOT}/contracts/${encodeURIComponent(path.contractId)}`;
     case "trade":
       return `${ROOT}/trade`;
+    case "galaxy":
+      return `${ROOT}/galaxy`;
     case "system":
       return `${ROOT}/systems/${encodeURIComponent(path.systemSymbol)}`;
     case "waypoint":

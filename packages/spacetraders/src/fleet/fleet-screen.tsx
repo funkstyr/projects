@@ -5,6 +5,8 @@ import { useQuery } from "@tanstack/react-query";
 import { Button } from "@projects/core-ui/button";
 import type { Ship } from "@projects/spacetraders-api/query";
 
+import { shipSystems } from "../galaxy/ship-systems";
+import { useKnowSystems } from "../galaxy/use-know-systems";
 import { DataTable } from "../ui/data-table";
 import { columnHelper } from "../ui/table-features";
 import { allShipsQuery } from "./all-ships-query";
@@ -42,6 +44,8 @@ export function FleetScreen(): ReactElement {
   const shipsQuery = useQuery(allShipsQuery());
 
   const ships = shipsQuery.data;
+
+  useKnowSystems(shipSystems(ships), "ship");
 
   const { refetch } = shipsQuery;
 

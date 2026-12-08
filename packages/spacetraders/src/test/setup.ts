@@ -1,6 +1,7 @@
 import { cleanup } from "@testing-library/react";
 import { afterEach } from "vitest";
 
+import { defaultKnownSystems } from "../galaxy/known-systems";
 import { defaultPriceBook } from "../market/price-book";
 import { defaultSessionStore, forgetAccount, forgetAgent } from "../session/session-store";
 import { defaultSurveyStore } from "../survey/survey-store";
@@ -22,6 +23,13 @@ afterEach(() => {
 
   for (const row of book.prices.toArray) {
     book.prices.delete(row.id);
+  }
+
+  const { systems } = defaultKnownSystems();
+  const known = systems.toArray.map((row) => row.id);
+
+  if (known.length > 0) {
+    systems.delete(known);
   }
 
   const { surveys } = defaultSurveyStore();

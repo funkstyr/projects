@@ -21,7 +21,7 @@ src/
 ├── timer-page.tsx            # TimerPage: workout timer, screen kept in the URL
 ├── idle-page.tsx             # IdlePage: idle RPG (client-only)
 ├── spacetraders-page.tsx     # SpaceTradersLayout (client-only: provider with the router's Link, navigate and query params (setSearch merges a patch into the raw current search, keeping params the tables do not read; replace for typing), SessionGate, sub-nav; on /spacetraders/account the page is SessionGate's `ungated` content, so Account shows with no agent active or a wiped one) and one SpaceTraders*Page per route; RouterLink (the renderLink)
-├── spacetraders/             # sub-nav.tsx: Overview, Fleet, Contracts, Trade, System (the agent's HQ system, once known), Agents, Account; search-params.ts: stSearchParams (the router's parsed search, string and number values only)
+├── spacetraders/             # sub-nav.tsx: Overview, Fleet, Contracts, Trade, System (the agent's HQ system, once known), Galaxy, Agents, Account; search-params.ts: stSearchParams (the router's parsed search, string and number values only)
 ├── app-shell.tsx             # AppShell({ nav }): skip link, theme, site header over main, toaster and ui-sdk agent (both loaded once idle); hands game headers the site nav
 ├── nav-current.ts            # isCurrent / isHome / selectPathname: which section or page a path is in (unexported)
 ├── nav-header.tsx            # NavHeader({ home, links, pages, trailing }): primary nav (current page underlined), theme toggle; below `sm` the current section's or `pages` entry's name in home's place (unexported)

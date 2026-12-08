@@ -27,6 +27,7 @@ const FIXTURES = [
   "waypoint",
   "shipyard",
   "agents-page-1",
+  "systems",
 ];
 
 // Nothing leaves for another host: recordFlow's page isn't the replay suite's `page`, so it
@@ -219,6 +220,17 @@ screenFlow("refine ore", "refine", async ({ page, snap }) => {
     "Refined 30 IRON_ORE into 10 IRON",
   );
   await snap("refined");
+});
+
+screenFlow("galaxy and looking up a system", "galaxy", async ({ page, snap }) => {
+  await page.goto("spacetraders/galaxy");
+  await expect(page.getByRole("link", { name: "X1-DG43" })).toBeVisible();
+  await snap("galaxy");
+
+  await page.getByRole("textbox", { name: "System symbol" }).fill("X1-KV7");
+  await page.getByRole("button", { name: "Look up" }).click();
+  await expect(page.getByRole("link", { name: "X1-KV7" })).toBeVisible();
+  await snap("galaxy-looked-up");
 });
 
 screenFlow("contracts", "contracts", async ({ page, snap }) => {
