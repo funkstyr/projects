@@ -41,8 +41,7 @@ export const features = tableFeatures({
 
 export type StFeatures = typeof features;
 
-// Cell values differ per column, so the value type is open (as in the table library's own helper).
-// oxlint-disable-next-line typescript/no-explicit-any
+// oxlint-disable-next-line typescript/no-explicit-any -- cell values differ per column, so the value type is open (as in the table library's own helper)
 export type StColumn<T extends object> = ColumnDef<StFeatures, T, any>;
 
 export function columnHelper<T extends object>(): ColumnHelper<StFeatures, T> {

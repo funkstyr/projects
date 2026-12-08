@@ -97,6 +97,8 @@ export default defineConfig({
   jsPlugins: [
     { name: "anti-slop", specifier: "./tools/oxlint/anti-slop/index.ts" },
     { name: "anti-slop-effect", specifier: "./tools/oxlint/anti-slop/effect/index.ts" },
+    // This repo's own rules (tools/oxlint/local); anti-slop stays an unmodified vendored copy.
+    { name: "local", specifier: "./tools/oxlint/local/index.ts" },
   ],
   // Project policy predating the preset: keep oxlint's category defaults on.
   categories: {
@@ -155,6 +157,10 @@ export default defineConfig({
     "anti-slop-effect/no-manual-tagged-construction": "error",
     "anti-slop-effect/no-service-constructor-imports": "error",
     "anti-slop-effect/prefer-effect-match": "error",
+
+    // Every disable comment says why (` -- <reason>`); unused ones fail through the CLI's
+    // --report-unused-disable-directives-severity=error (root `oxlint` script).
+    "local/require-disable-reason": "error",
   },
   overrides: [
     // Package boundaries, broadest first (see `restrict` above).
@@ -232,14 +238,6 @@ export default defineConfig({
       // (A package's tests are in one: its src/tsconfig.json.)
       files: ["**/{vitest,tsdown}.config.ts"],
       rules: { "typescript/no-unsafe-call": "off" },
-    },
-    {
-      // The localStorage blob is trusted once its schema-version tag matches
-      // (documented by the SAFETY comment at the cast). Removing the cast
-      // needs a runtime schema for the whole serialized GameState — tracked
-      // as a follow-up rather than done as lint cleanup.
-      files: ["packages/royalty/src/storage.ts"],
-      rules: { "typescript/no-unsafe-type-assertion": "off" },
     },
   ],
 });
