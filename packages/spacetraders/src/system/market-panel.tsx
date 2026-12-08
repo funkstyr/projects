@@ -13,6 +13,8 @@ import { getMarketOptions, getMyAgentOptions } from "@projects/spacetraders-api/
 import type { MarketTradeGood, Ship } from "@projects/spacetraders-api/query";
 
 import { allShipsQuery } from "../fleet/all-ships-query";
+import { PricesSeen } from "../market/prices-seen";
+import { useRecordMarket } from "../market/use-record-market";
 import { myQuery } from "../session/reset";
 import { DataTable } from "../ui/data-table";
 import { publicQuery } from "../ui/public-query";
@@ -49,6 +51,8 @@ export function MarketPanel({ systemSymbol, waypointSymbol }: MarketPanelProps):
     publicQuery(getMarketOptions({ path: { systemSymbol, waypointSymbol } })),
   );
 
+  useRecordMarket(market.data?.data, market.dataUpdatedAt);
+
   const agent = useQuery(myQuery(getMyAgentOptions()));
 
   const ships = useQuery(allShipsQuery()).data;
@@ -83,6 +87,10 @@ export function MarketPanel({ systemSymbol, waypointSymbol }: MarketPanelProps):
       ) : (
         <ShipPicker ships={docked} value={ship?.symbol ?? null} onChange={setPicked} />
       )}
+
+      {market.data !== undefined && market.data.data.tradeGoods === undefined ? (
+        <PricesSeen waypointSymbol={waypointSymbol} />
+      ) : null}
 
       {market.isError ? (
         <p role="alert" className="text-destructive text-xs">

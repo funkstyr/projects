@@ -4,7 +4,7 @@ import { Meter } from "@projects/core-ui/meter";
 import type { Contract, ContractDeliverGood } from "@projects/spacetraders-api/query";
 
 import { WaypointLink } from "../fleet/waypoint-link";
-import { systemOfWaypoint } from "../nav/paths";
+import { systemOfWaypoint } from "../nav/system-of-waypoint";
 import { DeliverActions } from "./deliver-actions";
 
 type DeliveryTermProps = { contractId: string; good: ContractDeliverGood; delivering: boolean };

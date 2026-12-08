@@ -11,6 +11,7 @@ src/
 ├── session/session-store.ts         # TanStack DB collections: spacetraders:account, :agents, :active, :credits; saveAgent, forgetAgent, clearActive, recordCredits (newest 500 per agent), defaultSessionStore
 ├── session/session-store.test.ts    # Store behavior against memoryStorage()
 ├── nav/paths.ts                     # StPath union + href(): every route under /spacetraders, symbols URI-encoded
+├── nav/system-of-waypoint.ts       # systemOfWaypoint: a waypoint symbol's system (its own module, kept out of the schemas chunk)
 ├── nav/use-hq-system.ts            # useHqSystem: the active agent's HQ system (host sub-nav), undefined until /my/agent answers
 ├── nav/use-hq-system.test.tsx      # HQ system from the my-agent fixture
 ├── nav/link-contexts.tsx            # RenderLink (host router's link) and Navigate (host navigate, for chart-mark clicks) types and their contexts
@@ -27,6 +28,11 @@ src/
 ├── account/account-screen.tsx       # AccountScreen: saved agents (Switch → Overview, Disconnect, confirmed Forget), ConnectScreen inline to add another (account token: last 4 only, Forget); no /my/* queries
 ├── account/saved-agent-row.tsx      # One saved agent: reset date, Active / Wiped badges, its actions
 ├── account/account-screen.test.tsx  # Account screen against the store and fixtures
+├── market/price-book.ts             # TanStack DB collection spacetraders:prices: each market's goods as a ship last saw them (shared by agents, tagged with the server reset, newest 2000); recordMarket, marketPrices, lastSeen, defaultPriceBook
+├── market/price-book.test.ts        # Replace by a newer sighting, never an older one; another reset dropped; the cap
+├── market/use-record-market.ts      # useRecordMarket: saves a market response's prices once per fetch (keyed on dataUpdatedAt), under the active agent's reset (Market panel, cargo table)
+├── market/prices-seen.tsx           # PricesSeen: "Prices seen <age>" on the Market panel when no ship is there
+├── market/record-market.test.tsx    # Market panel and cargo table save prices; Prices seen from the book
 ├── overview/overview-screen.tsx     # OverviewScreen: agent, HQ link, credits, active contracts (or why they could not load), reset countdown; a failed agent shows its message and Retry
 ├── overview/credits-chart.tsx       # Credit samples in a ChartFrame with a text legend; the line (credits-plot) loads lazily
 ├── overview/credits-plot.tsx        # TanStack Charts line of the samples (lazy chunk: only *-plot modules import @tanstack/charts)
@@ -79,6 +85,8 @@ src/
 ├── system/system.test.tsx           # System paging (429 retried), client-side type chips and URL state, row links; market goods chips; market buy/sell, per-good trade errors, shipyard only for SHIPYARD, ship purchase
 ├── contracts/contracts-screen.tsx   # ContractsScreen: every contract (all pages) in a DataTable (URL key `contracts`) with search and status/type/faction facets (deadline: local date, sorted by the ISO value); rows link to the contract
 ├── time/format-deadline.ts          # formatDeadline(iso, { withTime?, timeZone? }): the local date (and time) via Intl, browser zone by default
+├── time/format-age.ts               # formatAge(iso, now): "just now", then minutes, hours or days ago
+├── time/format-age.test.ts          # Each unit's boundary; a future time
 ├── time/format-deadline.test.ts     # Local date, not UTC; time on request
 ├── contracts/contract-screen.tsx    # ContractScreen({ contractId }): terms (deadline in local date and time), Accept, Fulfil (once all goods are delivered)
 ├── contracts/delivery-terms.tsx     # One core-ui Meter per good: unitsFulfilled/unitsRequired
@@ -122,7 +130,7 @@ src/
 
 `fixtures/sell.json` and `fixtures/ship-with-food.json` are a hand-built pair, not recorded (the HQ market doesn't buy what the starting ship mines): use them together. `ship-with-food` is `ship` holding 2 FOOD; `sell` sells those 2 FOOD at the recorded market price and leaves the hold empty (agent credits = `my-agent` credits + totalPrice). Credits in other fixtures come from separate recordings and don't chain across files. `accountId` and `token` fields are scrubbed to `"<scrubbed>"`.
 
-Domain code lives in duck folders under `src/`; `spacetraders-app.tsx` is the one top-level file. `tsdown.config.ts` puts the module that defines arktype Types (`session-store.ts`) in its own `session-schemas` chunk: the apps' arktype precompile (ADR 0013) refuses reads like `path.to` in a compiled module that imports arktype. A new module that imports arktype joins that group.
+Domain code lives in duck folders under `src/`; `spacetraders-app.tsx` is the one top-level file. `tsdown.config.ts` puts the modules that define arktype Types (`session-store.ts`, `price-book.ts`) in its own `session-schemas` chunk: the apps' arktype precompile (ADR 0013) refuses reads like `path.to` in a compiled module that imports arktype. A new module that imports arktype joins that group.
 
 ## Subpath exports
 
@@ -136,6 +144,7 @@ Domain code lives in duck folders under `src/`; `spacetraders-app.tsx` is the on
 - Hosts pass `search` (the route's query params, only string and number values) and `setSearch(patch, { replace })`. A DataTable with a `urlKey` keeps `<urlKey>.q`, `.sort` (`id` / `-id`), `.page` (from 2) and `.<facetId>` (comma-joined) there (the host merges patches into its raw search, so other params survive); keys of a table on the same page must differ. Bad values are ignored, never rewritten.
 - `@tanstack/charts` is imported only by `*-plot.tsx` modules, each loaded with `React.lazy` inside a `PlotSlot` (the chart's aspect ratio while loading; "Chart unavailable" if the chunk fails) (`ui/chart-imports.test.ts` enforces it), so the library is its own chunk.
 - Every SpaceTraders query is `meta: { silent: true }` (`myQuery`, `publicQuery`, `useAllPages`, `SILENT`): each screen shows its own errors, so the host's app-wide error toast skips them. A new query keeps that.
+- Market prices are only in the API's answer while one of your ships is at the market. Every screen that loads a market calls `useRecordMarket`, so the price book fills as you play; it is shared by every agent and ignores rows from another server reset.
 - Switching, connecting, disconnecting or forgetting the active agent removes every SpaceTraders query (`isSpaceTradersQueryKey`) and leaves other queries alone; forgetting another agent keeps them.
 
 ## Commands

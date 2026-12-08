@@ -1,6 +1,7 @@
 import { cleanup } from "@testing-library/react";
 import { afterEach } from "vitest";
 
+import { defaultPriceBook } from "../market/price-book";
 import { defaultSessionStore, forgetAccount, forgetAgent } from "../session/session-store";
 
 // A setup file runs in every test file. With `isolate: false` a module is evaluated once per
@@ -15,4 +16,10 @@ afterEach(() => {
   }
 
   forgetAccount(store);
+
+  const book = defaultPriceBook();
+
+  for (const row of book.prices.toArray) {
+    book.prices.delete(row.id);
+  }
 });
