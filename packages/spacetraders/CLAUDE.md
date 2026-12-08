@@ -46,6 +46,7 @@ src/
 ├── ui/search-box.tsx                # SearchBox: debounced (200ms) commit, keys typed while it lands kept, Back / Clear all replace the text; Clear search
 ├── ui/search-box.test.tsx           # Debounce, a key typed mid-commit, an outside change (fake timers)
 ├── ui/facet-chips.tsx               # FacetChips: a fieldset of toggle chips "VALUE count" (44px on coarse pointers, wrapping)
+├── ui/facet-filters.tsx             # FacetFilters: the facets as chip groups from 640px; below, one "Filters · n" button opening a sheet of them with "Show N <name>"
 ├── ui/active-filters.tsx            # ActiveFilters: "n of total" (<output>, polite), Remove chips, Clear all
 ├── ui/table-pager.tsx               # TablePager: Previous / "Page n of m" / Next
 ├── ui/sort-control.tsx              # SortControl: the phones' sort select and direction button
