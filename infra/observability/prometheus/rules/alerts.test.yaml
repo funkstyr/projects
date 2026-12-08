@@ -1,0 +1,131 @@
+# promtool unit tests for alerts.yaml: each alert fires on a synthetic series that breaks
+# its rule, and stays quiet on a healthy one. Run with `bun check:alerts`.
+rule_files:
+  - alerts.yaml
+
+evaluation_interval: 30s
+
+tests:
+  # 30% of intents rejected for 20 minutes: fires after its 10m `for`.
+  - interval: 1m
+    input_series:
+      - series: 'room_intents_total{room_kind="royalty", room_intent_outcome="accepted"}'
+        values: "0+70x30"
+      - series: 'room_intents_total{room_kind="royalty", room_intent_outcome="rejected", room_intent_reason="not_your_turn"}'
+        values: "0+30x30"
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: RoomIntentRejectionRatioHigh
+        exp_alerts: []
+      - eval_time: 25m
+        alertname: RoomIntentRejectionRatioHigh
+        exp_alerts:
+          - exp_labels:
+              severity: warn
+            exp_annotations:
+              summary: Over 20% of Room intents are rejected
+              description: "30% of intents were rejected over 10 minutes: a client and server out of step, or a bot sending illegal moves. The Rooms dashboard breaks rejections down by reason."
+
+  # 2% rejected: healthy.
+  - interval: 1m
+    input_series:
+      - series: 'room_intents_total{room_intent_outcome="accepted"}'
+        values: "0+98x30"
+      - series: 'room_intents_total{room_intent_outcome="rejected"}'
+        values: "0+2x30"
+    alert_rule_test:
+      - eval_time: 25m
+        alertname: RoomIntentRejectionRatioHigh
+        exp_alerts: []
+
+  # 10% of API requests answer 500.
+  - interval: 1m
+    input_series:
+      - series: 'http_server_request_duration_seconds_count{http_route="/rpc/*", http_response_status_code="200"}'
+        values: "0+90x20"
+      - series: 'http_server_request_duration_seconds_count{http_route="/rpc/*", http_response_status_code="500"}'
+        values: "0+10x20"
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: ServerErrorRateHigh
+        exp_alerts: []
+      - eval_time: 15m
+        alertname: ServerErrorRateHigh
+        exp_alerts:
+          - exp_labels:
+              severity: page
+            exp_annotations:
+              summary: Over 5% of API requests fail with a 5xx
+              description: "10% of requests answered 5xx over 5 minutes."
+
+  # Slow intents: every one between 250 and 500 ms, so p95 is over 250 but the SLO holds.
+  - interval: 1m
+    input_series:
+      - series: 'room_intent_duration_milliseconds_bucket{le="100"}'
+        values: "0x30"
+      - series: 'room_intent_duration_milliseconds_bucket{le="250"}'
+        values: "0x30"
+      - series: 'room_intent_duration_milliseconds_bucket{le="500"}'
+        values: "0+100x30"
+      - series: 'room_intent_duration_milliseconds_bucket{le="+Inf"}'
+        values: "0+100x30"
+      - series: "room_intent_duration_milliseconds_count"
+        values: "0+100x30"
+    alert_rule_test:
+      - eval_time: 25m
+        alertname: RoomIntentLatencyP95High
+        exp_alerts:
+          - exp_labels:
+              severity: warn
+            exp_annotations:
+              summary: Room intent p95 latency is over 250 ms
+              description: "p95 was 487.5 ms over 5 minutes. The alert is at 250 ms, half the SLO's 500 ms, so it warns before the SLO burns."
+      - eval_time: 25m
+        alertname: RoomIntentSloBurn
+        exp_alerts: []
+
+  # A fifth of intents over 500 ms for an hour: the SLO burns; the 1h ratio is recorded.
+  - interval: 1m
+    input_series:
+      - series: 'room_intent_duration_milliseconds_bucket{le="500"}'
+        values: "0+80x90"
+      - series: 'room_intent_duration_milliseconds_bucket{le="+Inf"}'
+        values: "0+100x90"
+      - series: "room_intent_duration_milliseconds_count"
+        values: "0+100x90"
+    promql_expr_test:
+      - expr: room:intents_within_500ms:ratio_rate1h
+        eval_time: 80m
+        exp_samples:
+          - labels: "room:intents_within_500ms:ratio_rate1h"
+            value: 0.8
+    alert_rule_test:
+      - eval_time: 80m
+        alertname: RoomIntentSloBurn
+        exp_alerts:
+          - exp_labels:
+              severity: page
+            exp_annotations:
+              summary: Room intents are missing the 500 ms SLO
+              description: "20% of intents in the last hour took over 500 ms to a broadcast or a rejection (SLO: at most 1%)."
+
+  # Every intent within 100 ms: no latency alert, no burn.
+  - interval: 1m
+    input_series:
+      - series: 'room_intent_duration_milliseconds_bucket{le="100"}'
+        values: "0+100x90"
+      - series: 'room_intent_duration_milliseconds_bucket{le="250"}'
+        values: "0+100x90"
+      - series: 'room_intent_duration_milliseconds_bucket{le="500"}'
+        values: "0+100x90"
+      - series: 'room_intent_duration_milliseconds_bucket{le="+Inf"}'
+        values: "0+100x90"
+      - series: "room_intent_duration_milliseconds_count"
+        values: "0+100x90"
+    alert_rule_test:
+      - eval_time: 80m
+        alertname: RoomIntentLatencyP95High
+        exp_alerts: []
+      - eval_time: 80m
+        alertname: RoomIntentSloBurn
+        exp_alerts: []

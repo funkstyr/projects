@@ -108,6 +108,7 @@
     "check:route-parity": "bun scripts/check-route-parity.ts",
     "check:ark": "bun scripts/check-ark.ts",
     "check:skills": "bun scripts/check-skills.ts",
+    "check:alerts": "bun scripts/check-alerts.ts",
     "lint:workflows": "bun scripts/lint-workflows.ts",
     "deps:audit": "bun scripts/audit.ts",
     "doctor": "react-doctor -y --no-supply-chain --no-score --blocking warning",

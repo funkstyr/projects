@@ -286,10 +286,10 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-  # The required check: green when static, build, every test shard and
-  # coverage passed.
+  # The required check: green when static, build, every test shard,
+  # coverage and the alert rules passed.
   check:
-    needs: [static, build, test, coverage]
+    needs: [static, build, test, coverage, alert-rules]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -305,6 +305,25 @@ jobs:
           fi
 
           echo "check: every job passed"
+
+  # promtool over the observability stack's alert rules (`bun check:alerts`):
+  # `check rules`, then their unit tests. promtool runs from the Prometheus
+  # image compose.yaml pins (Docker is on the runner), so nothing is installed.
+  alert-rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # The script needs bun only: no install.
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: package.json
+
+      - name: Check and test the alert rules
+        run: bun check:alerts
 
   # actionlint and zizmor over .github/ (`bun lint:workflows`). Its own job,
   # beside `check`, so it adds nothing to check's time. Both tools are pinned

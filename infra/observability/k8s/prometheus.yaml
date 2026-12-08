@@ -29,10 +29,13 @@ spec:
             limits: { memory: 1Gi }
           volumeMounts:
             - { name: config, mountPath: /etc/prometheus }
+            - { name: rules, mountPath: /etc/prometheus/rules }
             - { name: data, mountPath: /prometheus }
       volumes:
         - name: config
           configMap: { name: prometheus-config }
+        - name: rules
+          configMap: { name: prometheus-rules }
         # Local clusters only: swap for a PersistentVolumeClaim when hosted.
         - name: data
           emptyDir: {}

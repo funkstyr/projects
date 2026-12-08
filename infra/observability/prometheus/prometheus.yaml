@@ -14,6 +14,12 @@ storage:
     # OTLP batches can land slightly out of order.
     out_of_order_time_window: 30m
 
+# Alert and SLO recording rules (rules/alerts.yaml; tested by rules/alerts.test.yaml).
+# There's no Alertmanager: alerts show in Prometheus's Alerts page and in Grafana's
+# Alerting (the datasource has manageAlerts on).
+rule_files:
+  - /etc/prometheus/rules/*.yaml
+
 scrape_configs:
   - job_name: prometheus
     static_configs:

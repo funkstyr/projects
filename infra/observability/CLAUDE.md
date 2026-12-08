@@ -10,7 +10,10 @@ infra/observability/
 ├── kustomization.yaml           # k8s base: ConfigMaps generated from the files below
 ├── k8s/                         # Deployments + Services (same names as Compose services)
 ├── otel-collector/config.yaml   # OTLP in (4317 gRPC, 4318 HTTP) → Prometheus + Tempo
-├── prometheus/prometheus.yaml   # OTLP receiver config (no scrape targets)
+├── prometheus/prometheus.yaml   # OTLP receiver config (no scrape targets), loads rules/
+├── prometheus/rules/
+│   ├── alerts.yaml              # SLO recording rules + alerts (see "Alerts and the SLO")
+│   └── alerts.test.yaml         # promtool unit tests: each alert fires on synthetic series (`bun check:alerts`)
 ├── tempo/tempo.yaml             # Single-binary Tempo, local storage
 └── grafana/
     ├── provisioning/            # Datasources (Prometheus, Tempo) + dashboard provider
@@ -60,6 +63,31 @@ Game metrics come from each kind's reducer reporting `GameSignal`s (`@projects/r
 To fill the dashboards with realistic traffic, run `bun load` (see `apps/server/CLAUDE.md`). Its end-of-run report should match the counters here.
 
 Traces: one span per HTTP request and one `room.intent <kind>` span per Member intent.
+
+## Alerts and the SLO
+
+**SLO: 99% of Room intents get a broadcast or a rejection within 500 ms.** `room_intent_duration_milliseconds` times every Member intent from receipt to its broadcast or rejection, and 500 is one of its bucket bounds (OTel's defaults), so the SLI is exact:
+
+```promql
+# SLI: the share of intents answered within 500 ms (recorded as room:intents_within_500ms:ratio_rate5m / _rate1h)
+sum(rate(room_intent_duration_milliseconds_bucket{le="500"}[1h]))
+  / sum(rate(room_intent_duration_milliseconds_count[1h]))
+
+# Error budget left over 30 days (1 = untouched, 0 = spent)
+1 - (1 - sum(increase(room_intent_duration_milliseconds_bucket{le="500"}[30d]))
+       / sum(increase(room_intent_duration_milliseconds_count[30d]))) / 0.01
+```
+
+Prometheus evaluates `prometheus/rules/alerts.yaml` every 30s. There is no Alertmanager, so alerts show on Prometheus's Alerts page (`:9090/alerts`) and in Grafana under Alerting → Alert rules (the Prometheus datasource has `manageAlerts`).
+
+| Alert                          | Fires when                                                                                                                                                     | For | Severity |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- | -------- |
+| `RoomIntentSloBurn`            | over 14.4% of intents took more than 500 ms over 1h **and** over 5m: the 1% budget burning 14.4× too fast (2% of 30 days' budget an hour)                      | 2m  | page     |
+| `RoomIntentLatencyP95High`     | `histogram_quantile(0.95, sum by (le) (rate(room_intent_duration_milliseconds_bucket[5m])))` over 250 ms, half the SLO, so it warns first                      | 10m | warn     |
+| `RoomIntentRejectionRatioHigh` | `room_intents_total{room_intent_outcome="rejected"}` over 20% of all intents (10m rates): a client out of step with the server, or a bot playing illegal moves | 10m | warn     |
+| `ServerErrorRateHigh`          | `http_server_request_duration_seconds_count` with a `5..` status over 5% of requests (5m rates)                                                                | 5m  | page     |
+
+Changing a rule: edit `alerts.yaml`, extend `alerts.test.yaml` so the alert fires on a series that breaks it and stays quiet on a healthy one, and run `bun check:alerts` (promtool `check rules` + `test rules`, from PATH or the compose file's Prometheus image through Docker; CI's `alert-rules` job, part of the required `check`). Compose mounts the file and kustomize makes it the `prometheus-rules` ConfigMap, mounted at `/etc/prometheus/rules`. A new rule file needs adding to both.
 
 ## Gotchas
 
