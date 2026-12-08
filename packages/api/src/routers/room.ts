@@ -14,6 +14,7 @@ import { getOrCreateActorBySlug } from "@projects/room-server/room-registry";
 import { generateSlugWithRetry } from "@projects/room-server/slug";
 
 import { protectedProcedure } from "../index";
+import { assertWithinCap, refusingCapTaken } from "../lib/membership-cap";
 
 const idAlphabet = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ0123456789";
 
@@ -72,17 +73,6 @@ const capErrorData = type({
   cap: "number.integer",
 });
 
-// Thrown inside the insert transaction to roll it back: a parallel create took the last
-// slot between the fast-path count and this one.
-class CapTaken extends Error {
-  readonly count: number;
-
-  constructor(count: number) {
-    super("membership_cap_taken");
-    this.count = count;
-  }
-}
-
 const create = protectedProcedure
   .errors({
     MEMBERSHIP_CAP_EXCEEDED: {
@@ -130,14 +120,8 @@ const create = protectedProcedure
             lastSeenAt: null,
           });
 
-          // The count above ran outside this transaction, so parallel creates can all pass
-          // it. Recount now that this row is written: SQLite has one writer, so this sees
-          // every committed Membership, and an over-cap create rolls back.
-          const counted = await countMembershipsForUser(tx, userId);
-
-          if (counted > MEMBERSHIP_CAP) {
-            throw new CapTaken(counted - 1);
-          }
+          // The count above can be raced; this one can't (see lib/membership-cap).
+          await assertWithinCap(() => countMembershipsForUser(tx, userId), MEMBERSHIP_CAP);
         });
 
         return { collided: false };
@@ -155,12 +139,8 @@ const create = protectedProcedure
     let slug: string;
 
     try {
-      slug = await generateSlugWithRetry(tryInsert);
+      slug = await refusingCapTaken(() => generateSlugWithRetry(tryInsert), capExceeded);
     } catch (error) {
-      if (error instanceof CapTaken) {
-        return capExceeded(error.count);
-      }
-
       if (error instanceof Error && error.message === "slug_collision_after_retry") {
         throw new ORPCError("INTERNAL_SERVER_ERROR", { message: "slug_collision_after_retry" });
       }
