@@ -1,50 +1,42 @@
-import { Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 
-import { Button } from "@projects/core-ui/button";
-import { buttonVariants } from "@projects/core-ui/button-variants";
-import { lazyModule, useLazyPopup } from "@projects/core-ui/lazy-popup";
+import { lazyModule } from "@projects/core-ui/lazy-popup";
 import { Skeleton } from "@projects/core-ui/skeleton";
-import { authClient } from "@/lib/auth-client";
 
-import { UserMenuLabel } from "./user-menu-label";
-
-const userMenuPopup = lazyModule(() => import("./user-menu-popup"));
+// The session part (user-menu-session.tsx) brings the sign-in client with it, so it's its own
+// chunk. It starts loading as soon as the header mounts, and the header shows the same skeleton it
+// shows while the session is fetched, so nothing visible changes.
+const userMenuSession = lazyModule(() => import("./user-menu-session"));
 
 export default function UserMenu() {
-  const { data: session, isPending } = authClient.useSession();
+  const [session, setSession] = useState(userMenuSession.loaded);
 
-  if (isPending) {
+  // `load` is one shared promise, so a remount, or a header that finds it loaded, asks once.
+  useEffect(() => {
+    let mounted = true;
+
+    const loadSession = async (): Promise<void> => {
+      try {
+        const loaded = await userMenuSession.load();
+
+        if (mounted) {
+          setSession(loaded);
+        }
+      } catch (error) {
+        console.error("The account menu's code didn't load", error);
+      }
+    };
+
+    void loadSession();
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  if (session === undefined) {
     return <Skeleton className="h-9 w-24" />;
   }
 
-  if (!session) {
-    return (
-      <Link to="/login" className={buttonVariants({ variant: "outline" })}>
-        Sign In
-      </Link>
-    );
-  }
-
-  return <AccountMenu name={session.user.name} email={session.user.email} />;
-}
-
-// The menu (user-menu-popup.tsx) loads once the browser is idle, or on hover, focus or a press;
-// until then a plain button stands in, so the menu's code stays out of the entry chunk.
-function AccountMenu({ name, email }: { name: string; email: string }) {
-  const { popup, triggerProps, popupProps } = useLazyPopup(userMenuPopup);
-
-  if (popup !== undefined) {
-    return <popup.UserMenuPopup name={name} email={email} {...popupProps} />;
-  }
-
-  return (
-    <Button
-      variant="outline"
-      aria-label={`Account menu for ${name}`}
-      aria-haspopup="menu"
-      {...triggerProps}
-    >
-      <UserMenuLabel name={name} />
-    </Button>
-  );
+  return <session.UserMenuSession />;
 }
