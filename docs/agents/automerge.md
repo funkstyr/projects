@@ -22,7 +22,9 @@ Whatever the tier, the agent adds `automerge` only when:
 
 ### High risk: never labelled by an agent
 
-A PR is high risk if it changes any of the following. The exact paths are `HIGH_RISK_PATHS` in [`scripts/risk-tier.ts`](../../scripts/risk-tier.ts): the PR quality report computes each PR's tier from that list (informational, it fails nothing), so change the paths there, not here.
+A PR is high risk if it changes any of the following. The exact paths are `GATE_CONFIG` and `HIGH_RISK_PATHS` in [`scripts/risk-tier.ts`](../../scripts/risk-tier.ts), so change them there, not here. The PR quality report shows each PR's tier, and the **`risk` check** (`.github/workflows/risk.yml`) enforces it: a high-risk PR labelled `automerge` fails it until a person approves the PR or adds `automerge-override`. The check runs the base branch's copy of the rules, read through the GitHub API, so a PR can't lower its own tier.
+
+- **the gates themselves**: the coverage policy and baseline, the oxlint config and local plugins (`tools/oxlint/`), `knip.jsonc`, `lefthook.yml`, `turbo.json`, everything under `.claude/` (settings, hooks, skills, markdown included), the risk-tier and risk-gate scripts, `audit-ignore.json` and `.github/zizmor.yml`
 
 - authentication or sessions (`packages/auth`, the api's account and session routers, `apps/web`'s auth middleware)
 - the database schema or migrations (`packages/db`)
@@ -40,8 +42,8 @@ It is also high risk if it:
 ### Low risk: labelled
 
 - tests, test helpers or e2e specs only
-- docs, `CLAUDE.md`, `CONTEXT.md`, ADRs, skills or comments only
-- tooling outside the shipped apps (`scripts/`, lint and format config, e2e and PR-media tooling) that `bun check` exercises
+- docs, `CLAUDE.md`, `CONTEXT.md`, ADRs or comments only (skills live under `.claude/`, so they're high)
+- tooling outside the shipped apps (`scripts/`, the format config, e2e and PR-media tooling) that `bun check` exercises, except the gates above
 - a refactor with no behaviour change, covered by existing tests
 
 ### Medium risk: labelled
