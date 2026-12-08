@@ -13,6 +13,7 @@ import { activeAgent, defaultSessionStore } from "../session/session-store";
 import { defaultSurveyStore, saveSurveys } from "../survey/survey-store";
 import { useCountdown } from "../time/use-countdown";
 import { ActionButton } from "./action-button";
+import { ChartAction } from "./chart-action";
 import { ExtractAction } from "./extract-action";
 import { FlightModeSelect } from "./flight-mode-select";
 import { NavigateDialog } from "./navigate-dialog";
@@ -26,6 +27,7 @@ const noop = (): void => undefined;
 // Orbit when docked; Dock and Navigate in orbit; Refuel when docked. Survey (with a surveyor),
 // Extract (with a mining laser), Siphon (with a gas siphon) and Refine (with a refinery) only for
 // a ship that has them, each disabled with its reason (ship-capabilities) when it can't run now.
+// Chart for every ship, enabled at an uncharted waypoint.
 export function ShipActions({ ship }: { ship: Ship }): ReactElement {
   const { symbol: shipSymbol } = ship;
 
@@ -138,6 +140,8 @@ export function ShipActions({ ship }: { ship: Ship }): ReactElement {
       {canRefine ? (
         <RefineAction ship={ship} block={refineBlock} cooldownLabel={cooldownLabel} />
       ) : null}
+
+      <ChartAction ship={ship} />
 
       <ActionButton
         disabled={!docked}

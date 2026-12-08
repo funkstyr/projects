@@ -44,7 +44,7 @@ test("filter waypoints by two types, reload to the same filter, then clear it", 
 test("a fleet search narrows the table and survives opening a ship and coming Back", async ({
   page,
 }) => {
-  await replayFixtures(page, ["status", "my-agent", "my-ships", "ship", "market"]);
+  await replayFixtures(page, ["status", "my-agent", "my-ships", "ship", "market", "waypoint"]);
 
   await page.goto("spacetraders/fleet");
 

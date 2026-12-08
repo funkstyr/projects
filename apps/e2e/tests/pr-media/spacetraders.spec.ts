@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import type { Browser, Page, TestInfo } from "@playwright/test";
 
 import {
+  ASTEROID,
   shipAtAsteroid,
   shipAtGasGiant,
   shipWithOreRefinery,
@@ -231,6 +232,27 @@ screenFlow("galaxy and looking up a system", "galaxy", async ({ page, snap }) =>
   await page.getByRole("button", { name: "Look up" }).click();
   await expect(page.getByRole("link", { name: "X1-KV7" })).toBeVisible();
   await snap("galaxy-looked-up");
+});
+
+screenFlow("chart an uncharted waypoint", "chart", async ({ page, snap }) => {
+  await serveEntries(page, [...shipAtAsteroid(), ...loadFixture("chart")]);
+  await page.goto(`spacetraders/fleet/${SHIP}`);
+
+  const chart = page.getByRole("button", { name: "Chart" });
+
+  await expect(chart).toBeEnabled();
+  await snap("uncharted");
+
+  await chart.click();
+  await expect(page.getByText(`Charted ${ASTEROID}`)).toBeVisible();
+  await snap("charted");
+
+  await page
+    .getByRole("region", { name: "Navigation" })
+    .getByRole("link", { name: ASTEROID })
+    .click();
+  await expect(page.getByText(/^Charted by /)).toBeVisible();
+  await snap("waypoint");
 });
 
 screenFlow("contracts", "contracts", async ({ page, snap }) => {

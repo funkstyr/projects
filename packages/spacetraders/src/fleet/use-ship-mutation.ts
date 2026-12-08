@@ -7,28 +7,34 @@ import {
   getMyAgentQueryKey,
   getMyShipOptions,
   getMyShipQueryKey,
+  getWaypointQueryKey,
 } from "@projects/spacetraders-api/query";
 import type {
   Agent,
   Cooldown,
   GetMyAgentResponse,
   GetMyShipResponse,
+  GetWaypointResponse,
   Ship,
   ShipCargo,
   ShipFuel,
   ShipNav,
+  Waypoint,
 } from "@projects/spacetraders-api/query";
 
 import { myQuery } from "../session/reset";
 import { ALL_SHIPS_KEY } from "./all-ships-query";
+import { systemWaypointsKey } from "./system-waypoints-query";
 
-// What ship actions return: the parts of the ship they changed, and the agent when credits moved.
+// What ship actions return: the parts of the ship they changed, the agent when credits moved,
+// and the waypoint when they changed it (Chart).
 type ShipPatch = {
   nav?: ShipNav;
   fuel?: ShipFuel;
   cargo?: ShipCargo;
   cooldown?: Cooldown;
   agent?: Agent;
+  waypoint?: Waypoint;
 };
 
 export type ShipMutation<TVariables, TData = unknown> = {
@@ -43,6 +49,22 @@ export type ShipMutation<TVariables, TData = unknown> = {
 // When a failure happened: the ship's status then, and the time.
 type FailedAt = { status: string | undefined; at: number };
 
+type QueryClient = ReturnType<typeof useQueryClient>;
+
+// A changed waypoint replaces its own cache and its entry in the system's waypoint list.
+function writeWaypoint(client: QueryClient, waypoint: Waypoint): void {
+  const { systemSymbol, symbol: waypointSymbol } = waypoint;
+
+  client.setQueryData<GetWaypointResponse>(
+    getWaypointQueryKey({ path: { systemSymbol, waypointSymbol } }),
+    { data: waypoint },
+  );
+
+  client.setQueryData<Array<Waypoint>>(systemWaypointsKey(systemSymbol), (old) =>
+    old?.map((listed) => (listed.symbol === waypointSymbol ? waypoint : listed)),
+  );
+}
+
 function patchShip(ship: Ship, patch: ShipPatch): Ship {
   return {
     ...ship,
@@ -54,8 +76,8 @@ function patchShip(ship: Ship, patch: ShipPatch): Ship {
 }
 
 // Runs a generated ship mutation. Success writes the returned nav, fuel, cargo and cooldown
-// into the ship's cache and its fleet-list entry (no refetch of the ship) and the returned agent
-// into /my/agent; failure leaves the caches alone.
+// into the ship's cache and its fleet-list entry (no refetch of the ship), the returned agent
+// into /my/agent and a returned waypoint into its caches; failure leaves the caches alone.
 export function useShipMutation<TData extends { data: ShipPatch }, TVariables>(
   shipSymbol: string,
   mutation: UseMutationOptions<TData, DefaultError, TVariables>,
@@ -94,6 +116,10 @@ export function useShipMutation<TData extends { data: ShipPatch }, TVariables>(
 
       if (data.agent !== undefined) {
         client.setQueryData<GetMyAgentResponse>(getMyAgentQueryKey(), { data: data.agent });
+      }
+
+      if (data.waypoint !== undefined) {
+        writeWaypoint(client, data.waypoint);
       }
     },
     onError: () => {

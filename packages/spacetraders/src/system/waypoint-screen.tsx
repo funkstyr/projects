@@ -8,6 +8,7 @@ import { getWaypointOptions } from "@projects/spacetraders-api/query";
 import { StLink } from "../nav/link-context";
 import type { StPath } from "../nav/paths";
 import { STATIC_STALE_MS, publicQuery } from "../ui/public-query";
+import { ChartedBy } from "./charted-by";
 import { MarketPanel } from "./market-panel";
 import { ShipyardPanel } from "./shipyard-panel";
 
@@ -73,6 +74,10 @@ export function WaypointScreen({
           ))}
         </ul>
       </section>
+
+      {waypoint.chart?.submittedBy === undefined ? null : (
+        <ChartedBy charter={waypoint.chart.submittedBy} submittedOn={waypoint.chart.submittedOn} />
+      )}
 
       {has("MARKETPLACE") ? (
         <MarketPanel systemSymbol={systemSymbol} waypointSymbol={waypointSymbol} />

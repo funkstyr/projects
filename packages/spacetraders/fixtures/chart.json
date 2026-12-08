@@ -1,0 +1,86 @@
+[
+  {
+    "method": "GET",
+    "path": "/systems/X1-DG43/waypoints/X1-DG43-BE5F",
+    "status": 200,
+    "body": {
+      "data": {
+        "symbol": "X1-DG43-BE5F",
+        "type": "ENGINEERED_ASTEROID",
+        "systemSymbol": "X1-DG43",
+        "x": 13,
+        "y": 25,
+        "orbitals": [],
+        "traits": [
+          {
+            "symbol": "UNCHARTED",
+            "name": "Uncharted",
+            "description": "An unexplored region of space, full of potential discoveries and hidden dangers."
+          }
+        ],
+        "isUnderConstruction": false,
+        "faction": {
+          "symbol": "COSMIC"
+        },
+        "modifiers": []
+      }
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/my/ships/PRJ-FX-XDKL258-1/chart",
+    "status": 201,
+    "body": {
+      "data": {
+        "chart": {
+          "waypointSymbol": "X1-DG43-BE5F",
+          "submittedBy": "PRJ-FX-XDKL258",
+          "submittedOn": "2026-12-07T18:00:00.000Z"
+        },
+        "waypoint": {
+          "symbol": "X1-DG43-BE5F",
+          "type": "ENGINEERED_ASTEROID",
+          "systemSymbol": "X1-DG43",
+          "x": 13,
+          "y": 25,
+          "orbitals": [],
+          "traits": [
+            {
+              "symbol": "COMMON_METAL_DEPOSITS",
+              "name": "Common Metal Deposits",
+              "description": "A waypoint rich in common metal ores like iron, copper, and aluminum, essential for construction and manufacturing."
+            },
+            {
+              "symbol": "STRIPPED",
+              "name": "Stripped",
+              "description": "A location that has been over-mined or over-harvested, resulting in depleted resources and barren landscapes."
+            },
+            {
+              "symbol": "MARKETPLACE",
+              "name": "Marketplace",
+              "description": "A thriving center of commerce where traders from across the galaxy gather to buy, sell, and exchange goods."
+            }
+          ],
+          "isUnderConstruction": false,
+          "faction": {
+            "symbol": "COSMIC"
+          },
+          "modifiers": [],
+          "chart": {
+            "waypointSymbol": "X1-DG43-BE5F",
+            "submittedBy": "PRJ-FX-XDKL258",
+            "submittedOn": "2026-12-07T18:00:00.000Z"
+          }
+        },
+        "agent": {
+          "accountId": "<scrubbed>",
+          "symbol": "PRJ-FX-XDKL258",
+          "headquarters": "X1-DG43-A1",
+          "credits": 175000,
+          "startingFaction": "COSMIC",
+          "shipCount": 2
+        }
+      }
+    }
+  }
+]

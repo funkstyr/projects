@@ -2,6 +2,7 @@ import { type } from "arktype";
 
 import type { FixtureEntry } from "./fixture-match";
 import { AGENT_SYMBOL, fixtureBody } from "./replay";
+import { waypointEntries } from "./waypoints";
 
 export const ASTEROID = "X1-DG43-BE5F";
 
@@ -21,8 +22,8 @@ const shipBody = type({
 // What a spec lays over the recorded ship besides its nav.
 type ShipPatch = { modules?: ReadonlyArray<object>; cargo?: object };
 
-// The recorded command ship in orbit at `waypointSymbol`, the nav's destination naming its type.
-// The rest of the ship as recorded, but for the fields in `patch`.
+// The recorded command ship in orbit at `waypointSymbol`, the nav's destination naming its type,
+// and that waypoint as recorded. The rest of the ship as recorded, but for the fields in `patch`.
 function shipOrbiting(
   waypointSymbol: string,
   waypointType: string,
@@ -52,6 +53,7 @@ function shipOrbiting(
         },
       },
     },
+    ...waypointEntries(waypointSymbol),
   ];
 }
 
