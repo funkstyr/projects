@@ -9,7 +9,7 @@ export default browserPreset({
       groups: [
         {
           name: "session-schemas",
-          test: /src[\\/](session[\\/]session-store|market[\\/]price-book)\.ts$/,
+          test: /src[\\/](session[\\/]session-store|market[\\/]price-book|survey[\\/]survey-store)\.ts$/,
         },
       ],
     },

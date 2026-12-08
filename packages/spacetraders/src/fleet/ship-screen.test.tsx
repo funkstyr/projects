@@ -29,6 +29,11 @@ function isNavigateBody(body: unknown): body is { data: { nav: ShipNav } } {
   );
 }
 
+// The reason a ship action button is described by (Survey and Extract can share a reason).
+function reasonOf(button: HTMLElement): string | null | undefined {
+  return document.getElementById(button.getAttribute("aria-describedby") ?? "")?.textContent;
+}
+
 const agent = { id: "PRJ-FX-XDKL258", token: "t", resetDate: "2026-12-06", wiped: false };
 
 it("shows nav status, fuel and cargo meters, and the cargo hold", async () => {
@@ -313,7 +318,7 @@ describe("ship actions", () => {
     const cooling = await screen.findByRole("button", { name: "Extract (1m 20s)" });
 
     expect(cooling.hasAttribute("disabled")).toBe(true);
-    expect(cooling.getAttribute("aria-describedby")).toBe(screen.getByText("Cooling down").id);
+    expect(reasonOf(cooling)).toBe("Cooling down");
     expect(screen.getByRole("cell", { name: "COPPER_ORE" })).toBeTruthy();
 
     act(() => {
@@ -351,7 +356,7 @@ describe("ship actions", () => {
     const docked = await screen.findByRole("button", { name: "Extract" });
 
     expect(docked.hasAttribute("disabled")).toBe(true);
-    expect(docked.getAttribute("aria-describedby")).toBe(screen.getByText("Not in orbit").id);
+    expect(reasonOf(docked)).toBe("Not in orbit");
   });
 
   it("Extract in orbit at a planet says it isn't at an asteroid", async () => {
@@ -362,10 +367,10 @@ describe("ship actions", () => {
       fixtureFetch(shipFixture(withStatus(recordedShip(), "IN_ORBIT"))),
     );
 
-    expect((await screen.findByRole("button", { name: "Extract" })).hasAttribute("disabled")).toBe(
-      true,
-    );
-    expect(screen.getByText("Not at an asteroid")).toBeTruthy();
+    const extract = await screen.findByRole("button", { name: "Extract" });
+
+    expect(extract.hasAttribute("disabled")).toBe(true);
+    expect(reasonOf(extract)).toBe("Not at an asteroid");
   });
 
   it("sell while in orbit shows 'Ship is not docked'-style message and ship unchanged", async () => {

@@ -1,0 +1,38 @@
+[
+  {
+    "method": "POST",
+    "path": "/my/ships/PRJ-FX-XDKL258-1/extract/survey",
+    "status": 201,
+    "body": {
+      "data": {
+        "extraction": {
+          "shipSymbol": "PRJ-FX-XDKL258-1",
+          "yield": {
+            "symbol": "IRON_ORE",
+            "units": 5
+          }
+        },
+        "cooldown": {
+          "shipSymbol": "PRJ-FX-XDKL258-1",
+          "totalSeconds": 80,
+          "remainingSeconds": 80,
+          "expiration": "2026-12-07T18:03:00.000Z"
+        },
+        "cargo": {
+          "capacity": 40,
+          "units": 5,
+          "inventory": [
+            {
+              "symbol": "IRON_ORE",
+              "name": "Iron Ore",
+              "description": "Iron ore.",
+              "units": 5
+            }
+          ]
+        },
+        "events": [],
+        "modifiers": []
+      }
+    }
+  }
+]

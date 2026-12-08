@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 import type { Browser, Page, TestInfo } from "@playwright/test";
 
-import { AGENT_SYMBOL, replayFixtures } from "../spacetraders/replay";
+import { shipAtAsteroid, SURVEY_TIME } from "../spacetraders/asteroid";
+import { AGENT_SYMBOL, loadFixture, replayFixtures, serveEntries } from "../spacetraders/replay";
 import { MARKET_TO_VISIT, OTHER_MARKET, otherMarkets } from "../spacetraders/two-markets";
 import { recordFlow } from "./media";
 import type { MediaFlow } from "./media";
@@ -152,6 +153,23 @@ screenFlow("trade routes and markets to visit", "trade", async ({ page, snap }) 
   await expect(toVisit.getByRole("link", { name: MARKET_TO_VISIT })).toBeVisible();
   await toVisit.scrollIntoViewIfNeeded();
   await snap("markets-to-visit");
+});
+
+screenFlow("surveys", "surveys", async ({ page, snap }) => {
+  await page.clock.install({ time: SURVEY_TIME });
+  await serveEntries(page, [...shipAtAsteroid(), ...loadFixture("survey")]);
+
+  await page.goto(`spacetraders/fleet/${AGENT_SYMBOL}-1`);
+  await expect(page.getByRole("button", { name: "Survey" })).toBeEnabled();
+  await snap("survey-ready");
+
+  await page.getByRole("button", { name: "Survey" }).click();
+
+  const surveys = page.getByRole("region", { name: "Surveys" });
+
+  await expect(surveys.getByRole("listitem")).toHaveCount(2);
+  await surveys.scrollIntoViewIfNeeded();
+  await snap("surveys");
 });
 
 screenFlow("contracts", "contracts", async ({ page, snap }) => {

@@ -34,6 +34,10 @@ src/
 ├── market/save-market-prices.ts     # saveMarketPrices(market, at): a response's tradeGoods into the price book under the active agent's reset; false when it has none or no agent is active
 ├── market/prices-seen.tsx           # PricesSeen: "Prices seen <age>" on the Market panel when no ship is there
 ├── market/record-market.test.tsx    # Market panel and cargo table save prices; Prices seen from the book
+├── survey/survey-store.ts           # TanStack DB collection spacetraders:surveys: one row per survey signature, as the API returned it, under its agent; saveSurveys (expired ones never saved, every agent's expired rows deleted), liveSurveys (unexpired, soonest first), defaultSurveyStore
+├── survey/survey-store.test.ts      # Per agent, expiry on read and write, reload
+├── survey/survey-list.tsx           # SurveyList: the active agent's surveys (waypoint link, size, deposit counts, time left), ticking every 15 s; on the ship screen of a ship that surveys or extracts
+├── survey/survey.test.tsx           # Survey saves and lists the returned surveys, its cooldown; expiry drops one; hidden without a surveyor, disabled with its reason
 ├── trade/trade-routes.ts            # rankRoutes(prices, freeCargo): every profitable buy-here / sell-there pair of markets per good; one trip's units (free cargo, at most each market's trade volume); best trip first, then per unit, then id
 ├── trade/trade-routes.test.ts       # Spread, units capped by cargo and both volumes, no profit or one market left out, ranking
 ├── trade/trade-routes-screen.tsx    # TradeRoutesScreen: routes from the price book under the active agent's reset, for the picked ship (default: most free cargo), in a DataTable (URL key `routes`), then Markets to visit; explains an empty price book
@@ -104,6 +108,8 @@ src/
 ├── time/format-deadline.ts          # formatDeadline(iso, { withTime?, timeZone? }): the local date (and time) via Intl, browser zone by default
 ├── time/format-age.ts               # formatAge(iso, now): "just now", then minutes, hours or days ago
 ├── time/use-now.ts                  # useNow(tickMs): the current time, refreshed every minute by default (ages)
+├── time/format-time-left.ts         # formatTimeLeft(iso, now): "under a minute left", minutes, hours and minutes; "expired"
+├── time/format-time-left.test.ts    # Each unit; a time already past
 ├── time/format-age.test.ts          # Each unit's boundary; a future time
 ├── time/format-deadline.test.ts     # Local date, not UTC; time on request
 ├── contracts/contract-screen.tsx    # ContractScreen({ contractId }): terms (deadline in local date and time), Accept, Fulfil (once all goods are delivered)
@@ -122,7 +128,7 @@ src/
 ├── fleet/cargo-actions.tsx          # Per-row Sell (units from cargoSale, or why not) and confirmed Jettison; handlers via CargoHandlersContext
 ├── fleet/cargo-sale.ts              # cargoSale(ship, item, docked market): units to sell (clamped by tradeUnits) or the reason it can't
 ├── fleet/cargo-handlers.ts          # CargoHandlersContext + useCargoHandlers (the cargo table's cells reach the ship's state; throws outside a provider)
-├── fleet/ship-actions.tsx           # Orbit/Dock/Navigate/Refuel, enabled by nav status; Extract (cooldown countdown) only with a mining laser, disabled with actionBlock's reason
+├── fleet/ship-actions.tsx           # Orbit/Dock/Navigate/Refuel, enabled by nav status; Survey (with a surveyor; saves the returned surveys) and Extract (with a mining laser), each with the cooldown countdown, disabled with actionBlock's reason
 ├── fleet/ship-capabilities.ts       # shipCapabilities (survey, extract, siphon, refine from mounts and modules, typed by the generated symbols), refineProducts, CAPABILITY_LABELS, actionBlock(ship, action, coolingDown): In transit, Not in orbit, Not at an asteroid / a gas giant (the nav's waypoint type), Cooling down, Hold full
 ├── fleet/ship-capabilities.test.ts  # Each mount and module, every tier; each reason in order
 ├── fleet/action-button.tsx          # A ship action button with its reason (aria-describedby) and its error inline
@@ -133,7 +139,7 @@ src/
 ├── fleet/use-ship-mutation.test.tsx # Cache writes without refetch; failure leaves the cache
 ├── fleet/free-cargo.ts              # freeCargo(ship): units the hold can still take
 ├── fleet/ship-labels.ts             # Status labels, amountOf ("current/capacity")
-├── fleet/waypoint-link.tsx          # StLink to a waypoint by system and waypoint symbol
+├── fleet/waypoint-link.tsx          # StLink to a waypoint by system and waypoint symbol (optional className)
 ├── fleet/fleet-screen.test.tsx      # Fleet pages, status and capability chips and URL state, search, row links against fixtures
 ├── fleet/ship-screen.test.tsx       # Ship details and actions (arrival refetch and its one retry, extract cooldown, Extract hidden without a laser and its reasons, inline errors, cargo sell clamp) against fixtures
 ├── test/render-st.tsx               # renderSt(ui, fetch, { search, onSearch }): fresh QueryClient + provider, the URL search kept in memory (onSearch sees each change)
@@ -149,9 +155,9 @@ src/
 
 `fixtures/*.json` (outside `src/`) are recorded live API scenarios, `{ method, path, status, body }[]`, tokens scrubbed. `scripts/record-fixtures.ts` (`bun --filter @projects/spacetraders record-fixtures`) re-records them: it registers a public test agent with `SPACETRADERS_ACCOUNT_TOKEN`, plays a real session (minutes of game time) and skips steps it can't complete.
 
-`fixtures/sell.json` and `fixtures/ship-with-food.json` are a hand-built pair, not recorded (the HQ market doesn't buy what the starting ship mines): use them together. `ship-with-food` is `ship` holding 2 FOOD; `sell` sells those 2 FOOD at the recorded market price and leaves the hold empty (agent credits = `my-agent` credits + totalPrice). Credits in other fixtures come from separate recordings and don't chain across files. `accountId` and `token` fields are scrubbed to `"<scrubbed>"`.
+`fixtures/sell.json` and `fixtures/ship-with-food.json` are a hand-built pair, not recorded (the HQ market doesn't buy what the starting ship mines): use them together. `ship-with-food` is `ship` holding 2 FOOD; `sell` sells those 2 FOOD at the recorded market price and leaves the hold empty (agent credits = `my-agent` credits + totalPrice). `fixtures/survey.json` and `fixtures/extract-with-survey.json` are hand-built too, shaped from `extract.json` and the generated types: `survey` returns two surveys of X1-DG43-BE5F at 2026-12-07T18:00Z (SMALL expiring 18:15, MODERATE 18:30) with a 70 s cooldown; `extract-with-survey` extracts 5 IRON_ORE into an empty hold. Serve them with the ship in orbit at X1-DG43-BE5F (`atAsteroid`; e2e `shipAtAsteroid()`). Credits in other fixtures come from separate recordings and don't chain across files. `accountId` and `token` fields are scrubbed to `"<scrubbed>"`.
 
-Domain code lives in duck folders under `src/`; `spacetraders-app.tsx` is the one top-level file. `tsdown.config.ts` puts the modules that define arktype Types (`session-store.ts`, `price-book.ts`) in its own `session-schemas` chunk: the apps' arktype precompile (ADR 0013) refuses reads like `path.to` in a compiled module that imports arktype. A new module that imports arktype joins that group.
+Domain code lives in duck folders under `src/`; `spacetraders-app.tsx` is the one top-level file. `tsdown.config.ts` puts the modules that define arktype Types (`session-store.ts`, `price-book.ts`, `survey-store.ts`) in its own `session-schemas` chunk: the apps' arktype precompile (ADR 0013) refuses reads like `path.to` in a compiled module that imports arktype. A new module that imports arktype joins that group.
 
 ## Subpath exports
 

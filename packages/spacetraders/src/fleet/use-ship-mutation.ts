@@ -31,8 +31,8 @@ type ShipPatch = {
   agent?: Agent;
 };
 
-export type ShipMutation<TVariables> = {
-  mutate: UseMutateFunction<unknown, DefaultError, TVariables>;
+export type ShipMutation<TVariables, TData = unknown> = {
+  mutate: UseMutateFunction<TData, DefaultError, TVariables>;
   reset: () => void;
   isPending: boolean;
   // The API's message for the last failure, for display next to the action; cleared once
@@ -59,7 +59,7 @@ function patchShip(ship: Ship, patch: ShipPatch): Ship {
 export function useShipMutation<TData extends { data: ShipPatch }, TVariables>(
   shipSymbol: string,
   mutation: UseMutationOptions<TData, DefaultError, TVariables>,
-): ShipMutation<TVariables> {
+): ShipMutation<TVariables, TData> {
   const client = useQueryClient();
 
   const shipKey = getMyShipQueryKey({ path: { shipSymbol } });
