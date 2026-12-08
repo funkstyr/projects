@@ -3,7 +3,7 @@ import { createTestHarness } from "wrangler";
 import type { TestHarness } from "wrangler";
 
 // A production origin from wrangler.jsonc: the Worker refuses any other.
-const ORIGIN = "https://funkstyr.me";
+export const ORIGIN = "https://funkstyr.me";
 
 const WAIT_MS = 5000;
 const POLL_MS = 20;

@@ -12,6 +12,14 @@
       "types": "./dist/app-shell.d.ts",
       "import": "./dist/app-shell.js"
     },
+    "./client-error-reporter": {
+      "types": "./dist/client-error-reporter.d.ts",
+      "import": "./dist/client-error-reporter.js"
+    },
+    "./error-screen": {
+      "types": "./dist/error-screen.d.ts",
+      "import": "./dist/error-screen.js"
+    },
     "./room-backend": {
       "types": "./dist/room-backend.d.ts",
       "import": "./dist/room-backend.js"

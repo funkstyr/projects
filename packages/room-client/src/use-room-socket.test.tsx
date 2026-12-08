@@ -12,6 +12,8 @@ import { decodeIntent } from "@projects/room-protocol/kinds";
 import type { KnownEvent } from "@projects/room-protocol/kinds";
 import type { StateSnapshotPayload } from "@projects/room-protocol/tictactoe";
 
+import { onRoomDecodeFailure } from "./decode-failures";
+import type { RoomDecodeFailure } from "./decode-failures";
 import { useRoomSocket } from "./use-room-socket";
 import type { UseRoomSocketOptions } from "./use-room-socket";
 
@@ -207,6 +209,27 @@ describe("useRoomSocket", () => {
 
     expect(result.current.snapshot?.board).toEqual(EMPTY);
     expect(warn).toHaveBeenCalledOnce();
+  });
+
+  it("reports a frame it can't decode to every decode-failure listener, until it stops listening", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    const failures: Array<RoomDecodeFailure> = [];
+    const stop = onRoomDecodeFailure((failure) => failures.push(failure));
+
+    await connect();
+
+    act(() => latestSocket().deliver("{"));
+    act(() => latestSocket().deliver(UNDECODABLE_BOARD));
+
+    expect(failures).toEqual([
+      { kind: "tictactoe.state_snapshot", error: expect.stringContaining("board") },
+    ]);
+
+    stop();
+    act(() => latestSocket().deliver(UNDECODABLE_BOARD));
+
+    expect(failures).toHaveLength(1);
   });
 
   it("reconnects after the connection drops", async () => {

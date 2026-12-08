@@ -1,5 +1,8 @@
+import { CLIENT_ERROR_PATH } from "@projects/room-server/client-error-beacon";
+import type { ClientErrorBeacon } from "@projects/room-server/client-error-beacon";
 import { isAllowedOrigin, parseAllowedOrigins } from "@projects/room-server/origin";
 
+import { workerClientErrors } from "./client-errors";
 import { LOBBY_NAME } from "./lobby-object";
 import { roomKindOf } from "./room-kinds";
 import { LOBBY_PATH, LOBBY_QUICK_PATH, roomSlugOf } from "./routes";
@@ -18,13 +21,24 @@ function allowedOrigins(env: Env): ReadonlyArray<string> {
   return cachedOrigins;
 }
 
+// One beacon per isolate: see client-errors.ts.
+let beacon: ClientErrorBeacon | undefined;
+
 // Routes `/ws/room/:slug` to that Room's Durable Object, the same path the
 // Bun server serves, so a client only swaps the host to move between them.
 // `GET /lobby?kind=` reads the public Rooms waiting for a player, and
-// `GET /lobby/quick?kind=` the one a Quick match should join.
+// `GET /lobby/quick?kind=` the one a Quick match should join, and `POST /client-errors`
+// takes a crash report.
 export default {
   fetch(request, env): Response | Promise<Response> {
     const url = new URL(request.url);
+
+    if (url.pathname === CLIENT_ERROR_PATH) {
+      beacon ??= workerClientErrors(allowedOrigins(env));
+
+      return beacon(request, request.headers.get("CF-Connecting-IP") ?? "unknown");
+    }
+
     const slug = roomSlugOf(url.pathname);
     const isLobby = url.pathname === LOBBY_PATH || url.pathname === LOBBY_QUICK_PATH;
 
