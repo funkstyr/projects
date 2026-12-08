@@ -27,11 +27,11 @@ type OpenRoom = (typeof lobbyAnswer.infer)["rooms"][number];
 const quickAnswer = type({ room: type({ slug: "string" }).or("null") });
 
 // The rooms-worker running in workerd (Miniflare), one per test file, so
-// each file starts with an empty Lobby.
-export function startWorker(): TestHarness {
+// each file starts with an empty Lobby. `vars` override wrangler.jsonc's.
+export function startWorker(vars: Record<string, string> = {}): TestHarness {
   return createTestHarness({
     root: new URL("..", import.meta.url).pathname,
-    workers: [{ configPath: "./wrangler.jsonc" }],
+    workers: [{ configPath: "./wrangler.jsonc", vars }],
   });
 }
 

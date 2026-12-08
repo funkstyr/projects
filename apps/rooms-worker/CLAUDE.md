@@ -8,7 +8,8 @@ It hosts the `tictactoe` and `royalty` kinds. The web app uses it when `VITE_ROO
 
 ```
 src/
-├── worker.ts        # Entry: checks Origin, routes `WS /ws/room/:slug` to its RoomObject and `GET /lobby[/quick]` to the Lobby; `POST /client-errors` (the guest site's crash reports) to Workers Logs as `client_error`
+├── worker.ts        # Entry: checks the env (500 if invalid), checks Origin, routes `WS /ws/room/:slug` to its RoomObject and `GET /lobby[/quick]` to the Lobby; `POST /client-errors` (the guest site's crash reports) to Workers Logs as `client_error`
+├── worker-env.ts    # checkWorkerEnv: arktype schema for `Env` (ALLOWED_ORIGINS a list of origins, the four bindings present); envOnce: checked once per isolate, `worker_env_invalid` logged once; misconfigured: the 500 (unit-tested)
 ├── client-errors.ts # workerClientErrors: room-server's client error beacon, logging each report as a `client_error` line
 ├── routes.ts        # Pure: Room slug from a `/ws/room/:slug` path, the Lobby path
 ├── room-object.ts   # RoomObject Durable Object: sockets, reducer steps, the one alarm (driver ticks, vacates, Listing refresh)
@@ -46,12 +47,15 @@ test/
 ├── room.runtime.test.ts        # A Room rebuilds from its event log after eviction; the log is capped per kind
 ├── storage-cost.runtime.test.ts # A bot move's SQLite cost stays within a few rows (`usage()` RPC)
 ├── room-limits.runtime.test.ts # Send budgets; the founding guest closes the Room for everyone, then plays again
+├── worker-env.runtime.test.ts  # An empty ALLOWED_ORIGINS: 500 naming it, and a `worker_env_invalid` error log line
 └── guest-chat.runtime.test.ts  # Seated guests chat (everyone reads, typing to the seated); chat history on attach; seat names, a departed author's too (after an eviction); seat_required; chat's budget; closed Rooms; chat's own log cap
 ```
 
 ## Allowed origins
 
 `worker.ts` refuses (403) any handshake whose `Origin` isn't listed in the `ALLOWED_ORIGINS` var (parsed and matched by `@projects/room-server/origin`, shared with the Bun server), before touching a Durable Object. Production's list is in `wrangler.jsonc` (`https://funkstyr.me` and `http://funkstyr.me`, since the Pages site doesn't enforce HTTPS); `bun --filter rooms-worker dev` overrides it with the local Vite origins (`:3001` web, `:5173` static dev, `:4173` static preview). Adding a site or port means adding its origin; an entry may use one `*` for a single DNS label, never spanning a dot, scheme or port. A Preview's list is empty in `wrangler.jsonc` (it refuses everything); `bun preview` deploys each Preview with `--var ALLOWED_ORIGINS:<its own static Preview URL>`, so one Preview's site can't open another Preview's Rooms. It stops other websites using the Worker, not a determined non-browser client.
+
+The env is checked on an isolate's first request (`worker-env.ts`): an `ALLOWED_ORIGINS` that is empty or not a list of origins (a scheme, a host, an optional port, no path, at most one `*`), or a missing binding, makes every request a 500 naming the problem, logged once as `worker_env_invalid`, instead of 403s that look like foreign sites being stopped. A Preview deployed without its `--var` gets that 500.
 
 ## Lobby
 
@@ -90,7 +94,7 @@ The Worker runs on the Workers Free plan: 100k Durable Object SQLite rows writte
 
 After a step commits, `RoomObject` hands the reducer's game signals to `writeSignals` (`analytics-writer.ts`) inside `ctx.waitUntil`. Royalty's human moves and each Seat's deal, vacate and result become one Analytics Engine data point each (binding `ROYALTY_ANALYTICS`, dataset `royalty_play`); the column layout is documented at the top of `analytics-writer.ts` and queries depend on it, so change it only with a new schema version (`blob8`). Each finished Game's archive (every move, bots included; `@projects/royalty/game-archive`) is put in R2 (binding `GAME_ARCHIVE`, bucket `royalty-games`) at `royalty/v1/YYYY/MM/DD/<slug>-<gameNumber>.json`: the shared `archivePath` layout the Bun server also writes under `ROYALTY_ARCHIVE_DIR`, behind a `royalty/v1/` prefix. A failed write is logged (`analytics_write_failed` / `archive_write_failed`) and never stops play. Under `wrangler dev` Analytics Engine writes go nowhere and R2 is local; local trends come from the Bun server's OTel metrics in Grafana. Before the first deploy: `wrangler r2 bucket create royalty-games`. To read production archives, sync the bucket down over the S3-compatible API (R2 access keys from the dashboard), e.g. `aws s3 sync s3://royalty-games/royalty/v1 ./r2-games --endpoint-url https://<ACCOUNT_ID>.r2.cloudflarestorage.com`, then `bun analytics:royalty-games --dir "$PWD/r2-games" --from 2026-12-01`.
 
-Room lifecycle goes to **Workers Logs** (`observability.enabled`) through `logEvent` in `log.ts`: one object per line with an `event` field (`room_founded`, `guest_attached`, `guest_detached`, `seat_vacated`, `lobby_full`, `lobby_sync_failed`, `analytics_write_failed`, `archive_write_failed`), filterable in the dashboard. They're for debugging, not trends: no cards and no guest secrets.
+Room lifecycle goes to **Workers Logs** (`observability.enabled`) through `logEvent` in `log.ts`: one object per line with an `event` field (`worker_env_invalid`, `room_founded`, `guest_attached`, `guest_detached`, `seat_vacated`, `lobby_full`, `lobby_sync_failed`, `analytics_write_failed`, `archive_write_failed`), filterable in the dashboard. They're for debugging, not trends: no cards and no guest secrets.
 
 ## Commands
 

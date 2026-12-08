@@ -1,25 +1,18 @@
 import { CLIENT_ERROR_PATH } from "@projects/room-server/client-error-beacon";
 import type { ClientErrorBeacon } from "@projects/room-server/client-error-beacon";
-import { isAllowedOrigin, parseAllowedOrigins } from "@projects/room-server/origin";
+import { isAllowedOrigin } from "@projects/room-server/origin";
 
 import { workerClientErrors } from "./client-errors";
 import { LOBBY_NAME } from "./lobby-object";
 import { roomKindOf } from "./room-kinds";
 import { LOBBY_PATH, LOBBY_QUICK_PATH, roomSlugOf } from "./routes";
+import { envOnce, misconfigured } from "./worker-env";
 
 export { LobbyObject } from "./lobby-object";
 
 export { RoomObject } from "./room-object";
 
-// `env` vars are fixed for the life of an isolate, so the list is parsed on
-// the first request and reused.
-let cachedOrigins: ReadonlyArray<string> | undefined;
-
-function allowedOrigins(env: Env): ReadonlyArray<string> {
-  cachedOrigins ??= parseAllowedOrigins(env.ALLOWED_ORIGINS);
-
-  return cachedOrigins;
-}
+const checkedEnv = envOnce();
 
 // One beacon per isolate: see client-errors.ts.
 let beacon: ClientErrorBeacon | undefined;
@@ -31,10 +24,16 @@ let beacon: ClientErrorBeacon | undefined;
 // takes a crash report.
 export default {
   fetch(request, env): Response | Promise<Response> {
+    const checked = checkedEnv(env);
+
+    if (!checked.ok) {
+      return misconfigured(checked.problem);
+    }
+
     const url = new URL(request.url);
 
     if (url.pathname === CLIENT_ERROR_PATH) {
-      beacon ??= workerClientErrors(allowedOrigins(env));
+      beacon ??= workerClientErrors(checked.origins);
 
       return beacon(request, request.headers.get("CF-Connecting-IP") ?? "unknown");
     }
@@ -50,7 +49,7 @@ export default {
     // request costs no DO request.
     const origin = request.headers.get("Origin");
 
-    if (origin === null || !isAllowedOrigin(origin, allowedOrigins(env))) {
+    if (origin === null || !isAllowedOrigin(origin, checked.origins)) {
       return new Response("Forbidden origin", { status: 403 });
     }
 
