@@ -22,12 +22,19 @@ test("chopping oak fills the inventory with oak logs and raises Woodcutting", as
   await expect(page.getByRole("progressbar", { name: "Active Action: Chop oak" })).toBeVisible();
   await expectNoSeriousA11yViolations(page, "idle: Woodcutting with an Active Action");
 
+  // `install` lets time flow, so the scan may already have chopped a log or two (it scans again
+  // while the progress bar moves). Pause mid-chop and count from there: three chops' time then
+  // adds exactly three logs.
+  const oakLogs = page.getByRole("meter", { name: "Oak log in inventory" });
+
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1);
+
+  const before =
+    (await oakLogs.count()) === 0 ? 0 : Number(await oakLogs.getAttribute("aria-valuenow"));
+
   await page.clock.runFor(3 * OAK_MS);
 
-  await expect(page.getByRole("meter", { name: "Oak log in inventory" })).toHaveAttribute(
-    "aria-valuenow",
-    "3",
-  );
+  await expect(oakLogs).toHaveAttribute("aria-valuenow", String(before + 3));
 });
 
 // Mining and smelting take 3 s per Completion; nine bronze bars (8 XP each)
