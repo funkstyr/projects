@@ -8,7 +8,7 @@ import type { RowCollection } from "@projects/local-store/row-collection";
 
 // Why a system is known: the agent's HQ is there, one of its ships is, the player opened it, or
 // looked it up. In the order they're listed.
-export const KNOWN_REASONS = ["hq", "ship", "opened", "lookup"] as const;
+const KNOWN_REASONS = ["hq", "ship", "opened", "lookup"] as const;
 
 export type KnownReason = (typeof KNOWN_REASONS)[number];
 
