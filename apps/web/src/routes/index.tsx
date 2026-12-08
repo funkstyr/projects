@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 
+import { CrashProbe } from "@projects/game-shell/error-screen";
 import { ProjectsGrid } from "@projects/game-shell/projects-grid";
 import { orpc } from "@/utils/orpc";
 
@@ -24,6 +25,8 @@ function HomeComponent() {
 
         <ApiStatus />
       </header>
+
+      <CrashProbe />
 
       <ProjectsGrid showWatchMode={import.meta.env.DEV} />
     </div>

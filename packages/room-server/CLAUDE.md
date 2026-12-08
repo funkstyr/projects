@@ -9,6 +9,7 @@ Domain terms and locked-in rules are defined in `apps/server/CONTEXT.md`. Protoc
 ```
 src/
 ├── tsconfig.json   # src/ with its tests, for the linter, editors and check-types' second pass (@projects/config/tsconfig.src.json)
+├── client-error-beacon.ts     # clientErrorBeacon: POST /client-errors (apps/server, rooms-worker): allowed Origin, 20 a minute per client (429), 8 KB (413), the report's shape (400), then log → 204
 ├── room-actor.ts              # RoomActor: attach/detach, intent → reducer → event broadcast, caps, spectators
 ├── room-actor-persistence.ts  # Event log write, log + members load on first attach
 ├── room-step.ts               # Pure, shared with the rooms-worker: one reducer step (stepRoom), view/rejection/server envelopes, replayLog, the per-kind log cap (prunedPositions)

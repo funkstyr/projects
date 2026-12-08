@@ -7,6 +7,7 @@ Hono + oRPC API server on Bun. Wires up `@projects/api` routers, `@projects/auth
 ```
 src/
 ├── index.ts            # Hono app entry — composes oRPC, auth, room WS upgrade
+├── client-errors.ts    # logClientError: a browser's crash report (POST /client-errors, room-server's beacon) as a `client_errors` counter, a span event and a log line
 ├── room-kinds.ts       # gameRoomKinds: the game Room kinds this server hosts (satisfies GameRoomKinds) + .test.ts
 ├── migrate.ts          # Applies @projects/db's migrations to DATABASE_URL, then exits (the container runs it before index.ts)
 ├── telemetry.ts        # OpenTelemetry SDK (OTLP/HTTP traces + metrics) when OTEL_EXPORTER_OTLP_ENDPOINT is set
@@ -15,6 +16,8 @@ src/
 test-bun/               # bun:test WS/room and account integration (run via `test:bun`)
 load-test/              # Load generator: simulated tic-tac-toe or Royalty players (`bun load` from the root)
 ```
+
+`POST /client-errors` takes the web app's crash reports (game-shell's error reporter) through `@projects/room-server/client-error-beacon`, from `CORS_ORIGIN`'s origin only, rate-limited per address.
 
 The room WebSocket endpoint is mounted at `WS /ws/room/:slug`; lifecycle is delegated to `@projects/room-server/ws-upgrade`. Before any auth or Room lookup, the route refuses (403) a handshake whose `Origin` isn't `CORS_ORIGIN`'s origin (`cors()` doesn't cover WS upgrades, and the upgrade authenticates by cookie). Non-browser clients (tests, `bun load`) must send that `Origin` header. The default export is `{ fetch, websocket }` — the contract `Bun.serve` expects when serving Hono + Bun WebSockets.
 

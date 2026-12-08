@@ -7,6 +7,8 @@ The game pages and app chrome `apps/web` and `apps/static` share, so neither kee
 ```
 src/
 ├── tsconfig.json   # src/ with its tests, for the linter, editors and check-types' second pass (@projects/config/tsconfig.src.json)
+├── client-error-reporter.ts  # installErrorReporter / useClientErrorReporter: uncaught errors, unhandled rejections, error-screen catches and undecodable Room frames, beaconed to `clientErrorEndpoint(server)` (POST /client-errors), deduped, 10 a page; reportClientError
+├── error-screen.tsx          # ErrorScreen: the routers' defaultErrorComponent (web, static): "Something went wrong", Reload, reported as `boundary`; CrashProbe: throws on `?crash-test` (home pages, for e2e)
 ├── room-backend.ts           # RoomBackend seam: guestRoomBackend (rooms-worker + Lobby), serverRoomBackend (Bun server, no Lobby)
 ├── room-search.ts            # validateRoomSearch: `?visibility=public` on Room pages (the search validators are plain checks, no arktype: they're in the entry chunk)
 ├── tic-tac-toe-search.ts     # validateTicTacToeSearch: `?difficulty`

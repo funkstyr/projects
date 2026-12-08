@@ -1,6 +1,11 @@
 import { Outlet, createRootRoute } from "@tanstack/react-router";
 
+import { env } from "@projects/env/web";
 import { AppShell } from "@projects/game-shell/app-shell";
+import {
+  clientErrorEndpoint,
+  useClientErrorReporter,
+} from "@projects/game-shell/client-error-reporter";
 
 import PwaUpdate from "../components/pwa-update";
 
@@ -22,7 +27,12 @@ export const Route = createRootRoute({
   component: RootComponent,
 });
 
+// The guest site has no server of its own: crash reports go to the rooms-worker, or nowhere.
+const CLIENT_ERRORS = clientErrorEndpoint(env.VITE_ROOM_HOST);
+
 function RootComponent() {
+  useClientErrorReporter(CLIENT_ERRORS);
+
   return (
     <AppShell nav={NAV} extras={EXTRAS} exposeAgentOnWindow={import.meta.env.DEV}>
       <Outlet />

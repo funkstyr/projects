@@ -12,6 +12,10 @@
       "types": "./dist/room-endpoint.d.ts",
       "import": "./dist/room-endpoint.js"
     },
+    "./decode-failures": {
+      "types": "./dist/decode-failures.d.ts",
+      "import": "./dist/decode-failures.js"
+    },
     "./use-room-socket": {
       "types": "./dist/use-room-socket.d.ts",
       "import": "./dist/use-room-socket.js"

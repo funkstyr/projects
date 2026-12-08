@@ -6,6 +6,7 @@ import type { IntentEnvelope } from "@projects/room-protocol/envelope";
 import { decodeEvent } from "@projects/room-protocol/kinds";
 import type { KnownEvent } from "@projects/room-protocol/kinds";
 
+import { reportRoomDecodeFailure } from "./decode-failures";
 import type { RoomSocketOptions } from "./room-endpoint";
 
 // `closed` is reconnecting after a drop; `unavailable` is still retrying,
@@ -141,11 +142,13 @@ export function useRoomSocket<K extends EventKind = never>(
     const onMessage = (ev: MessageEvent): void => {
       // The server only sends text frames; a binary frame stringifies to
       // non-JSON and is dropped silently.
-      const parsed = decodeEvent(String(ev.data));
+      const raw = String(ev.data);
+      const parsed = decodeEvent(raw);
 
       if (!parsed.ok) {
         if (parsed.error !== "invalid_json") {
           console.warn("decodeEvent failed:", parsed.error);
+          reportRoomDecodeFailure(raw, parsed.error);
         }
 
         return;

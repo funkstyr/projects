@@ -5,7 +5,7 @@ import "./telemetry";
 
 import { devToolsMiddleware } from "@ai-sdk/devtools";
 import { google } from "@ai-sdk/google";
-import { upgradeWebSocket, websocket } from "@hono/bun";
+import { getConnInfo, upgradeWebSocket, websocket } from "@hono/bun";
 import { httpInstrumentationMiddleware } from "@hono/otel";
 import { OpenAPIHandler } from "@orpc/openapi/fetch";
 import { OpenAPIReferencePlugin } from "@orpc/openapi/plugins";
@@ -32,6 +32,7 @@ import { createContext } from "@projects/api/context";
 import { appRouter } from "@projects/api/routers/index";
 import { auth } from "@projects/auth";
 import { env } from "@projects/env/server";
+import { CLIENT_ERROR_PATH, clientErrorBeacon } from "@projects/room-server/client-error-beacon";
 import { isAllowedOrigin } from "@projects/room-server/origin";
 import { registerRoomKinds } from "@projects/room-server/room-kinds";
 import {
@@ -50,6 +51,7 @@ import {
 } from "@projects/room-server/ws-upgrade";
 import type { WsClose, WsSend } from "@projects/room-server/ws-upgrade";
 
+import { logClientError } from "./client-errors";
 import { gameRoomKinds } from "./room-kinds";
 import { royaltyArchiveSink } from "./royalty-archive-sink";
 import { shutdownTelemetry, telemetryEnabled } from "./telemetry";
@@ -89,6 +91,16 @@ app.use(
 );
 
 app.on(["POST", "GET"], "/api/auth/*", (c) => auth.handler(c.req.raw));
+
+// The web app's pages, the one origin allowed to open a Room or send a crash report.
+const webOrigins = [new URL(env.CORS_ORIGIN).origin];
+
+// Crash reports from the web app (game-shell's error reporter), rate-limited per address.
+const clientErrors = clientErrorBeacon({ allowedOrigins: webOrigins, log: logClientError });
+
+app.post(CLIENT_ERROR_PATH, (c) =>
+  clientErrors(c.req.raw, getConnInfo(c).remote.address ?? "unknown"),
+);
 
 export const apiHandler = new OpenAPIHandler(appRouter, {
   plugins: [
@@ -189,12 +201,11 @@ app.post("/ai", async (c) => {
 // by cookie, so a page on another origin (even a sibling subdomain the cookie
 // reaches) could open a Room as the signed-in User. Browsers always send
 // `Origin` and pages can't forge it: refuse anything but the web app's.
-const roomOrigins = [new URL(env.CORS_ORIGIN).origin];
 
 app.get(
   "/ws/room/:slug",
   async (c, next) => {
-    if (!isAllowedOrigin(c.req.header("Origin") ?? null, roomOrigins)) {
+    if (!isAllowedOrigin(c.req.header("Origin") ?? null, webOrigins)) {
       return c.text("Forbidden origin", 403);
     }
 

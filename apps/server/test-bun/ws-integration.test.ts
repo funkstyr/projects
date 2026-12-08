@@ -17,7 +17,7 @@ import { createORPCClient } from "@orpc/client";
 import { RPCLink } from "@orpc/client/fetch";
 import type { RouterClient } from "@orpc/server";
 import { type } from "arktype";
-import { afterAll, beforeAll, describe, expect, it } from "bun:test";
+import { afterAll, beforeAll, describe, expect, it, spyOn } from "bun:test";
 import { mkdirSync, rmSync } from "node:fs";
 import { resolve as resolvePath } from "node:path";
 
@@ -267,6 +267,29 @@ describe("ws integration — Origin check", () => {
 
     expect(snap.payload.yourUserId).toBe(q.userId);
     buf.ws.close();
+  });
+});
+
+// The crash-report beacon shares the WebSocket route's origin rule; its own cases (size, rate
+// limit, shape) are room-server's client-error-beacon tests.
+describe("client error beacon", () => {
+  const report = JSON.stringify({ kind: "error", message: "boom" });
+
+  const post = async (origin: string): Promise<Response> =>
+    await fetch(`http://localhost:${TEST_PORT}/client-errors`, {
+      method: "POST",
+      headers: { Origin: origin },
+      body: report,
+    });
+
+  it("logs a report from the web app, and refuses one from another site", async () => {
+    const logged = spyOn(console, "error").mockImplementation(() => {});
+
+    expect((await post(ALLOWED_ORIGIN)).status).toBe(204);
+    expect((await post("https://evil.example")).status).toBe(403);
+    expect(logged).toHaveBeenCalledTimes(1);
+
+    logged.mockRestore();
   });
 });
 

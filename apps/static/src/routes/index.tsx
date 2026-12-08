@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { CrashProbe } from "@projects/game-shell/error-screen";
 import { ProjectsGrid } from "@projects/game-shell/projects-grid";
 import { useDocumentTitle } from "@projects/game-shell/use-document-title";
 
@@ -27,6 +28,8 @@ function RouteComponent() {
           Small games and tools that run entirely in your browser.
         </p>
       </header>
+
+      <CrashProbe />
 
       <ProjectsGrid showWatchMode={import.meta.env.DEV} />
 

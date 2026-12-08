@@ -3,7 +3,12 @@ import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { HeadContent, Outlet, Scripts, createRootRouteWithContext } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 
+import { env } from "@projects/env/web";
 import { AppShell } from "@projects/game-shell/app-shell";
+import {
+  clientErrorEndpoint,
+  useClientErrorReporter,
+} from "@projects/game-shell/client-error-reporter";
 import type { orpc } from "@/utils/orpc";
 
 import appCss from "../index.css?url";
@@ -71,7 +76,12 @@ const USER_MENU = <UserMenu />;
 
 const NAV = { home: HOME, links: LINKS, pages: PAGES, trailing: USER_MENU };
 
+// Crash reports go to apps/server's beacon.
+const CLIENT_ERRORS = clientErrorEndpoint(env.VITE_SERVER_URL);
+
 function RootDocument() {
+  useClientErrorReporter(CLIENT_ERRORS);
+
   return (
     <html lang="en" suppressHydrationWarning>
       <head>

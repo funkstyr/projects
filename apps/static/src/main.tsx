@@ -5,6 +5,7 @@ import { createRoot } from "react-dom/client";
 import { RouterProvider, createRouter } from "@tanstack/react-router";
 
 import { routeViewTransition } from "@projects/core-ui/view-transition";
+import { ErrorScreen } from "@projects/game-shell/error-screen";
 
 import { routeTree } from "./routeTree.gen";
 
@@ -17,6 +18,8 @@ const router = createRouter({
   defaultViewTransition: routeViewTransition,
   defaultPreloadStaleTime: 0,
   defaultNotFoundComponent: () => <div>Not Found</div>,
+  // A page that throws while rendering says so and offers a reload, instead of going blank.
+  defaultErrorComponent: ({ error }) => <ErrorScreen error={error} />,
 });
 
 declare module "@tanstack/react-router" {
