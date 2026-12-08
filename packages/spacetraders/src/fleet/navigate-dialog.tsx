@@ -22,6 +22,8 @@ import {
 import { navigateShipMutation } from "@projects/spacetraders-api/query";
 import type { Ship } from "@projects/spacetraders-api/query";
 
+import { destinationItems } from "./destination-items";
+import { FlightModeSelect } from "./flight-mode-select";
 import { systemWaypointsQuery } from "./system-waypoints-query";
 import { useShipMutation } from "./use-ship-mutation";
 
@@ -34,7 +36,8 @@ type NavigateDialogProps = {
   preset?: string;
 };
 
-// Pick a waypoint in the ship's current system and fly there.
+// Pick a waypoint in the ship's current system and fly there, each with its estimated fuel and
+// time in the ship's flight mode (changeable here); one the tank can't cover is disabled.
 export function NavigateDialog({
   ship,
   disabled,
@@ -42,7 +45,7 @@ export function NavigateDialog({
   preset,
 }: NavigateDialogProps): ReactElement {
   const { symbol: shipSymbol } = ship;
-  const { systemSymbol, waypointSymbol } = ship.nav;
+  const { systemSymbol } = ship.nav;
 
   const [open, setOpen] = useState(false);
 
@@ -50,15 +53,10 @@ export function NavigateDialog({
 
   const waypointsQuery = useQuery(systemWaypointsQuery(systemSymbol, open));
 
+  // Recomputed when the ship changes: a new flight mode or fuel level changes every estimate.
   const items = useMemo(
-    () =>
-      (waypointsQuery.data ?? [])
-        .filter((waypoint) => waypoint.symbol !== waypointSymbol)
-        .map((waypoint) => ({
-          value: waypoint.symbol,
-          label: `${waypoint.symbol} (${waypoint.type})`,
-        })),
-    [waypointsQuery.data, waypointSymbol],
+    () => destinationItems(waypointsQuery.data ?? [], ship),
+    [waypointsQuery.data, ship],
   );
 
   const { mutate, reset, isPending, errorMessage } = useShipMutation(
@@ -101,8 +99,13 @@ export function NavigateDialog({
         <DialogHeader>
           <DialogTitle>Navigate {shipSymbol}</DialogTitle>
 
-          <DialogDescription>Fly to another waypoint in {systemSymbol}.</DialogDescription>
+          <DialogDescription>
+            Fly to another waypoint in {systemSymbol}. Fuel and time are estimates for the flight
+            mode; the ship shows the real figures once it flies.
+          </DialogDescription>
         </DialogHeader>
+
+        <FlightModeSelect ship={ship} />
 
         {waypointsQuery.isError ? (
           <p role="alert" className="text-destructive text-xs">
@@ -118,7 +121,7 @@ export function NavigateDialog({
 
             <SelectContent>
               {items.map((item) => (
-                <SelectItem key={item.value} value={item.value}>
+                <SelectItem key={item.value} value={item.value} disabled={item.disabled}>
                   {item.label}
                 </SelectItem>
               ))}

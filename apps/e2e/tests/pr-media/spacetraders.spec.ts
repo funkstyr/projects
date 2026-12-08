@@ -3,6 +3,7 @@ import type { Browser, Page, TestInfo } from "@playwright/test";
 
 import {
   ASTEROID,
+  flightModeAtAsteroid,
   shipAtAsteroid,
   shipAtGasGiant,
   shipWithOreRefinery,
@@ -232,6 +233,29 @@ screenFlow("galaxy and looking up a system", "galaxy", async ({ page, snap }) =>
   await page.getByRole("button", { name: "Look up" }).click();
   await expect(page.getByRole("link", { name: "X1-KV7" })).toBeVisible();
   await snap("galaxy-looked-up");
+});
+
+screenFlow("navigate estimates", "navigate", async ({ page, snap }) => {
+  await serveEntries(page, [...shipAtAsteroid(), ...flightModeAtAsteroid("DRIFT")]);
+  await page.goto(`spacetraders/fleet/${SHIP}`);
+
+  await page.getByRole("button", { name: "Navigate" }).click();
+  await page.getByRole("combobox", { name: "Destination" }).click();
+  await expect(page.getByRole("option", { name: /\(est\.\)$/ }).first()).toBeVisible();
+  await snap("destinations");
+
+  await page.keyboard.press("Escape");
+  await page.getByRole("dialog").getByRole("combobox", { name: "Flight mode" }).click();
+  await page.getByRole("option", { name: "Drift" }).click();
+  await expect(page.getByText("At X1-DG43-BE5F (DRIFT)")).toBeVisible();
+
+  // Opened again, as a player would after switching to Drift.
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await page.getByRole("button", { name: "Navigate" }).click();
+  await page.getByRole("combobox", { name: "Destination" }).click();
+  await expect(page.getByRole("option", { name: /~1 fuel/ }).first()).toBeVisible();
+  await snap("destinations-drift");
 });
 
 screenFlow("chart an uncharted waypoint", "chart", async ({ page, snap }) => {

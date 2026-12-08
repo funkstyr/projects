@@ -87,3 +87,19 @@ export function shipWithOreRefinery(): Array<FixtureEntry> {
     cargo: { ...cargo, units: 30, inventory: [ore] },
   });
 }
+
+const navAndFuel = type({ data: { nav: "object", fuel: "object" } });
+
+// The answer to a flight-mode change for the ship at the asteroid: its nav in `flightMode`.
+export function flightModeAtAsteroid(flightMode: string): Array<FixtureEntry> {
+  const { nav, fuel } = navAndFuel.assert(shipAtAsteroid()[0]?.body).data;
+
+  return [
+    {
+      method: "PATCH",
+      path: `/my/ships/${AGENT_SYMBOL}-1/nav`,
+      status: 200,
+      body: { data: { nav: { ...nav, flightMode }, fuel, events: [] } },
+    },
+  ];
+}

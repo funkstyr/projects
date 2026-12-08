@@ -124,6 +124,8 @@ src/
 ├── time/format-deadline.ts          # formatDeadline(iso, { withTime?, timeZone? }): the local date (and time) via Intl, browser zone by default
 ├── time/format-age.ts               # formatAge(iso, now): "just now", then minutes, hours or days ago
 ├── time/use-now.ts                  # useNow(tickMs): the current time, refreshed every minute by default (ages)
+├── time/format-duration.ts          # formatDuration(seconds): "46s", "1m 40s", "2m", "1h 1m"
+├── time/format-duration.test.ts     # Each unit
 ├── time/format-time-left.ts         # formatTimeLeft(iso, now): "under a minute left", minutes, hours and minutes; "expired"
 ├── time/format-time-left.test.ts    # Each unit; a time already past
 ├── time/format-age.test.ts          # Each unit's boundary; a future time
@@ -159,7 +161,12 @@ src/
 ├── fleet/ship-capabilities.ts       # shipCapabilities (survey, extract, siphon, refine from mounts and modules, typed by the generated symbols), refineProducts, CAPABILITY_LABELS, actionBlock(ship, action, coolingDown): In transit, Not in orbit, Not at an asteroid / a gas giant (the nav's waypoint type), Cooling down, Hold full
 ├── fleet/ship-capabilities.test.ts  # Each mount and module, every tier; each reason in order
 ├── fleet/action-button.tsx          # A ship action button with its reason (aria-describedby) and its error inline
-├── fleet/navigate-dialog.tsx        # Dialog: pick a waypoint in the ship's system, navigate; `label` (trigger text) and `preset` (a waypoint chosen each time it opens)
+├── fleet/navigate-dialog.tsx        # Dialog: the flight mode (FlightModeSelect) and a waypoint in the ship's system, each with its estimated fuel and time (destinationItems), navigate; `label` (trigger text) and `preset` (a waypoint chosen each time it opens)
+├── fleet/destination-items.ts       # destinationItems(waypoints, ship): every other waypoint with "~N fuel · ~time (est.)" from the ship's waypoint in its flight mode, or disabled "Not enough fuel (~N)"; "no fuel" for a ship with no tank
+├── fleet/destination-items.test.ts  # Own waypoint left out, a probe, origin from the route when unlisted
+├── fleet/travel-estimate.ts         # FLIGHT_MODES (multiplier and fuel per mode, one block, source noted: CRUISE checked against fixtures/navigate.json, the others community constants), travelDistance, navigateEstimate (rounded distance, at least 1; round(distance × multiplier / speed + 15) s), canAfford
+├── fleet/travel-estimate.test.ts    # The recorded flight (44 fuel, 46 s), each mode worked by hand, zero distance, affordability
+├── fleet/navigate-estimates.test.tsx # The dialog's estimate per waypoint, a flight-mode change in the dialog updating them, Not enough fuel disabled
 ├── fleet/flight-mode-select.tsx     # Flight mode Select (patchShipNav)
 ├── fleet/system-waypoints-query.ts  # systemWaypointsKey / fetchWaypointsPage; every waypoint of a system (System screen, navigate picker)
 ├── fleet/use-ship-mutation.ts       # useShipMutation: writes returned nav/fuel/cargo/cooldown into the ship cache and its fleet-list entry, agent into /my/agent, a returned waypoint (Chart) into getWaypoint and its entry in the system's waypoint list; apiErrorMessage on failure, cleared on a status change or another success
