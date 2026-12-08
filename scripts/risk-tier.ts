@@ -9,6 +9,24 @@ export type FileChange = { file: string; lines: number };
 
 export type RiskTier = { tier: Tier; reason: string };
 
+/**
+ * The gates themselves: an edit here changes what every later PR is checked against.
+ * Markdown counts too (`.claude/**` instructions are config), so these skip the
+ * tests-and-docs exception below.
+ */
+export const GATE_CONFIG: ReadonlyArray<string> = [
+  "{coverage-policy,coverage-baseline,audit-ignore}.json",
+  "oxlint.config.ts",
+  "tools/oxlint/**",
+  "knip.jsonc",
+  "lefthook.yml",
+  "turbo.json",
+  ".claude/**",
+  "scripts/risk-tier.ts",
+  "scripts/risk-gate.ts",
+  ".github/zizmor.yml",
+];
+
 /** Changes to any of these make a PR high risk (test files under them don't). */
 export const HIGH_RISK_PATHS: ReadonlyArray<{ area: string; patterns: ReadonlyArray<string> }> = [
   {
@@ -101,6 +119,8 @@ const matcher = (patterns: ReadonlyArray<string>) => {
 const isTestOrDoc = matcher(TESTS_AND_DOCS);
 const isTooling = matcher(TOOLING);
 
+const isGateConfig = matcher(GATE_CONFIG);
+
 const HIGH_RISK = HIGH_RISK_PATHS.map(({ area, patterns }) => ({
   area,
   matches: matcher(patterns),
@@ -121,6 +141,13 @@ export function parseNumstat(text: string): Array<FileChange> {
 }
 
 function highRiskReason(files: ReadonlyArray<string>): string | undefined {
+  const gates = files.filter((file) => isGateConfig(file));
+  const [firstGate] = gates;
+
+  if (firstGate !== undefined) {
+    return `gate config: ${firstGate}${gates.length > 1 ? ` and ${gates.length - 1} more` : ""}`;
+  }
+
   for (const { area, matches } of HIGH_RISK) {
     const hits = files.filter((file) => !isTestOrDoc(file) && matches(file));
     const [first] = hits;

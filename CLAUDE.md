@@ -105,7 +105,7 @@ Shared dep versions live in `package.json` → `workspaces.catalog`. Individual 
 - **Claude Code settings**: shared team config (permissions, Stop hook, plugins) lives in `.claude/settings.json`; personal overrides go in the gitignored `.claude/settings.local.json`.
 - **Issues**: tracked on GitHub Issues via the `gh` CLI (see `docs/agents/issue-tracker.md`). PRDs carry the `prd` label; their child slice issues are sub-issues that also link back via `Parent: #N`. Related PRDs are grouped into sprints (milestones) on the `Issues` project board.
 - **Triage labels**: canonical roles `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix` (see `docs/agents/triage-labels.md`).
-- **Auto-merge**: a PR labelled `automerge` squash-merges itself once `check` and `e2e` pass. Coding agents add it to low- and medium-risk PRs (UI changes included, with PR media) per `docs/agents/automerge.md`, never to high-risk or stacked ones, and say why in the PR body.
+- **Auto-merge**: a PR labelled `automerge` squash-merges itself once `check` and `e2e` pass. Coding agents add it to low- and medium-risk PRs (UI changes included, with PR media) per `docs/agents/automerge.md`, never to high-risk or stacked ones, and say why in the PR body. The `risk` check (`scripts/risk-gate.ts`, from the base branch) fails a high-risk PR labelled `automerge` until a person approves it or adds `automerge-override`; edits to the gates themselves (lint, coverage, knip, turbo, lefthook config, `.claude/**`) are high risk.
 
 ## Which skill for which step
 

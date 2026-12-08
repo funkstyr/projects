@@ -21,9 +21,58 @@ describe("riskTier", () => {
         change("apps/e2e/tests/royalty.spec.ts"),
         change("docs/adr/0014-x.md"),
         change("scripts/bundle-size.ts"),
-        change("oxlint.config.ts"),
+        change(".github/ISSUE_TEMPLATE/bug.yml"),
       ]),
     ).toEqual({ tier: "low", reason: "only tests, docs or tooling" });
+  });
+
+  test("is high for an edit to the gates themselves, markdown under .claude included", () => {
+    const gates = [
+      "coverage-policy.json",
+      "coverage-baseline.json",
+      "oxlint.config.ts",
+      "tools/oxlint/local/rules/require-disable-reason.ts",
+      "knip.jsonc",
+      "lefthook.yml",
+      "turbo.json",
+      ".claude/settings.json",
+      ".claude/skills/work-issue/SKILL.md",
+      "scripts/risk-tier.ts",
+      "audit-ignore.json",
+      ".github/zizmor.yml",
+    ];
+
+    expect(gates.map((file) => riskTier([change(file, 1)]).tier)).toEqual(gates.map(() => "high"));
+    expect(riskTier([change("coverage-policy.json", 4)]).reason).toBe(
+      "gate config: coverage-policy.json",
+    );
+  });
+
+  // The two PRs that automerged as low and medium (PRD #416), as GitHub lists their files.
+  test("is high for #275 (the vendored shadcn skill) and #366 (the phone header)", () => {
+    const pr275 = [
+      ".claude/skills/shadcn/SKILL.md",
+      ".claude/skills/shadcn/rules/ui-sdk.md",
+      ".claude/skills/shadcn/assets/showcase/state-matrix.tsx",
+      ".claude/skills/shadcn/scripts/showcase-coverage.mjs",
+      "CLAUDE.md",
+      "knip.jsonc",
+      "skills-lock.json",
+      "skills-vendored.json",
+    ].map((file) => change(file, 2));
+
+    const pr366 = [
+      change("apps/e2e/tests/phone/signed-in-header.spec.ts", 50),
+      change("apps/web/src/components/chat/chat-room.tsx", 23),
+      change("apps/web/src/routes/__root.tsx", 5),
+      change("apps/web/src/routes/chat.index.tsx", 3),
+      change("packages/game-shell/src/nav-current.ts", 12),
+      change("packages/game-shell/src/nav-header.tsx", 32),
+      change("packages/game-shell/src/nav-menu.tsx", 15),
+    ];
+
+    expect(riskTier(pr275).tier).toBe("high");
+    expect(riskTier(pr366).tier).toBe("high");
   });
 
   test("is medium for app code, naming UI and counting lines without tests or docs", () => {

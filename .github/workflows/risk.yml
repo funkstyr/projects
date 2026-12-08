@@ -1,0 +1,46 @@
+# The `risk` check: a high-risk PR (scripts/risk-tier.ts) labelled `automerge` fails until a
+# person approves it or adds `automerge-override`. The tier comes from the base branch's
+# copy of the rules, so a PR can't lower its own tier.
+#
+# Safe on any PR, forks included: it checks out the base commit, never the PR's head, runs
+# no install, and reads the PR's files, labels and reviews through the GitHub API with a
+# read-only token. scripts/risk-gate.test.ts holds this file to that.
+
+name: Risk
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, labeled, unlabeled]
+  pull_request_review:
+    types: [submitted, dismissed]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  risk:
+    name: risk
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: package.json
+
+      - name: Risk tier gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: bun scripts/risk-gate.ts
