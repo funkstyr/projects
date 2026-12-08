@@ -53,7 +53,7 @@
             "type": "command",
             "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/stop-fix-and-check.sh",
             "timeout": 600,
-            "statusMessage": "Running quality gate (lint, anti-slop, format, types, tests, react-doctor)…"
+            "statusMessage": "Running quality gate (lint, anti-slop, format, types, tests, react-doctor)\u2026"
           }
         ]
       }
@@ -65,6 +65,19 @@
           {
             "type": "command",
             "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-protected-files.sh"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/check-edited-file.sh",
+            "timeout": 60,
+            "statusMessage": "Checking the edited file (oxlint, oxfmt, tsc)\u2026"
           }
         ]
       }
