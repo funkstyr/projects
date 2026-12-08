@@ -237,7 +237,7 @@ test("a seated Player sees their hand and plays a Hand that beats the top", asyn
 
   expect(screen.getByRole("region", { name: "Your seat" })).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Game actions" }));
-  fireEvent.click(screen.getByRole("menuitem", { name: "Leave seat" }));
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Leave seat" }));
 
   expect(actions.onRelease).toHaveBeenCalledOnce();
 

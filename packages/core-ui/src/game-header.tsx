@@ -1,11 +1,11 @@
-import { createContext, use, useCallback, useId, useRef, useState } from "react";
+import { createContext, use } from "react";
 import type { JSX, ReactNode } from "react";
 import { EllipsisIcon } from "lucide-react";
 
 import { Button } from "./button";
-import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuTrigger } from "./menu";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "./sheet";
-import { Switch } from "./switch";
+import { GameActionItemsContext } from "./game-action-items";
+import type { GameActionProps, GameToggleProps } from "./game-action-items";
+import { lazyModule, useLazyPopup } from "./lazy-popup";
 import { useMediaQuery } from "./use-media-query";
 import { cn } from "./utils";
 
@@ -70,136 +70,52 @@ function GameHeader({ title, status, actions, className }: GameHeaderProps): JSX
 // Below 640px (as Royalty's Rules) the actions are a modal bottom sheet; wider, a menu under ⋯.
 const PHONE = "(max-width: 639.98px)";
 
-// In the sheet: run an action once the sheet has closed, so focus is back on ⋯ when the action
-// opens a dialog, and goes back there when that dialog closes.
-const SheetActionContext = createContext<((action: () => void) => void) | null>(null);
+const gameActionsPopup = lazyModule(() => import("./game-actions"));
 
-// The ⋯ button and what it opens. The sheet is core-ui's own (pointer-driven, so it settles
-// under reduced motion), not ui-sdk's sheet presentation of a menu, whose touch driver doesn't.
+// The ⋯ button. Its menu and sheet (game-actions.tsx) load once the browser is idle, or on
+// hover, focus or a press; until then a plain button stands in, saying what it opens.
 function GameActions({ children }: { children: ReactNode }): JSX.Element {
   const phone = useMediaQuery(PHONE);
 
-  const [open, setOpen] = useState(false);
+  const { popup, triggerProps, popupProps } = useLazyPopup(gameActionsPopup);
 
-  const pending = useRef<(() => void) | null>(null);
-
-  const runAfterClose = useCallback((action: () => void) => {
-    pending.current = action;
-    setOpen(false);
-  }, []);
-
-  // Opening can finish after an action was chosen (a quick tap), so only a finished close runs it.
-  const onOpenChangeComplete = useCallback((isOpen: boolean) => {
-    const action = pending.current;
-
-    if (isOpen || action === null) {
-      return;
-    }
-
-    pending.current = null;
-    action();
-  }, []);
-
-  if (phone) {
+  if (popup !== undefined) {
     return (
-      <Sheet open={open} onOpenChange={setOpen} onOpenChangeComplete={onOpenChangeComplete}>
-        <SheetTrigger variant="ghost" size="icon" aria-label="Game actions">
-          <EllipsisIcon aria-hidden="true" />
-        </SheetTrigger>
-
-        <SheetContent>
-          <SheetHeader>
-            <SheetTitle>Game actions</SheetTitle>
-          </SheetHeader>
-
-          <SheetActionContext value={runAfterClose}>
-            <div className="-mx-2 flex flex-col">{children}</div>
-          </SheetActionContext>
-        </SheetContent>
-      </Sheet>
+      <popup.GameActionsPopup phone={phone} {...popupProps}>
+        {children}
+      </popup.GameActionsPopup>
     );
   }
 
   return (
-    <Menu>
-      <MenuTrigger variant="ghost" size="icon" aria-label="Game actions">
-        <EllipsisIcon aria-hidden="true" />
-      </MenuTrigger>
-
-      <MenuContent className="min-w-44">{children}</MenuContent>
-    </Menu>
+    <Button
+      variant="ghost"
+      size="icon"
+      aria-label="Game actions"
+      aria-haspopup={phone ? "dialog" : "menu"}
+      {...triggerProps}
+    >
+      <EllipsisIcon aria-hidden="true" />
+    </Button>
   );
 }
-
-type GameActionProps = { onSelect?: () => void; children: ReactNode };
 
 // One action in the Game actions: a menu item under ⋯, a full-width button in the phone's sheet,
 // named the same either way. An action that opens a dialog renders that dialog outside the
 // header (the menu and sheet unmount their content when they close) and opens it from `onSelect`.
-function GameAction({ onSelect, children }: GameActionProps): JSX.Element {
-  const runAfterClose = use(SheetActionContext);
+function GameAction(props: GameActionProps): JSX.Element | null {
+  const items = use(GameActionItemsContext);
 
-  const select = useCallback(() => {
-    runAfterClose?.(onSelect ?? noop);
-  }, [runAfterClose, onSelect]);
-
-  if (runAfterClose !== null) {
-    return (
-      <Button data-game-action variant="ghost" className="justify-start text-sm" onClick={select}>
-        {children}
-      </Button>
-    );
-  }
-
-  return (
-    <MenuItem data-game-action className="text-sm" onSelect={onSelect ?? noop}>
-      {children}
-    </MenuItem>
-  );
+  return items === null ? null : <items.Action {...props} />;
 }
-
-type GameToggleProps = {
-  checked: boolean;
-  onCheckedChange: (checked: boolean) => void;
-  // Its name: fixed text, the same whether it's on or off.
-  children: ReactNode;
-};
 
 // A setting in the Game actions that takes effect at once (Vibrate): a switch in its label in
 // the phone's sheet, a checkbox item under ⋯. Either way the menu or sheet stays open. Marked
 // `data-game-setting`, apart from the actions.
-function GameToggle({ checked, onCheckedChange, children }: GameToggleProps): JSX.Element {
-  const inSheet = use(SheetActionContext) !== null;
+function GameToggle(props: GameToggleProps): JSX.Element | null {
+  const items = use(GameActionItemsContext);
 
-  const value = useId();
-
-  if (inSheet) {
-    return (
-      <label
-        data-game-setting
-        className="flex min-h-11 items-center justify-between gap-3 px-2.5 text-sm"
-      >
-        {children}
-
-        <Switch checked={checked} onCheckedChange={onCheckedChange} />
-      </label>
-    );
-  }
-
-  return (
-    <MenuCheckboxItem
-      data-game-setting
-      className="text-sm"
-      value={value}
-      checked={checked}
-      onCheckedChange={onCheckedChange}
-      closeOnSelect={false}
-    >
-      {children}
-    </MenuCheckboxItem>
-  );
+  return items === null ? null : <items.Toggle {...props} />;
 }
-
-function noop(): void {}
 
 export { GameAction, GameHeader, GameToggle, SiteNavProvider };

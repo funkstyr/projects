@@ -1,12 +1,13 @@
 #!/usr/bin/env bun
 import { gzipSync } from "bun";
 /**
- * Measures the gzipped JS and CSS each built app ships, then:
+ * Measures the gzipped JS and CSS each built app ships, and which of it a
+ * first visit downloads (the initial load: entry JS, CSS and preloads), then:
  *
  *   bun scripts/bundle-report.ts                 # print the sizes
  *
- * - `BUNDLE_SIZES=<path>` writes the sizes as JSON (CI keeps main's as an
- *   artifact).
+ * - `BUNDLE_SIZES=<path>` writes the sizes and initial-load assets as JSON
+ *   (CI keeps main's as an artifact).
  * - `BUNDLE_BASE=<path>` reads main's sizes to compare against; missing is
  *   fine, the section then says there's nothing to compare yet.
  * - `BUNDLE_REPORT=<path>` writes the bundle section of the PR quality
@@ -16,31 +17,62 @@ import { gzipSync } from "bun";
  *   commit; otherwise growth past the budget only warns.
  *
  * Run after `bun run build`. With a report and main's sizes, fails when an
- * app's gzipped JS grew past the budget (10 kB) and `BUNDLE_OK` isn't set,
- * after writing the section.
+ * app's gzipped JS grew past the budget (10 kB), or its initial load past
+ * 5 kB, and `BUNDLE_OK` isn't set, after writing the section.
  */
 import { existsSync } from "node:fs";
 import { z } from "zod";
 
-import { assetKey, kb, renderBundleSection } from "./bundle-size";
-import type { AppSizes, BundleSizes } from "./bundle-size";
+import { assetKey, initialLoad, kb, renderBundleSection } from "./bundle-size";
+import type { AppSizes, BundleRecord, BundleSizes, InitialSizes } from "./bundle-size";
+import {
+  entryProblem,
+  htmlEntryAssets,
+  initialLoadAssets,
+  normalizeBase,
+  startManifestEntryAssets,
+  staticImports,
+} from "./initial-load";
 import { writeQualityFile } from "./quality-section";
 
-// The client assets each app serves. apps/web's dist/server never reaches a
-// browser.
-const APPS = {
-  static: "apps/static/dist",
-  web: "apps/web/dist/client",
-} as const;
+// apps/static's Vite base (vite.config.ts), which its index.html hrefs start with.
+const STATIC_BASE = normalizeBase(process.env["VITE_BASE_PATH"] ?? "/projects/");
+
+// TanStack Start writes the client's per-route assets into the server build.
+const START_MANIFEST = new Bun.Glob("apps/web/dist/server/assets/_tanstack-start-manifest_v-*.js");
+
+// The route every page renders inside, so what loads on any first visit.
+const ROOT_ROUTE = "__root__";
 
 const sizesSchema = z.record(z.string(), z.record(z.string(), z.number()));
 
-const measure = async (dir: string): Promise<AppSizes> => {
+const recordSchema = z.object({
+  sizes: sizesSchema,
+  initial: sizesSchema,
+});
+
+const startRouteSchema = z.object({
+  css: z.array(z.string()).optional(),
+  preloads: z.array(z.string()).optional(),
+  scripts: z
+    .array(z.object({ attrs: z.object({ src: z.string().optional() }).optional() }))
+    .optional(),
+});
+
+// The manifest module exports a function that builds a plain data object.
+const startManifestModuleSchema = z.object({
+  tsrStartManifest: z.function({
+    input: [],
+    output: z.object({ routes: z.record(z.string(), startRouteSchema) }),
+  }),
+});
+
+const measure = async (dir: string, only?: ReadonlyArray<string>): Promise<AppSizes> => {
   if (!existsSync(dir)) {
     return {};
   }
 
-  const files = await Array.fromAsync(new Bun.Glob("**/*.{js,css}").scan({ cwd: dir }));
+  const files = only ?? (await Array.fromAsync(new Bun.Glob("**/*.{js,css}").scan({ cwd: dir })));
 
   const measured = await Promise.all(
     files.map(async (file) => {
@@ -59,26 +91,99 @@ const measure = async (dir: string): Promise<AppSizes> => {
   return sizes;
 };
 
-const readBase = async (path: string | undefined): Promise<BundleSizes | undefined> => {
+// Main's runs before the initial load was recorded wrote the sizes alone.
+const readBase = async (path: string | undefined): Promise<BundleRecord | undefined> => {
   if (path === undefined) {
     return undefined;
   }
 
   const file = Bun.file(path);
 
-  return (await file.exists()) ? sizesSchema.parse(await file.json()) : undefined;
+  if (!(await file.exists())) {
+    return undefined;
+  }
+
+  const json: unknown = await file.json();
+  const record = recordSchema.safeParse(json);
+
+  return record.success ? record.data : { sizes: sizesSchema.parse(json), initial: {} };
 };
 
-const entries = await Promise.all(
-  Object.entries(APPS).map(async ([app, dir]) => [app, await measure(dir)] as const),
+const staticEntryAssets = async (): Promise<Array<string> | undefined> => {
+  const html = Bun.file("apps/static/dist/index.html");
+
+  return (await html.exists()) ? htmlEntryAssets(await html.text(), STATIC_BASE) : undefined;
+};
+
+const webEntryAssets = async (): Promise<Array<string> | undefined> => {
+  const [manifest] = await Array.fromAsync(START_MANIFEST.scan());
+
+  if (manifest === undefined) {
+    return undefined;
+  }
+
+  const module: unknown = await import(`${process.cwd()}/${manifest}`);
+  const root = startManifestModuleSchema.parse(module).tsrStartManifest().routes[ROOT_ROUTE];
+
+  return root === undefined ? undefined : startManifestEntryAssets(root);
+};
+
+// The client assets each app serves (apps/web's dist/server never reaches a
+// browser), and where its first visit starts.
+const APPS = [
+  { app: "static", dir: "apps/static/dist", entryAssets: staticEntryAssets },
+  { app: "web", dir: "apps/web/dist/client", entryAssets: webEntryAssets },
+] as const;
+
+type App = (typeof APPS)[number];
+
+// Only for a built app: a missing or partial entry fails the run rather than measuring 0 kB.
+const measureInitial = async ({ app, dir, entryAssets }: App): Promise<AppSizes> => {
+  const entries = await entryAssets();
+  const problem = entryProblem(app, entries);
+
+  if (problem !== undefined || entries === undefined) {
+    throw new Error(problem);
+  }
+
+  const code = new Map(
+    await Promise.all(
+      (await Array.fromAsync(new Bun.Glob("**/*.js").scan({ cwd: dir }))).map(
+        async (file) => [file, await Bun.file(`${dir}/${file}`).text()] as const,
+      ),
+    ),
+  );
+
+  const assets = initialLoadAssets(entries, (path) => staticImports(code.get(path) ?? ""));
+
+  return measure(dir, assets);
+};
+
+const measured = await Promise.all(
+  APPS.map(async (app) => {
+    const sizes = await measure(app.dir);
+
+    return Object.keys(sizes).length === 0
+      ? []
+      : [[app.app, sizes, await measureInitial(app)] as const];
+  }),
 );
 
-const current: BundleSizes = Object.fromEntries(entries.filter(([, s]) => Object.keys(s).length));
+const built = measured.flat();
 
-for (const [app, sizes] of Object.entries(current)) {
+const current: BundleRecord = {
+  sizes: Object.fromEntries(built.map(([app, sizes]) => [app, sizes])) satisfies BundleSizes,
+  initial: Object.fromEntries(
+    built.map(([app, , initial]) => [app, initial]),
+  ) satisfies InitialSizes,
+};
+
+for (const [app, sizes, initial] of built) {
   const total = Object.values(sizes).reduce((a, b) => a + b, 0);
 
-  console.log(`${app}: ${kb(total)} gzipped across ${Object.keys(sizes).length} assets`);
+  console.log(
+    `${app}: ${kb(total)} gzipped across ${Object.keys(sizes).length} assets, ${kb(initialLoad(initial))} initial load`,
+  );
 }
 
 if (process.env["BUNDLE_SIZES"]) {

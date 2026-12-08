@@ -12,13 +12,20 @@ src/
 │   segmented-control.tsx, toggle.tsx, progress.tsx, meter.tsx,
 │   listbox.tsx, collapsible.tsx, sheet.tsx, switch.tsx, badge.tsx,
 │   theme-toggle.tsx, toaster.tsx, toast.ts                  # ui-sdk wrappers
+├── idle-toaster.tsx      # IdleToaster: the Toaster, loaded once the browser is idle or at the first toast (what AppShell mounts)
 ├── choice-control.tsx    # ChoiceControl<T>: a SegmentedControl over typed options
-├── game-header.tsx       # GameHeader, GameAction, GameToggle, SiteNavProvider: a game page's header and its Game actions (⋯)
+├── game-header.tsx       # GameHeader, GameAction, GameToggle, SiteNavProvider: a game page's header and its Game actions (⋯), a stand-in until loaded
+├── game-actions.tsx      # GameActionsPopup: the ⋯ menu / phone sheet and their items, loaded lazily by game-header (unexported)
+├── game-action-items.ts  # GameActionItemsContext: how the loaded popup draws GameAction / GameToggle (unexported)
+├── lazy-popup.ts         # lazyModule, useLazyPopup, useFocusOnMount, PopupOpener: a popup whose code loads on idle or first use behind a stand-in trigger
+├── when-idle.ts          # whenIdle: run once the browser is idle (requestIdleCallback, a short timeout without it)
 ├── card.tsx, skeleton.tsx, confetti.tsx, theme-provider.tsx  # presentational / theming
 ├── theme-color.ts        # syncThemeColor: one theme-color tag on the active --background, following the app's theme (run by ThemeProvider)
 ├── button-variants.ts, input-variants.ts  # shared class strings (also for link-styled buttons)
 ├── ui-agent.ts           # ui-sdk agent bridge: startUiAgent(), createAgent
+├── ui-agent-when-idle.ts # startUiAgentWhenIdle: imports and starts the bridge once the browser is idle (what AppShell runs)
 ├── use-is-client.ts, use-media-query.ts, utils.ts
+├── _idle-callbacks.ts    # stubIdleCallbacks: a test's requestIdleCallback, run when the test says the browser is idle (test-only)
 ├── use-delayed-action.ts # Run an action once after a delay; re-arms when the action changes (bot pacing)
 ├── view-transition.ts    # withViewTransition, viewTransitionName, routeViewTransition (View Transitions helper)
 ├── fonts/                # Satoshi-Variable.woff2, self-hosted (copied to dist/ by tsdown)
@@ -75,13 +82,21 @@ From an app it runs in monorepo mode: the app's `components.json` has `ui` = `@p
 - **`viewTransitionName(kind, id)`** names one card or Seat (`card-…`, `seat-…`), escaping characters a CSS identifier can't hold. A name must be unique in the document while a transition runs, or the browser skips the transition.
 - **Route changes**: both hosts pass `routeViewTransition` as TanStack Router's `defaultViewTransition`. A path change (not the first load, not reduced motion) runs as a view transition of type `route`; `styles.css` then names the page (`[data-page-transition]`, on game-shell's `AppShell` `<main>`) `page`, fades the old one out over `--motion-fast` and rises the new one in over `--motion-base`, while the header stays put. Browsers without transition types crossfade the whole document; browsers without View Transitions just navigate.
 
+## Initial load
+
+The apps' entry chunk carries only what the first paint needs; the shell's popups, toast stack and agent bridge load later (measured by the bundle report's initial-load budget, `scripts/initial-load.ts`).
+
+- **Popups in the shell** (GameHeader's ⋯, game-shell's sections menu, web's account menu) use `useLazyPopup(lazyModule(() => import("./x-popup")))`: until the module loads, render a core-ui `Button` with the same variant, name and `aria-haspopup` (`"menu"`, or `"dialog"` for a sheet), spreading `triggerProps` (`aria-expanded={false}`, and handlers that load on hover, focus and press). The module loads once the browser is idle anyway. The loaded popup takes `openOnMount` (pressed before it loaded: `"keyboard"` or `"pointer"`) and `focusTrigger` (the stand-in had focus: `useFocusOnMount` on its trigger's `ref`), on its first mount only: `useLazyPopup` clears both once it has mounted, or when the press's load fails, so a later remount (a phone turning wide) doesn't open it again. A menu opens through `useMenuOpenOnMount(openOnMount)` (`menu.tsx`) as its `controller`, never `defaultOpen`, which leaves the focus on the page: a key puts it on the first item, a pointer on the menu. Only a primary-button mouse press opens it. Put the popup in its own unexported top-level file, so tsdown keeps the dynamic `import()` and the app splits it.
+- **No `React.lazy` / Suspense** for these: Redact (ADR-0012) renders synchronously, so they hold the module in state instead.
+- Tests that open a lazy popup wait for it (`await screen.findByRole("menu")`). The ui-sdk setup raises Testing Library's timeout to `@projects/config/lazy-load`'s, so don't pass per-test timeouts; a fake-timer test uses its `waitForLazy`. A test of the stand-in itself starts from `vi.resetModules()` and `stubIdleCallbacks()` (`_idle-callbacks.ts`).
+
 ## ui-sdk
 
 - `@ui-sdk/core` and `@ui-sdk/react` are pinned to an **exact beta** here, not in the catalog — no other workspace depends on them. Bump deliberately and re-copy `.claude/skills/ui-sdk` from `node_modules/@ui-sdk/core/skills/ui-sdk`.
 - Follow the `ui-sdk` skill. Installed docs: `node_modules/@ui-sdk/react/docs/llms.txt`.
 - Nest a dialog by putting its `Dialog` inside the parent's content, outside any `<form>` (ui-sdk warns on nested forms).
 - `Input` and `Textarea` take `onValueChange(value)`, not `onChange(event)`. Give each a name: a `Field` + `FieldLabel` (`className="sr-only"` when there's no visible label) or `aria-label`.
-- `toast` / `Toaster` are ui-sdk too, so agents can read results and press toast actions. Below 640px the `Toaster` stacks toasts at the top (`side="top"`, under a game header's bar), so they never cover a game's hand at the bottom; wider, bottom right.
+- `toast` / `Toaster` are ui-sdk too, so agents can read results and press toast actions. `toast` comes from `@ui-sdk/core/toast` (the same queue object `@ui-sdk/react/toast` re-exports, typed for React content), so calling it keeps the stack's code out of the entry chunk; the queue holds toasts until a `Toaster` draws them. Below 640px the `Toaster` stacks toasts at the top (`side="top"`, under a game header's bar), so they never cover a game's hand at the bottom; wider, bottom right.
 - Toast options follow ui-sdk: `action: { label, onAction }`, one `onDismiss({ reason })` (no `onAutoClose`). The stack layout lives in `styles.css`.
 - Wrappers style ui-sdk parts from `data-*` state (`data-open`, `data-highlighted`, `data-starting-style`, …). Popups render in the top layer: no Portal or Positioner.
 - `listbox` re-exports ui-sdk's `Listbox` unwrapped (it's generic over its value; `ComponentProps` would erase its props) and styles only `ListboxItem`. `collapsible` likewise re-exports `Collapsible` / `CollapsiblePanel` and wraps the trigger with a chevron. `Meter` with no children draws a `MeterTrack` + `MeterIndicator` filled to its value; give it children to name and value any other drawing of a quantity (a card count). `MeterIndicator fraction={…}` fills to something finer than the value (a Level meter whose bar is XP into the Level).

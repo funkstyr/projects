@@ -14,7 +14,8 @@ Shared build/test/typecheck config. **No runtime code.** Every other workspace d
 | `@projects/config/tsdown`                  | Shared tsdown bundler config                                                                                                                                                                                 |
 | `@projects/config/vitest`                  | Vitest presets: `nodePreset`, `browserPreset`, `uiPreset` (+ ui-sdk stubs), `uiAppPreset` (+ `@/*` alias)                                                                                                    |
 | `@projects/config/vitest-setup-browser`    | Browser-mode vitest setup (jsdom + RTL)                                                                                                                                                                      |
-| `@projects/config/vitest-setup-ui-sdk`     | Opt-in jsdom stubs (popover, layout, matchMedia with reduced motion) for ui-sdk agent tests                                                                                                                  |
+| `@projects/config/vitest-setup-ui-sdk`     | Opt-in jsdom stubs (popover, layout, matchMedia with reduced motion) for ui-sdk agent tests; raises Testing Library's `findBy*`/`waitFor` timeout to the lazy-load one                                       |
+| `@projects/config/lazy-load`               | `LAZY_LOAD_TIMEOUT_MS`, the one wait for a lazily loaded module in tests, and `waitForLazy` (`vi.waitFor` with it, for fake-timer tests)                                                                     |
 
 ## Gotchas
 

@@ -159,7 +159,7 @@ test("lets the host close the Room once they confirm", async () => {
   render(<RoyaltyRoom table={table({ host: true })} connection="open" {...actions} />);
 
   fireEvent.click(screen.getByRole("button", { name: "Game actions" }));
-  fireEvent.click(screen.getByRole("menuitem", { name: "Close Room" }));
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Close Room" }));
 
   const confirm = await screen.findByRole("alertdialog");
 
@@ -168,12 +168,12 @@ test("lets the host close the Room once they confirm", async () => {
   expect(actions.onCloseRoom).toHaveBeenCalledOnce();
 });
 
-test("offers no Close Room to anyone but the host", () => {
+test("offers no Close Room to anyone but the host", async () => {
   render(<RoyaltyRoom table={table({ host: false })} connection="open" {...noActions()} />);
 
   fireEvent.click(screen.getByRole("button", { name: "Game actions" }));
 
-  expect(screen.getByRole("menuitem", { name: "Rules" })).toBeTruthy();
+  expect(await screen.findByRole("menuitem", { name: "Rules" })).toBeTruthy();
   expect(screen.queryByRole("menuitem", { name: "Close Room" })).toBeNull();
 });
 
@@ -192,6 +192,7 @@ test("shows every viewer their session summary once the Room is closed", async (
   expect(screen.getByText("The host closed this Room.")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Game actions" }));
 
+  expect(await screen.findByRole("menuitem", { name: "Rules" })).toBeTruthy();
   expect(screen.queryByRole("menuitem", { name: "Close Room" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Take a seat" })).toBeNull();
 });

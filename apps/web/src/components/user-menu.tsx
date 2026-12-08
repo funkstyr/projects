@@ -1,43 +1,17 @@
-import { useCallback } from "react";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 
+import { Button } from "@projects/core-ui/button";
 import { buttonVariants } from "@projects/core-ui/button-variants";
-import {
-  Menu,
-  MenuContent,
-  MenuGroup,
-  MenuGroupLabel,
-  MenuItem,
-  MenuSeparator,
-  MenuTrigger,
-} from "@projects/core-ui/menu";
+import { lazyModule, useLazyPopup } from "@projects/core-ui/lazy-popup";
 import { Skeleton } from "@projects/core-ui/skeleton";
-import { toast } from "@projects/core-ui/toast";
 import { authClient } from "@/lib/auth-client";
 
-import { initials } from "./initials";
+import { UserMenuLabel } from "./user-menu-label";
+
+const userMenuPopup = lazyModule(() => import("./user-menu-popup"));
 
 export default function UserMenu() {
-  const navigate = useNavigate();
-
   const { data: session, isPending } = authClient.useSession();
-
-  const goAccount = useCallback(() => {
-    void navigate({ to: "/account" });
-  }, [navigate]);
-
-  // Returning the promise keeps the item pending; a rejection keeps the menu open.
-  const signOut = useCallback(async () => {
-    const { error } = await authClient.signOut();
-
-    if (error) {
-      toast.error(error.message ?? "Failed to sign out");
-
-      throw new Error(error.message);
-    }
-
-    await navigate({ to: "/" });
-  }, [navigate]);
 
   if (isPending) {
     return <Skeleton className="h-9 w-24" />;
@@ -51,32 +25,26 @@ export default function UserMenu() {
     );
   }
 
+  return <AccountMenu name={session.user.name} email={session.user.email} />;
+}
+
+// The menu (user-menu-popup.tsx) loads once the browser is idle, or on hover, focus or a press;
+// until then a plain button stands in, so the menu's code stays out of the entry chunk.
+function AccountMenu({ name, email }: { name: string; email: string }) {
+  const { popup, triggerProps, popupProps } = useLazyPopup(userMenuPopup);
+
+  if (popup !== undefined) {
+    return <popup.UserMenuPopup name={name} email={email} {...popupProps} />;
+  }
+
   return (
-    <Menu>
-      <MenuTrigger aria-label={`Account menu for ${session.user.name}`}>
-        <span aria-hidden className="sm:hidden">
-          {initials(session.user.name)}
-        </span>
-
-        <span aria-hidden className="hidden max-w-48 truncate sm:inline">
-          {session.user.name}
-        </span>
-      </MenuTrigger>
-
-      <MenuContent className="bg-card">
-        <MenuGroup>
-          <MenuGroupLabel>{session.user.email}</MenuGroupLabel>
-          <MenuSeparator />
-          <MenuItem onSelect={goAccount}>Account</MenuItem>
-          <MenuItem
-            destructive
-            data-agent-confirm="Signs you out on this device"
-            onSelect={signOut}
-          >
-            Sign out
-          </MenuItem>
-        </MenuGroup>
-      </MenuContent>
-    </Menu>
+    <Button
+      variant="outline"
+      aria-label={`Account menu for ${name}`}
+      aria-haspopup="menu"
+      {...triggerProps}
+    >
+      <UserMenuLabel name={name} />
+    </Button>
   );
 }

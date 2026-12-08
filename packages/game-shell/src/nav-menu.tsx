@@ -1,10 +1,8 @@
-import { useMemo } from "react";
-import { Link, useRouterState } from "@tanstack/react-router";
-import { CheckIcon, MenuIcon } from "lucide-react";
+import { MenuIcon } from "lucide-react";
 
-import { Menu, MenuContent, MenuItem, MenuTrigger } from "@projects/core-ui/menu";
+import { Button } from "@projects/core-ui/button";
+import { lazyModule, useLazyPopup } from "@projects/core-ui/lazy-popup";
 
-import { isCurrent, isHome, selectPathname } from "./nav-current";
 import type { NavLink } from "./nav-header";
 
 type NavMenuProps = {
@@ -13,41 +11,27 @@ type NavMenuProps = {
   links: ReadonlyArray<NavLink>;
 };
 
-// The sections on narrow screens, where they don't fit in a row: a menu
-// button that opens a sheet of links, the current one checked.
+const navMenuPopup = lazyModule(() => import("./nav-menu-popup"));
+
+// The sections on narrow screens, where they don't fit in a row. The menu (nav-menu-popup.tsx)
+// loads once the browser is idle, or on hover, focus or a press; until then a plain button
+// stands in, so the menu's code stays out of the entry chunk.
 export function NavMenu({ home, links }: NavMenuProps): React.ReactElement {
-  const pathname = useRouterState({ select: selectPathname });
+  const { popup, triggerProps, popupProps } = useLazyPopup(navMenuPopup);
+
+  if (popup !== undefined) {
+    return <popup.NavMenuPopup home={home} links={links} {...popupProps} />;
+  }
 
   return (
-    <Menu presentation="auto">
-      <MenuTrigger variant="ghost" size="icon" aria-label="Sections">
-        <MenuIcon aria-hidden="true" />
-      </MenuTrigger>
-
-      <MenuContent align="start" className="min-w-48">
-        {home ? (
-          <NavMenuItem to={home.to} label={home.label} current={isHome(pathname, home.to)} />
-        ) : null}
-
-        {links.map(({ to, label }) => (
-          <NavMenuItem key={to} to={to} label={label} current={isCurrent(pathname, to)} />
-        ))}
-      </MenuContent>
-    </Menu>
-  );
-}
-
-function NavMenuItem({ to, label, current }: NavLink & { current: boolean }): React.ReactElement {
-  const link = useMemo(
-    () => <Link to={to} aria-current={current ? "page" : undefined} />,
-    [to, current],
-  );
-
-  return (
-    <MenuItem render={link} className="justify-between text-sm aria-[current=page]:font-semibold">
-      {label}
-
-      {current && <CheckIcon aria-hidden="true" className="text-primary" />}
-    </MenuItem>
+    <Button
+      variant="ghost"
+      size="icon"
+      aria-label="Sections"
+      aria-haspopup="menu"
+      {...triggerProps}
+    >
+      <MenuIcon aria-hidden="true" />
+    </Button>
   );
 }

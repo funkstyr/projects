@@ -2,10 +2,10 @@ import { useEffect, useMemo } from "react";
 
 import { SiteNavProvider } from "@projects/core-ui/game-header";
 import type { SiteNav } from "@projects/core-ui/game-header";
+import { IdleToaster } from "@projects/core-ui/idle-toaster";
 import { ThemeProvider } from "@projects/core-ui/theme-provider";
 import { ThemeToggle } from "@projects/core-ui/theme-toggle";
-import { Toaster } from "@projects/core-ui/toaster";
-import { startUiAgent } from "@projects/core-ui/ui-agent";
+import { startUiAgentWhenIdle } from "@projects/core-ui/ui-agent-when-idle";
 
 import { NavHeader } from "./nav-header";
 import type { NavHeaderProps } from "./nav-header";
@@ -29,7 +29,9 @@ const PAGE_GRID = "grid min-h-svh grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr]
 const FIXED_GRID = "grid h-svh grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr]";
 
 // Everything around an app's pages: theme, header over main, toasts, and
-// the agent bridge that lets ui-sdk agents operate the page. A game page's
+// the agent bridge that lets ui-sdk agents operate the page. The toast stack
+// and the bridge load once the browser is idle (a toast loads the stack at
+// once), and the menus on first use, so the first paint needs little code. A game page's
 // header (core-ui's GameHeader) gets the site's sections menu and theme
 // toggle, so on a phone it can stand in for the site header.
 export function AppShell({
@@ -39,7 +41,10 @@ export function AppShell({
   fixedHeight = false,
   exposeAgentOnWindow,
 }: AppShellProps): React.ReactElement {
-  useEffect(() => startUiAgent({ exposeOnWindow: exposeAgentOnWindow }), [exposeAgentOnWindow]);
+  useEffect(
+    () => startUiAgentWhenIdle({ exposeOnWindow: exposeAgentOnWindow }),
+    [exposeAgentOnWindow],
+  );
 
   const { home, links } = nav;
 
@@ -73,7 +78,7 @@ export function AppShell({
         </main>
       </div>
 
-      <Toaster />
+      <IdleToaster />
 
       {extras}
     </ThemeProvider>

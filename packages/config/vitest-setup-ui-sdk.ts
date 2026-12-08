@@ -1,3 +1,11 @@
+import { configure } from "@testing-library/react";
+
+import { LAZY_LOAD_TIMEOUT_MS } from "./lazy-load";
+
+// A popup, toaster or agent bridge whose code loads on first use: `findBy*` and `waitFor`
+// wait for its import as long as any lazy-load test does.
+configure({ asyncUtilTimeout: LAZY_LOAD_TIMEOUT_MS });
+
 // jsdom lacks the popover, animation and layout APIs ui-sdk popups call.
 // Assigned rather than `??=`: jsdom has some of these without the parts that matter.
 HTMLElement.prototype.showPopover = function showPopover() {};

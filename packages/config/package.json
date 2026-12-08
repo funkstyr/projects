@@ -13,12 +13,14 @@
     "./vitest": "./vitest.js",
     "./vitest-setup-browser": "./vitest-setup-browser.ts",
     "./vitest-setup-ui-sdk": "./vitest-setup-ui-sdk.ts",
-    "./fake-websocket": "./fake-websocket.ts"
+    "./fake-websocket": "./fake-websocket.ts",
+    "./lazy-load": "./lazy-load.ts"
   },
   "scripts": {
     "check-types": "tsc --noEmit"
   },
   "devDependencies": {
+    "@testing-library/react": "catalog:",
     "tsdown": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"

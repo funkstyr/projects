@@ -21,3 +21,11 @@ it("falls back to the list on a malformed search", () => {
     id: undefined,
   });
 });
+
+it("falls back to the list when the id isn't a string (the router parses `?id=12` as a number)", () => {
+  expect(validateTimerSearch({ view: "run", kind: "set", id: 12 })).toEqual({
+    view: "list",
+    kind: undefined,
+    id: undefined,
+  });
+});
