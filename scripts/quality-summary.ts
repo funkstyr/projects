@@ -18,9 +18,18 @@ export type CommentInput = {
   runUrl: string | undefined;
 };
 
-const LABELS = { coverage: "Coverage", lint: "Lint", bundle: "Bundle" } as const;
+const LABELS = {
+  coverage: "Coverage",
+  lint: "Lint",
+  bundle: "Bundle",
+  mutation: "Mutation",
+} as const;
 
 const ORDER = ["coverage", "lint", "bundle"] as const;
+
+// Sections only some runs have (mutation runs on a PR labelled `mutation`):
+// shown when present, never as "not run".
+const OPTIONAL = ["mutation"] as const;
 
 const NOT_RUN = "➖ not run";
 
@@ -56,7 +65,7 @@ function e2eSummary(groups: ReadonlyArray<E2eGroup>, input: CommentInput): E2eSu
   return { badge: `e2e ${PASS} ${passed}`, failed: false, warned: false, body };
 }
 
-function sectionBadge(name: (typeof ORDER)[number], section: Section | undefined): string {
+function sectionBadge(name: keyof typeof LABELS, section: Section | undefined): string {
   if (section === undefined) {
     return `${LABELS[name]} ${NOT_RUN}`;
   }
@@ -95,7 +104,15 @@ export function renderComment(input: CommentInput): string {
     }
   }
 
-  const ordered = ORDER.map((name) => ({ name, section: sections.get(name) }));
+  const ordered = [
+    ...ORDER.map((name) => ({ name, section: sections.get(name) })),
+    ...OPTIONAL.flatMap((name) => {
+      const section = sections.get(name);
+
+      return section === undefined ? [] : [{ name, section }];
+    }),
+  ];
+
   const e2e = e2eSummary(groups, input);
 
   const failedSections = ordered.filter((s) => s.section?.status === "fail");

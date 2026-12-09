@@ -1,5 +1,6 @@
 // The machine-readable files the PR quality report is built from. Each report
-// step in CI (coverage, bundle, lint, risk, and one e2e file per group) writes
+// step in CI (coverage, bundle, lint, risk, one e2e file per group, and mutation
+// on a PR labelled `mutation`) writes
 // one into quality-report/; scripts/quality-report.ts reads them all and
 // renders the comment. Also the marks the sections share.
 import { z } from "zod";
@@ -15,7 +16,7 @@ export type Status = z.infer<typeof status>;
 /** A rendered section: its badge in the summary row, and its body (empty for none). */
 const sectionSchema = z.object({
   kind: z.literal("section"),
-  name: z.enum(["coverage", "bundle", "lint"]),
+  name: z.enum(["coverage", "bundle", "lint", "mutation"]),
   status,
   /** Shown after the badge's mark, e.g. `±0` or `3`. */
   detail: z.string(),

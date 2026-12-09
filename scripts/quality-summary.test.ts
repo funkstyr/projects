@@ -157,3 +157,27 @@ describe("renderComment", () => {
     );
   });
 });
+
+describe("the Mutation section", () => {
+  test("is left out, not 'not run', when the run had none", () => {
+    expect(render(green)).not.toContain("Mutation");
+  });
+
+  test("shows its badge and body after the others when present", () => {
+    const mutation = section("mutation", {
+      detail: "1 module",
+      body: "### Mutation\n\n| Module | Score | Baseline | Δ |\n",
+    });
+
+    const markdown = render([...green, mutation]);
+
+    expect(markdown).toContain("| Bundle ✅ ±0 | Mutation ✅ 1 module | e2e ✅ 113 |");
+    expect(markdown).toContain("### Mutation");
+  });
+
+  test("fails the report when a module dropped below its baseline", () => {
+    const mutation = section("mutation", { status: "fail", detail: "1 below baseline" });
+
+    expect(render([...green, mutation])).toStartWith("## Quality report · ❌ failed: Mutation");
+  });
+});

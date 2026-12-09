@@ -1,0 +1,16 @@
+{
+  "idle-rpg/engine": 87.81,
+  "room-server/room-registry": 63.15,
+  "room-server/room-step": 92.59,
+  "room-server/send-rate-limit": 92,
+  "room-server/ttl": 67.56,
+  "rooms-worker/event-log": 90.9,
+  "rooms-worker/lobby-directory": 92.85,
+  "rooms-worker/room-session": 85.24,
+  "royalty/engine": 81.17,
+  "royalty/reducer": 88.96,
+  "royalty/scoring": 93.22,
+  "royalty/tribute": 81.59,
+  "tic-tac-toe/engine": 91.04,
+  "workout-timer/engine": 92.53
+}
