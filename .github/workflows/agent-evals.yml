@@ -2,11 +2,10 @@ name: Agent evals
 
 # The agent evals (`bun run agent-evals`, scripts/agent-evals.ts): headless
 # Claude sessions working canned issues, graded by script. Every run spends
-# API money, so nothing runs it unasked: a maintainer runs it by hand
-# (Actions → Agent evals), or labels a PR `agent-evals` when it changes the
-# agent's instructions or the harness. No schedule yet: add one here once the
-# cost of a nightly pass is agreed. It needs the ANTHROPIC_API_KEY secret and
-# skips itself without it.
+# API money, so it has no automatic trigger (no push, PR, label or schedule):
+# only the repo owner starts it by hand (Actions → Agent evals). A run started
+# or re-run by anyone else skips the job. It needs the ANTHROPIC_API_KEY secret
+# and skips itself without it.
 on:
   workflow_dispatch:
     inputs:
@@ -18,13 +17,6 @@ on:
         description: "Runs per trial (5 is the graded count; 1 is a smoke pass)"
         default: "1"
         type: string
-  pull_request:
-    types: [labeled, synchronize, reopened]
-    paths:
-      - ".claude/**"
-      - "docs/agents/**"
-      - "scripts/agent-evals.ts"
-      - "scripts/agent-evals/**"
 
 permissions:
   contents: read
@@ -35,12 +27,10 @@ concurrency:
 
 jobs:
   evals:
-    # On a PR: only with the label, and not when some other label is added. A
-    # fork's PR gets no secrets, so it skips at the key check.
+    # The owner only, both for who dispatched it and who re-ran it.
     if: >-
-      ${{ github.event_name != 'pull_request' ||
-      (contains(github.event.pull_request.labels.*.name, 'agent-evals') &&
-      (github.event.action != 'labeled' || github.event.label.name == 'agent-evals')) }}
+      ${{ github.actor == github.repository_owner &&
+      github.triggering_actor == github.repository_owner }}
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:
@@ -77,13 +67,12 @@ jobs:
         name: Install Claude Code
         run: npm install --global @anthropic-ai/claude-code@2.1.337
 
-      # A pull request runs one smoke pass of every case; by hand, what was asked.
       - if: ${{ steps.key.outputs.present == 'true' }}
         name: Run the evals
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          CASE: ${{ inputs.case || 'all' }}
-          RUNS: ${{ inputs.runs || '1' }}
+          CASE: ${{ inputs.case }}
+          RUNS: ${{ inputs.runs }}
         run: |
           set -o pipefail
           status=0
