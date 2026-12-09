@@ -7,7 +7,7 @@ import { OpenRoomPage } from "../open-room-page";
 import { guestRoomBackend } from "../room-backend";
 import { renderInRouter } from "../testing/render-in-router";
 
-const guests = guestRoomBackend("https://rooms.example");
+const guests = guestRoomBackend("https://rooms.example", { chat: false });
 
 // The Lobby lists these Rooms.
 function lobbyLists(rooms: ReadonlyArray<OpenGame>): void {

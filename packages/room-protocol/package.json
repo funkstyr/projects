@@ -47,10 +47,6 @@
     "./tictactoe": {
       "types": "./dist/tictactoe.d.ts",
       "import": "./dist/tictactoe.js"
-    },
-    "./features": {
-      "types": "./dist/features.d.ts",
-      "import": "./dist/features.js"
     }
   },
   "scripts": {

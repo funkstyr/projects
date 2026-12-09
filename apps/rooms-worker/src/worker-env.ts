@@ -20,6 +20,9 @@ const originList = type(ORIGIN_LIST).describe(
 
 const workerEnv = type({
   ALLOWED_ORIGINS: originList,
+  // Seated guests' chat in Royalty Rooms: `room-kinds.ts` reads it. A typo ("true") would
+  // otherwise read as off without a word.
+  GUEST_ROOM_CHAT: "'on' | 'off'",
   ROOM: "object",
   LOBBY: "object",
   ROYALTY_ANALYTICS: "object",
@@ -33,6 +36,7 @@ export type WorkerEnvCheck =
 // The Worker's `Env` as the check reads it: a binding may be missing (a config without it).
 export type WorkerEnvInput = {
   ALLOWED_ORIGINS: string;
+  GUEST_ROOM_CHAT: string;
   ROOM?: object;
   LOBBY?: object;
   ROYALTY_ANALYTICS?: object;

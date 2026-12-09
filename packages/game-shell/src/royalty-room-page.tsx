@@ -121,7 +121,7 @@ function LiveRoom({ slug, socketOptionsFor, backend }: LiveRoomProps): React.Rea
 type Table = UseRoyaltySocket["table"];
 
 // The Room's chat for the Table, on a backend with chat: a guest Room's for its seated guests
-// (only while `GUEST_ROOM_CHAT` is on: the backend offers none otherwise), a signed-in Room's for
+// (only where guest chat is on: the backend offers none otherwise), a signed-in Room's for
 // every Member.
 // What the chat panel needs from the page beyond the chat itself.
 type ChatWiring = { actions: ChatActions; connected: boolean; draft: ChatDraft };

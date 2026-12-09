@@ -1,8 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
-import { GUEST_ROOM_CHAT } from "@projects/room-protocol/features";
-
 import { newRoomSlug, takeTurn } from "../rooms/guests";
 import { logTicker } from "../royalty/log-sheet";
 import { recordFlow } from "./media";
@@ -52,13 +50,12 @@ test("Royalty play log sheet (solo)", { tag: "@pr-media" }, async ({ browser }, 
 });
 
 // A Room with chat: a message arrives (unread on the ticker), then the Player chats from the Chat
-// tab while it's their turn and plays with the sheet still open. Guest Rooms carry chat only while
-// `GUEST_ROOM_CHAT` is on.
+// tab while it's their turn and plays with the sheet still open. Guest Rooms carry chat here because
+// the rooms stack runs with guest chat on (`rooms-stack.ts`).
 test(
   "Royalty Log and Chat sheet: chatting on your turn",
   { tag: "@pr-media" },
   async ({ browser }, testInfo) => {
-    test.skip(!GUEST_ROOM_CHAT, "guest Room chat is off (GUEST_ROOM_CHAT)");
     test.setTimeout(180_000);
 
     const flow = await recordFlow(browser, testInfo, "royalty-chat-sheet");

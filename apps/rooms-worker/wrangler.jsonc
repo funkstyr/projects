@@ -21,7 +21,10 @@
   // DNS label, see @projects/room-server/origin). The Pages
   // site answers on both schemes while HTTPS isn't enforced. `bun dev` here
   // overrides this with the local Vite origins.
-  "vars": { "ALLOWED_ORIGINS": "https://funkstyr.me,http://funkstyr.me" },
+  // GUEST_ROOM_CHAT: "on" lets seated guests chat in Royalty Rooms. Off in production: each
+  // message is a Durable Object write, against the Free plan's daily budget. Tests and e2e
+  // turn it on with `--var GUEST_ROOM_CHAT:on`.
+  "vars": { "ALLOWED_ORIGINS": "https://funkstyr.me,http://funkstyr.me", "GUEST_ROOM_CHAT": "off" },
   // One SQLite-backed Durable Object per Room, addressed by slug. SQLite
   // classes are what the Workers Free plan allows.
   "durable_objects": {
@@ -46,7 +49,7 @@
     // Empty, so a Preview refuses every Origin unless deployed with
     // `--var ALLOWED_ORIGINS:<its static Preview URL>`, as `bun preview` does:
     // one Preview's site can't open another Preview's Rooms.
-    "vars": { "ALLOWED_ORIGINS": "" },
+    "vars": { "ALLOWED_ORIGINS": "", "GUEST_ROOM_CHAT": "off" },
     "durable_objects": {
       "bindings": [
         { "name": "ROOM", "class_name": "RoomObject" },

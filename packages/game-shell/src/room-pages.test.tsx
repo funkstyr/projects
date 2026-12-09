@@ -10,20 +10,18 @@ import {
 import { createAgent } from "@projects/core-ui/ui-agent";
 
 import { guestRoomBackend, serverRoomBackend } from "./room-backend";
-import type { RoomBackend } from "./room-backend";
 import type { RoomSearch } from "./room-search";
 import { RoyaltyRoomPage } from "./royalty-room-page";
 import { renderInRouter } from "./testing/render-in-router";
 import { TicTacToeRoomPage } from "./tic-tac-toe-room-page";
 
-const guests = guestRoomBackend("https://rooms.example");
+const guests = guestRoomBackend("https://rooms.example", { chat: false });
 
-// The guest backend as it is with GUEST_ROOM_CHAT on, so the page's
-// seated-guest chat stays tested whichever way the flag is set.
-const chattyGuests: RoomBackend = { ...guests, chat: "seated" };
+// The guest backend with guest chat on: seated guests chat.
+const chattyGuests = guestRoomBackend("https://rooms.example", { chat: true });
 
-// The guest backend as it is with GUEST_ROOM_CHAT off: no chat at all.
-const { chat: _guestChat, ...quietGuests } = guests;
+// The guest backend with guest chat off, as in production: no chat at all.
+const quietGuests = guests;
 
 const NO_SEARCH: RoomSearch = {};
 

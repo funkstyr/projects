@@ -1,4 +1,4 @@
-// The web apps' two public vars, checked by hand: this module is in every web app's entry chunk,
+// The web apps' public vars, checked by hand: this module is in every web app's entry chunk,
 // and a schema library (zod, t3-env) would cost more bytes than the checks themselves.
 
 type ImportMetaEnvRecord = Readonly<Record<string, string | boolean | undefined>>;
@@ -8,6 +8,9 @@ export type WebEnv = {
   // When set, tic-tac-toe and Royalty Rooms connect here (the Cloudflare rooms-worker) as
   // signed-out guests, instead of to `VITE_SERVER_URL` with a session.
   readonly VITE_ROOM_HOST: string | undefined;
+  // "on": guest Royalty Rooms show chat, for a rooms-worker run with its `GUEST_ROOM_CHAT` var
+  // on too (e2e). Off when unset, as in production.
+  readonly VITE_GUEST_ROOM_CHAT: boolean;
 };
 
 const DEFAULT_SERVER_URL = "http://localhost:3000";
@@ -39,10 +42,27 @@ function optionalUrl(raw: ImportMetaEnvRecord, name: keyof WebEnv): string | und
   return url;
 }
 
+// "on" or "off" (unset or empty: off); anything else throws naming the var, so a typo ("true")
+// can't quietly mean off.
+function onOff(raw: ImportMetaEnvRecord, name: "VITE_GUEST_ROOM_CHAT"): boolean {
+  const value = raw[name];
+
+  if (value === undefined || value === "" || value === "off") {
+    return false;
+  }
+
+  if (value === "on") {
+    return true;
+  }
+
+  throw new Error(`Invalid environment variable ${name}: expected "on" or "off"`);
+}
+
 export function parseWebEnv(raw: ImportMetaEnvRecord): WebEnv {
   return {
     VITE_SERVER_URL: optionalUrl(raw, "VITE_SERVER_URL") ?? DEFAULT_SERVER_URL,
     VITE_ROOM_HOST: optionalUrl(raw, "VITE_ROOM_HOST"),
+    VITE_GUEST_ROOM_CHAT: onOff(raw, "VITE_GUEST_ROOM_CHAT"),
   };
 }
 

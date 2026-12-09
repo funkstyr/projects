@@ -6,4 +6,6 @@ import type { RoomBackend } from "@projects/game-shell/room-backend";
 // site has no server of its own, so without `VITE_ROOM_HOST` there is no
 // multiplayer: the Room pages say so and the solo pages hide their links.
 export const roomBackend: RoomBackend | undefined =
-  env.VITE_ROOM_HOST === undefined ? undefined : guestRoomBackend(env.VITE_ROOM_HOST);
+  env.VITE_ROOM_HOST === undefined
+    ? undefined
+    : guestRoomBackend(env.VITE_ROOM_HOST, { chat: env.VITE_GUEST_ROOM_CHAT });

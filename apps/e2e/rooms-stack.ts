@@ -4,7 +4,8 @@ import { e2ePorts } from "./ports";
 // Rooms against a local rooms-worker. Both servers for them are local-only:
 // the worker runs in wrangler's local runtime, and the static bundle for
 // these specs is built with VITE_ROOM_HOST pointing at it, never at the
-// deployed worker.
+// deployed worker. Both turn guest Room chat on (production's is off), so the
+// guest-chat specs run.
 const ROOMS_WORKER_URL = `http://localhost:${e2ePorts.roomsWorker}`;
 
 export const ROOMS_SITE_URL = `http://localhost:${e2ePorts.roomsSite}/projects/`;
@@ -16,7 +17,7 @@ const inspectorFlag =
 
 export const roomsStack = [
   {
-    command: `bun --cwd=../rooms-worker x wrangler dev --port ${e2ePorts.roomsWorker}${inspectorFlag} --var ALLOWED_ORIGINS:${ROOMS_SITE_ORIGIN}`,
+    command: `bun --cwd=../rooms-worker x wrangler dev --port ${e2ePorts.roomsWorker}${inspectorFlag} --var ALLOWED_ORIGINS:${ROOMS_SITE_ORIGIN} --var GUEST_ROOM_CHAT:on`,
     url: `${ROOMS_WORKER_URL}/lobby?kind=royalty`,
     // Without an allowed Origin the Lobby answers 403, which Playwright
     // still counts as the server being up.
@@ -27,7 +28,7 @@ export const roomsStack = [
   // its lock is bypassed.
   {
     command: `bun --cwd=../static x vite build --outDir dist-rooms && bun --cwd=../static x vite preview --outDir dist-rooms --port ${e2ePorts.roomsSite} --strictPort --bypass-lock`,
-    env: { VITE_ROOM_HOST: ROOMS_WORKER_URL },
+    env: { VITE_ROOM_HOST: ROOMS_WORKER_URL, VITE_GUEST_ROOM_CHAT: "on" },
     url: ROOMS_SITE_URL,
     reuseExistingServer: false,
     timeout: 180_000,

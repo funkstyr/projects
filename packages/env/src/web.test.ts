@@ -6,6 +6,7 @@ test("with nothing set, the server is localhost:3000 and there is no Room host",
   expect(parseWebEnv({})).toEqual({
     VITE_SERVER_URL: "http://localhost:3000",
     VITE_ROOM_HOST: undefined,
+    VITE_GUEST_ROOM_CHAT: false,
   });
 });
 
@@ -13,6 +14,7 @@ test("an empty value counts as unset", () => {
   expect(parseWebEnv({ VITE_SERVER_URL: "", VITE_ROOM_HOST: "" })).toEqual({
     VITE_SERVER_URL: "http://localhost:3000",
     VITE_ROOM_HOST: undefined,
+    VITE_GUEST_ROOM_CHAT: false,
   });
 });
 
@@ -27,6 +29,7 @@ test("keeps set URLs exactly as written", () => {
   ).toEqual({
     VITE_SERVER_URL: "https://api.example.com",
     VITE_ROOM_HOST: "https://rooms.example.workers.dev",
+    VITE_GUEST_ROOM_CHAT: false,
   });
 });
 
@@ -59,4 +62,13 @@ test("checks without URL.canParse, which Safari 16 lacks", () => {
   } finally {
     Object.assign(URL, { canParse });
   }
+});
+
+test("guest Room chat is off unless the var says on, and refuses anything else", () => {
+  expect(parseWebEnv({ VITE_GUEST_ROOM_CHAT: "on" }).VITE_GUEST_ROOM_CHAT).toBe(true);
+  expect(parseWebEnv({ VITE_GUEST_ROOM_CHAT: "off" }).VITE_GUEST_ROOM_CHAT).toBe(false);
+  expect(parseWebEnv({ VITE_GUEST_ROOM_CHAT: "" }).VITE_GUEST_ROOM_CHAT).toBe(false);
+  expect(() => parseWebEnv({ VITE_GUEST_ROOM_CHAT: "true" })).toThrow(
+    'Invalid environment variable VITE_GUEST_ROOM_CHAT: expected "on" or "off"',
+  );
 });

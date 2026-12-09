@@ -17,7 +17,7 @@ export const roomBackend: RoomBackend =
 
         return slug;
       })
-    : guestRoomBackend(env.VITE_ROOM_HOST);
+    : guestRoomBackend(env.VITE_ROOM_HOST, { chat: env.VITE_GUEST_ROOM_CHAT });
 
 // Chat Rooms only live on the Bun server, whatever `VITE_ROOM_HOST` says.
 export function serverRoomSocketOptions(slug: string): RoomSocketOptions {

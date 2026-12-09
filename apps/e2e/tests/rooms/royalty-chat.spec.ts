@@ -1,14 +1,11 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
-import { GUEST_ROOM_CHAT } from "@projects/room-protocol/features";
-
 import { expectNoSeriousA11yViolations } from "../a11y";
 import { chooseGameAction } from "../game-actions";
 import { guests, newRoomSlug } from "./guests";
 
-// Guest Room chat is behind a flag (each message is a Durable Object write).
-test.skip(!GUEST_ROOM_CHAT, "guest Room chat is off (GUEST_ROOM_CHAT)");
+// The e2e rooms-worker runs with guest chat on (`rooms-stack.ts`); production's is off.
 
 const chatOf = (page: Page) => page.getByRole("region", { name: "Room chat" });
 
