@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
+import type { Violation } from "./lint-ratchet";
 import { renderLintSection, warningsInFiles } from "./lint-warnings";
 import type { LintWarning } from "./lint-warnings";
 
@@ -54,6 +55,25 @@ describe("renderLintSection", () => {
     const { body } = renderLintSection([{ ...warning("a.ts", 1), message: "Use `const`" }]);
 
     expect(body).toContain("Use 'const'");
+  });
+
+  test("fails, listing the ratchet's violations first, when a file crossed a limit or grew over it", () => {
+    const grew: Violation = {
+      file: "big.ts",
+      rule: "max-lines",
+      key: "big.ts",
+      value: 671,
+      kind: "grew",
+      before: 663,
+    };
+
+    const section = renderLintSection([warning("big.ts", 1)], [grew]);
+
+    expect(section.status).toBe("fail");
+    expect(section.detail).toBe("1 over the ratchet");
+    expect(section.body.indexOf("**❌ Over the size or complexity ratchet (1)**")).toBe(0);
+    expect(section.body).toContain("- `big.ts` **max-lines**: 671 lines, grew from 663");
+    expect(section.body).toContain("**⚠️ Lint warnings in changed files (1)**");
   });
 
   test("lists at most 30 and counts the rest", () => {
