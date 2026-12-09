@@ -4,18 +4,7 @@ Hono + oRPC API server on Bun. Wires up `@projects/api` routers, `@projects/auth
 
 ## Layout
 
-```
-src/
-├── index.ts            # Hono app entry — composes oRPC, auth, room WS upgrade
-├── client-errors.ts    # logClientError: a browser's crash report (POST /client-errors, room-server's beacon) as a `client_errors` counter, a span event and a log line
-├── room-kinds.ts       # gameRoomKinds: the game Room kinds this server hosts (satisfies GameRoomKinds) + .test.ts
-├── migrate.ts          # Applies @projects/db's migrations to DATABASE_URL, then exits (the container runs it before index.ts)
-├── telemetry.ts        # OpenTelemetry SDK (OTLP/HTTP traces + metrics) when OTEL_EXPORTER_OTLP_ENDPOINT is set
-├── royalty-archive-sink.ts # Writes finished Royalty Game archives to ROYALTY_ARCHIVE_DIR (set via setSignalSink)
-└── __tests__/          # vitest setup
-test-bun/               # bun:test WS/room and account integration (run via `test:bun`)
-load-test/              # Load generator: simulated tic-tac-toe or Royalty players (`bun load` from the root)
-```
+The file tree, with a line on each file, is in [LAYOUT.md](LAYOUT.md).
 
 `POST /client-errors` takes the web app's crash reports (game-shell's error reporter) through `@projects/room-server/client-error-beacon`, from `CORS_ORIGIN`'s origin only, rate-limited per address.
 

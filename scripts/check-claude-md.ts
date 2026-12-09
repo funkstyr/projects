@@ -1,9 +1,10 @@
 #!/usr/bin/env bun
 /**
  * Check the layout listings (fenced ├── / └── trees) in every workspace's
- * CLAUDE.md against the files: each listed file or folder must exist, and
+ * LAYOUT.md against the files: each listed file or folder must exist, and
  * every file directly in a folder whose contents a listing enumerates must
- * be listed (tests and dotfiles excepted).
+ * be listed (tests and dotfiles excepted). A workspace's CLAUDE.md links its
+ * LAYOUT.md and holds no listing itself.
  *
  * Files are what git sees (tracked plus untracked, not ignored), so build
  * output never counts.
@@ -18,7 +19,7 @@ import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 
-import { checkListings } from "./claude-md-listings";
+import { checkListings, layoutLinkProblems } from "./claude-md-listings";
 import { referenceProblems } from "./doc-references";
 import type { RepoView } from "./doc-references";
 
@@ -41,20 +42,26 @@ const gitFiles = async (dir: string): Promise<Array<string>> => {
 
 const checkWorkspace = async (claudeMd: string): Promise<Array<string>> => {
   const dir = path.join(ROOT, path.dirname(claudeMd));
+  const layoutMd = path.join(path.dirname(claudeMd), "LAYOUT.md");
+  const hasLayout = existsSync(path.join(ROOT, layoutMd));
 
-  const [markdown, files] = await Promise.all([
+  const [markdown, layout, files] = await Promise.all([
     Bun.file(path.join(ROOT, claudeMd)).text(),
+    hasLayout ? Bun.file(path.join(ROOT, layoutMd)).text() : Promise.resolve(""),
     gitFiles(dir),
   ]);
 
-  return checkListings(claudeMd, markdown, files);
+  return [
+    ...layoutLinkProblems(claudeMd, markdown, hasLayout),
+    ...checkListings(layoutMd, layout, files),
+  ];
 };
 
 const DOCS = [
   "CLAUDE.md",
   "AGENTS.md",
   "CONTRIBUTING.md",
-  "{apps,packages,infra}/*/CLAUDE.md",
+  "{apps,packages,infra}/*/{CLAUDE,LAYOUT}.md",
   "docs/agents/*.md",
   "docs/adr/*.md",
   ".claude/skills/*/**/*.md",
@@ -65,7 +72,7 @@ const DOCS = [
 // fails the check, so the list can't go stale.
 const REFERENCE_ALLOWLIST: ReadonlyArray<{ doc: string; reference: string; reason: string }> = [
   {
-    doc: ".claude/skills/house-style/SKILL.md",
+    doc: ".claude/skills/house-style/references/typescript-config.md",
     reference: "bun test",
     reason: "warns that `bun test` skips the vitest setup",
   },
@@ -214,7 +221,7 @@ const main = async (): Promise<void> => {
   }
 
   console.log(
-    `layout listings match the files in ${claudeMds.length} CLAUDE.md files; every doc reference resolves`,
+    `layout listings match the files in ${claudeMds.length} workspaces' LAYOUT.md; every doc reference resolves`,
   );
 };
 

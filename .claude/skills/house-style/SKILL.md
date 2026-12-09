@@ -7,7 +7,7 @@ description: Code conventions for projects — duck/feature layout, file-size li
 
 The repo enforces formatting, lint, and types automatically — see [automation](#automation). This skill documents what mechanical tools **don't** check: structure, sizing, test discipline.
 
-When refactoring a package, work it end-to-end with [the refactor checklist](#package-refactor-checklist).
+When refactoring a package, work it end-to-end with [the refactor checklist](references/refactor-checklist.md).
 
 ## Structure: duck / feature, no barrels
 
@@ -194,26 +194,9 @@ When a `.map()` callback computes locals before returning JSX, put a blank line 
 
 ## TypeScript
 
-Base config is `packages/config/tsconfig.base.json`. All strict flags are on:
+Base config is `packages/config/tsconfig.base.json`, with every strict flag on (`strict`, `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, `erasableSyntaxOnly`, `verbatimModuleSyntax`, …). Workspaces extend a preset, never the base, and restate nothing.
 
-- `strict`, `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`
-- `noUnusedLocals`, `noUnusedParameters`, `noImplicitReturns`, `noImplicitOverride`
-- `noFallthroughCasesInSwitch`, `noPropertyAccessFromIndexSignature`
-- `noUncheckedSideEffectImports`, `erasableSyntaxOnly`, `verbatimModuleSyntax`
-- `allowUnreachableCode: false`, `allowUnusedLabels: false`
-
-Workspaces extend a preset rather than the base directly, so a package `tsconfig.json` restates nothing:
-
-| Preset                       | For                                                 | Adds to the base                                                                                                                                             |
-| ---------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `tsconfig.lib.json`          | Library packages (`tsc --build` emits `dist/*.d.ts`) | `composite`, declaration-only emit `src/` → `dist/`, `isolatedDeclarations: true`; excludes `*.test.*`, `*.spec.*` and `_*` files (test utils) from the project |
-| `tsconfig.src.json` | Each library package's `src/tsconfig.json` (`extends: ["../tsconfig.json", "@projects/config/tsconfig.src.json"]`) | `noEmit`, every file under `src/`: tests get the package's own settings (DOM, React, strictness) in the linter and editors, and `check-types` type-checks them (`tsc --build && tsc --noEmit -p src`) |
-| `tsconfig.react-lib.json`    | React library packages                              | The lib preset plus `jsx`, DOM `lib`, React `types`, and `.tsx` sources                                                                                      |
-| `tsconfig.vite-app.json`     | Vite SPAs (`apps/web`, `apps/static`)               | `noEmit`, DOM `lib`, `vite/client` types, the `@/*` → `src/*` path alias                                                                                     |
-
-The presets use `${configDir}` so `src`, `dist` and the path alias resolve against the extending workspace, not `packages/config`.
-
-`isolatedDeclarations` is on in the lib presets (apps `noEmit` and can't use it). Packages built around schema/framework builders turn it off explicitly in their own `tsconfig.json`, with a comment — see [the schema-builder caveat](#schema-builders-and-isolateddeclarations). Currently on in `royalty`, `tic-tac-toe` and `idle-rpg`. See [the recipe](#enabling-isolateddeclarations-on-a-library-package).
+Read [references/typescript-config.md](references/typescript-config.md) when you create or change a `tsconfig.json`, pick a preset, or turn `isolatedDeclarations` on or off (the retrofit recipe, and which schema-builder packages keep it off).
 
 ### Conventions
 
@@ -225,55 +208,6 @@ The presets use `${configDir}` so `src`, `dist` and the path alias resolve again
 - **Browser storage goes through `@projects/local-store`** (ADR 0008): collections, or `browserStorage()` for a single key. Lint refuses raw `localStorage` / `sessionStorage` (`no-restricted-globals`, `no-restricted-properties`) outside local-store, tests and e2e, and an allowlist in `oxlint.config.ts` that gives each entry's reason.
 - **Validation in packages is arktype**, precompiled (ADR 0013). zod is allowed only in `@projects/env` and the root `scripts/`; a zod import elsewhere in `packages/` is a lint error (`no-restricted-imports`).
 - **Trust internal code.** Validate at system boundaries (HTTP handlers, DB rows, user input via arktype). Don't re-validate values that already passed the type-checker.
-
-### Enabling `isolatedDeclarations` on a library package
-
-`isolatedDeclarations` makes `.d.ts` emit a per-file operation with no cross-file inference. That lets bundlers like `tsdown` emit declarations without running TS, parallelizes the work, and turns accidental public-API drift into a compile error. The repo target is **on for every library package that ships types**.
-
-Apps (`web`, `server`) `noEmit` and can't use the flag. Don't try.
-
-New packages get the flag automatically: `turbo gen package` writes a `tsconfig.json` that only extends the lib preset. The recipe below is for **retrofitting** an existing package that has it off:
-
-1. In the package `tsconfig.json`, delete the `"isolatedDeclarations": false` override (and its comment), leaving `{ "extends": "@projects/config/tsconfig.lib.json" }` (or `tsconfig.react-lib.json`).
-   The preset already excludes test files from the project: the native compiler (`tsc` 7, formerly `tsgo`) has failed to resolve `vitest` imports when `isolatedDeclarations` is on, and it keeps `*.test.d.ts` out of `dist/`. The trade-off: `tsc` doesn't type-check library test files.
-2. Run `bun tsc --build --force` from the package directory. The remaining errors are missing return types on **exported** declarations only. Internal helpers and unexported sub-components are unaffected.
-3. Fix each export. For React components, the idiom is:
-
-   ```ts
-   import { type JSX, useCallback, useState } from "react";
-
-   export function MyComponent(): JSX.Element {
-     /* ... */
-   }
-   ```
-
-   `verbatimModuleSyntax` is on, so use the inline `type` modifier rather than a separate `import type` line.
-
-4. For pure functions, just annotate the return type. Most engine/util code in this repo already has them.
-5. Verify with `bun check-types` (turbo, full repo) and the package's tests (`bunx vitest run` from the package — not `bun test`, which uses Bun's runner and doesn't honor the vitest setup).
-
-Per-package cost for hand-written code is typically 1–3 annotations. **For packages built around schema/DSL builders, the flag is impractical — read on.**
-
-### Schema builders and `isolatedDeclarations`
-
-The flag fights any library whose value proposition is _inferring complex types from a declarative config_. There's no per-file escape hatch (TS follows imports; the flag applies project-wide).
-
-Builders in this codebase that block `isolatedDeclarations`:
-
-| Package         | Builder                                                            | Why it blocks                                                                                                |
-| --------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| `db`            | `drizzle-orm` `sqliteTable(...)`                                   | Each table's type is inferred from its column definitions; annotating requires writing the full schema twice |
-| `auth`          | `better-auth` `betterAuth({...})`                                  | Same shape — config object → inferred auth instance type                                                     |
-| `api`           | `oRPC` router/procedure builders                                   | Same — chained builders produce complex inferred types                                                       |
-| `env`           | `@t3-oss/env-core` `createEnv({...})` with zod schemas             | Same                                                                                                         |
-| `core-ui`       | `class-variance-authority` `cva(...)` + Radix/Base-UI `forwardRef` | Same — variant configs and ref-forwarding generics                                                           |
-| `workout-timer` | `arktype` `type({...})` schemas                                    | Same                                                                                                         |
-| `room-protocol` | `arktype` `type({...})` schemas                                    | Same                                                                                                         |
-| `room-server`   | `arktype` schemas + Effect `Data.TaggedError(...)` / `Context.Service` classes | Same, plus class `extends` clauses that are call expressions                                     |
-
-**Rule of thumb**: if the package's public surface is "hand-written types and functions" → enable `isolatedDeclarations`. If it's "a config object passed to a framework builder, with the return value re-exported" → don't.
-
-Forcing it anyway means duplicating the schema in a type annotation — defeats the builder's whole point and creates a sync hazard on every schema edit.
 
 ## Tests
 
@@ -289,47 +223,11 @@ Forcing it anyway means duplicating the schema in a type annotation — defeats 
 
 See `packages/royalty/src/engine.test.ts` for the target shape: data in, behavior out, no fixtures, no setup.
 
-### Coverage ratchet and changed-file floor
+Every vitest workspace has a `coverage` script; `bun run coverage` (CI) fails a package under 60% (or under its baseline if already there), and a changed `src/` file under 60% lines. Read [references/coverage.md](references/coverage.md) when coverage fails, when you add a workspace, or before `coverage:update` or an `exempt` entry.
 
-Every vitest workspace has a `coverage` script (`vitest run --coverage`; v8 provider, configured in the shared presets in `packages/config/vitest.js`). Every file under `src/` counts, tested or not. `bun run coverage` runs them all and checks two things (CI runs it):
+## New packages and exports
 
-- **Package floor.** Lines / branches / functions / statements per package must stay at or above 60% (`coverage-policy.json`'s `minLinePct`). A package already below it is listed in `coverage-baseline.json` and may not drop below those numbers; `bun run coverage:update` rewrites only those entries, and a package that climbs past 60% drops out of the file. Never record a package above the floor: v8 numbers jitter between runs and machines, and a precise baseline there fails unrelated PRs and makes every PR conflict on the file. An intended drop of a below-floor package (deleting dead tests with their code) uses `coverage:update`, and the PR says why.
-- **Changed-file floor.** Each non-test `src/**/*.{ts,tsx}` file the branch changes (vs the merge base with `COVERAGE_BASE`, default `origin/main`) needs `minLinePct` (60%) line coverage, from `coverage-policy.json`. The bar is "this file has tests", not "every line is tested": don't write tests just to move the number. A file with no statements (types only) or absent from the coverage output is exempt automatically. Anything else that legitimately can't be unit-tested (route files, `main.tsx`, generated code, config, code that only runs in workerd) gets an entry in `coverage-policy.json`'s `exempt` list: a glob `pattern` and a `reason`. Add a pattern with a reason in the same PR rather than lowering the floor.
-
-On pull requests CI posts one sticky "Quality report" comment (marker `<!-- quality-report -->`, updated in place on every push). Its coverage section has the package table and the changed-files table, and still appears when the step fails; bundle size, lint warnings in changed files, and e2e failures are the other sections (CONTRIBUTING.md → The PR quality report). The logic lives in pure, `bun:test`-tested modules: `scripts/coverage-ratchet.ts`, `scripts/coverage-floor.ts`, `scripts/coverage-report.ts` (markdown); `scripts/coverage.ts` does the I/O (`COVERAGE_REPORT=<path>` writes the markdown locally).
-
-Not covered: `apps/server`'s `bun:test` integration suite (`test:bun`; bun's runner, not vitest), so `apps/server` has no `coverage` script: its few vitest tests would report ~11% and fail the changed-file floor on files `test:bun` does test; and code that runs inside workerd in `apps/rooms-worker`'s runtime tests (v8 coverage only sees the Node process). A new workspace with a `coverage` script must meet the 60% floor from the start, or be recorded with `coverage:update` and a reason.
-
-## Creating a new package
-
-**Use the generator. Don't hand-write boilerplate.**
-
-```sh
-bun turbo gen package
-```
-
-Prompts: kebab-case name, flavor (`lib` or `ui`), and (for `ui`) whether to depend on `@projects/core-ui`. Non-interactive: `bun turbo gen package --args my-pkg ui true`.
-
-The generator scaffolds `packages/<name>/` with `package.json`, `tsconfig.json` (extends the lib preset, so `isolatedDeclarations` is on), `src/tsconfig.json` (the tests' project), `tsdown.config.ts` and `vitest.config.ts` (both two-line files that delegate to a preset from `@projects/config`), a starter duck source + test file, and (for `ui`) `styles.css`. The `ui` flavor's jsdom + localStorage shim is wired in by the shared vitest preset, not a per-package `vitest.setup.ts`. Run `bun install` after.
-
-**Flavors:**
-
-| Flavor | Test env | Includes                                                |
-| ------ | -------- | ------------------------------------------------------- |
-| `lib`  | node     | tsdown for node, no React                               |
-| `ui`   | jsdom    | React + Tailwind peers, `styles.css`, localStorage shim |
-
-### Adding a new duck-file export
-
-Each new file in `src/` (other than tests) needs an entry in `package.json#exports`. Use:
-
-```sh
-bun turbo gen export
-```
-
-Prompts for the package directory (e.g. `royalty`) and the duck filename without extension (e.g. `use-game`). It appends `"./<duck>": { "types": "./dist/<duck>.d.ts", "import": "./dist/<duck>.js" }` to the exports map.
-
-`bun check:exports` (part of `bun check` and CI) fails when the exports map and the build disagree: an export pointing at a `dist` file the package's tsdown entries don't produce (e.g. a component in a subfolder under the browser preset, which only builds top-level `src/*.ts(x)`), or a top-level `src` file (not a test) with no export. A top-level file that is deliberately internal goes in the package's `package.json#unexported` list (`"unexported": ["src/scoring.ts"]`). The check reads sources and each `tsdown.config.ts`, so it needs no build.
+Use the generators, never hand-written boilerplate: `bun turbo gen package` for a package, `bun turbo gen export` for a new top-level `src/` file's `exports` entry (`bun check:exports` fails when they disagree). Read [references/new-package.md](references/new-package.md) when you create a package or add an export.
 
 ## Automation
 
@@ -344,18 +242,3 @@ bun check
 **Fix pre-existing issues you surface, don't just dodge them.** If `bun check` (or any other check you run) turns up a format, lint, or type problem that you didn't introduce, fix it in the same branch — typically as a small `chore:` commit alongside your work. The bar is "the branch leaves the tree clean," not "no worse than I found it." Exceptions: deep refactors of unrelated code, or a real bug rather than a hygiene issue — flag those to the user instead of silently rewriting them.
 
 `lefthook` separately runs `oxlint --fix` and `oxfmt --write` on staged files at pre-commit, so commits are always formatted.
-
-## Package refactor checklist
-
-When refactoring a package to match this style:
-
-1. **Inventory the largest files.** `wc -l packages/<pkg>/src/**/*.{ts,tsx} | sort -rn | head`.
-2. **For each file > 200 lines, classify its exports.** Group them: components, hooks, pure utils, constants, types. A file that has more than one of these groups is a split candidate.
-3. **Map features.** Sub-components that share props/state cluster into a feature directory. Standalone utilities go to a `<thing>-utils.ts` sibling.
-4. **Move, don't rewrite.** Cut symbols to new files in a single commit per split. Don't change behavior in the same commit.
-5. **Delete any `index.ts` you find.** Update imports to point at the concrete file.
-6. **Tighten test scope.** When splitting a file, ask: does the existing test file still match? If a test reaches into newly-private internals, it was testing implementation — rewrite to use the public surface.
-7. **Flip on `isolatedDeclarations`** _if_ the package's public surface is hand-written code (pure functions, types, simple components) — not if it wraps a schema/DSL builder (see the [caveat table](#schema-builders-and-isolateddeclarations)). Follow the [retrofit recipe](#enabling-isolateddeclarations-on-a-library-package). Best done after splitting, since smaller files mean smaller diffs. (Packages created with `turbo gen package` already have it on.)
-8. **Run `bun check`** (full suite) before declaring the package done.
-
-For the largest current offenders see [refactor-targets.md](refactor-targets.md).

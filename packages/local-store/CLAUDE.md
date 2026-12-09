@@ -4,13 +4,7 @@ Browser saves on TanStack DB localStorage collections, shared by every package t
 
 ## Layout
 
-```
-src/
-├── tsconfig.json   # src/ with its tests, for the linter, editors and check-types' second pass (@projects/config/tsconfig.src.json)
-├── row-collection.ts   # createRowCollection (localStorage collection of rows keyed by `id`, arktype check on load), upsert/remove/replaceRows
-├── browser-storage.ts  # browserStorage() (localStorage, or an in-memory stand-in on the server / blocked storage), perStorage(create), memoryStorage()
-└── legacy-key.ts       # migrateLegacyKey: move a pre-collections blob in once, then remove its key
-```
+The file tree, with a line on each file, is in [LAYOUT.md](LAYOUT.md).
 
 Tests: `row-collection.test.ts`, and `legacy-key.test.ts` (which also covers `browser-storage.ts`). Tests run in node with `memoryStorage()`, no jsdom.
 

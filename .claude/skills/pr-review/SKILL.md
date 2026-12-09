@@ -41,7 +41,7 @@ Reviews not-yet-pushed work against the project's actual standards, not generic 
 - `type` over `interface` unless declaration merging is required.
 - `readonly Array<T>` / `ReadonlySet<T>` on values returned from pure functions.
 - Branded primitives where invariants exist (`type Seat = 0 | 1 | 2 | 3`, not `number`).
-- New library packages with hand-written public surface → confirm `isolatedDeclarations: true`. Packages wrapping a schema/DSL builder (drizzle, better-auth, oRPC, t3-env, cva, arktype) are exempt — see the [caveat table](../house-style/SKILL.md#schema-builders-and-isolateddeclarations).
+- New library packages with hand-written public surface → confirm `isolatedDeclarations: true`. Packages wrapping a schema/DSL builder (drizzle, better-auth, oRPC, t3-env, cva, arktype) are exempt — see the [caveat table](../house-style/references/typescript-config.md#schema-builders-and-isolateddeclarations).
 - New duck file → `package.json#exports` entry was added (via `bun turbo gen export`).
 
 ### Tests

@@ -1,8 +1,8 @@
 /**
- * Pure core of `check-claude-md.ts`: do a CLAUDE.md's layout listings (the
- * fenced ├── / └── trees) still match the workspace's files?
+ * Pure core of `check-claude-md.ts`: do a LAYOUT.md's listings (the fenced
+ * ├── / └── trees) still match the workspace's files?
  *
- * Tree format, as the workspace CLAUDE.md files write it:
+ * Tree format, as the workspace LAYOUT.md files write it:
  * - a line with no branch (`src/`, `drizzle.config.ts`) is relative to the
  *   workspace; a folder there roots the branches below it;
  * - `├── name` / `└── name` is a child of the folder one level up, and
@@ -98,8 +98,8 @@ export const parseListings = (markdown: string): Array<Listing> =>
 const folderOf = (file: string): string => file.slice(0, file.lastIndexOf("/") + 1);
 
 /**
- * Problems with the listings in one CLAUDE.md. `files` are the workspace's
- * files, relative to it (the folder holding the CLAUDE.md), `/`-separated.
+ * Problems with the listings in one LAYOUT.md. `files` are the workspace's
+ * files, relative to it (the folder holding the LAYOUT.md), `/`-separated.
  */
 export const checkListings = (
   claudeMd: string,
@@ -150,4 +150,36 @@ export const checkListings = (
   }
 
   return problems;
+};
+
+const LAYOUT_LINK = /\]\(LAYOUT\.md\)/;
+
+/**
+ * A workspace keeps its listing in `LAYOUT.md`, linked from its CLAUDE.md, so
+ * the CLAUDE.md loaded for every task carries commands and gotchas only.
+ * Problems with that: a listing left in the CLAUDE.md, a LAYOUT.md it doesn't
+ * link, or a link to one that isn't there.
+ */
+export const layoutLinkProblems = (
+  claudeMd: string,
+  markdown: string,
+  hasLayout: boolean,
+): Array<string> => {
+  const layout = claudeMd.replace(/CLAUDE\.md$/, "LAYOUT.md");
+  const linked = LAYOUT_LINK.test(markdown);
+
+  const listings = parseListings(markdown).map(
+    ({ entries }) =>
+      `${claudeMd}:${entries[0]?.line ?? 0}: has a layout listing; move it to ${layout} and link that`,
+  );
+
+  if (hasLayout && !linked) {
+    return [...listings, `${claudeMd}: doesn't link ${layout}; add [LAYOUT.md](LAYOUT.md)`];
+  }
+
+  if (!hasLayout && linked) {
+    return [...listings, `${claudeMd}: links LAYOUT.md, but ${layout} does not exist`];
+  }
+
+  return listings;
 };
