@@ -1,6 +1,7 @@
-import { describe, expect, test } from "bun:test";
+import { beforeAll, describe, expect, test } from "bun:test";
 
 import { CASES, editedContent } from "./cases";
+import { ensureCommit } from "./workspace";
 
 // A file's text at a commit, or undefined when it isn't there.
 const fileAt = (pin: string, path: string): string | undefined => {
@@ -26,6 +27,12 @@ describe("editedContent", () => {
 });
 
 describe("every trial applies at its case's pinned commit", () => {
+  beforeAll(() => {
+    for (const { pin } of CASES) {
+      ensureCommit(process.cwd(), pin);
+    }
+  });
+
   for (const evalCase of CASES) {
     for (const trial of evalCase.trials) {
       test(`${evalCase.id} ${trial.id}`, () => {

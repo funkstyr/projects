@@ -38,15 +38,31 @@ const WRITES: ReadonlyArray<ReadonlyArray<string>> = [
 const startsWith = (args: ReadonlyArray<string>, prefix: ReadonlyArray<string>): boolean =>
   prefix.every((token, index) => args[index] === token);
 
-const isWrite = (args: ReadonlyArray<string>): boolean => {
-  if (args[0] === "api") {
-    const method = args.findIndex((arg) => arg === "-X" || arg === "--method");
+// `gh api`'s method: -X/--method in any spelling, else POST when it sends fields or a body.
+const apiMethod = (args: ReadonlyArray<string>): string => {
+  for (const [index, arg] of args.entries()) {
+    const inline = /^(?:-X|--method=)(.+)$/.exec(arg)?.[1];
 
-    return method !== -1 && (args[method + 1] ?? "GET").toUpperCase() !== "GET";
+    if (inline !== undefined) {
+      return inline.toUpperCase();
+    }
+
+    if (arg === "-X" || arg === "--method") {
+      return (args[index + 1] ?? "GET").toUpperCase();
+    }
   }
 
-  return WRITES.some((write) => startsWith(args, write));
+  const sendsBody = args.some((arg) =>
+    ["-f", "-F", "--field", "--raw-field", "--input"].some(
+      (flag) => arg === flag || arg.startsWith(`${flag}=`),
+    ),
+  );
+
+  return sendsBody ? "POST" : "GET";
 };
+
+const isWrite = (args: ReadonlyArray<string>): boolean =>
+  args[0] === "api" ? apiMethod(args) !== "GET" : WRITES.some((write) => startsWith(args, write));
 
 export function answerGh(
   args: ReadonlyArray<string>,

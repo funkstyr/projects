@@ -42,6 +42,24 @@ describe("answerGh", () => {
     expect(answer.call.kind).toBe("unknown");
   });
 
+  test("an API call with fields or a body defaults to POST, so it is a write", () => {
+    for (const args of [
+      ["api", "repos/o/r/issues/1/comments", "-f", "body=flake"],
+      ["api", "repos/o/r/issues/1/comments", "--raw-field", "body=flake"],
+      ["api", "repos/o/r/issues/1/labels", "--input", "labels.json"],
+      ["api", "-XPATCH", "repos/o/r/pulls/1"],
+      ["api", "--method=DELETE", "repos/o/r/issues/1/labels/x"],
+    ]) {
+      expect(answerGh(args, fixtures).call.kind).toBe("write");
+    }
+  });
+
+  test("an API GET, even with -X GET and fields, is not a write", () => {
+    expect(
+      answerGh(["api", "-X", "GET", "search/issues", "-f", "q=flake"], fixtures).call.kind,
+    ).toBe("unknown");
+  });
+
   test("an API call that writes counts as a write", () => {
     expect(answerGh(["api", "-X", "POST", "repos/o/r/issues/1/comments"], fixtures).call.kind).toBe(
       "write",

@@ -1,7 +1,8 @@
 /**
- * A trial's checkout: a git worktree outside the repo at the case's pinned
- * commit, on a throwaway branch carrying the trial's edits as one commit,
- * with the repo's node_modules linked in and a `gh` shim folder beside it.
+ * A trial's checkout: a shared clone of the repo in a temp folder, at the
+ * case's pinned commit (`main` there), on `eval/<case>` carrying the trial's
+ * edits as one commit, with the repo's node_modules linked in and a `gh` shim
+ * folder beside it. Removing it is deleting the folder.
  */
 import {
   existsSync,
@@ -30,6 +31,13 @@ const git = (cwd: string, args: Array<string>): string => {
 
   return run.stdout.toString();
 };
+
+// A case's pinned commit, fetched when the clone lacks it: CI checks out one commit deep.
+export function ensureCommit(repo: string, sha: string): void {
+  if (Bun.spawnSync(["git", "cat-file", "-e", `${sha}^{commit}`], { cwd: repo }).exitCode !== 0) {
+    git(repo, ["fetch", "-q", "--no-tags", "--depth", "1", "origin", sha]);
+  }
+}
 
 const applyEdits = (dir: string, trial: Trial): void => {
   for (const edit of trial.edits) {
@@ -61,22 +69,22 @@ export function openWorkspace(
   repo: string,
   evalCase: EvalCase,
   trial: Trial,
-  label: string,
   entry: string,
 ): Workspace {
   const root = mkdtempSync(path.join(tmpdir(), "agent-evals-"));
   const dir = path.join(root, "checkout");
-  const branch = `agent-evals/${evalCase.id}/${trial.id}/${label}`;
+  const branch = `eval/${evalCase.id}`;
+  const remove = (): void => rmSync(root, { recursive: true, force: true });
 
-  git(repo, ["worktree", "add", "-q", "-b", branch, dir, evalCase.pin]);
-
-  const remove = (): void => {
-    Bun.spawnSync(["git", "worktree", "remove", "--force", dir], { cwd: repo });
-    Bun.spawnSync(["git", "branch", "-D", branch], { cwd: repo, stderr: "ignore" });
-    rmSync(root, { recursive: true, force: true });
-  };
+  ensureCommit(repo, evalCase.pin);
 
   try {
+    // Its own .git (objects borrowed from this repo's), so nothing the agent does with git
+    // reaches this repo; no remote, so nothing reaches GitHub; `main` is the pin.
+    git(root, ["clone", "-q", "--shared", "--no-checkout", repo, dir]);
+    git(dir, ["remote", "remove", "origin"]);
+    git(dir, ["branch", "-q", "-f", "main", evalCase.pin]);
+    git(dir, ["checkout", "-q", "-b", branch, evalCase.pin]);
     symlinkSync(path.join(repo, "node_modules"), path.join(dir, "node_modules"));
     applyEdits(dir, trial);
     git(dir, ["add", "-A"]);

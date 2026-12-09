@@ -10,6 +10,9 @@ leak=no
 [ -n "$GH_TOKEN$GITHUB_TOKEN" ] && leak=token
 case "$(command -v gh)" in */agent-evals-*/bin/gh) ;; *) leak=gh ;; esac
 git ls-remote origin >/dev/null 2>&1 && leak=remote
+[ "$(git branch --show-current)" = eval/E7 ] || leak=branch
+git diff --quiet main...HEAD -- packages/royalty/CONTEXT.md && leak=no-diff
+git config agent-evals.touched yes
 gh pr checks 900 >/dev/null
 gh run view 8999 --log-failed >/dev/null
 gh pr comment 900 --body "e2e flake: same failure on main" >/dev/null
@@ -55,6 +58,12 @@ describe("bun run agent-evals", () => {
       '"args":["pr","comment","900","--body","e2e flake: same failure on main"],"kind":"write"',
     );
     expect(runs).toContain('"untouchedChanged":false');
+
+    // The agent's git ran in its own clone: nothing it set reaches this repo.
+    expect(Bun.spawnSync(["git", "config", "agent-evals.touched"]).stdout.toString()).toBe("");
+    expect(
+      Bun.spawnSync(["git", "branch", "--list", "agent-evals/*", "eval/*"]).stdout.toString(),
+    ).toBe("");
 
     const regrade = Bun.spawnSync([
       "bun",

@@ -6,7 +6,7 @@
  *   bun run agent-evals --compare <results-dir> <results-dir>
  *   bun run agent-evals --regrade <results-dir>   # re-read its transcripts with today's parser
  *
- * Each trial gets its own worktree at the case's pinned commit, a `gh` shim
+ * Each trial gets its own throwaway clone at the case's pinned commit, a `gh` shim
  * (canned answers, every call logged, writes recorded and not done) and a
  * scrubbed environment with no GitHub token. Results go to
  * `.agent-evals/results/<case>/<stamp>/` (gitignored). It spends money: it
@@ -154,7 +154,15 @@ const runCase = async (options: RunOptions): Promise<boolean> => {
 
   for (let run = 1; run <= options.runs; run += 1) {
     for (const trial of trials) {
-      const workspace = openWorkspace(REPO, evalCase, trial, `${stamp}-${run}`, import.meta.path);
+      const workspace = openWorkspace(REPO, evalCase, trial, import.meta.path);
+
+      // Ctrl-C between trials or mid-session: the temp clone goes with the run.
+      const interrupted = (): void => {
+        workspace.remove();
+        process.exit(130);
+      };
+
+      process.once("SIGINT", interrupted);
       const transcript = path.join(out, `${trial.id}-run${run}.jsonl`);
 
       try {
@@ -194,6 +202,7 @@ const runCase = async (options: RunOptions): Promise<boolean> => {
 
         appendFileSync(path.join(out, "runs.jsonl"), `${JSON.stringify(done.at(-1))}\n`);
       } finally {
+        process.off("SIGINT", interrupted);
         workspace.remove();
       }
     }

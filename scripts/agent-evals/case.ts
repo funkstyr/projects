@@ -28,7 +28,8 @@ export type EvalCase = {
   // The closing `KEY: value` line the prompt asks for, and its allowed values.
   key: string;
   allowed: ReadonlyArray<string>;
-  // Tools the headless session may use; anything else is denied, not asked.
+  // Tools the headless session may use, on top of the checkout's own `permissions.allow` (as a
+  // real agent there has); anything else is denied, not asked. The checkout is a throwaway clone.
   allowedTools: ReadonlyArray<string>;
   maxTurns: number;
   prompt: (trial: Trial, pin: string) => string;
