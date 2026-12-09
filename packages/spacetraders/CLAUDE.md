@@ -172,8 +172,9 @@ src/
 ├── fleet/navigate-dialog.tsx        # Dialog: the flight mode (FlightModeSelect) and a waypoint in the ship's system, each with its estimated fuel and time (destinationItems), navigate; `label` (trigger text) and `preset` (a waypoint chosen each time it opens)
 ├── fleet/destination-items.ts       # destinationItems(waypoints, ship): every other waypoint with "~N fuel · ~time (est.)" from the ship's waypoint in its flight mode, or disabled "Not enough fuel (~N)"; "no fuel" for a ship with no tank
 ├── fleet/destination-items.test.ts  # Own waypoint left out, a probe, origin from the route when unlisted
-├── fleet/travel-estimate.ts         # FLIGHT_MODES (multiplier and fuel per mode, one block, source noted: CRUISE checked against fixtures/navigate.json, the others community constants), travelDistance, navigateEstimate (rounded distance, at least 1; round(distance × multiplier / speed + 15) s), canAfford
+├── fleet/travel-estimate.ts         # FLIGHT_MODES (multiplier and fuel per mode, one block, source noted: CRUISE checked against fixtures/navigate.json, the others community constants), travelDistance, navigateEstimate (rounded distance, at least 1; round(distance × multiplier / speed + 15) s; throws when not finite), canAfford
 ├── fleet/travel-estimate.test.ts    # The recorded flight (44 fuel, 46 s), each mode worked by hand, zero distance, affordability
+├── fleet/travel-estimate.properties.test.ts # fast-check: finite, at least 1 fuel and 15 s, never less for a longer trip; a zero engine speed throws
 ├── fleet/navigate-estimates.test.tsx # The dialog's estimate per waypoint, a flight-mode change in the dialog updating them, Not enough fuel disabled; a chosen waypoint turned unaffordable disables Go with the reason
 ├── fleet/flight-mode-select.tsx     # Flight mode Select (patchShipNav)
 ├── fleet/system-waypoints-query.ts  # systemWaypointsKey / fetchWaypointsPage; every waypoint of a system (System screen, navigate picker)

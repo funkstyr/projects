@@ -8,6 +8,7 @@ Tic-tac-toe: pure engine + React UI + bot + persistence. Consumed by `apps/web` 
 src/
 ├── tsconfig.json   # src/ with its tests, for the linter, editors and check-types' second pass (@projects/config/tsconfig.src.json)
 ├── engine.ts, engine.test.ts        # Pure game engine
+├── engine.properties.test.ts       # Hard (random source pinned) against every opponent move: never loses, always takes a win on the spot
 ├── use-game.ts, use-game.test.ts    # React hook bridging engine ↔ UI
 ├── storage.ts, storage.test.ts      # Persistence: TanStack DB collections (scores per Difficulty, last side) via @projects/local-store
 ├── legacy-storage.ts                # Reads the pre-collections keys (tic-tac-toe:stats, tic-tac-toe:side) for the one-time migration

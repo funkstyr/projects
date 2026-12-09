@@ -8,6 +8,7 @@ Interval timer: pure engine + React UI + audio cues + persistence + wake-lock. C
 src/
 ├── tsconfig.json   # src/ with its tests, for the linter, editors and check-types' second pass (@projects/config/tsconfig.src.json)
 ├── engine.ts, engine.test.ts         # Pure timer engine
+├── engine.properties.test.ts        # fast-check: the countdown never rises, a pause holds it, any clock jump stays within the phase
 ├── cascade.ts, cascade.test.ts       # Round/set cascade logic
 ├── schemas.ts                        # arktype schemas (timer config)
 ├── format.ts                         # Duration formatting

@@ -1,5 +1,6 @@
 import type { AttackStyle } from "../content/gear";
 import type { Mob } from "../content/mobs";
+import { finite, positive } from "../engine/postcondition";
 
 // What the player brings to a Fight: the Attack Style with its Skill's Level (`attack`) and
 // the Gear's Power in it, plus Defence, Stamina and total Armour.
@@ -48,8 +49,8 @@ export function fightPlan(stats: CombatStats, mob: Mob, foodHeal: number): Fight
   const fullHealth = BASE_HEALTH + HEALTH_PER_STAMINA * stats.stamina;
 
   return {
-    killMs,
-    foodPerKill: Math.ceil(taken / foodHeal),
+    killMs: positive(killMs, "killMs"),
+    foodPerKill: finite(Math.ceil(taken / foodHeal), "foodPerKill"),
     ammoPerKill: stats.style === "melee" ? 0 : Math.ceil(killMs / ATTACK_INTERVAL_MS),
     tooStrong: taken > fullHealth,
   };

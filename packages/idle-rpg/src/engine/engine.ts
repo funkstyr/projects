@@ -17,6 +17,7 @@ import type { MobId } from "../content/mobs";
 import type { SkillId } from "../content/skills";
 import { bestTool } from "../content/tools";
 import { levelForXp, MAX_LEVEL, xpForLevel } from "../progression/xp-curve";
+import { positive } from "./postcondition";
 
 type Running = { startedAt: number; lastSettledAt: number };
 
@@ -374,7 +375,7 @@ function addXp(xp: Save["xp"], grants: CompletionPlan["xp"], times: number): Sav
 export function effectiveIntervalMs(action: Action, items: Save["items"]): number {
   const bonus = bestTool(action.skill, items)?.speedBonus ?? 0;
 
-  return Math.round(action.intervalMs * (1 - bonus));
+  return positive(Math.round(action.intervalMs * (1 - bonus)), `${action.id}'s interval`);
 }
 
 export function completionProgress(active: ActiveAction, save: Save, now: number): number {

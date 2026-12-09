@@ -15,6 +15,8 @@ src/
 ├── engine/engine.ts         # Pure: startAction, startFight, stopAction, settle(save, now) over one Completion plan for Actions and Fights, credited in segments split at Level-ups; OFFLINE_CAP_MS
 ├── engine/equipment.ts      # Pure: equip(save, item, now, slot?), unequip(save, slot, now), settling a running Fight first; a ring fills the given ring slot, else the first empty one, else ring one
 ├── engine/away-summary.ts   # Pure: awaySummary(before, after), AWAY_SUMMARY_MIN_MS
+├── engine/postcondition.ts  # finite / positive: the fight plan and an Action's interval throw on NaN, Infinity or a zero interval
+├── engine/settle.properties.test.ts # fast-check: one settle = any split within the Offline Cap; only the last Cap of a longer absence counts; no count below 0; a clock set back changes nothing
 ├── store/save-store.ts      # TanStack DB localStorage collections (@projects/local-store row-collection) ↔ Save; meta row (saveId, revision, drop seed and counter); one equipment row per filled slot; seal check on load
 ├── store/save-schema.ts     # SaveSnapshot type + arktype schema, snapshotOf(save, meta)
 ├── store/save-seal.ts       # Salted hash of a snapshot; the sealed copy at `<prefix>:sealed`

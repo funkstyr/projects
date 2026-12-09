@@ -35,10 +35,20 @@ export function navigateEstimate(
 
   const units = Math.max(1, Math.round(distance));
 
-  return {
+  return finiteEstimate({
     fuel: fuel(units),
     seconds: Math.round((units * multiplier) / engineSpeed + DEPARTURE_SECONDS),
-  };
+  });
+}
+
+// An estimate the dialog can show: a zero engine speed or a NaN distance would otherwise
+// promise an Infinity- or NaN-second flight.
+function finiteEstimate(estimate: TravelEstimate): TravelEstimate {
+  if (!Number.isFinite(estimate.fuel) || !Number.isFinite(estimate.seconds)) {
+    throw new Error(`navigate estimate isn't finite: ${JSON.stringify(estimate)}`);
+  }
+
+  return estimate;
 }
 
 // Whether the ship's tank covers `fuel`; a ship with no tank (a probe) flies without fuel.
