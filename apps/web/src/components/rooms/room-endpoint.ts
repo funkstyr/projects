@@ -6,11 +6,8 @@ import type { RoomSocketOptions } from "@projects/room-client/room-endpoint";
 import type { RoomSlug } from "@projects/room-protocol/ids";
 import { client } from "@/utils/orpc";
 
-// Game Rooms are guest Rooms on the Cloudflare rooms-worker when
-// `VITE_ROOM_HOST` is set (with its Lobby: Visibility, Open games, Quick
-// match), otherwise signed-in Rooms on the Bun server.
-export const usesGuestRooms: boolean = env.VITE_ROOM_HOST !== undefined;
-
+// Guest Rooms (with a Lobby) when `VITE_ROOM_HOST` is set, else signed-in
+// Rooms on the Bun server (`usesGuestRooms`).
 export const roomBackend: RoomBackend =
   env.VITE_ROOM_HOST === undefined
     ? serverRoomBackend(env.VITE_SERVER_URL, async (kind) => {

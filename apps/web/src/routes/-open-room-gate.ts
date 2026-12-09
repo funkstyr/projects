@@ -1,6 +1,6 @@
 import { redirect } from "@tanstack/react-router";
 
-import { usesGuestRooms } from "@/components/rooms/room-endpoint";
+import { usesGuestRooms } from "@/components/rooms/uses-guest-rooms";
 import { getUser } from "@/functions/get-user";
 
 // Opening a Room on the Bun server creates its row, which needs a session;

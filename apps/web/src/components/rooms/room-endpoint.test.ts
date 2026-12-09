@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { env } from "@projects/env/web";
 import { roomSlug } from "@projects/room-protocol/ids";
 
-import { roomBackend, serverRoomSocketOptions, usesGuestRooms } from "./room-endpoint";
+import { roomBackend, serverRoomSocketOptions } from "./room-endpoint";
+import { usesGuestRooms } from "./uses-guest-rooms";
 
 describe("serverRoomSocketOptions", () => {
   it("always targets the Bun server's Room path, with no guest query", () => {
