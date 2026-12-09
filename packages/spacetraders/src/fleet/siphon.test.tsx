@@ -54,7 +54,7 @@ it("Siphon at a gas giant announces the yield; the hold and cooldown follow", as
 
   expect(cooling.hasAttribute("disabled")).toBe(true);
   expect(reasonOf(cooling)).toBe("Cooling down");
-  expect(within(screen.getByRole("table")).getByRole("cell", { name: "HYDROCARBON" })).toBeTruthy();
+  within(screen.getByRole("table")).getByRole("cell", { name: "HYDROCARBON" });
 });
 
 it("a refused Siphon shows the server's message", async () => {
@@ -101,6 +101,6 @@ it("a ship without a gas siphon is offered no Siphon", async () => {
     fixtureFetch(shipFixture(atGasGiant(withStatus(satellite, "IN_ORBIT")))),
   );
 
-  expect(await screen.findByRole("button", { name: "Dock" })).toBeTruthy();
+  await screen.findByRole("button", { name: "Dock" });
   expect(screen.queryByRole("button", { name: /^Siphon/ })).toBeNull();
 });

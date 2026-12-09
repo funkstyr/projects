@@ -363,7 +363,7 @@ test("with a bronze pickaxe, Mining cards show the shortened interval and the To
 
   expect(copperCard?.textContent).toContain("2.7 s");
   expect(entry("Bronze pickaxe in inventory")?.["value"]).toBe(1);
-  expect(screen.getByText("Tool")).toBeDefined();
+  screen.getByText("Tool");
 });
 
 test("with an iron axe, Woodcutting cards show the shortened interval", async () => {
@@ -397,7 +397,7 @@ test("a higher-Tier card is locked below its Level and unlocks on reaching it", 
   await advance(20);
 
   expect(ironStart().getAttribute("aria-disabled")).toBe("true");
-  expect(screen.getByText("Locked until Level 15")).toBeDefined();
+  screen.getByText("Locked until Level 15");
 
   await agent.act({ steps: [{ ref: "Start Mine copper ore", action: "press" }] });
 

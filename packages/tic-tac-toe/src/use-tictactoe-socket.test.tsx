@@ -115,9 +115,7 @@ describe("useTicTacToeSocket", () => {
       ),
     );
 
-    expect(
-      await screen.findByText("Both sides are taken — you're watching this one."),
-    ).toBeTruthy();
+    await screen.findByText("Both sides are taken — you're watching this one.");
   });
 
   it("ignores a frame it can't decode", async () => {

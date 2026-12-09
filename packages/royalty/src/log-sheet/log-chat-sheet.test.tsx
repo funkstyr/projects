@@ -53,6 +53,7 @@ function ticker(): HTMLElement {
 async function settle() {
   await act(async () => {
     await new Promise((resolve) => {
+      // oxlint-disable-next-line local/no-test-sleep -- the sheet arms its outside-press listener a frame after it opens, on its own timer
       setTimeout(resolve, 50);
     });
   });
@@ -83,11 +84,11 @@ test("others' messages count as unread until the Chat tab opens, not just the sh
 
   const sheet = screen.getByRole("dialog", { name: "Log and chat" });
 
-  expect(within(sheet).getByRole("tab", { name: /^Chat 2 ?unread$/ })).toBeTruthy();
+  within(sheet).getByRole("tab", { name: /^Chat 2 ?unread$/ });
 
   fireEvent.click(within(sheet).getByRole("tab", { name: /Chat/ }));
 
-  expect(within(sheet).getByText("Chat panel")).toBeTruthy();
+  within(sheet).getByText("Chat panel");
   expect(ticker().textContent).not.toMatch(/unread/);
 });
 
@@ -110,7 +111,7 @@ test("the log shows its newest 20 entries, and every one after Show all", () => 
   const entries = screen.getByRole("region", { name: "Play log entries" });
 
   expect(within(entries).getAllByRole("listitem")).toHaveLength(20);
-  expect(within(entries).getByText("25.")).toBeTruthy();
+  within(entries).getByText("25.");
 
   fireEvent.click(within(entries).getByRole("button", { name: "Show all 25" }));
 
@@ -150,5 +151,5 @@ test("a press on the dock (a card, Pass/Play) keeps the sheet open", async () =>
 
   await settle();
 
-  expect(screen.getByRole("dialog", { name: "Play log" })).toBeTruthy();
+  screen.getByRole("dialog", { name: "Play log" });
 });

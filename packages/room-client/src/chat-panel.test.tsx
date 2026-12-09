@@ -55,9 +55,9 @@ test("a Member sees the messages, who's typing, and the input", () => {
     </ChatPanel>,
   );
 
-  expect(screen.getByText("good luck")).toBeTruthy();
-  expect(screen.getByText("Bob is typing…")).toBeTruthy();
-  expect(screen.getByLabelText("Message")).toBeTruthy();
+  screen.getByText("good luck");
+  screen.getByText("Bob is typing…");
+  screen.getByLabelText("Message");
   expect(screen.queryByText("footer")).toBeNull();
 });
 
@@ -68,8 +68,8 @@ test("a Spectator reads the messages and sees the footer instead of the input", 
     </ChatPanel>,
   );
 
-  expect(screen.getByText("good luck")).toBeTruthy();
-  expect(screen.getByText("footer")).toBeTruthy();
+  screen.getByText("good luck");
+  screen.getByText("footer");
   expect(screen.queryByLabelText("Message")).toBeNull();
 });
 
@@ -84,9 +84,9 @@ test("a viewer who can't send yet sees the input disabled, with why", () => {
 
   expect(input.disabled).toBe(true);
   expect(input.placeholder).toBe("Take a Seat to chat.");
-  expect(screen.getByText("Take a Seat to chat.")).toBeTruthy();
+  screen.getByText("Take a Seat to chat.");
   expect(screen.getByRole<HTMLButtonElement>("button", { name: "Send" }).disabled).toBe(true);
-  expect(screen.getByText("good luck")).toBeTruthy();
+  screen.getByText("good luck");
 });
 
 test("an agent types a message and sends it", async () => {
@@ -145,9 +145,9 @@ test("the timeline tells of Members joining and leaving", () => {
     </ChatPanel>,
   );
 
-  expect(screen.getByText("— Carol joined")).toBeTruthy();
-  expect(screen.getByText("— Bob left the Room")).toBeTruthy();
-  expect(screen.getByText("— slot 3's slot reopened after 24h idle")).toBeTruthy();
+  screen.getByText("— Carol joined");
+  screen.getByText("— Bob left the Room");
+  screen.getByText("— slot 3's slot reopened after 24h idle");
 });
 
 function said(from: string, text: string, position: number): RoomChat["timeline"][number] {
@@ -182,14 +182,14 @@ test("each message names its sender by display name, not by user id", () => {
     "user-bob-0123456789": "Bob",
   });
 
-  expect(screen.getByText("Bob")).toBeTruthy();
+  screen.getByText("Bob");
   expect(screen.queryByText("user-bob")).toBeNull();
 });
 
 test("a sender the Room no longer remembers reads as a former member", () => {
   renderTimeline([said("user-gone-0123456789", "bye", 0)], {});
 
-  expect(screen.getByText("Former member")).toBeTruthy();
+  screen.getByText("Former member");
   expect(screen.queryByText(/user-gon/)).toBeNull();
 });
 

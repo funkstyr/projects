@@ -31,7 +31,7 @@ function renderDialog(showClose: boolean, onOpenChange = vi.fn<(open: boolean) =
 test("an open dialog is named by its title and closes from its Close button", () => {
   const onOpenChange = renderDialog(true);
 
-  expect(screen.getByRole("dialog", { name: "New set" })).toBeTruthy();
+  screen.getByRole("dialog", { name: "New set" });
 
   fireEvent.click(screen.getByRole("button", { name: "Close" }));
 

@@ -30,6 +30,7 @@ function renderChrome() {
 async function settle() {
   await act(async () => {
     await new Promise((resolve) => {
+      // oxlint-disable-next-line local/no-test-sleep -- lets ui-sdk's parts finish registering after render, inside act; nothing signals when that's done
       setTimeout(resolve, 20);
     });
   });

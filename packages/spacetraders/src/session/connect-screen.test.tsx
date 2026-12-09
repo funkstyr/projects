@@ -64,7 +64,7 @@ it("a 401 token shows 'That token was not accepted' and saves nothing", async ()
   type("Agent token", "bad");
   fireEvent.click(screen.getByRole("button", { name: "Connect" }));
 
-  expect(await screen.findByText("That token was not accepted")).toBeTruthy();
+  await screen.findByText("That token was not accepted");
   expect(defaultSessionStore().agents.toArray).toEqual([]);
 });
 
@@ -78,7 +78,7 @@ it("callsign outside 3-14 chars is refused before any request", () => {
   type("Callsign", "ab");
   fireEvent.click(screen.getByRole("button", { name: "Register" }));
 
-  expect(screen.getByText(/3 to 14 characters/)).toBeTruthy();
+  screen.getByText(/3 to 14 characters/);
   expect(fetchSpy).not.toHaveBeenCalled();
 });
 
@@ -87,14 +87,14 @@ it("a stored account token shows only its end, and Forget brings the field back"
 
   renderSt(<ConnectScreen />, spyFetch("status"));
 
-  expect(screen.getByText("Using the saved account token (ends in …abcd).")).toBeTruthy();
+  screen.getByText("Using the saved account token (ends in …abcd).");
   expect(screen.queryByLabelText("Account token")).toBeNull();
   expect(document.body.innerHTML).not.toContain("stored-token");
 
   fireEvent.click(screen.getByRole("button", { name: "Forget account token" }));
 
   expect(defaultSessionStore().account.get("account")).toBeUndefined();
-  expect(screen.getByLabelText("Account token")).toBeTruthy();
+  screen.getByLabelText("Account token");
 });
 
 it("registers with the stored account token without showing it", async () => {

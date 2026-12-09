@@ -130,6 +130,6 @@ it("an exhausted survey is forgotten and the server's message shown", async () =
 it("without a survey here, plain Extract and no picker", async () => {
   renderAtAsteroid(loadFixture("extract"));
 
-  expect(await screen.findByRole("button", { name: "Extract" })).toBeTruthy();
+  await screen.findByRole("button", { name: "Extract" });
   expect(screen.queryByRole("combobox", { name: "Extract with" })).toBeNull();
 });

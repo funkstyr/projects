@@ -46,6 +46,7 @@ let server: ReturnType<typeof Bun.serve> | null = null;
 // pass bun's 5 s hook default on a loaded CI runner.
 const SETUP_TIMEOUT_MS = 30_000;
 
+// oxlint-disable-next-line local/no-test-timeout-override -- migrations plus a cold import of the server can pass bun's 5s default on a loaded runner (apps/server/CLAUDE.md)
 beforeAll(async () => {
   rmSync(tmpDir, { recursive: true, force: true });
   mkdirSync(tmpDir, { recursive: true });
@@ -66,6 +67,7 @@ afterAll(async () => {
 });
 
 describe("account.deleteAccount", () => {
+  // oxlint-disable-next-line local/no-test-timeout-override -- signs devices up and in through the real server, hashing a password each time: past bun's 5s default on a loaded runner
   it(
     "clears the session cookie: the browser holds no session afterwards",
     async () => {
@@ -143,6 +145,7 @@ describe("revoking sessions with session.cookieCache on", () => {
     return session !== null;
   }
 
+  // oxlint-disable-next-line local/no-test-timeout-override -- signs devices up and in through the real server, hashing a password each time: past bun's 5s default on a loaded runner
   it(
     "revokeOtherSessions leaves this device signed in and the other refused",
     async () => {
@@ -162,6 +165,7 @@ describe("revoking sessions with session.cookieCache on", () => {
     hashHeavyTimeoutMs,
   );
 
+  // oxlint-disable-next-line local/no-test-timeout-override -- signs devices up and in through the real server, hashing a password each time: past bun's 5s default on a loaded runner
   it(
     "revokeSession leaves this device signed in and the revoked one refused",
     async () => {

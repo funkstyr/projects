@@ -69,7 +69,7 @@ test("the Filters button says how many filters are on", () => {
 test("with none on, it's just Filters", () => {
   renderShips();
 
-  expect(screen.getByRole("button", { name: "Filters" })).toBeTruthy();
+  screen.getByRole("button", { name: "Filters" });
 });
 
 test("the sheet holds each facet's chips; a choice there filters the table, and its button closes it", async () => {
@@ -80,7 +80,7 @@ test("the sheet holds each facet's chips; a choice there filters the table, and 
   const sheet = await screen.findByRole("dialog", { name: "Filters" }, SLOW);
   const role = within(sheet).getByRole("group", { name: "Role" });
 
-  expect(within(sheet).getByRole("group", { name: "System" })).toBeTruthy();
+  within(sheet).getByRole("group", { name: "System" });
 
   fireEvent.click(within(role).getByRole("button", { name: "HAULER 2" }));
 
@@ -90,5 +90,5 @@ test("the sheet holds each facet's chips; a choice there filters the table, and 
 
   await waitFor(() => expect(screen.queryByRole("dialog", { name: "Filters" })).toBeNull(), SLOW);
 
-  expect(screen.getByRole("button", { name: "Filters, 1 on" })).toBeTruthy();
+  screen.getByRole("button", { name: "Filters, 1 on" });
 });

@@ -158,6 +158,7 @@ test("a non-modal sheet leaves the page usable and stays open while it's used", 
   // A modal sheet makes the page inert one frame after it opens; wait past that.
   await act(async () => {
     await new Promise((resolve) => {
+      // oxlint-disable-next-line local/no-test-sleep -- the sheet acts a frame after it opens (inert page, outside-press listener), on its own timer
       setTimeout(resolve, 50);
     });
   });
@@ -168,7 +169,7 @@ test("a non-modal sheet leaves the page usable and stays open while it's used", 
   fireEvent.click(play);
 
   expect(onPlay).toHaveBeenCalledOnce();
-  expect(screen.getByRole("dialog", { name: "Play log" })).toBeTruthy();
+  screen.getByRole("dialog", { name: "Play log" });
 });
 
 test("a non-modal sheet can close on a press outside it", async () => {
@@ -188,11 +189,12 @@ test("a non-modal sheet can close on a press outside it", async () => {
 
   fireEvent.click(screen.getByRole("button", { name: "Log" }));
 
-  expect(screen.getByRole("dialog", { name: "Play log" })).toBeTruthy();
+  screen.getByRole("dialog", { name: "Play log" });
 
   // The outside-press listener is armed a frame after the sheet opens.
   await act(async () => {
     await new Promise((resolve) => {
+      // oxlint-disable-next-line local/no-test-sleep -- the sheet acts a frame after it opens (inert page, outside-press listener), on its own timer
       setTimeout(resolve, 50);
     });
   });
@@ -213,7 +215,7 @@ test("a sheet with half and full heights has a Resize handle; one with a single 
   renderRulesSheet({ heights: LOG_HEIGHTS });
   open();
 
-  expect(screen.getByRole("button", { name: "Resize" })).toBeTruthy();
+  screen.getByRole("button", { name: "Resize" });
 
   cleanup();
   renderRulesSheet();

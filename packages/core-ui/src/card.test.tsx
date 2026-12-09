@@ -20,7 +20,7 @@ test("a card's title is plain text unless it's given a heading level", () => {
 
   expect(screen.getByText("Private API").tagName).toBe("DIV");
   expect(screen.queryByRole("heading")).toBeNull();
-  expect(screen.getByText("Body")).toBeTruthy();
+  screen.getByText("Body");
 });
 
 test("a title with a level is a heading at that level, for a page made of cards", () => {
@@ -32,5 +32,5 @@ test("a title with a level is a heading at that level, for a page made of cards"
     </Card>,
   );
 
-  expect(screen.getByRole("heading", { level: 2, name: "Sessions" })).toBeTruthy();
+  screen.getByRole("heading", { level: 2, name: "Sessions" });
 });

@@ -82,7 +82,7 @@ it("orbit updates nav status without refetch", async () => {
 
   fireEvent.click(screen.getByRole("button", { name: "Orbit" }));
 
-  expect(await screen.findByText("status IN_ORBIT")).toBeTruthy();
+  await screen.findByText("status IN_ORBIT");
   expect(spy.count("POST", `${SHIP_PATH}/orbit`)).toBe(1);
   expect(spy.count("GET", SHIP_PATH)).toBe(1);
 });
@@ -161,9 +161,10 @@ it("an action patches the fleet list without refetching every page", async () =>
 
   fireEvent.click(screen.getByRole("button", { name: "Orbit" }));
 
-  expect(await screen.findByText("fleet IN_ORBIT")).toBeTruthy();
+  await screen.findByText("fleet IN_ORBIT");
 
   await new Promise((resolve) => {
+    // oxlint-disable-next-line local/no-test-sleep -- proves no further request follows: a stray refetch would land within this wait
     setTimeout(resolve, 20);
   });
 

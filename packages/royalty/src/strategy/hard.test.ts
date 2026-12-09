@@ -550,6 +550,7 @@ describe("hard.decideTributeReturn", () => {
 });
 
 describe("hard sim smoke", () => {
+  // oxlint-disable-next-line local/no-test-timeout-override -- simulates 200 four-seat Games to compare strategies
   it(
     "1×Hard + 3×Easy: Hard king-rate is at least 5pp above each Easy seat",
     { timeout: 60_000 },

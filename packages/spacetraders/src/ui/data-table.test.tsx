@@ -111,7 +111,7 @@ test("sorts by a column on header click and sets aria-sort", () => {
 test("header sort buttons are named by the header text", () => {
   renderSt(<DataTable data={SHIPS} columns={COLUMNS} emptyText="No ships" />, noFetch);
 
-  expect(screen.getByRole("button", { name: "Sort by Fuel" })).toBeTruthy();
+  screen.getByRole("button", { name: "Sort by Fuel" });
 });
 
 test("the search box narrows rows over the chosen text, and its clear button restores them", async () => {
@@ -180,7 +180,7 @@ test("no matching rows shows emptyText", () => {
   fireEvent.click(chip("System", "X1"));
   fireEvent.click(chip("Role", "EXCAVATOR"));
 
-  expect(screen.getByText("No ships")).toBeTruthy();
+  screen.getByText("No ships");
   expect(screen.queryAllByRole("cell")).toHaveLength(0);
   expect(resultCount()).toBe("0 of 4");
 });
@@ -189,17 +189,17 @@ test("more than 20 rows page 20 at a time, and a filter change returns to page 1
   renderFiltered({ data: FLEET });
 
   expect(symbols()).toHaveLength(20);
-  expect(screen.getByText("Page 1 of 3")).toBeTruthy();
+  screen.getByText("Page 1 of 3");
   expect(screen.getByRole("button", { name: "Previous page" })).toHaveProperty("disabled", true);
 
   fireEvent.click(screen.getByRole("button", { name: "Next page" }));
 
-  expect(screen.getByText("Page 2 of 3")).toBeTruthy();
+  screen.getByText("Page 2 of 3");
   expect(symbols()[0]).toBe("S-21");
 
   fireEvent.click(chip("Role", "HAULER"));
 
-  expect(screen.getByText("Page 1 of 2")).toBeTruthy();
+  screen.getByText("Page 1 of 2");
   expect(symbols()[0]).toBe("S-02");
 });
 
@@ -216,7 +216,7 @@ test("state is read from the URL: search, facets, sort and page", () => {
   });
 
   expect(chip("Role", "HAULER").getAttribute("aria-pressed")).toBe("true");
-  expect(screen.getByText("Page 2 of 2")).toBeTruthy();
+  screen.getByText("Page 2 of 2");
   expect(symbols()[0]).toBe("S-15");
 
   expect(screen.getByRole("columnheader", { name: /fuel/i }).getAttribute("aria-sort")).toBe(

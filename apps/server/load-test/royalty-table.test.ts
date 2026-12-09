@@ -46,6 +46,7 @@ function table(seated: boolean): RoyaltySnapshot {
 
 const tick = (ms: number) =>
   new Promise((resolve) => {
+    // oxlint-disable-next-line local/no-test-sleep -- the load tool's own pacing is under test (a task that fails later, a stop-flag poll)
     setTimeout(resolve, ms);
   });
 

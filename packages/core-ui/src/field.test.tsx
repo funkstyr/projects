@@ -38,5 +38,5 @@ test("an invalid field shows its error and marks the control invalid", () => {
   const input = screen.getByRole("textbox", { name: "Room code" });
 
   expect(input.getAttribute("aria-invalid")).toBe("true");
-  expect(screen.getByText("No Room has that code.")).toBeTruthy();
+  screen.getByText("No Room has that code.");
 });

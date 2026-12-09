@@ -52,6 +52,7 @@ const STORE_UNMOUNT_DELAY_MS = 1000;
 
 afterAll(async () => {
   await new Promise((resolve) => {
+    // oxlint-disable-next-line local/no-test-sleep -- outlasts the store's unmount timer so it fires while jsdom still exists (see above)
     setTimeout(resolve, STORE_UNMOUNT_DELAY_MS + 100);
   });
 });
@@ -131,8 +132,6 @@ test("an agent reads a validation error after a bad sign-up", async () => {
 
   // The field's own error. A live region (role="status") also announces it
   // for a moment, so a bare text query can find two.
-  expect(
-    await screen.findByText("Invalid email address", { selector: '[data-slot="field-error"]' }),
-  ).toBeTruthy();
+  await screen.findByText("Invalid email address", { selector: '[data-slot="field-error"]' });
   expect(authCalls("/sign-up/email")).toEqual([]);
 });

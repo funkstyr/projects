@@ -101,7 +101,7 @@ it("lists unseen markets trading a priced good, with the goods and a link, askin
   const link = await screen.findByRole("link", { name: W2 });
 
   expect(link.getAttribute("href")).toBe(`/spacetraders/systems/${SYSTEM}/${W2}`);
-  expect(within(marketsSection()).getByText("Trades FOOD")).toBeTruthy();
+  within(marketsSection()).getByText("Trades FOOD");
   expect(within(marketsSection()).queryByText(W3)).toBeNull();
 
   await waitFor(() => {
@@ -129,7 +129,7 @@ it("a market drops off the list once a ship sees its prices", async () => {
   await waitFor(() => {
     expect(within(marketsSection()).queryByRole("link", { name: W2 })).toBeNull();
   });
-  expect(within(marketsSection()).getByText(/No unvisited market/)).toBeTruthy();
+  within(marketsSection()).getByText(/No unvisited market/);
 });
 
 it("saves the prices a market answers with when one of your ships is there, and doesn't list it", async () => {
@@ -148,7 +148,7 @@ it("saves the prices a market answers with when one of your ships is there, and 
     expect(marketPrices(defaultPriceBook(), RESET).map((row) => row.waypointSymbol)).toContain(W2);
   });
 
-  expect(await within(marketsSection()).findByText(/No unvisited market/)).toBeTruthy();
+  await within(marketsSection()).findByText(/No unvisited market/);
   expect(within(marketsSection()).queryByRole("link", { name: W2 })).toBeNull();
 });
 
@@ -168,6 +168,6 @@ it("says the lookup failed rather than that no market trades the goods", async (
     ]),
   );
 
-  expect(await within(marketsSection()).findByText(/Could not look up every market/)).toBeTruthy();
+  await within(marketsSection()).findByText(/Could not look up every market/);
   expect(within(marketsSection()).queryByText(/No unvisited market/)).toBeNull();
 });

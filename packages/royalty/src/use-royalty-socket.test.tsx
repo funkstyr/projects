@@ -140,7 +140,7 @@ describe("useRoyaltySocket", () => {
       ),
     );
 
-    expect(await screen.findByText("The queue is full. You can keep watching.")).toBeTruthy();
+    await screen.findByText("The queue is full. You can keep watching.");
   });
 
   it.each<[RejectionReason, string]>([
@@ -156,7 +156,7 @@ describe("useRoyaltySocket", () => {
 
     act(() => latestSocket().deliver(frame("room.intent_rejected", { intentId: "i1", reason })));
 
-    expect(await screen.findByText(copy)).toBeTruthy();
+    await screen.findByText(copy);
   });
 
   it("ignores a frame it can't decode", async () => {
@@ -245,6 +245,6 @@ describe("useRoyaltySocket", () => {
 
     expect(sent?.ok && sent.value.kind).toBe("chat.send_message");
     expect(onEvent.mock.calls.map(([event]) => event.kind)).toContain("chat.message_sent");
-    expect(await screen.findByText("Slow down.")).toBeTruthy();
+    await screen.findByText("Slow down.");
   });
 });

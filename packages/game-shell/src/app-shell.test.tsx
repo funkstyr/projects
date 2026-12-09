@@ -54,13 +54,13 @@ describe("NavHeader", () => {
   it("names the page's section where a phone shows a title", async () => {
     await renderInRouter(() => <NavHeader home={HOME} links={LINKS} />, "/royalty/m");
 
-    expect(screen.getByText("Royalty", { selector: "[data-page-name]" })).toBeTruthy();
+    screen.getByText("Royalty", { selector: "[data-page-name]" });
   });
 
   it("names a page that isn't a section, from `pages`", async () => {
     await renderInRouter(() => <NavHeader home={HOME} links={LINKS} pages={PAGES} />, "/account");
 
-    expect(screen.getByText("Account", { selector: "[data-page-name]" })).toBeTruthy();
+    screen.getByText("Account", { selector: "[data-page-name]" });
   });
 
   it("names no page on the home page, where home is the title", async () => {
@@ -82,7 +82,7 @@ describe("NavHeader", () => {
   it("shows the app's own controls at the end", async () => {
     await renderInRouter(() => <NavHeader home={HOME} links={LINKS} trailing={SIGNED_IN} />);
 
-    expect(screen.getByText("Signed in")).toBeTruthy();
+    screen.getByText("Signed in");
   });
 });
 
@@ -94,7 +94,7 @@ describe("AppShell", () => {
       </AppShell>
     ));
 
-    expect(screen.getByRole("navigation", { name: "Primary" })).toBeTruthy();
+    screen.getByRole("navigation", { name: "Primary" });
     expect(screen.getByRole("main").id).toBe("main-content");
     expect(screen.getByRole("main").textContent).toBe("Page body");
     expect(screen.getByRole("link", { name: "Skip to main content" }).getAttribute("href")).toBe(

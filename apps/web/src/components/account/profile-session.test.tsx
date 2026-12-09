@@ -145,7 +145,7 @@ test("a refused profile update leaves the session's display name unchanged", asy
 
   saveProfile({ name: "Alan Renamed", username: "grace" });
 
-  expect(await screen.findByText("That username is already taken")).toBeTruthy();
+  await screen.findByText("That username is already taken");
   expect(screen.getByLabelText("Signed in as").textContent).toBe("Alan Turing");
   expect(server.sessionQueries.length).toBe(queriesBefore);
 });

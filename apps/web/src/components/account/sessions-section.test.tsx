@@ -65,10 +65,10 @@ test("lists this device and the others under a Sessions heading", async () => {
     </QueryClientProvider>,
   );
 
-  expect(screen.getByRole("heading", { level: 2, name: "Sessions" })).toBeTruthy();
-  expect(await screen.findByText("Safari on iOS")).toBeTruthy();
-  expect(screen.getByText("Current")).toBeTruthy();
-  expect(screen.getByText("3 days ago", { exact: false })).toBeTruthy();
+  screen.getByRole("heading", { level: 2, name: "Sessions" });
+  await screen.findByText("Safari on iOS");
+  screen.getByText("Current");
+  screen.getByText("3 days ago", { exact: false });
 });
 
 test("Sign out everywhere else leaves only this device", async () => {
@@ -81,6 +81,6 @@ test("Sign out everywhere else leaves only this device", async () => {
   fireEvent.click(await screen.findByRole("button", { name: "Sign out everywhere else" }));
 
   await vi.waitFor(() => expect(screen.queryByText("Safari on iOS")).toBeNull());
-  expect(screen.getByText("Chrome on Windows")).toBeTruthy();
+  screen.getByText("Chrome on Windows");
   expect(screen.queryByRole("button", { name: "Sign out everywhere else" })).toBeNull();
 });

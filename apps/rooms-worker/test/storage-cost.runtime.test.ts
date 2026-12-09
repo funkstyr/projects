@@ -21,6 +21,7 @@ async function usageOf(slug: string): Promise<Usage> {
 
 function pause(ms: number): Promise<void> {
   return new Promise((resolve) => {
+    // oxlint-disable-next-line local/no-test-sleep -- the rows written over a window of bot play are what's measured
     setTimeout(resolve, ms);
   });
 }

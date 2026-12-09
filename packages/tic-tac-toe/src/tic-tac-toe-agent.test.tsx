@@ -20,6 +20,7 @@ function Harness() {
 async function settle(ms = 20) {
   await act(async () => {
     await new Promise((resolve) => {
+      // oxlint-disable-next-line local/no-test-sleep -- lets ui-sdk's parts finish registering after render, inside act; nothing signals when that's done
       setTimeout(resolve, ms);
     });
   });

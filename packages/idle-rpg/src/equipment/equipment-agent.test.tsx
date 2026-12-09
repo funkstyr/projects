@@ -61,7 +61,7 @@ const slot = (name: string) => screen.getByRole("article", { name });
 test("an agent equips a bronze sword: it shows in the main hand and its stack drops by one", async () => {
   await openCombat("idle-rpg-test-equip", { "bronze-sword": 2 });
 
-  expect(within(slot("Main hand")).getByText("Empty")).toBeDefined();
+  within(slot("Main hand")).getByText("Empty");
 
   const equipped = await agent.act({ steps: [{ ref: "Equip Bronze sword", action: "press" }] });
 
@@ -70,8 +70,8 @@ test("an agent equips a bronze sword: it shows in the main hand and its stack dr
   await advance(20);
 
   expect(entry("Unequip Bronze sword")).toBeDefined();
-  expect(within(slot("Main hand")).getByText("Bronze sword")).toBeDefined();
-  expect(within(slot("Main hand")).getByText("Power 4")).toBeDefined();
+  within(slot("Main hand")).getByText("Bronze sword");
+  within(slot("Main hand")).getByText("Power 4");
   expect(entry("Bronze sword in inventory")?.["value"]).toBe(1);
 });
 
@@ -88,7 +88,7 @@ test("unequipping puts the piece back on its stack and empties the slot", async 
 
   await advance(20);
 
-  expect(within(slot("Head")).getByText("Empty")).toBeDefined();
+  within(slot("Head")).getByText("Empty");
   expect(entry("Bronze helmet in inventory")?.["value"]).toBe(1);
 });
 
@@ -103,7 +103,7 @@ test("Gear above the player's Level is refused, focusable, with what it needs", 
     "Needs Defence 15",
   );
 
-  expect(within(slot("Off hand")).getByText("Armour 6")).toBeDefined();
+  within(slot("Off hand")).getByText("Armour 6");
 });
 
 // A bronze sword is what keeps a Hedge goblin from being Too Strong at Level 1.
@@ -143,7 +143,7 @@ test("the Equipment section has a card for each of the 12 Equipment Slots", asyn
   ];
 
   for (const name of names) {
-    expect(within(slot(name)).getByText("Empty")).toBeDefined();
+    within(slot(name)).getByText("Empty");
   }
 });
 
@@ -157,14 +157,14 @@ test("an agent equips smithed boots, and a dagger fills the off hand with its Po
   await advance(20);
 
   expect(entry("Unequip Bronze boots")).toBeDefined();
-  expect(within(slot("Boots")).getByText("Armour 2")).toBeDefined();
+  within(slot("Boots")).getByText("Armour 2");
 
   await agent.act({ steps: [{ ref: "Equip Bronze dagger", action: "press" }] });
 
   await advance(20);
 
-  expect(within(slot("Off hand")).getByText("Bronze dagger")).toBeDefined();
-  expect(within(slot("Off hand")).getByText("Power 2")).toBeDefined();
+  within(slot("Off hand")).getByText("Bronze dagger");
+  within(slot("Off hand")).getByText("Power 2");
 });
 
 test("an agent equips two rings and an amulet, and sees each in its slot card", async () => {
@@ -176,10 +176,10 @@ test("an agent equips two rings and an amulet, and sees each in its slot card", 
 
   await press("Equip Silver amulet");
 
-  expect(within(slot("Ring one")).getByText("Silver ring")).toBeDefined();
-  expect(within(slot("Ring two")).getByText("Silver ring")).toBeDefined();
-  expect(within(slot("Neck")).getByText("Silver amulet")).toBeDefined();
-  expect(within(slot("Neck")).getByText("Power 2")).toBeDefined();
+  within(slot("Ring one")).getByText("Silver ring");
+  within(slot("Ring two")).getByText("Silver ring");
+  within(slot("Neck")).getByText("Silver amulet");
+  within(slot("Neck")).getByText("Power 2");
   expect(entry("Silver ring in inventory")).toBeUndefined();
 });
 

@@ -39,8 +39,8 @@ describe("OpenRoomPage", () => {
   it("says online play isn't available when the app has no Room backend", async () => {
     await renderInRouter(() => <OpenRoomPage kind="royalty" backend={undefined} />);
 
-    expect(screen.getByRole("heading", { name: "Online play isn't available here" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Play the bots instead" })).toBeTruthy();
+    screen.getByRole("heading", { name: "Online play isn't available here" });
+    screen.getByRole("link", { name: "Play the bots instead" });
   });
 
   it("opens a Room on the backend and goes to it", async () => {
@@ -78,7 +78,7 @@ describe("OpenRoomPage", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Open a Room" }));
 
-    expect(await screen.findByText("Sign in to open a Room")).toBeTruthy();
+    await screen.findByText("Sign in to open a Room");
   });
 
   it("lists Open games and offers Quick match once, as the main action, with a Lobby", async () => {
@@ -88,8 +88,8 @@ describe("OpenRoomPage", () => {
       <OpenRoomPage kind="royalty" backend={guestRoomBackend(HOST, { chat: false })} />
     ));
 
-    expect(screen.getByRole("heading", { name: "Open games" })).toBeTruthy();
-    expect(await screen.findByText(/^No one is waiting right now\./)).toBeTruthy();
+    screen.getByRole("heading", { name: "Open games" });
+    await screen.findByText(/^No one is waiting right now\./);
 
     const quickMatch = screen.getByRole("button", { name: "Quick match" });
     const openPrivate = screen.getByRole("button", { name: "Open a private Room" });
@@ -112,7 +112,7 @@ describe("OpenRoomPage", () => {
 
     fireEvent.click(options);
 
-    expect(screen.getByRole("radio", { name: "Private", checked: true })).toBeTruthy();
+    screen.getByRole("radio", { name: "Private", checked: true });
   });
 
   it("founds a public Room when public is picked in Room options", async () => {

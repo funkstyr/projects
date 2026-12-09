@@ -50,8 +50,8 @@ it("lists every saved agent with its reset date, the active one marked", () => {
 
   renderAccount();
 
-  expect(within(row("AGENT-ONE")).getByText("Active")).toBeTruthy();
-  expect(within(row("AGENT-ONE")).getByText("Reset 2026-12-06")).toBeTruthy();
+  within(row("AGENT-ONE")).getByText("Active");
+  within(row("AGENT-ONE")).getByText("Reset 2026-12-06");
   expect(within(row("AGENT-TWO")).queryByText("Active")).toBeNull();
 });
 
@@ -60,8 +60,8 @@ it("marks agents wiped by a flag or by the server's newer reset", async () => {
 
   renderAccount();
 
-  expect(within(row("AGENT-TWO")).getByText("Wiped")).toBeTruthy();
-  expect(await within(row("AGENT-OLD")).findByText("Wiped")).toBeTruthy();
+  within(row("AGENT-TWO")).getByText("Wiped");
+  await within(row("AGENT-OLD")).findByText("Wiped");
   expect(within(row("AGENT-ONE")).queryByText("Wiped")).toBeNull();
 });
 
@@ -71,12 +71,10 @@ it("offers Switch only on saved agents neither active nor wiped", async () => {
   renderAccount();
 
   // The server's reset date (2026-12-06) wipes AGENT-OLD once the status answers.
-  expect(await within(row("AGENT-OLD")).findByText("Wiped")).toBeTruthy();
+  await within(row("AGENT-OLD")).findByText("Wiped");
   expect(within(row("AGENT-OLD")).queryByRole("button", { name: /Switch/ })).toBeNull();
 
-  expect(
-    within(row("AGENT-THREE")).getByRole("button", { name: "Switch to AGENT-THREE" }),
-  ).toBeTruthy();
+  within(row("AGENT-THREE")).getByRole("button", { name: "Switch to AGENT-THREE" });
   expect(within(row("AGENT-ONE")).queryByRole("button", { name: /Switch/ })).toBeNull();
   expect(within(row("AGENT-TWO")).queryByRole("button", { name: /Switch/ })).toBeNull();
 });
@@ -101,9 +99,7 @@ it("Forget asks first, then removes the agent's token from the browser", async (
 
   fireEvent.click(screen.getByRole("button", { name: "Forget AGENT-TWO" }));
 
-  expect(
-    await screen.findByText("Forget agent AGENT-TWO? Its token is removed from this browser."),
-  ).toBeTruthy();
+  await screen.findByText("Forget agent AGENT-TWO? Its token is removed from this browser.");
   expect(defaultSessionStore().agents.get("AGENT-TWO")).toBeDefined();
 
   fireEvent.click(screen.getByRole("button", { name: "Forget agent" }));
@@ -138,7 +134,7 @@ it("Disconnect clears the active agent and keeps it saved to switch back to", as
   fireEvent.click(screen.getByRole("button", { name: "Disconnect AGENT-ONE" }));
 
   expect(activeAgent(defaultSessionStore())).toBeUndefined();
-  expect(await screen.findByRole("button", { name: "Switch to AGENT-ONE" })).toBeTruthy();
+  await screen.findByRole("button", { name: "Switch to AGENT-ONE" });
 });
 
 it("adding another agent saves it as active and opens the overview", async () => {
@@ -164,7 +160,7 @@ it("says an account token is saved, showing only its last 4 characters and no fi
 
   renderAccount();
 
-  expect(screen.getByText("Using the saved account token (ends in …wxyz).")).toBeTruthy();
+  screen.getByText("Using the saved account token (ends in …wxyz).");
   expect(screen.queryByLabelText("Account token")).toBeNull();
   expect(document.body.innerHTML).not.toContain("secret-account");
 });
@@ -172,7 +168,7 @@ it("says an account token is saved, showing only its last 4 characters and no fi
 it("asks for an account token when none is saved", () => {
   renderAccount();
 
-  expect(screen.getByLabelText("Account token")).toBeTruthy();
+  screen.getByLabelText("Account token");
 });
 
 // /my/agent answers for whichever agent's token asks; everything else from the fixtures.
@@ -224,14 +220,12 @@ it("adding an agent drops the previous agent's cached data", async () => {
     perTokenFetch(),
   );
 
-  expect(await screen.findByRole("heading", { name: "AGENT-ONE", level: 1 })).toBeTruthy();
+  await screen.findByRole("heading", { name: "AGENT-ONE", level: 1 });
 
   fireEvent.input(screen.getByLabelText("Agent token"), { target: { value: "agent-token" } });
   fireEvent.click(screen.getByRole("button", { name: "Connect" }));
 
-  expect(
-    await screen.findByRole("heading", { name: "AGENT-NEW", level: 1 }, { timeout: 5000 }),
-  ).toBeTruthy();
+  await screen.findByRole("heading", { name: "AGENT-NEW", level: 1 }, { timeout: 5000 });
   expect(screen.queryByRole("heading", { name: "AGENT-ONE", level: 1 })).toBeNull();
 });
 

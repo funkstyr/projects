@@ -45,6 +45,7 @@ describe("Room actor simulation", () => {
     expect(await failureText(knownTolerated(REPLAY_SEED ?? 0, SAME_USER))).toBeNull();
   });
 
+  // oxlint-disable-next-line local/no-test-timeout-override -- plays RUNS seeded simulations, each on its own temp database: the budget grows with RUNS
   it.skipIf(REPLAY_SEED !== null)(
     `finds no new race in ${RUNS} seeds`,
     async () => {

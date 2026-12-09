@@ -135,7 +135,7 @@ describe("useRoomSocket", () => {
       ),
     );
 
-    expect(await screen.findByText(/Slow down a bit/)).toBeTruthy();
+    await screen.findByText(/Slow down a bit/);
   });
 
   it("ignores a frame it can't decode", async () => {

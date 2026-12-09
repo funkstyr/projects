@@ -72,6 +72,7 @@ beforeEach(() => {
 });
 
 describe("RoomActor — a late joiner's recent events", () => {
+  // oxlint-disable-next-line local/no-test-timeout-override -- a whole Game plus 1000 messages through SQLite, past vitest's 5s default with coverage on (LONG_TEST_MS)
   it(
     "carries a Royalty Room's last 100 chat messages after a whole Game since, and the same Table",
     async () => {

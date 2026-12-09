@@ -78,7 +78,7 @@ test("an agent reads all four seats' card counts and whose turn it is", async ()
 test("shows the hand to beat and the play log", async () => {
   render(<RoyaltyRoom table={table()} connection="open" {...noActions()} />);
 
-  expect(await screen.findByText("Top — North")).toBeTruthy();
+  await screen.findByText("Top — North");
   expect(screen.getByRole("button", { name: /Play log/ }).textContent).toContain("(2)");
 });
 
@@ -100,7 +100,7 @@ test("names each seat's Title once a Game is decided", async () => {
     "West, Joker",
   ]);
   // A table of bots deals no next Game, so its results count nothing down.
-  expect(screen.getByRole("dialog", { name: "Game over" })).toBeTruthy();
+  screen.getByRole("dialog", { name: "Game over" });
   expect(screen.queryByText("Next Game starting…")).toBeNull();
 });
 
@@ -116,7 +116,7 @@ test("waits for the table, then shows the lobby until the first deal", () => {
     <RoyaltyRoom table={null} connection="connecting" {...noActions()} />,
   );
 
-  expect(screen.getByText("Connecting to the table…")).toBeTruthy();
+  screen.getByText("Connecting to the table…");
 
   rerender(
     <RoyaltyRoom
@@ -126,7 +126,7 @@ test("waits for the table, then shows the lobby until the first deal", () => {
     />,
   );
 
-  expect(screen.getByText(/Waiting in the lobby/)).toBeTruthy();
+  screen.getByText(/Waiting in the lobby/);
 });
 
 test("says so when the connection drops", () => {
@@ -145,7 +145,7 @@ test("a spectator with an open bot Seat can take it", async () => {
   screen.getByRole("button", { name: "Take a seat" }).click();
 
   expect(actions.onClaim).toHaveBeenCalledOnce();
-  expect(screen.getByText(/join from the next Game/)).toBeTruthy();
+  screen.getByText(/join from the next Game/);
 });
 
 test("a queued Player sees their place, can leave the queue, and can't claim twice", () => {
@@ -159,7 +159,7 @@ test("a queued Player sees their place, can leave the queue, and can't claim twi
     />,
   );
 
-  expect(screen.getByText(/You're #2 in the queue/)).toBeTruthy();
+  screen.getByText(/You're #2 in the queue/);
   expect(screen.queryByRole("button", { name: "Take a seat" })).toBeNull();
 
   screen.getByRole("button", { name: "Leave queue" }).click();
@@ -185,7 +185,7 @@ test("a watcher at a table of four Players can join the queue", () => {
     <RoyaltyRoom table={table({ seats: humans(), waiting: 2 })} connection="open" {...actions} />,
   );
 
-  expect(screen.getByText(/Every Seat is taken/)).toBeTruthy();
+  screen.getByText(/Every Seat is taken/);
   expect(screen.queryByRole("button", { name: "Take a seat" })).toBeNull();
 
   screen.getByRole("button", { name: "Join queue" }).click();
@@ -202,7 +202,7 @@ test("a watcher is told when the queue is full, and can only watch", () => {
     />,
   );
 
-  expect(screen.getByText(/The queue is full/)).toBeTruthy();
+  screen.getByText(/The queue is full/);
   expect(screen.queryByRole("button", { name: "Join queue" })).toBeNull();
 });
 
@@ -235,7 +235,7 @@ test("a seated Player sees their hand and plays a Hand that beats the top", asyn
 
   render(<RoyaltyRoom table={mine} connection="open" {...actions} />);
 
-  expect(screen.getByRole("region", { name: "Your seat" })).toBeTruthy();
+  screen.getByRole("region", { name: "Your seat" });
   fireEvent.click(screen.getByRole("button", { name: "Game actions" }));
   fireEvent.click(await screen.findByRole("menuitem", { name: "Leave seat" }));
 
@@ -289,7 +289,7 @@ test("the Player who rotated in is told they took the Joker's Seat", () => {
     />,
   );
 
-  expect(screen.getByText(/You took the East Seat from the last Game's Joker/)).toBeTruthy();
+  screen.getByText(/You took the East Seat from the last Game's Joker/);
 });
 
 test("the Joker who rotated out is told they're back in the queue", () => {
@@ -303,8 +303,8 @@ test("the Joker who rotated out is told they're back in the queue", () => {
     />,
   );
 
-  expect(screen.getByText(/You finished Joker and gave up the East Seat/)).toBeTruthy();
-  expect(screen.getByText(/You're #3 in the queue/)).toBeTruthy();
+  screen.getByText(/You finished Joker and gave up the East Seat/);
+  screen.getByText(/You're #3 in the queue/);
 });
 
 test("everyone else sees which Seat changed hands", () => {
@@ -318,7 +318,7 @@ test("everyone else sees which Seat changed hands", () => {
     />,
   );
 
-  expect(screen.getByText(/The East Seat rotated/)).toBeTruthy();
+  screen.getByText(/The East Seat rotated/);
 });
 
 // Between Games: the King (North) asks the Joker (West); one hit, one miss.
@@ -385,7 +385,7 @@ test("the King asks for a card from the tribute grid, their hand in the dock; kn
     screen.getByRole("listbox", { name: /^Your hand/ }).querySelectorAll('[role="option"]'),
   ).toHaveLength(3);
   // A phone's rank-then-suit picker (CSS shows it below 640px of game area, the grid above).
-  expect(screen.getByRole("region", { name: "Ask for a card" })).toBeTruthy();
+  screen.getByRole("region", { name: "Ask for a card" });
 });
 
 test("the King returns as many cards as they received, picked from the fan", async () => {
@@ -411,8 +411,8 @@ test("a Spectator watches the tribute: who asks whom, every hit and miss, and no
     label: "King tribute: North (King) asks West (Joker) for a card — 1 of 2 received",
     value: 1,
   });
-  expect(screen.getByRole("button", { name: "2♥ received" })).toBeTruthy();
-  expect(screen.getByRole("button", { name: "A♠ missed" })).toBeTruthy();
+  screen.getByRole("button", { name: "2♥ received" });
+  screen.getByRole("button", { name: "A♠ missed" });
   expect(screen.queryByRole("button", { name: /^Ask for/ })).toBeNull();
   expect(screen.queryByRole("listbox", { name: /^Your hand/ })).toBeNull();
 });

@@ -11,11 +11,11 @@ describe("RoomWaitNotice", () => {
       <RoomWaitNotice connection="connecting" waiting="Connecting to the board…" />,
     );
 
-    expect(screen.getByText("Connecting to the board…")).toBeTruthy();
+    screen.getByText("Connecting to the board…");
 
     rerender(<RoomWaitNotice connection="closed" waiting="Connecting to the board…" />);
 
-    expect(screen.getByText("Connecting to the board…")).toBeTruthy();
+    screen.getByText("Connecting to the board…");
     expect(screen.queryByRole("alert")).toBeNull();
   });
 

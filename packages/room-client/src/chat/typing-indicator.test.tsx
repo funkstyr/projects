@@ -22,22 +22,22 @@ it("shows nothing when only I am typing", () => {
 it("names two typers", () => {
   typing(["alice", "bob"]);
 
-  expect(screen.getByText("Alice and Bob are typing…")).toBeTruthy();
+  screen.getByText("Alice and Bob are typing…");
 });
 
 it("names three typers with an Oxford comma", () => {
   typing(["alice", "bob", "carol"]);
 
-  expect(screen.getByText("Alice, Bob, and Carol are typing…")).toBeTruthy();
+  screen.getByText("Alice, Bob, and Carol are typing…");
 });
 
 it("stays vague from four typers, and never shows a stranger's id", () => {
   typing(["alice", "bob", "carol", "dave"]);
 
-  expect(screen.getByText("Several people are typing…")).toBeTruthy();
+  screen.getByText("Several people are typing…");
 
   cleanup();
   typing(["stranger-id-123"]);
 
-  expect(screen.getByText("Someone is typing…")).toBeTruthy();
+  screen.getByText("Someone is typing…");
 });

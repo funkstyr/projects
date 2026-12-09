@@ -22,7 +22,7 @@ test("holds the chart's place while it loads, then shows it", async () => {
     </PlotSlot>,
   );
 
-  expect(await screen.findByLabelText("Plot")).toBeTruthy();
+  await screen.findByLabelText("Plot");
 });
 
 test("a chart chunk that fails to load says so in the chart's box, not taking the screen down", async () => {
@@ -42,7 +42,7 @@ test("a chart chunk that fails to load says so in the chart's box, not taking th
   const unavailable = await screen.findByText("Chart unavailable");
 
   expect(unavailable.closest("[style]")?.getAttribute("style")).toContain("aspect-ratio: 1.5");
-  expect(screen.getByText("Legend")).toBeTruthy();
+  screen.getByText("Legend");
 
   report.mockRestore();
 });

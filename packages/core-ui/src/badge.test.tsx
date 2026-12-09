@@ -17,6 +17,6 @@ test("a badge is plain text beside its control: read in the control's name, not 
 
   expect(badge.tagName).toBe("SPAN");
   expect(badge.dataset["variant"]).toBe("default");
-  expect(screen.getByRole("button", { name: "Chat 2" })).toBeTruthy();
+  screen.getByRole("button", { name: "Chat 2" });
   expect(createAgent().snapshot()).toEqual([]);
 });

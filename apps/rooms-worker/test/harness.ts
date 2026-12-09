@@ -37,6 +37,7 @@ export function startWorker(vars: Record<string, string> = {}): TestHarness {
 
 function pause(ms: number): Promise<void> {
   return new Promise((resolve) => {
+    // oxlint-disable-next-line local/no-test-sleep -- the poll interval of `eventually`, which waits for a condition
     setTimeout(resolve, ms);
   });
 }

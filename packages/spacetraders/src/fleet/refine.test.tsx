@@ -75,11 +75,9 @@ it("lists the refinery's products with the hold's ore, and says consumption isn'
     "URANITE · no URANITE_ORE in the hold",
     "MERITIUM · no MERITIUM_ORE in the hold",
   ]);
-  expect(
-    screen.getByText(
-      "The API doesn't say how much ore each product takes: the server says if the hold is short.",
-    ),
-  ).toBeTruthy();
+  screen.getByText(
+    "The API doesn't say how much ore each product takes: the server says if the hold is short.",
+  );
 });
 
 it("Refine posts the product held most; the result is announced, the hold and cooldown follow", async () => {
@@ -99,7 +97,7 @@ it("Refine posts the product held most; the result is announced, the hold and co
   expect((await screen.findByRole("button", { name: /^Refine \(/ })).hasAttribute("disabled")).toBe(
     true,
   );
-  expect(within(screen.getByRole("table")).getByRole("cell", { name: "IRON" })).toBeTruthy();
+  within(screen.getByRole("table")).getByRole("cell", { name: "IRON" });
 });
 
 it("a refused Refine shows the server's message", async () => {
@@ -131,7 +129,7 @@ it("a fuel refinery offers only FUEL", async () => {
 it("no refinery, no Refine", async () => {
   render(withStatus(recordedShip(), "IN_ORBIT"));
 
-  expect(await screen.findByRole("button", { name: "Dock" })).toBeTruthy();
+  await screen.findByRole("button", { name: "Dock" });
   expect(screen.queryByRole("button", { name: /^Refine/ })).toBeNull();
   expect(screen.queryByRole("combobox", { name: "Refine into" })).toBeNull();
 });

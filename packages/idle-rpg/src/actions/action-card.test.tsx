@@ -34,8 +34,8 @@ test("a locked Action card shows its Level Requirement and won't start", () => {
 
   start.click();
 
-  expect(screen.getByText("Locked until Level 6")).toBeDefined();
-  expect(screen.getByText("Lv 6")).toBeDefined();
+  screen.getByText("Locked until Level 6");
+  screen.getByText("Lv 6");
   expect(start.getAttribute("aria-disabled")).toBe("true");
   expect(onStart).not.toHaveBeenCalled();
 });
@@ -73,7 +73,7 @@ test("an Action card says how many of each input the player holds", () => {
     />,
   );
 
-  expect(screen.getByText("(7 held)")).toBeDefined();
+  screen.getByText("(7 held)");
 });
 
 test("a folded locked Action card keeps its Start and Level but drops the recipe", () => {
@@ -92,7 +92,7 @@ test("a folded locked Action card keeps its Start and Level but drops the recipe
   const start = screen.getByRole("button", { name: "Start Smith bronze pickaxe" });
 
   expect(start.getAttribute("aria-disabled")).toBe("true");
-  expect(screen.getByText("Lv 6")).toBeDefined();
-  expect(screen.getByText("Locked until Level 6")).toBeDefined();
+  screen.getByText("Lv 6");
+  screen.getByText("Locked until Level 6");
   expect(screen.queryByText("(7 held)")).toBeNull();
 });

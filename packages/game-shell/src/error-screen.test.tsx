@@ -22,7 +22,7 @@ describe("ErrorScreen", () => {
 
     render(<ErrorScreen error={new Error("Seat has no player")} reload={reload} />);
 
-    expect(screen.getByRole("heading", { name: "Something went wrong" })).toBeTruthy();
+    screen.getByRole("heading", { name: "Something went wrong" });
 
     fireEvent.click(screen.getByRole("button", { name: "Reload" }));
 

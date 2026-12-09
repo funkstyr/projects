@@ -23,7 +23,7 @@ test("a saved workout runs its sets", () => {
 
   render(<WorkoutRunnerHost workoutId={workout.id} onNavigate={onNavigate} />);
 
-  expect(screen.getByRole("button", { name: "Cancel workout" })).toBeTruthy();
+  screen.getByRole("button", { name: "Cancel workout" });
   expect(onNavigate).not.toHaveBeenCalled();
 });
 

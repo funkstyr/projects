@@ -15,6 +15,7 @@ async function renderList(kind: TimerKind) {
 
   await act(async () => {
     await new Promise((resolve) => {
+      // oxlint-disable-next-line local/no-test-sleep -- lets ui-sdk's parts finish registering after render, inside act; nothing signals when that's done
       setTimeout(resolve, 20);
     });
   });
@@ -27,14 +28,14 @@ test("with no workouts, the empty state walks through set → workout → start"
 
   const steps = screen.getByRole("list", { name: "How it works" });
 
-  expect(screen.getByText("No workouts yet")).toBeTruthy();
+  screen.getByText("No workouts yet");
   expect(steps.textContent).toBe("1Create a set2Build a workout3Press start");
 });
 
 test("with no sets, the empty state explains what a set is and offers Create set", async () => {
   const onNavigate = await renderList("set");
 
-  expect(screen.getByText("No saved sets yet")).toBeTruthy();
+  screen.getByText("No saved sets yet");
 
   fireEvent.click(screen.getByRole("button", { name: "Create set" }));
 
@@ -49,7 +50,7 @@ test("a saved set shows a labelled summary and a Start button named for it", asy
   const start = screen.getByRole("button", { name: "Start Tabata" });
 
   expect(start.textContent).toBe("Start");
-  expect(screen.getByText(/8 rounds · 0:20 active \/ \d+:\d\d rest/)).toBeTruthy();
+  screen.getByText(/8 rounds · 0:20 active \/ \d+:\d\d rest/);
 
   fireEvent.click(start);
 

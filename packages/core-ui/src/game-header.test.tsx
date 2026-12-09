@@ -63,7 +63,7 @@ test("the game's actions sit in a Game actions menu", async () => {
 
   const menu = await screen.findByRole("menu");
 
-  expect(within(menu).getByRole("menuitem", { name: "Rules" })).toBeTruthy();
+  within(menu).getByRole("menuitem", { name: "Rules" });
 
   fireEvent.click(within(menu).getByRole("menuitem", { name: "Restart" }));
 
@@ -115,7 +115,7 @@ test("on a phone the Game actions are a sheet, and an action runs once it has cl
 
   const sheet = await screen.findByRole("dialog", { name: "Game actions" });
 
-  expect(within(sheet).getByRole("button", { name: "Rules" })).toBeTruthy();
+  within(sheet).getByRole("button", { name: "Rules" });
 
   await act(async () => {
     fireEvent.click(within(sheet).getByRole("button", { name: "Restart" }));
@@ -171,7 +171,7 @@ test("a setting in the Game actions menu is a checkbox item that leaves the menu
   fireEvent.click(item);
 
   expect(onChange).toHaveBeenCalledWith(true);
-  expect(screen.getByRole("menu")).toBeTruthy();
+  screen.getByRole("menu");
   expect(item.getAttribute("aria-checked")).toBe("true");
 });
 
@@ -192,5 +192,5 @@ test("on a phone a setting in the Game actions is a switch named by its label", 
 
   expect(onChange).toHaveBeenCalledWith(true);
   expect(toggle.getAttribute("aria-checked")).toBe("true");
-  expect(screen.getByRole("dialog", { name: "Game actions" })).toBeTruthy();
+  screen.getByRole("dialog", { name: "Game actions" });
 });

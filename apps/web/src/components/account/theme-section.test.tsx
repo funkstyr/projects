@@ -37,5 +37,5 @@ test("an agent switching the theme to Dark updates the trigger", async () => {
 
   expect(result.error?.message).toBeUndefined();
   expect(result.ok).toBe(true);
-  expect(await screen.findByText("Dark", { selector: "[data-slot='select-value']" })).toBeTruthy();
+  await screen.findByText("Dark", { selector: "[data-slot='select-value']" });
 });

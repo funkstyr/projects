@@ -1,5 +1,5 @@
 import { screen } from "@testing-library/react";
-import { expect, it } from "vitest";
+import { it } from "vitest";
 
 import { defaultSessionStore, saveAgent } from "../session/session-store";
 import { fixtureFetch, loadFixture } from "../test/fixture-fetch";
@@ -17,6 +17,6 @@ it("is the system of the agent's headquarters once /my/agent answers", async () 
 
   renderSt(<HqSystem />, fixtureFetch(loadFixture("my-agent")));
 
-  expect(screen.getByText("unknown")).toBeTruthy();
-  expect(await screen.findByText("X1-DG43")).toBeTruthy();
+  screen.getByText("unknown");
+  await screen.findByText("X1-DG43");
 });

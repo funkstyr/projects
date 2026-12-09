@@ -64,12 +64,12 @@ it("Chart at an uncharted waypoint updates the waypoint screen without a refetch
 
   const traits = await screen.findByRole("region", { name: "Traits" });
 
-  expect(within(traits).getByText("Uncharted")).toBeTruthy();
+  within(traits).getByText("Uncharted");
 
   fireEvent.click(await enabledChart());
 
-  expect(await screen.findByText(`Charted ${ASTEROID}`)).toBeTruthy();
-  expect(await within(traits).findByText("Common Metal Deposits")).toBeTruthy();
+  await screen.findByText(`Charted ${ASTEROID}`);
+  await within(traits).findByText("Common Metal Deposits");
   expect(within(traits).queryByText("Uncharted")).toBeNull();
   const chartedBy = screen.getByRole("link", { name: "PRJ-FX-XDKL258" });
 
@@ -93,7 +93,7 @@ it("the system's waypoint list takes the charted waypoint in place", async () =>
     ),
   );
 
-  expect(await screen.findByText("listed by COSMIC")).toBeTruthy();
+  await screen.findByText("listed by COSMIC");
 
   fireEvent.click(await enabledChart());
 

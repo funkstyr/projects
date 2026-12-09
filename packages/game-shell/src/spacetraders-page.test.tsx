@@ -92,7 +92,7 @@ it("layout renders ConnectScreen with no session", async () => {
   ));
 
   expect(document.querySelector("[data-game-header] h1")?.textContent).toBe("SpaceTraders");
-  expect(await screen.findByRole("button", { name: "Connect" })).toBeTruthy();
+  await screen.findByRole("button", { name: "Connect" });
   expect(screen.queryByText("Signed-in content")).toBeNull();
 });
 
@@ -122,7 +122,7 @@ it("an agent's session shows the sections, System once its HQ is known", async (
   expect(screen.getByRole("link", { name: "Account" }).getAttribute("href")).toBe(
     "/projects/spacetraders/account",
   );
-  expect(await screen.findByText("AGENT-1")).toBeTruthy();
+  await screen.findByText("AGENT-1");
 });
 
 // A saved agent, as the session store keeps it (localStorage rows under spacetraders:*).
@@ -169,8 +169,8 @@ it("the account page shows with no agent active, in place of the Connect screen"
 
   await renderAccount();
 
-  expect(await screen.findByRole("heading", { name: "Account" })).toBeTruthy();
-  expect(screen.getByRole("button", { name: "Switch to AGENT-2" })).toBeTruthy();
+  await screen.findByRole("heading", { name: "Account" });
+  screen.getByRole("button", { name: "Switch to AGENT-2" });
 });
 
 it("the account page shows past a wiped agent, asking nothing of /my/*", async () => {
@@ -179,7 +179,7 @@ it("the account page shows past a wiped agent, asking nothing of /my/*", async (
 
   const router = await renderAccount();
 
-  expect(await screen.findByRole("heading", { name: "Account" })).toBeTruthy();
+  await screen.findByRole("heading", { name: "Account" });
 
   await waitFor(() => expect(asked()).toContain("/v2/"));
 
@@ -260,7 +260,7 @@ function fleetRows(): Array<string> {
 it("a filtered URL renders the table filtered", async () => {
   await renderFleet("/projects/spacetraders/fleet?fleet.status=IN_ORBIT");
 
-  expect(await screen.findByRole("button", { name: "Remove Status: In orbit" })).toBeTruthy();
+  await screen.findByRole("button", { name: "Remove Status: In orbit" });
   expect(fleetRows()).toEqual(["AGENT-1-2"]);
 });
 

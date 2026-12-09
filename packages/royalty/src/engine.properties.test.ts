@@ -240,6 +240,7 @@ const choices = array(double({ min: 0, max: 1, maxExcluded: true, noNaN: true })
 });
 
 describe("whole Games", () => {
+  // oxlint-disable-next-line local/no-test-timeout-override -- fast-check plays whole Games in every run: a work budget, not a flake fix
   it("finish with legal moves only: turns owned, the deck whole, Tricks led by their winner", () => {
     assert(
       property(

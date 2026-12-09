@@ -81,6 +81,7 @@ async function storedLog(): Promise<Array<{ position: number; kind: string; payl
 }
 
 describe("RoomActor — a Royalty Room's chat can't push out its Game", () => {
+  // oxlint-disable-next-line local/no-test-timeout-override -- a whole Game plus 1000 messages through SQLite, past vitest's 5s default with coverage on (LONG_TEST_MS)
   it(
     "keeps every Royalty event through 1000 chat messages; a rebuilt Room shows the same Game",
     async () => {

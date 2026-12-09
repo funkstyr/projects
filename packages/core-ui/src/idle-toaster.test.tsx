@@ -51,7 +51,7 @@ test("a toast loads the stack at once and still shows", async () => {
     toast.success("Ready to use offline.");
   });
 
-  expect(await screen.findByText("Ready to use offline.", {})).toBeTruthy();
+  await screen.findByText("Ready to use offline.", {});
   expect(pending()).toBeGreaterThan(0);
 });
 
@@ -66,5 +66,5 @@ test("a toast from before the stack mounted still shows", async () => {
 
   render(<IdleToaster />);
 
-  expect(await screen.findByText("New version available.", {})).toBeTruthy();
+  await screen.findByText("New version available.", {});
 });

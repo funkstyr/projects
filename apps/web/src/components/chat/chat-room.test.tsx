@@ -94,12 +94,12 @@ describe("ChatRoom", () => {
   it("shows a Member the messages, the Members and the input", async () => {
     await openRoom(snapshot({ spectatorCount: 2 }));
 
-    expect(await screen.findByText("hello room")).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Members (2)" })).toBeTruthy();
-    expect(screen.getByText("(you)")).toBeTruthy();
-    expect(screen.getByText("(offline)")).toBeTruthy();
-    expect(screen.getByText("+ 2 watching")).toBeTruthy();
-    expect(screen.getByLabelText("Message")).toBeTruthy();
+    await screen.findByText("hello room");
+    screen.getByRole("heading", { name: "Members (2)" });
+    screen.getByText("(you)");
+    screen.getByText("(offline)");
+    screen.getByText("+ 2 watching");
+    screen.getByLabelText("Message");
   });
 
   it("opens the Members in a sheet from the Room's header", async () => {
@@ -109,15 +109,15 @@ describe("ChatRoom", () => {
 
     const sheet = await screen.findByRole("dialog", { name: "Members (2)" });
 
-    expect(within(sheet).getByText("(you)")).toBeTruthy();
-    expect(within(sheet).getByText("+ 2 watching")).toBeTruthy();
+    within(sheet).getByText("(you)");
+    within(sheet).getByText("+ 2 watching");
   });
 
   it("names the Room as the Room list does, and says nothing of a live connection", async () => {
     await openRoom(snapshot({}));
 
-    expect(await screen.findByText("hello room")).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Room chat1" })).toBeTruthy();
+    await screen.findByText("hello room");
+    screen.getByRole("heading", { name: "Room chat1" });
     expect(screen.queryByText("open")).toBeNull();
     expect(screen.queryByText("Live")).toBeNull();
   });
@@ -136,7 +136,7 @@ describe("ChatRoom", () => {
 
     await openRoom(snapshot({}));
 
-    expect(await screen.findByRole("heading", { name: "Friday night" })).toBeTruthy();
+    await screen.findByRole("heading", { name: "Friday night" });
 
     queryClient.removeQueries({ queryKey: orpc.room.list.queryOptions().queryKey });
   });
@@ -147,22 +147,22 @@ describe("ChatRoom", () => {
     await screen.findByText("hello room");
     act(() => latestSocket().drop());
 
-    expect(await screen.findByText("Reconnecting…")).toBeTruthy();
+    await screen.findByText("Reconnecting…");
   });
 
   it("asks an anonymous Spectator to sign in to send", async () => {
     await openRoom(snapshot({ yourRole: "spectator", yourSlot: null, yourUserId: null }));
 
-    expect(await screen.findByText("hello room")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Sign in to send" })).toBeTruthy();
+    await screen.findByText("hello room");
+    screen.getByRole("link", { name: "Sign in to send" });
     expect(screen.queryByLabelText("Message")).toBeNull();
   });
 
   it("tells a signed-in Spectator the Room is full", async () => {
     await openRoom(snapshot({ yourRole: "spectator", yourSlot: null, yourUserId: "u_carol" }));
 
-    expect(await screen.findByText(/This Room is full/)).toBeTruthy();
-    expect(screen.getByText("Waiting for a slot to open up...")).toBeTruthy();
+    await screen.findByText(/This Room is full/);
+    screen.getByText("Waiting for a slot to open up...");
   });
 
   it("prompts a Member of too many Rooms to leave one", async () => {
@@ -175,6 +175,6 @@ describe("ChatRoom", () => {
       }),
     );
 
-    expect(await screen.findByText(/already a Member of 10 Rooms/)).toBeTruthy();
+    await screen.findByText(/already a Member of 10 Rooms/);
   });
 });

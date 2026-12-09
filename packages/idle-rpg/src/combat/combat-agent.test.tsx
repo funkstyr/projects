@@ -179,8 +179,8 @@ test("each Mob card shows its time and Food per kill", async () => {
 
   const rat = screen.getByRole("article", { name: "Field rat" });
 
-  expect(within(rat).getByText("6.7 s")).toBeDefined();
-  expect(within(rat).getByText("1 × Cooked shrimp per kill")).toBeDefined();
+  within(rat).getByText("6.7 s");
+  within(rat).getByText("1 × Cooked shrimp per kill");
 });
 
 test("an agent sees the seven Area tabs in Tier order, opens Iron, sees its five Mobs and is refused a Cave troll as Too strong", async () => {

@@ -38,9 +38,7 @@ function option(name: RegExp) {
 test("names the Seat the cards go back to by position", () => {
   renderReturn(2);
 
-  expect(
-    screen.getByRole("listbox", { name: "Cards to return to West: pick 2 cards" }),
-  ).toBeTruthy();
+  screen.getByRole("listbox", { name: "Cards to return to West: pick 2 cards" });
 });
 
 test("the King returns 2 cards picked from the fan", () => {
@@ -61,9 +59,7 @@ test("the King returns 2 cards picked from the fan", () => {
 test("the Queen returns 1 card", () => {
   const onReturn = renderReturn(1);
 
-  expect(
-    screen.getByRole("listbox", { name: "Cards to return to West: pick 1 card" }),
-  ).toBeTruthy();
+  screen.getByRole("listbox", { name: "Cards to return to West: pick 1 card" });
 
   fireEvent.click(option(/^4/));
   fireEvent.click(screen.getByRole("button", { name: "Return 1" }));

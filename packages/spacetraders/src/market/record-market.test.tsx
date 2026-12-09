@@ -72,7 +72,7 @@ it("a market without trade goods saves nothing and says when its prices were las
     fixtureFetch(marketWithoutShip, loadFixture("my-agent")),
   );
 
-  expect(await screen.findByText("Prices seen 12 minutes ago")).toBeTruthy();
+  await screen.findByText("Prices seen 12 minutes ago");
   expect(marketPrices(defaultPriceBook(), RESET)).toHaveLength(1);
 });
 
@@ -84,7 +84,7 @@ it("a market never seen says nothing about prices seen", async () => {
     fixtureFetch(marketWithoutShip, loadFixture("my-agent")),
   );
 
-  expect(await screen.findByText("Prices show while one of your ships is here")).toBeTruthy();
+  await screen.findByText("Prices show while one of your ships is here");
   expect(screen.queryByText(/Prices seen/)).toBeNull();
 });
 

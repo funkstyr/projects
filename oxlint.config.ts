@@ -204,6 +204,38 @@ export default defineConfig({
     "local/auth-mutation-through-wrapper": "error",
   },
   overrides: [
+    {
+      // Unit and integration tests (vitest, bun:test). A flake is fixed by awaiting what the
+      // test waits on, not by a longer timeout or a sleep (#139, #317, #357). The e2e suite is
+      // Playwright's: its pacing (pr-media recordings, whole bot games) is out of these rules.
+      files: ["**/*.test.{ts,tsx}", "apps/*/test/**", "apps/server/test-bun/**"],
+      rules: {
+        "local/no-test-timeout-override": "error",
+        "local/no-test-sleep": "error",
+        "local/no-get-by-truthiness": "error",
+        // A Testing Library getBy*/findBy* query throws when nothing matches, so a bare one is an
+        // assertion (local/no-get-by-truthiness rewrites `expect(getBy…()).toBeTruthy()` to it).
+        "vitest/expect-expect": [
+          "error",
+          {
+            assertFunctionNames: [
+              "expect",
+              "expectTypeOf",
+              "assert",
+              "assertType",
+              "getBy*",
+              "getAllBy*",
+              "findBy*",
+              "findAllBy*",
+              "**.getBy*",
+              "**.getAllBy*",
+              "**.findBy*",
+              "**.findAllBy*",
+            ],
+          },
+        ],
+      },
+    },
     // Package boundaries, broadest first (see `restrict` above).
     {
       files: ["packages/**"],

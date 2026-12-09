@@ -47,6 +47,7 @@ let server: ReturnType<typeof Bun.serve> | null = null;
 // package's tests at once).
 const SETUP_TIMEOUT_MS = 30_000;
 
+// oxlint-disable-next-line local/no-test-timeout-override -- migrations plus a cold import of the server can pass bun's 5s default on a loaded runner (apps/server/CLAUDE.md)
 beforeAll(async () => {
   rmSync(tmpDir, { recursive: true, force: true });
   mkdirSync(tmpDir, { recursive: true });
@@ -83,6 +84,7 @@ function cookieNames(setCookies: Array<string>): Array<string> {
 }
 
 describe("account.updateProfile", () => {
+  // oxlint-disable-next-line local/no-test-timeout-override -- signs devices up and in through the real server, hashing a password each time: past bun's 5s default on a loaded runner
   it(
     "sends better-auth's refreshed session cookie, and later calls see the new name",
     async () => {
@@ -103,6 +105,7 @@ describe("account.updateProfile", () => {
     hashHeavyTimeoutMs,
   );
 
+  // oxlint-disable-next-line local/no-test-timeout-override -- signs devices up and in through the real server, hashing a password each time: past bun's 5s default on a loaded runner
   it(
     "refuses a taken username with the username conflict",
     async () => {
@@ -171,6 +174,7 @@ describe("account.updateProfile with session.cookieCache on", () => {
     return cookies;
   }
 
+  // oxlint-disable-next-line local/no-test-timeout-override -- signs devices up and in through the real server, hashing a password each time: past bun's 5s default on a loaded runner
   it(
     "refreshes the cached session, so later calls see the new name without a reload",
     async () => {

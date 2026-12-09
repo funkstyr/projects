@@ -56,7 +56,7 @@ test("signed out, the header offers Sign In", async () => {
 
   await renderMenu();
 
-  expect(await screen.findByRole("link", { name: "Sign In" })).toBeTruthy();
+  await screen.findByRole("link", { name: "Sign In" });
 });
 
 test("signed in, the menu button is named for the user and shows their initials", async () => {
@@ -90,6 +90,6 @@ test("Sign out signs out and goes home", async () => {
   network.name = null;
   fireEvent.click(await screen.findByRole("menuitem", { name: "Sign out" }));
 
-  expect(await screen.findByRole("link", { name: "Sign In" })).toBeTruthy();
+  await screen.findByRole("link", { name: "Sign In" });
   expect(router.state.location.pathname).toBe("/");
 });
