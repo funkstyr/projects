@@ -1,10 +1,11 @@
 import { type } from "arktype";
 
 import { eventEnvelope } from "./envelope";
+import { userId } from "./ids";
 import { SNAPSHOT_EVENT_LIMIT } from "./limits";
 
 export const roomMember = type({
-  userId: "string >= 1",
+  userId,
   // Slots run 0 to the Room kind's Member cap; Royalty's is the largest (12).
   slot: "0 <= number.integer < 12",
   displayName: "string",
@@ -12,7 +13,7 @@ export const roomMember = type({
   lastSeenAt: "number.integer | null",
 });
 
-export type RoomMember = typeof roomMember.infer;
+export type RoomMember = typeof roomMember.inferIn;
 
 // Only emitted when `yourRole === "spectator"` was forced; absent on
 // anonymous-spectator and full-room-spectator attaches.
@@ -28,7 +29,7 @@ export const roomSnapshotPayload = type({
   "reason?": "'membership_cap'",
 });
 
-export type RoomSnapshotPayload = typeof roomSnapshotPayload.infer;
+export type RoomSnapshotPayload = typeof roomSnapshotPayload.inferIn;
 
 export const intentRejectedPayload = type({
   // Empty when the frame was too broken to read an id from (`invalid_json`):
@@ -45,4 +46,4 @@ export const intentRejectedPayload = type({
   "detail?": "string",
 });
 
-export type IntentRejectedPayload = typeof intentRejectedPayload.infer;
+export type IntentRejectedPayload = typeof intentRejectedPayload.inferIn;

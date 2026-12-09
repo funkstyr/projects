@@ -12,6 +12,10 @@
       "types": "./dist/envelope.d.ts",
       "import": "./dist/envelope.js"
     },
+    "./ids": {
+      "types": "./dist/ids.d.ts",
+      "import": "./dist/ids.js"
+    },
     "./chat": {
       "types": "./dist/chat.d.ts",
       "import": "./dist/chat.js"

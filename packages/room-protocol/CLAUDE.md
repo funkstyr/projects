@@ -9,6 +9,7 @@ Domain terms (Room, Member, Spectator, Intent, Event, durable/transient lanes) a
 ```
 src/
 ├── tsconfig.json   # src/ with its tests, for the linter, editors and check-types' second pass (@projects/config/tsconfig.src.json)
+├── ids.ts             # Branded wire ids: UserId, IntentId, EventPosition, RoomSlug (schemas) and ConnectionId (type only)
 ├── envelope.ts        # intentEnvelope (client → server) / eventEnvelope (server → clients)
 ├── kinds.ts           # Registry of every intent/event kind: decodeIntent, decodeEvent, parseKnownEvent, durable flag, spectator visibility
 ├── chat.ts            # chat.* payloads (send_message, message_sent, typing)
@@ -31,7 +32,7 @@ Each module has a co-located `*.test.ts`.
 
 ## Subpath exports
 
-`./envelope`, `./chat`, `./system`, `./rejections`, `./member-events`, `./room-intents`, `./royalty`, `./tictactoe`, `./limits`, `./kinds`, `./room-kind`.
+`./envelope`, `./ids`, `./chat`, `./system`, `./rejections`, `./member-events`, `./room-intents`, `./royalty`, `./tictactoe`, `./limits`, `./kinds`, `./room-kind`.
 
 ## Commands
 
@@ -50,5 +51,6 @@ Each module has a co-located `*.test.ts`.
 - **The kind contract is variance-sound.** Its function members are properties, not methods (oxlint `typescript/method-signature-style`, repo-wide), so tsc checks their parameters contravariantly: a module, reducer or driver for one state isn't one for another, and a reducer takes every `ActorIntent` (switching on `kind`, refusing others' as `unsupported_intent`) rather than only its own. Hosts hold modules at `unknown` state, and `eraseState` is the one place that happens: the registries and tests call it, never a cast. `room-kind.test.ts` holds the contract with type tests.
 - Intents carry no authoritative facts (`id`, `ts`, `from`); the server assigns them on the event.
 - **Rejection reasons are a closed set** (`rejections.ts`): the host's, chat's, Royalty's and tic-tac-toe's lists. Reducers return `ReducerResult`'s failure with a `RejectionReason` (a kind may narrow it, e.g. `KindRejection<"royalty">`), hosts send only those, and `intent_rejected` decodes only those, so renaming or dropping one fails tsc in every host that sends it and every client that words it (`chatRejectionCopy`, each game's copy). A new reason goes in its list first. `decodeIntent` refuses a frame as `invalid_json`, `invalid_intent` or `unknown_intent_kind`, with what was wrong in `detail` (the schema's summary, or the kind), which hosts pass on for logs.
+- **Ids are branded at decode** (`ids.ts`): the wire schemas use `userId`, `intentId`, `eventPosition` and `roomSlug`, so what `decodeIntent`, `decodeEvent` and `parseKnownEvent` return (`DecodedIntent`, `DecodedEvent`) carries `UserId`, `IntentId`, `EventPosition` and `RoomSlug`, and two can't be swapped. The exported types frames are built from (`KnownIntent`, `KnownEvent`, the envelopes, every payload type) are each schema's `inferIn`, which is unbranded, so existing call sites take plain values. A branded value still passes for a plain one. Schemas here have no morphs or defaults, so `inferIn` is `infer` without the brands: keep it so. New id fields use the `ids.ts` schemas.
 - Limits that the UI quotes live in `limits.ts`, so client copy and server enforcement can't drift.
 - **Wire fixtures are append-only.** Old frames keep arriving: deployed clients and the rooms-worker update separately, and the rooms-worker replays its stored event log on every load. `fixtures/` holds one frame per file, named `<kind>.<variant>.json`; `wire-fixtures.test.ts` decodes every one and fails if a registered kind has none. When a message changes, keep every existing file (a `.current` file simply becomes one of the old shapes) and add one for the new shape, named for what it adds (e.g. `royalty.seat_changed.with-rotation.json`). Never edit or delete a fixture to make a schema change pass: make the new field optional instead. `bun check:wire-fixtures` (in `bun check` and CI) fails on any edited, deleted or renamed fixture since the merge base with `origin/main`. A new kind needs its fixture in the same change.

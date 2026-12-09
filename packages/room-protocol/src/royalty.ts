@@ -1,6 +1,6 @@
 import { type } from "arktype";
 
-import { roomSlug } from "./room-intents";
+import { roomSlug, userId } from "./ids";
 
 // Wire shapes for the `royalty` Room kind. They mirror the pure engine's
 // types in `@projects/royalty/engine` (Card, Hand, Seat, Title) structurally,
@@ -13,7 +13,7 @@ export const royaltyCard = type({
   suit: "'C' | 'S' | 'D' | 'H'",
 });
 
-export type RoyaltyCard = typeof royaltyCard.infer;
+export type RoyaltyCard = typeof royaltyCard.inferIn;
 
 const royaltyHand = type({
   type: "'single' | 'pair' | 'triple' | 'bomb' | 'straight' | 'doubles-straight'",
@@ -28,7 +28,7 @@ const titles = type({ "0": title, "1": title, "2": title, "3": title });
 // seating from an older host still parses.
 const occupant = type({ kind: "'bot'", strategy: "'easy' | 'hard'" }).or({
   kind: "'human'",
-  userId: "string >= 1",
+  userId,
   "seatedAtGame?": "number.integer >= 1",
 });
 
@@ -39,58 +39,58 @@ const occupant = type({ kind: "'bot'", strategy: "'easy' | 'hard'" }).or({
 // every Seat is human); refused with `queue_full` once it holds its cap.
 export const claimSeatPayload = type({});
 
-export type ClaimSeatPayload = typeof claimSeatPayload.infer;
+export type ClaimSeatPayload = typeof claimSeatPayload.inferIn;
 
 // Give the Seat (or the queue spot) back; a bot plays the Seat from here.
 export const releaseSeatPayload = type({});
 
-export type ReleaseSeatPayload = typeof releaseSeatPayload.infer;
+export type ReleaseSeatPayload = typeof releaseSeatPayload.inferIn;
 
 // Deal the Room's first Game. Rooms open in a lobby so friends can sit first.
 export const startPayload = type({});
 
-export type StartPayload = typeof startPayload.infer;
+export type StartPayload = typeof startPayload.inferIn;
 
 // The cards only: the Room classifies them into a Hand itself.
 export const playHandPayload = type({
   cards: royaltyCard.array().atLeastLength(1).atMostLength(13),
 });
 
-export type PlayHandPayload = typeof playHandPayload.infer;
+export type PlayHandPayload = typeof playHandPayload.inferIn;
 
 export const passPayload = type({});
 
-export type PassPayload = typeof passPayload.infer;
+export type PassPayload = typeof passPayload.inferIn;
 
 // Tribute (between Games, from the second on): the asker (King, then Queen)
 // names one card at a time, then returns as many cards as they received.
 // Like a move, the asker's Seat comes from who sent it.
 export const tributeAskPayload = type({ card: royaltyCard });
 
-export type TributeAskPayload = typeof tributeAskPayload.infer;
+export type TributeAskPayload = typeof tributeAskPayload.inferIn;
 
 export const tributeReturnPayload = type({ cards: royaltyCard.array().atMostLength(2) });
 
-export type TributeReturnPayload = typeof tributeReturnPayload.infer;
+export type TributeReturnPayload = typeof tributeReturnPayload.inferIn;
 
 // The host (whoever created the Room) closes it for good: every viewer then
 // sees the session summary. Refused (`not_host`) from anyone else.
 export const closeRoomPayload = type({});
 
-export type CloseRoomPayload = typeof closeRoomPayload.infer;
+export type CloseRoomPayload = typeof closeRoomPayload.inferIn;
 
 // After closing the Room, its host opens the next Royalty Room (`nextSlug`)
 // and points every viewer there. The host must have created that Room;
 // refused (`not_host`) from anyone else, and taken once.
 export const playAgainPayload = type({ nextSlug: roomSlug });
 
-export type PlayAgainPayload = typeof playAgainPayload.infer;
+export type PlayAgainPayload = typeof playAgainPayload.inferIn;
 
 // System-only: the host frees the Seat of a Player who has gone (e.g. their
 // last connection closed and didn't come back), so the Game never stalls.
-export const vacatePayload = type({ userId: "string >= 1" });
+export const vacatePayload = type({ userId });
 
-export type VacatePayload = typeof vacatePayload.infer;
+export type VacatePayload = typeof vacatePayload.inferIn;
 
 // Synthetic intent the server's bot driver feeds into the Room actor. Never
 // accepted from a client (see `systemOnlyIntent` in `kinds.ts`). `deal`
@@ -101,7 +101,7 @@ export const botTickPayload = type({ action: "'deal'", seed: "number.integer" })
   .or({ action: "'ask'", seat, card: royaltyCard })
   .or({ action: "'return'", seat, cards: royaltyCard.array().atMostLength(2) });
 
-export type BotTickPayload = typeof botTickPayload.infer;
+export type BotTickPayload = typeof botTickPayload.inferIn;
 
 // `seed` is server-only: it deals every hand, so the actor strips it before
 // the event leaves the server. The durable copy keeps it for rehydration.
@@ -114,15 +114,15 @@ export const gameStartedPayload = type({
   "afterTribute?": "true",
 });
 
-export type GameStartedPayload = typeof gameStartedPayload.infer;
+export type GameStartedPayload = typeof gameStartedPayload.inferIn;
 
 export const handPlayedPayload = type({ seat, hand: royaltyHand });
 
-export type HandPlayedPayload = typeof handPlayedPayload.infer;
+export type HandPlayedPayload = typeof handPlayedPayload.inferIn;
 
 export const passedPayload = type({ seat });
 
-export type PassedPayload = typeof passedPayload.infer;
+export type PassedPayload = typeof passedPayload.inferIn;
 
 const roleCounts = {
   king: "number.integer >= 0",
@@ -136,10 +136,10 @@ const roleCounts = {
 // survives the event log pruning its early Games.
 const sessionTally = type({
   games: "number.integer >= 0",
-  players: type({ userId: "string >= 1", ...roleCounts }).array(),
+  players: type({ userId, ...roleCounts }).array(),
 });
 
-export type SessionTally = typeof sessionTally.infer;
+export type SessionTally = typeof sessionTally.inferIn;
 
 // `session` is the tally including this Game; optional for older hosts.
 export const gameEndedPayload = type({
@@ -148,7 +148,7 @@ export const gameEndedPayload = type({
   "session?": sessionTally,
 });
 
-export type GameEndedPayload = typeof gameEndedPayload.infer;
+export type GameEndedPayload = typeof gameEndedPayload.inferIn;
 
 const tributeRole = type("'king' | 'queen'");
 
@@ -160,7 +160,7 @@ export const tributeStartedPayload = type({
   "seed?": "number.integer",
 });
 
-export type TributeStartedPayload = typeof tributeStartedPayload.infer;
+export type TributeStartedPayload = typeof tributeStartedPayload.inferIn;
 
 // Durable and public (a miss is announced to the whole table): one ask, then
 // its hit or miss. `seat` asked `target` for `card`.
@@ -168,15 +168,15 @@ const tributeAttempt = type({ role: tributeRole, seat, target: seat, card: royal
 
 export const tributeAskedPayload = tributeAttempt;
 
-export type TributeAskedPayload = typeof tributeAskedPayload.infer;
+export type TributeAskedPayload = typeof tributeAskedPayload.inferIn;
 
 export const tributeHitPayload = tributeAttempt;
 
-export type TributeHitPayload = typeof tributeHitPayload.infer;
+export type TributeHitPayload = typeof tributeHitPayload.inferIn;
 
 export const tributeMissPayload = tributeAttempt;
 
-export type TributeMissPayload = typeof tributeMissPayload.infer;
+export type TributeMissPayload = typeof tributeMissPayload.inferIn;
 
 // Durable: the asker returned `count` cards to their target. Which cards is
 // private to the two of them, so `cards` is server-only, like a deal seed.
@@ -188,13 +188,13 @@ export const tributeReturnedPayload = type({
   "cards?": royaltyCard.array().atMostLength(2),
 });
 
-export type TributeReturnedPayload = typeof tributeReturnedPayload.infer;
+export type TributeReturnedPayload = typeof tributeReturnedPayload.inferIn;
 
 // Durable: the lobby closed and dealing began. Carries nothing; replay only
 // needs to know it happened.
 export const startedPayload = type({});
 
-export type StartedPayload = typeof startedPayload.infer;
+export type StartedPayload = typeof startedPayload.inferIn;
 
 // Durable: who holds each Seat, and who is queued for the next deal.
 // `rotation` is set when the deal rotated the last Game's Joker (`out`) to
@@ -205,7 +205,7 @@ export const seatChangedPayload = type({
   "rotation?": { seat, out: "string >= 1", in: "string >= 1" },
 });
 
-export type SeatChangedPayload = typeof seatChangedPayload.infer;
+export type SeatChangedPayload = typeof seatChangedPayload.inferIn;
 
 const seatView = type({
   seat,
@@ -277,4 +277,4 @@ export const stateSnapshotPayload = type({
   "nextRoom?": roomSlug.or("null"),
 });
 
-export type StateSnapshotPayload = typeof stateSnapshotPayload.infer;
+export type StateSnapshotPayload = typeof stateSnapshotPayload.inferIn;
