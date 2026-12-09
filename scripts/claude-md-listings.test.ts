@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { checkListings, parseListings } from "./claude-md-listings";
+import { checkListings, layoutLinkProblems, parseListings } from "./claude-md-listings";
 
 const fence = "```";
 
@@ -137,5 +137,37 @@ describe("checkListings", () => {
     ];
 
     expect(checkListings("pkg/CLAUDE.md", markdown, files)).toEqual([]);
+  });
+});
+
+describe("layoutLinkProblems", () => {
+  const linked = "# pkg\n\nThe file tree is in [LAYOUT.md](LAYOUT.md).\n";
+
+  test("passes a CLAUDE.md that links the LAYOUT.md beside it", () => {
+    expect(layoutLinkProblems("pkg/CLAUDE.md", linked, true)).toEqual([]);
+  });
+
+  test("passes a CLAUDE.md with no listing and no LAYOUT.md", () => {
+    expect(layoutLinkProblems("pkg/CLAUDE.md", "# pkg\n\nGotchas.\n", false)).toEqual([]);
+  });
+
+  test("fails a LAYOUT.md its CLAUDE.md doesn't link", () => {
+    expect(layoutLinkProblems("pkg/CLAUDE.md", "# pkg\n", true)).toEqual([
+      "pkg/CLAUDE.md: doesn't link pkg/LAYOUT.md; add [LAYOUT.md](LAYOUT.md)",
+    ]);
+  });
+
+  test("fails a link to a LAYOUT.md that isn't there", () => {
+    expect(layoutLinkProblems("pkg/CLAUDE.md", linked, false)).toEqual([
+      "pkg/CLAUDE.md: links LAYOUT.md, but pkg/LAYOUT.md does not exist",
+    ]);
+  });
+
+  test("fails a layout listing left in the CLAUDE.md", () => {
+    const markdown = doc("src/", "└── engine.ts");
+
+    expect(layoutLinkProblems("pkg/CLAUDE.md", markdown, false)).toEqual([
+      "pkg/CLAUDE.md:4: has a layout listing; move it to pkg/LAYOUT.md and link that",
+    ]);
   });
 });

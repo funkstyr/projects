@@ -4,14 +4,7 @@ Standalone Vite SPA that hosts the game/timer packages (`royalty`, `tic-tac-toe`
 
 ## Layout
 
-```
-src/
-├── main.tsx                # Vite entry
-├── routeTree.gen.ts        # GENERATED — do not edit
-├── index.css               # Tailwind entry: imports each package's styles.css
-├── routes/                 # Thin file routes around @projects/game-shell pages; __root wires AppShell + NavHeader
-└── components/             # PWA update prompt, room-backend.ts (guest RoomBackend or undefined), query-provider.tsx (QueryProvider)
-```
+The file tree, with a line on each file, is in [LAYOUT.md](LAYOUT.md).
 
 ## Commands
 

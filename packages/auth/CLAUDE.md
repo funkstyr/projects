@@ -4,12 +4,7 @@ better-auth configuration with the drizzle adapter. Consumed by `apps/server` (m
 
 ## Layout
 
-```
-src/
-├── tsconfig.json   # src/ with its tests, for the linter, editors and check-types' second pass (@projects/config/tsconfig.src.json)
-├── index.ts                  # better-auth instance + exports
-└── reserved-usernames.ts     # Reserved-name list + isReservedUsername (sign-up validation; + .test.ts)
-```
+The file tree, with a line on each file, is in [LAYOUT.md](LAYOUT.md).
 
 ## Commands
 

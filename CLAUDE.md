@@ -36,60 +36,56 @@ projects/
 
 ## Tooling
 
-| Concern      | Tool                                                         |
-| ------------ | ------------------------------------------------------------ |
-| Runtime / PM | Bun (`bun@1.4.5`)                                            |
-| Task runner  | Turbo (`turbo.json`)                                         |
-| Linter       | **oxlint** (`oxlint.config.ts`, `@cloudflare/oxlint-config`) |
-| Formatter    | **oxfmt** (`.oxfmtrc.json`)                                  |
-| Typechecker  | **tsc** (`typescript@7`, native Go compiler)                 |
-| Bundler      | **tsdown** (packages compile to `dist/`)                     |
-| Pre-commit   | lefthook (`lefthook.yml`)                                    |
-| Dep versions | Shared via `workspaces.catalog` in root `package.json`       |
+- Runtime / PM: Bun (`bun@1.4.5`)
+- Task runner: Turbo (`turbo.json`)
+- Linter: **oxlint** (`oxlint.config.ts`, `@cloudflare/oxlint-config`)
+- Formatter: **oxfmt** (`.oxfmtrc.json`)
+- Typechecker: **tsc** (`typescript@7`, native Go compiler)
+- Bundler: **tsdown** (packages compile to `dist/`)
+- Pre-commit: lefthook (`lefthook.yml`)
+- Dep versions: Shared via `workspaces.catalog` in root `package.json`
 
 ## Root commands
 
 All run from the repo root. They fan out via Turbo.
 
-| Command                                                                 | Purpose                                                                                                                                                                                                                                                |
-| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `bun install`                                                           | Install all workspaces                                                                                                                                                                                                                                 |
-| `bun dev`                                                               | Build packages, then run all `dev` tasks                                                                                                                                                                                                               |
-| `bun dev:web` / `dev:server`                                            | Scope `dev` to one app                                                                                                                                                                                                                                 |
-| `bun run build`                                                         | Build everything                                                                                                                                                                                                                                       |
-| `bun build:packages`                                                    | Build only `packages/*` (needed before app dev)                                                                                                                                                                                                        |
-| `bun check`                                                             | **Full gate**: types, lint, format, knip, sherif, `check:*`, tests, build, doctor, `db:check`                                                                                                                                                          |
-| `bun fix`                                                               | `oxlint --fix` + `oxfmt --write`                                                                                                                                                                                                                       |
-| `bun lint` / `lint:fix`                                                 | oxlint                                                                                                                                                                                                                                                 |
-| `bun format` / `format:fix`                                             | oxfmt                                                                                                                                                                                                                                                  |
-| `bun check-types`                                                       | `turbo check-types` (tsc across all packages)                                                                                                                                                                                                          |
-| `bun run test`                                                          | `turbo test test:bun` (vitest + server `bun:test` + `scripts/` unit tests)                                                                                                                                                                             |
-| `bun check:claude-md`                                                   | Fail if a `CLAUDE.md` layout listing and the files disagree, or a doc (CLAUDE.md, skill, agent doc, ADR) names a missing path or `bun` script                                                                                                          |
-| `bun check:route-parity`                                                | Fail if a route in both `apps/web` and `apps/static` differs beyond its room backend import, unless allowlisted with a reason                                                                                                                          |
-| `bun check:worker-bundle`                                               | After a build: fail if the rooms-worker bundle holds React, react-dom, ui-sdk, core-ui, room-client or a `.tsx` (its esbuild metafile)                                                                                                                 |
-| `bun check:wire-fixtures`                                               | Fail if a room-protocol wire fixture was edited, deleted or renamed since the merge base (adding one is fine)                                                                                                                                          |
-| `bun check:ark`                                                         | `ark check` (ADR 0013) in web, static, rooms-worker: arktype definitions their builds can't precompile. Needs built packages                                                                                                                           |
-| `bun check:skills`                                                      | Report skills that moved upstream: hashes each `skills-vendored.json` / `skills-lock.json` folder at HEAD (`gh api`). Exits 0; not in `check`                                                                                                          |
-| `bun lint:workflows`                                                    | actionlint + zizmor over `.github/` (accepted findings: `.github/zizmor.yml`). Skips a tool not installed; CI installs both                                                                                                                            |
-| `bun check:alerts`                                                      | promtool `check rules` + `test rules` on `infra/observability/prometheus/rules` (promtool or Docker); CI's `alert-rules` job                                                                                                                           |
-| `bun check:spacetraders-gen`                                            | Regenerate `packages/spacetraders-api/src/gen` from the bundled spec and fail on any diff                                                                                                                                                              |
-| `bun check:exports`                                                     | Fail if a package's `exports` and its build disagree (`house-style`)                                                                                                                                                                                   |
-| `bun knip`                                                              | Unused files, exports, and dependencies (`knip.jsonc`)                                                                                                                                                                                                 |
-| `bun run coverage`                                                      | Vitest v8 (and `apps/server`'s Bun) coverage; fails on a package under the 60% floor (or below its baseline if already under it), or a changed `src/` file under the floor or untested, unless types-only or its workspace is in `uncoveredWorkspaces` |
-| `bun run coverage:update`                                               | Rewrite the baseline of packages below the floor; commit it when one of them improves                                                                                                                                                                  |
-| `bun run mutation` / `mutation:update`                                  | StrykerJS on the pure cores (`scripts/mutation-modules.ts`); fails on a module below `mutation-baseline.json`. Nightly and on a `mutation` label (`mutation.yml`), not in `check`                                                                      |
-| `bun sherif`                                                            | `package.json` hygiene: catalog drift, misplaced deps                                                                                                                                                                                                  |
-| `bun e2e`                                                               | Playwright suite (`apps/e2e`)                                                                                                                                                                                                                          |
-| `bun db:push` / `db:studio` / `db:generate` / `db:migrate` / `db:local` | Drizzle / Turso, scoped to `@projects/db`                                                                                                                                                                                                              |
-| `bun db:check`                                                          | Fail if the schema has changes with no committed migration                                                                                                                                                                                             |
-| `bun up-deps`                                                           | `taze` minor upgrades across workspaces                                                                                                                                                                                                                |
-| `bun obs:up` / `obs:down`                                               | Local observability stack (Grafana on :3002); see `infra/observability/CLAUDE.md`                                                                                                                                                                      |
-| `bun load`                                                              | Load-test tic-tac-toe or Royalty Rooms on a running server (`--help`); see `apps/server/CLAUDE.md`                                                                                                                                                     |
-| `bun preview` / `preview:delete`                                        | Host the current branch as a Preview on Cloudflare, or remove it; see ADR-0011 and `apps/static/CLAUDE.md`                                                                                                                                             |
-| `bun pr-media` / `pr-media:delete`                                      | Phone screenshots (light + dark) and GIFs of `@pr-media` e2e flows, posted inline on a PR; or remove a PR's media; see `apps/e2e/CLAUDE.md`                                                                                                            |
-| `bun issue:status <N> <status>`                                         | Move an issue's card on the `Issues` board: `backlog`, `ready`, `in-progress`, `in-review`, `done` (`work-issue` runs it at the claim and the PR)                                                                                                      |
-| `bun analytics:royalty`                                                 | Royalty play KPIs from Workers Analytics Engine; see `apps/rooms-worker/CLAUDE.md`                                                                                                                                                                     |
-| `bun analytics:royalty-games`                                           | Summarize Royalty Game archives (every move, bots included) by who played                                                                                                                                                                              |
+- `bun install`: Install all workspaces
+- `bun dev`: Build packages, then run all `dev` tasks
+- `bun dev:web` / `dev:server`: Scope `dev` to one app
+- `bun run build`: Build everything
+- `bun build:packages`: Build only `packages/*` (needed before app dev)
+- `bun check`: **Full gate**: types, lint, format, knip, sherif, `check:*`, tests, build, doctor, `db:check`
+- `bun fix`: `oxlint --fix` + `oxfmt --write`
+- `bun lint` / `lint:fix`: oxlint
+- `bun format` / `format:fix`: oxfmt
+- `bun check-types`: `turbo check-types` (tsc across all packages)
+- `bun run test`: `turbo test test:bun` (vitest + server `bun:test` + `scripts/` unit tests)
+- `bun check:claude-md`: Fail if a workspace's `LAYOUT.md` listing and the files disagree (its `CLAUDE.md` links it and holds no listing), or a doc (CLAUDE.md, skill, agent doc, ADR) names a missing path or `bun` script
+- `bun check:route-parity`: Fail if a route in both `apps/web` and `apps/static` differs beyond its room backend import, unless allowlisted with a reason
+- `bun check:worker-bundle`: After a build: fail if the rooms-worker bundle holds React, react-dom, ui-sdk, core-ui, room-client or a `.tsx` (its esbuild metafile)
+- `bun check:wire-fixtures`: Fail if a room-protocol wire fixture was edited, deleted or renamed since the merge base (adding one is fine)
+- `bun check:ark`: `ark check` (ADR 0013) in web, static, rooms-worker: arktype definitions their builds can't precompile. Needs built packages
+- `bun check:skills`: Report skills that moved upstream: hashes each `skills-vendored.json` / `skills-lock.json` folder at HEAD (`gh api`). Exits 0; not in `check`
+- `bun lint:workflows`: actionlint + zizmor over `.github/` (accepted findings: `.github/zizmor.yml`). Skips a tool not installed; CI installs both
+- `bun check:alerts`: promtool `check rules` + `test rules` on `infra/observability/prometheus/rules` (promtool or Docker); CI's `alert-rules` job
+- `bun check:spacetraders-gen`: Regenerate `packages/spacetraders-api/src/gen` from the bundled spec and fail on any diff
+- `bun check:exports`: Fail if a package's `exports` and its build disagree (`house-style`)
+- `bun knip`: Unused files, exports, and dependencies (`knip.jsonc`)
+- `bun run coverage`: Vitest v8 (and `apps/server`'s Bun) coverage; fails on a package under the 60% floor (or below its baseline if already under it), or a changed `src/` file under the floor or untested, unless types-only or its workspace is in `uncoveredWorkspaces`
+- `bun run coverage:update`: Rewrite the baseline of packages below the floor; commit it when one of them improves
+- `bun run mutation` / `mutation:update`: StrykerJS on the pure cores (`scripts/mutation-modules.ts`); fails on a module below `mutation-baseline.json`. Nightly and on a `mutation` label (`mutation.yml`), not in `check`
+- `bun sherif`: `package.json` hygiene: catalog drift, misplaced deps
+- `bun e2e`: Playwright suite (`apps/e2e`)
+- `bun db:push` / `db:studio` / `db:generate` / `db:migrate` / `db:local`: Drizzle / Turso, scoped to `@projects/db`
+- `bun db:check`: Fail if the schema has changes with no committed migration
+- `bun up-deps`: `taze` minor upgrades across workspaces
+- `bun obs:up` / `obs:down`: Local observability stack (Grafana on :3002); see `infra/observability/CLAUDE.md`
+- `bun load`: Load-test tic-tac-toe or Royalty Rooms on a running server (`--help`); see `apps/server/CLAUDE.md`
+- `bun preview` / `preview:delete`: Host the current branch as a Preview on Cloudflare, or remove it; see ADR-0011 and `apps/static/CLAUDE.md`
+- `bun pr-media` / `pr-media:delete`: Phone screenshots (light + dark) and GIFs of `@pr-media` e2e flows, posted inline on a PR; or remove a PR's media; see `apps/e2e/CLAUDE.md`
+- `bun issue:status <N> <status>`: Move an issue's card on the `Issues` board: `backlog`, `ready`, `in-progress`, `in-review`, `done` (`work-issue` runs it at the claim and the PR)
+- `bun analytics:royalty`: Royalty play KPIs from Workers Analytics Engine; see `apps/rooms-worker/CLAUDE.md`
+- `bun analytics:royalty-games`: Summarize Royalty Game archives (every move, bots included) by who played
 
 **Use `bun --filter <name> <script>`** to run a script in a single workspace (e.g. `bun --filter web dev`, `bun --filter @projects/db build`).
 
@@ -115,27 +111,25 @@ Shared dep versions live in `package.json` → `workspaces.catalog`. Individual 
 
 The repo skills in `.claude/skills/` are canonical. When a personal plugin (e.g. superpowers, feature-dev) offers an overlapping skill, use the repo one. Skills installed by the `skills` CLI live in `.agents/skills/` (symlinked from `.claude/skills/`) and are pinned in `skills-lock.json`; skills copied from upstream and customized here are recorded in `skills-vendored.json`. Keep customized copies out of `skills-lock.json`: `skills install` restores every lock entry from upstream. Bump a CLI skill with `bunx skills@latest add <source> --skill <name> -a claude-code codex -y` (two agents, so it installs into `.agents/skills/` and symlinks Claude Code) after reading the upstream diff, and reconcile a customized one by hand.
 
-| Step                                       | Use                                                           |
-| ------------------------------------------ | ------------------------------------------------------------- |
-| Stress-test an idea or plan                | `grill-with-docs` (updates `CONTEXT.md` / ADRs) or `grill-me` |
-| Throwaway exploration                      | `prototype`                                                   |
-| Write the PRD                              | `to-prd`                                                      |
-| Slice a PRD into issues                    | `to-issues`                                                   |
-| Label / ready issues for agents            | `triage`                                                      |
-| Implement                                  | `tdd` (with `house-style`)                                    |
-| Pick up and ship a `ready-for-agent` issue | `work-issue` (claims, builds via `tdd`, opens the PR)         |
-| Debug a bug or perf regression             | `diagnose`                                                    |
-| Refactor / architecture                    | `improve-codebase-architecture`, `zoom-out`                   |
-| Web platform or React questions            | `modern-web-guidance`, `vercel-react-best-practices`          |
-| Agent-operable UI (ui-sdk components)      | `ui-sdk` (wrappers live in `core-ui`)                         |
-| Add or compose `core-ui` components        | `shadcn` (shadcn CLI with `--base ui-sdk`)                    |
-| Library docs (TanStack, oRPC, drizzle…)    | `context7` plugin — don't trust memory for fast-moving deps   |
-| Drive the browser / check UI               | `playwright` plugin                                           |
-| Review own branch before PR                | `pr-review`; `pr-review-toolkit` agents for a deeper pass     |
-| Review someone else's PR                   | `pr-review-pr`                                                |
-| Merge-ready gate                           | `pr-ready`                                                    |
-| Keep `CLAUDE.md` files current             | `claude-md-management` plugin                                 |
-| Write or revise a skill                    | `write-a-skill`                                               |
+- Stress-test an idea or plan: `grill-with-docs` (updates `CONTEXT.md` / ADRs) or `grill-me`
+- Throwaway exploration: `prototype`
+- Write the PRD: `to-prd`
+- Slice a PRD into issues: `to-issues`
+- Label / ready issues for agents: `triage`
+- Implement: `tdd` (with `house-style`)
+- Pick up and ship a `ready-for-agent` issue: `work-issue` (claims, builds via `tdd`, opens the PR)
+- Debug a bug or perf regression: `diagnose`
+- Refactor / architecture: `improve-codebase-architecture`, `zoom-out`
+- Web platform or React questions: `modern-web-guidance`, `vercel-react-best-practices`
+- Agent-operable UI (ui-sdk components): `ui-sdk` (wrappers live in `core-ui`)
+- Add or compose `core-ui` components: `shadcn` (shadcn CLI with `--base ui-sdk`)
+- Library docs (TanStack, oRPC, drizzle…): `context7` plugin — don't trust memory for fast-moving deps
+- Drive the browser / check UI: `playwright` plugin
+- Review own branch before PR: `pr-review`; `pr-review-toolkit` agents for a deeper pass
+- Review someone else's PR: `pr-review-pr`
+- Merge-ready gate: `pr-ready`
+- Keep `CLAUDE.md` files current: `claude-md-management` plugin
+- Write or revise a skill: `write-a-skill`
 
 Shared plugins (`enabledPlugins` in `.claude/settings.json`): `security-guidance`, `playwright`, `claude-md-management`, `pr-review-toolkit`, `context7`.
 
@@ -161,4 +155,4 @@ Update this file when:
 - Replacing a core tool (linter, formatter, bundler, task runner, runtime)
 - Adding a root-level `bun ...` script developers should know about
 
-Per-workspace details (entry points, exports, local gotchas) belong in that workspace's own `CLAUDE.md`, not here.
+Per-workspace details (entry points, exports, local gotchas) belong in that workspace's own `CLAUDE.md`, not here; its file tree goes in its `LAYOUT.md`.

@@ -172,7 +172,7 @@ All run from the repo root. They fan out via Turbo where applicable.
 | `bun check-types`                       | tsc across all packages                                                                      |
 | `bun test`                              | Vitest across all packages + server `bun:test` integration suite + `scripts/` tests          |
 | `bun run coverage` / `coverage:update`  | Vitest v8 coverage against the 60% floor / rewrite the baseline of packages below it         |
-| `bun check:exports` / `check:claude-md` | Package `exports` match builds / `CLAUDE.md` layout listings match files                     |
+| `bun check:exports` / `check:claude-md` | Package `exports` match builds / `LAYOUT.md` listings match files                            |
 | `bun knip`                              | Unused files, exports, and dependencies                                                      |
 | `bun sherif`                            | `package.json` hygiene: catalog drift, misplaced deps                                        |
 | `bun deps:audit`                        | `bun audit` at high severity, minus `audit-ignore.json`                                      |

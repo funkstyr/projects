@@ -24,7 +24,7 @@ if [ "$1" = "check-types" ] && [ -f BROKEN ]; then
   exit 1
 fi
 if [ "$1" = "check:claude-md" ] && [ -f STALE_LISTING ]; then
-  echo "packages/x/CLAUDE.md: lists src/gone.ts, which does not exist"
+  echo "packages/x/LAYOUT.md: lists src/gone.ts, which does not exist"
   exit 1
 fi
 if [ "$1" = "fix" ] && [ -f ugly.ts ]; then
@@ -176,7 +176,7 @@ describe("Stop hook", () => {
     expect(run.stdout).toBe("");
   });
 
-  test("fails on a stale CLAUDE.md layout listing", () => {
+  test("fails on a stale LAYOUT.md listing", () => {
     const run = runHook(repo(), JSON.stringify({ cwd: repo({ STALE_LISTING: "" }) }));
 
     expect(run.code).toBe(2);
