@@ -22,7 +22,11 @@ export default mergeConfig(nodePreset(), {
           environment: "node",
           include: ["test/**/*.runtime.test.ts"],
           testTimeout: 20_000,
-          hookTimeout: 30_000,
+          // Each file's beforeAll builds the Worker and starts workerd. On
+          // CI's four cores, beside every other package's tests, nine of
+          // those at once passed 30s (#502, #503) though they take a few
+          // seconds alone; a hang still fails, just later.
+          hookTimeout: 120_000,
         },
       },
     ],
