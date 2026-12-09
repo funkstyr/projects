@@ -81,6 +81,13 @@ jobs:
       - name: CLAUDE.md listings
         run: bun check:claude-md
 
+      # room-protocol's wire fixtures are append-only: fails on an edited,
+      # deleted or renamed one (needs the full history fetched above).
+      - name: Wire fixtures
+        env:
+          FIXTURES_BASE: origin/${{ github.base_ref || 'main' }}
+        run: bun check:wire-fixtures
+
       # Routes apps/web and apps/static share must match (scripts/route-parity.ts).
       - name: Route parity
         run: bun check:route-parity
