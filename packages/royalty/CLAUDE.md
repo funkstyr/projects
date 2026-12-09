@@ -35,7 +35,7 @@ src/
 │                                         #   solo-results (Next game; closed, Next game + Results on the Table)
 ├── room/close-room-dialog.tsx            # The host's Close Room confirmation; room/closed-room.tsx: the session summary after, with the host's Play again or Join the next game
 ├── seat-occupancy.ts                     # Pure Seats + queue (cap 8) + Rotation: claimSeat, releaseSeat, seatAtDeal, protectedGames
-├── engine.invariants.test.ts             # Whole Games (bots, random players, garbage input): every accepted move is legal
+├── engine.properties.test.ts             # fast-check: whole Games (bots, random players, garbage input): every accepted move legal, turns owned, the deck whole, Tricks led by their winner
 ├── play-log.tsx, session-summary-sheet.tsx,
 │   top-hand.tsx, rules-modal.tsx         # Rules: a Sheet below 640px, a Dialog wider; the session summary: a Sheet
 ├── royalty-agent.test.tsx                # ui-sdk agent plays a turn, reads the table
@@ -49,7 +49,9 @@ src/
 │                                         #   play-log, moves, seating, tribute (ask/return/finish + replay), table (per-recipient
 │                                         #   snapshot), session-tally (titles per Player, for the summary),
 │                                         #   bot-driver, metrics (OTel),
-│                                         #   plus test harnesses (_table-harness, _room-test-utils, _metrics-test-utils)
+│                                         #   plus test harnesses (_table-harness, _room-test-utils, _metrics-test-utils);
+│                                         #   reducer.properties.test.ts (fast-check Sessions: cards conserved through Tributes, no Table or event
+│                                         #   leaks a hand or a seed, hit asks land with the King/Queen, tally and seating hold, any log tail replays right)
 ├── log-sheet/                            # Below 640px: log-chat-sheet (the ticker at the top of the dock + the non-modal Log | Chat Sheet resting on the dock;
 │                                         #   newest 20 entries + Show all), ticker.ts (pure: log line, newest feed, unread count), use-log-sheet,
 │                                         #   use-dock-inset (`--dock-inset`: where the sheet's viewport ends, so it never covers the dock), use-rendered (the ticker hidden ⇒ the side chat shows)
