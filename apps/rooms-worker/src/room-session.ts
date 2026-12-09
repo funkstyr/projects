@@ -1,5 +1,7 @@
 import type { EventEnvelope } from "@projects/room-protocol/envelope";
 import type { ActorIntent, RateLimit, SeatFill } from "@projects/room-protocol/room-kind";
+import { createSeenIntents, repeatedIntent } from "@projects/room-server/intent-dedupe";
+import type { SeenIntents } from "@projects/room-server/intent-dedupe";
 import {
   closedRoomRejection,
   nextRoomRejection,
@@ -7,7 +9,10 @@ import {
 } from "@projects/room-server/next-room";
 import type { NextRoomFacts } from "@projects/room-server/next-room";
 import { closesRoom, finishesRoom } from "@projects/room-server/room-step";
-import { rateLimitRejection } from "@projects/room-server/send-rate-limit";
+import {
+  createSendRateLimitState,
+  rateLimitRejection,
+} from "@projects/room-server/send-rate-limit";
 import type { SendRateLimitState } from "@projects/room-server/send-rate-limit";
 
 import { chatRejection } from "./guest-chat";
@@ -118,13 +123,24 @@ export type IntentGate = {
   holdsSeat: boolean | null;
 };
 
+// What the intent check remembers between intents, in the object's memory:
+// each guest's send budgets and the intents taken lately. Hibernation resets
+// both.
+export type IntentMemory = { sendRateLimit: SendRateLimitState; seenIntents: SeenIntents };
+
+export function createIntentMemory(): IntentMemory {
+  return { sendRateLimit: createSendRateLimitState(), seenIntents: createSeenIntents() };
+}
+
 // Why a guest's intent is refused before it reaches the reducer, or null to
 // let it through: nothing but the host's Play again goes into a closed Room,
-// only a guest holding a Seat may chat (`guest-chat.ts`), and each guest
-// keeps within the kind's send budgets (the same rules the Bun actor applies).
+// only a guest holding a Seat may chat (`guest-chat.ts`), an envelope already
+// taken is not taken again (`duplicate_intent`: a reconnect resends what it
+// had queued), and each guest keeps within the kind's send budgets (the same
+// rules, in the same order, the Bun actor applies).
 export function guestIntentRejection(
   room: IntentGate,
-  limits: SendRateLimitState,
+  memory: IntentMemory,
   intent: ActorIntent,
   guestId: string,
   now: number,
@@ -132,7 +148,8 @@ export function guestIntentRejection(
   return (
     closedRoomRejection(room.closed, intent) ??
     chatRejection(intent.kind, room.holdsSeat) ??
-    rateLimitRejection(room.rateLimits, limits, intent.kind, guestId, now)
+    repeatedIntent(memory.seenIntents, guestId, intent.intentId) ??
+    rateLimitRejection(room.rateLimits, memory.sendRateLimit, intent.kind, guestId, now)
   );
 }
 

@@ -13,7 +13,6 @@ import {
   viewEnvelope,
 } from "@projects/room-server/room-step";
 import type { EventClock, RoomStep } from "@projects/room-server/room-step";
-import { createSendRateLimitState } from "@projects/room-server/send-rate-limit";
 
 import { writeSignals } from "./analytics-writer";
 import type { AnalyticsSinks } from "./analytics-writer";
@@ -34,6 +33,7 @@ import { foundRoom, loadRoom } from "./room-loader";
 import type { LoadedRoom } from "./room-loader";
 import {
   afterStep,
+  createIntentMemory,
   guestIntentRejection,
   guestPlayerId,
   isGuestSecret,
@@ -78,7 +78,7 @@ export class RoomObject extends DurableObject<Env> {
   // Each guest's recent intents, for the kind's send budgets. In memory only:
   // it resets if the object hibernates, which a guest sending fast enough to
   // meet a budget keeps it from doing.
-  private readonly sendRateLimit = createSendRateLimitState();
+  private readonly intentMemory = createIntentMemory();
   // When each guest's typing last went out (chat's debounce); in memory too.
   private readonly typingDebounce = createDebounceState();
 
@@ -185,7 +185,7 @@ export class RoomObject extends DurableObject<Env> {
     };
 
     const refused =
-      guestIntentRejection(room, this.sendRateLimit, intent, viewerId, clock.now()) ??
+      guestIntentRejection(room, this.intentMemory, intent, viewerId, clock.now()) ??
       (await this.checkNextRoom(intent, viewerId));
 
     if (refused !== null) {

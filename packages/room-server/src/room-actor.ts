@@ -39,6 +39,7 @@ import { SessionRevalidator } from "./auth-revalidate";
 import { createDebounceState, debouncedEventGoesOut } from "./debounce";
 import { DriverLoop, scheduleWithTimeout } from "./driver-loop";
 import type { ScheduleFn } from "./driver-loop";
+import { createSeenIntents, repeatedIntent } from "./intent-dedupe";
 import {
   allocateSlot,
   countMembershipsForUser,
@@ -135,6 +136,9 @@ export class RoomActor {
   // Rolling-window timestamps per send budget and Member (chat messages,
   // Royalty's game actions and tribute). Pruned in place on each check.
   private readonly sendRateLimit: SendRateLimitState = createSendRateLimitState();
+  // The (Member, intent id) pairs taken lately, so a resent envelope (a
+  // reconnect's flush) applies once.
+  private readonly seenIntents = createSeenIntents();
   private readonly admissionLock = Semaphore.makeUnsafe(1);
   // Serialises reducer steps, so a driver tick and a Member intent never
   // interleave across the awaits between `handle` and committing its state.
@@ -555,6 +559,14 @@ export class RoomActor {
 
     if (!member.ok) {
       return rejected(member.reason);
+    }
+
+    // Before the send budget, so a repeat spends none of it. A refusal above
+    // doesn't record the id, so the same envelope may still go through later.
+    const repeat = repeatedIntent(this.seenIntents, member.userId, intent.intentId);
+
+    if (repeat !== null) {
+      return rejected(repeat);
     }
 
     const limited = rateLimitRejection(

@@ -100,7 +100,8 @@ type GuestOptions = {
 type Guest = {
   secret: string | null;
   // Intents these tests send carry text fields at most (a chat message).
-  send: (kind: string, payload?: Readonly<Record<string, string>>) => void;
+  // A fresh intent id each time unless `intentId` is given (a resend).
+  send: (kind: string, payload?: Readonly<Record<string, string>>, intentId?: string) => void;
   latest: (kind: string, matches?: (payload: Message["payload"]) => boolean) => Promise<Message>;
   // Every message of `kind` received so far.
   all: (kind: string) => ReadonlyArray<Message>;
@@ -154,8 +155,8 @@ export async function connectGuest(
 
   return {
     secret,
-    send: (kind, payload = {}) => {
-      socket.send(JSON.stringify({ kind, payload, intentId: crypto.randomUUID() }));
+    send: (kind, payload = {}, intentId = crypto.randomUUID()) => {
+      socket.send(JSON.stringify({ kind, payload, intentId }));
     },
     // The newest message of `kind` (whose payload `matches`), waiting for one.
     all: (kind) => received.filter((m) => m.kind === kind),

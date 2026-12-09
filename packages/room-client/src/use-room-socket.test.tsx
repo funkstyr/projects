@@ -177,6 +177,28 @@ describe("useRoomSocket", () => {
     expect(await screen.findByText("It isn't your turn yet.")).toBeTruthy();
   });
 
+  it("shows no toast for a repeat the Room refused: its first copy was applied", async () => {
+    render(<Toaster />);
+
+    // A Room's copy with a catch-all, as Royalty's has.
+    await connect({ rejectionCopy: (reason) => `Move rejected (${reason}).` });
+
+    act(() =>
+      latestSocket().deliver(
+        frame("room.intent_rejected", { intentId: "i1", reason: "duplicate_intent" }),
+      ),
+    );
+    act(() =>
+      latestSocket().deliver(
+        frame("room.intent_rejected", { intentId: "i2", reason: "queue_full" }),
+      ),
+    );
+
+    await screen.findByText("Move rejected (queue_full).");
+
+    expect(screen.queryByText(/duplicate_intent/)).toBeNull();
+  });
+
   it("shows no toast for a rejection the copy leaves out", async () => {
     render(<Toaster />);
 

@@ -104,7 +104,10 @@ export function useRoomSocket<K extends EventKind = never>(
       roomFinishedRef.current = true;
     }
 
-    if (isKind(event, "room.intent_rejected")) {
+    // A repeat the Room refused (`duplicate_intent`: the socket resent what it
+    // had queued when it reconnected) was applied the first time: nothing to
+    // tell the player, whatever the Room's copy says of reasons it doesn't know.
+    if (isKind(event, "room.intent_rejected") && event.payload.reason !== "duplicate_intent") {
       const copy = options.rejectionCopy?.(event.payload.reason) ?? null;
 
       if (copy !== null) {

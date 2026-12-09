@@ -54,7 +54,11 @@ function makeActor(): RoomActor {
 const closeRoom = { kind: "royalty.close_room", payload: {}, intentId: "close" } as const;
 
 function playAgain(nextSlug: string) {
-  return { kind: "royalty.play_again", payload: { nextSlug }, intentId: "again" } as const;
+  return {
+    kind: "royalty.play_again",
+    payload: { nextSlug },
+    intentId: `again-${nextSlug}`,
+  } as const;
 }
 
 // Alice (the host), Bob and an anonymous Spectator, attached to a closed Room.
