@@ -1,4 +1,5 @@
 import { createClient } from "@libsql/client";
+import type { Client } from "@libsql/client";
 import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/libsql";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
@@ -18,19 +19,24 @@ export type TestDb = LibSQLDatabase<TestSchema>;
 // libsql's `:memory:` is per-connection; drizzle's transaction() nulls the
 // underlying connection so subsequent non-tx queries open a fresh empty db.
 // Use a per-test temp file instead so all connections share state.
-function tempDbUrl(): string {
+export function tempDbUrl(): string {
   const dir = mkdtempSync(join(tmpdir(), "room-server-test-"));
 
   return `file:${join(dir, "test.db")}`;
 }
 
-export async function createTestDb(): Promise<TestDb> {
-  const client = createClient({ url: tempDbUrl() });
-  const db = drizzle({ client, schema: { ...authSchema, ...roomSchema } });
+// A drizzle handle on a libsql client: the temp file's own, or one wrapped
+// (the simulation test's, whose every call waits for its scheduler).
+export function testDbOn(client: Client): TestDb {
+  return drizzle({ client, schema: { ...authSchema, ...roomSchema } });
+}
 
+export async function createTestDb(
+  client: Client = createClient({ url: tempDbUrl() }),
+): Promise<TestDb> {
   await applyMigrations(client);
 
-  return db;
+  return testDbOn(client);
 }
 
 export async function seedUser(db: TestDb, id: string, name: string = id): Promise<void> {
