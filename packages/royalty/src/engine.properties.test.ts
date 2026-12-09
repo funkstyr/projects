@@ -221,6 +221,20 @@ const suit = constantFrom<Suit>("C", "S", "D", "H");
 // Any cards at all: repeats and any order included.
 const looseCards = array(record({ rank, suit }), { minLength: 1, maxLength: 6 });
 
+// Where a garbage hand's cards come from: anywhere, a run of the Seat's own hand, or picks
+// from it (repeats and any order), so a held card played twice is tried too.
+type Source = "loose" | "held" | "picked";
+
+const picks = array(integer({ min: 0, max: 12 }), { minLength: 1, maxLength: 6 });
+
+function heldPicks(hand: ReadonlyArray<Card>, indexes: ReadonlyArray<number>): Array<Card> {
+  return indexes.flatMap((index) => {
+    const card = hand[index % hand.length];
+
+    return card === undefined ? [] : [card];
+  });
+}
+
 const choices = array(double({ min: 0, max: 1, maxExcluded: true, noNaN: true }), {
   maxLength: 300,
 });
@@ -251,10 +265,11 @@ describe("applyPlay refuses what the rules don't allow", () => {
         integer({ min: 0, max: 2 ** 31 - 1 }),
         boolean(),
         constantFrom(...HAND_TYPES),
-        boolean(),
+        constantFrom<Source>("loose", "held", "picked"),
         looseCards,
+        picks,
         choices,
-        (seed, openTrick, type, fromHand, loose, random) => {
+        (seed, openTrick, type, source, loose, indexes, random) => {
           let state = dealGame(seed, "three-of-clubs-holder");
 
           // Open a Trick half the time, so beating a top Hand is exercised too.
@@ -268,7 +283,14 @@ describe("applyPlay refuses what the rules don't allow", () => {
 
           const seat = state.turn;
           const draw = chooser(random);
-          const cards = fromHand ? state.players[seat].hand.filter(() => draw() < 0.2) : loose;
+          const { hand } = state.players[seat];
+
+          const cards = {
+            loose,
+            held: hand.filter(() => draw() < 0.2),
+            picked: heldPicks(hand, indexes),
+          }[source];
+
           const next = applyPlay(state, seat, { kind: "play", hand: { type, cards } });
 
           // Refused is always fine; accepted must be legal.
