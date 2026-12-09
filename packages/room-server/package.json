@@ -101,11 +101,13 @@
     "vitest": "catalog:"
   },
   "unexported": [
+    "src/_ids-test-utils.ts",
     "src/_metrics-test-utils.ts",
     "src/_room-actor-test-utils.ts",
     "src/_test-utils.ts",
     "src/actor-clock.ts",
     "src/auth-revalidate.ts",
+    "src/checked-ids.ts",
     "src/kind-dispatch.ts",
     "src/chat-reducer.ts",
     "src/chat-kind.ts",

@@ -3,6 +3,7 @@ import { createClient } from "@libsql/client";
 import type { RoomRow } from "@projects/room-protocol/room-kind";
 import { royaltyRoomKind } from "@projects/royalty/room";
 
+import { cid, uid } from "../_ids-test-utils";
 import { createTestDb, seedRoom, seedUser, tempDbUrl, testDbOn } from "../_test-utils";
 import { RoomActor } from "../room-actor";
 import { hostedModule } from "../room-kinds";
@@ -206,5 +207,5 @@ export function describeFailure(failure: SimFailure): string {
 
 // A player's socket: what it hears isn't checked (the watcher hears it all).
 function silentConnection(connectionId: string, userId: string): Connection {
-  return { connectionId, userId, send: () => {}, close: () => {} };
+  return { connectionId: cid(connectionId), userId: uid(userId), send: () => {}, close: () => {} };
 }

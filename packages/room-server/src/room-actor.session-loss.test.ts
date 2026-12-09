@@ -5,6 +5,7 @@ import { roomMember } from "@projects/db/schema/room";
 import { eraseState } from "@projects/room-protocol/room-kind";
 import type { RoomRow } from "@projects/room-protocol/room-kind";
 
+import { uid } from "./_ids-test-utils";
 import {
   makeConnection,
   makeIdCounter,
@@ -29,7 +30,7 @@ beforeEach(async () => {
 describe("RoomActor — session-loss demotion on intent", () => {
   it("calls the per-conn revalidator at most once per ~60s for repeated intents", async () => {
     let clock = 1000;
-    const revalidator = vi.fn<AuthRevalidator>(async () => ({ userId: "alice" }));
+    const revalidator = vi.fn<AuthRevalidator>(async () => ({ userId: uid("alice") }));
 
     const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
@@ -58,7 +59,7 @@ describe("RoomActor — session-loss demotion on intent", () => {
     let sessionValid = true;
 
     const revalidator = vi.fn<AuthRevalidator>(async () =>
-      sessionValid ? { userId: "alice" } : null,
+      sessionValid ? { userId: uid("alice") } : null,
     );
 
     const actor = new RoomActor(room, eraseState(chatRoomKind), {
@@ -85,7 +86,9 @@ describe("RoomActor — session-loss demotion on intent", () => {
 
   it("emits member_offline on the demotion when the conn was the User's only one", async () => {
     let sessionValid = true;
-    const revalidator: AuthRevalidator = async () => (sessionValid ? { userId: "alice" } : null);
+
+    const revalidator: AuthRevalidator = async () =>
+      sessionValid ? { userId: uid("alice") } : null;
 
     const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
@@ -109,7 +112,9 @@ describe("RoomActor — session-loss demotion on intent", () => {
 
   it("leaves the User's room_member row intact after session-loss demotion", async () => {
     let sessionValid = true;
-    const revalidator: AuthRevalidator = async () => (sessionValid ? { userId: "alice" } : null);
+
+    const revalidator: AuthRevalidator = async () =>
+      sessionValid ? { userId: uid("alice") } : null;
 
     const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
@@ -130,7 +135,9 @@ describe("RoomActor — session-loss demotion on intent", () => {
 
   it("rejects subsequent intents from a demoted conn with spectator_cannot_act", async () => {
     let sessionValid = true;
-    const revalidator: AuthRevalidator = async () => (sessionValid ? { userId: "alice" } : null);
+
+    const revalidator: AuthRevalidator = async () =>
+      sessionValid ? { userId: uid("alice") } : null;
 
     const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
@@ -154,7 +161,9 @@ describe("RoomActor — session-loss demotion on intent", () => {
 
   it("does not emit member_offline when another conn keeps the User online", async () => {
     let sessionValid = true;
-    const revalidator: AuthRevalidator = async () => (sessionValid ? { userId: "alice" } : null);
+
+    const revalidator: AuthRevalidator = async () =>
+      sessionValid ? { userId: uid("alice") } : null;
 
     const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
@@ -187,7 +196,9 @@ describe("RoomActor — session-loss demotion on intent", () => {
     // auth. Slot 0 is still Alice's, so no new `member_joined` event is
     // emitted (her `room_member` row was never deleted).
     let sessionValid = true;
-    const revalidator: AuthRevalidator = async () => (sessionValid ? { userId: "alice" } : null);
+
+    const revalidator: AuthRevalidator = async () =>
+      sessionValid ? { userId: uid("alice") } : null;
 
     const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
@@ -225,7 +236,7 @@ describe("RoomActor — session-loss demotion on intent", () => {
   });
 
   it("does not run the revalidator on Spectator intents", async () => {
-    const revalidator = vi.fn<AuthRevalidator>(async () => ({ userId: "alice" }));
+    const revalidator = vi.fn<AuthRevalidator>(async () => ({ userId: uid("alice") }));
 
     const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,

@@ -1,3 +1,5 @@
+import { eventPosition, userId as userIdSchema } from "@projects/room-protocol/ids";
+import type { EventPosition, UserId } from "@projects/room-protocol/ids";
 import type { SeatHolder } from "@projects/room-protocol/room-kind";
 
 import { eventsToPrune } from "./event-log";
@@ -13,7 +15,7 @@ export type Founding = {
 };
 
 // One durable event as the log stores it.
-export type StoredEvent = { position: number; kind: string; body: string };
+export type StoredEvent = { position: EventPosition; kind: string; body: string };
 
 // SQLite rows this object has read and written since it woke: what the
 // Workers Free plan meters (5M read, 100k written a day, account-wide).
@@ -83,15 +85,22 @@ export class RoomStore {
   }
 
   // The whole log, oldest first; it also fills the prune index.
-  events(): Array<{ position: number; body: string }> {
+  events(): Array<{ position: EventPosition; body: string }> {
     const rows = this.run<{ position: number; kind: string | null; body: string }>(
       `SELECT position, CASE WHEN json_valid(body) THEN json_extract(body, '$.kind') END AS kind, body
        FROM event ORDER BY position`,
     );
 
-    this.index = rows.map(({ position, kind }) => ({ position, kind }));
+    // Positions are checked as they come out of SQLite, so the log is branded from here on.
+    const read = rows.map(({ position, kind, body }) => ({
+      position: eventPosition.assert(position),
+      kind,
+      body,
+    }));
 
-    return rows.map(({ position, body }) => ({ position, body }));
+    this.index = read.map(({ position, kind }) => ({ position, kind }));
+
+    return read.map(({ position, body }) => ({ position, body }));
   }
 
   // The newest `limit` stored events of `kind`, oldest first, each with
@@ -200,14 +209,14 @@ export class RoomStore {
   vacates(): Array<PendingVacate> {
     const rows = this.run<{ user_id: string; at: number }>("SELECT user_id, at FROM vacate");
 
-    return rows.map((row) => ({ userId: row.user_id, at: row.at }));
+    return rows.map((row) => ({ userId: userIdSchema.assert(row.user_id), at: row.at }));
   }
 
-  scheduleVacate(userId: string, at: number): void {
+  scheduleVacate(userId: UserId, at: number): void {
     this.run("INSERT OR REPLACE INTO vacate (user_id, at) VALUES (?, ?)", userId, at);
   }
 
-  cancelVacate(userId: string): void {
+  cancelVacate(userId: UserId): void {
     this.run("DELETE FROM vacate WHERE user_id = ?", userId);
   }
 

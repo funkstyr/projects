@@ -1,12 +1,16 @@
 import { describe, expect, it } from "vitest";
 
+import { eventPosition } from "@projects/room-protocol/ids";
 import { EVENT_LOG_CAP } from "@projects/room-server/room-step";
 
 import { eventsToPrune } from "./event-log";
 import type { StoredEventKind } from "./event-log";
 
 function stored(kind: string | null, start: number, count: number): Array<StoredEventKind> {
-  return Array.from({ length: count }, (_, i) => ({ position: start + i, kind }));
+  return Array.from({ length: count }, (_, i) => ({
+    position: eventPosition.assert(start + i),
+    kind,
+  }));
 }
 
 // A reader that fails the test if the store's kinds are read at all.
@@ -39,7 +43,7 @@ describe("eventsToPrune", () => {
 
   it("keeps room.closed", () => {
     const log = [
-      { position: 0, kind: "room.closed" },
+      { position: eventPosition.assert(0), kind: "room.closed" },
       ...stored("room.member_left", 1, EVENT_LOG_CAP + 1),
     ];
 

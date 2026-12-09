@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { userId } from "@projects/room-protocol/ids";
+
 import {
   afterStep,
   createIntentMemory,
@@ -138,7 +140,7 @@ describe("guestIntentRejection", () => {
         { closed: true, rateLimits: [], holdsSeat: true },
         limits,
         { kind: "royalty.claim_seat", payload: {}, intentId: "i" },
-        "g-1",
+        userId.assert("g-1"),
         0,
       ),
     ).toBe("room_closed");
@@ -159,10 +161,10 @@ describe("guestIntentRejection", () => {
       holdsSeat: false,
     };
 
-    expect(guestIntentRejection(room, limits, again, "g-1", 0)).toBeNull();
-    expect(guestIntentRejection(room, limits, { ...again, intentId: "j" }, "g-1", 1)).toBe(
-      "rate_limit_game_action",
-    );
+    expect(guestIntentRejection(room, limits, again, userId.assert("g-1"), 0)).toBeNull();
+    expect(
+      guestIntentRejection(room, limits, { ...again, intentId: "j" }, userId.assert("g-1"), 1),
+    ).toBe("rate_limit_game_action");
   });
 
   it("refuses an intent past the kind's send budget", () => {
@@ -171,10 +173,10 @@ describe("guestIntentRejection", () => {
 
     const pass = { kind: "royalty.pass", payload: {}, intentId: "i" } as const;
 
-    expect(guestIntentRejection(room, limits, pass, "g-1", 0)).toBeNull();
-    expect(guestIntentRejection(room, limits, { ...pass, intentId: "j" }, "g-1", 1)).toBe(
-      "rate_limit_game_action",
-    );
+    expect(guestIntentRejection(room, limits, pass, userId.assert("g-1"), 0)).toBeNull();
+    expect(
+      guestIntentRejection(room, limits, { ...pass, intentId: "j" }, userId.assert("g-1"), 1),
+    ).toBe("rate_limit_game_action");
   });
 
   it("refuses an envelope it has taken as duplicate_intent, before it spends the budget", () => {
@@ -182,10 +184,14 @@ describe("guestIntentRejection", () => {
     const memory = createIntentMemory();
     const pass = { kind: "royalty.pass", payload: {}, intentId: "i" } as const;
 
-    expect(guestIntentRejection(room, memory, pass, "g-1", 0)).toBeNull();
-    expect(guestIntentRejection(room, memory, pass, "g-1", 1)).toBe("duplicate_intent");
+    expect(guestIntentRejection(room, memory, pass, userId.assert("g-1"), 0)).toBeNull();
+    expect(guestIntentRejection(room, memory, pass, userId.assert("g-1"), 1)).toBe(
+      "duplicate_intent",
+    );
     // The repeat spent nothing: a budget of two still has room for a new one.
-    expect(guestIntentRejection(room, memory, { ...pass, intentId: "j" }, "g-1", 2)).toBeNull();
+    expect(
+      guestIntentRejection(room, memory, { ...pass, intentId: "j" }, userId.assert("g-1"), 2),
+    ).toBeNull();
   });
 
   it("refuses chat from a guest without a Seat before it spends their budget", () => {
@@ -199,16 +205,18 @@ describe("guestIntentRejection", () => {
     const unseated = { closed: false, rateLimits: [chatBudget], holdsSeat: false };
     const seated = { ...unseated, holdsSeat: true };
 
-    expect(guestIntentRejection(unseated, limits, chatMessage, "g-1", 0)).toBe("seat_required");
-    expect(guestIntentRejection(seated, limits, chatMessage, "g-1", 1)).toBeNull();
+    expect(guestIntentRejection(unseated, limits, chatMessage, userId.assert("g-1"), 0)).toBe(
+      "seat_required",
+    );
+    expect(guestIntentRejection(seated, limits, chatMessage, userId.assert("g-1"), 1)).toBeNull();
   });
 
   it("refuses chat in a closed Room as room_closed, Seat or not", () => {
     const room = { closed: true, rateLimits: [], holdsSeat: true };
 
-    expect(guestIntentRejection(room, createIntentMemory(), chatMessage, "g-1", 0)).toBe(
-      "room_closed",
-    );
+    expect(
+      guestIntentRejection(room, createIntentMemory(), chatMessage, userId.assert("g-1"), 0),
+    ).toBe("room_closed");
   });
 });
 

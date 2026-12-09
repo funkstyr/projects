@@ -6,6 +6,7 @@ import type { RoomRow } from "@projects/room-protocol/room-kind";
 import { intentRejectedPayload, roomSnapshotPayload } from "@projects/room-protocol/system";
 import type { IntentRejectedPayload, RoomSnapshotPayload } from "@projects/room-protocol/system";
 
+import { cid, uid } from "./_ids-test-utils";
 import { createTestDb, seedRoom, seedUser } from "./_test-utils";
 import type { TestDb } from "./_test-utils";
 import type { ChatIntent } from "./chat-reducer";
@@ -22,8 +23,8 @@ export function makeConnection(
   const events: Array<EventEnvelope> = [];
 
   const conn: CapturedConnection = {
-    connectionId,
-    userId,
+    connectionId: cid(connectionId),
+    userId: userId === null ? null : uid(userId),
     events,
     closed: false,
     send: (ev) => {

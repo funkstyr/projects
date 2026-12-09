@@ -1,6 +1,7 @@
+import type { EventPosition } from "@projects/room-protocol/ids";
 import { decodeEvent } from "@projects/room-protocol/kinds";
 import type { RoomKindModule, RoomRow } from "@projects/room-protocol/room-kind";
-import { replayLog } from "@projects/room-server/room-step";
+import { FIRST_POSITION, replayLog } from "@projects/room-server/room-step";
 import type { LoggedEvent } from "@projects/room-server/room-step";
 
 import { moduleFor, roomKindOf } from "./room-kinds";
@@ -14,7 +15,7 @@ import type { Founding, RoomStore } from "./room-store";
 export type LoadedRoom = {
   kindModule: RoomKindModule;
   state: unknown;
-  nextPosition: number;
+  nextPosition: EventPosition;
   kind: WorkerRoomKind;
   creatorId: string;
   slug: string | null;
@@ -39,7 +40,14 @@ export function foundRoom(
   const row = roomRow(objectId, founding.creatorId, founding.kind);
   const state = kindModule.reducer.initialState(row);
 
-  return { ...founding, kindModule, state, nextPosition: 0, closed: false, finished: false };
+  return {
+    ...founding,
+    kindModule,
+    state,
+    nextPosition: FIRST_POSITION,
+    closed: false,
+    finished: false,
+  };
 }
 
 // Rebuilds the Room from its stored events; null when it was never founded.

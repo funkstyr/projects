@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { eraseState } from "@projects/room-protocol/room-kind";
 import type { RoomRow } from "@projects/room-protocol/room-kind";
 
+import { uid } from "./_ids-test-utils";
 import {
   eventsOfKind,
   makeConnection,
@@ -38,7 +39,7 @@ describe("RoomActor.renameMember", () => {
     await actor.attach(alice);
     await actor.attach(bob);
 
-    actor.renameMember("bob", "Robert");
+    actor.renameMember(uid("bob"), "Robert");
 
     for (const conn of [alice, bob]) {
       const renamed = eventsOfKind(conn, "room.member_renamed");
@@ -55,7 +56,7 @@ describe("RoomActor.renameMember", () => {
     const actor = makeActor();
 
     await actor.attach(makeConnection("c-b", "bob"));
-    actor.renameMember("bob", "Robert");
+    actor.renameMember(uid("bob"), "Robert");
 
     const late = makeConnection("c-a", "alice");
     await actor.attach(late);
@@ -72,8 +73,8 @@ describe("RoomActor.renameMember", () => {
 
     await actor.attach(alice);
 
-    actor.renameMember("carol", "Caroline");
-    actor.renameMember("alice", "Alice");
+    actor.renameMember(uid("carol"), "Caroline");
+    actor.renameMember(uid("alice"), "Alice");
 
     expect(eventsOfKind(alice, "room.member_renamed")).toEqual([]);
   });

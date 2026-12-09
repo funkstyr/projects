@@ -3,11 +3,12 @@ import { Effect } from "effect";
 import { TestClock } from "effect/testing";
 import { describe, expect, vi } from "vitest";
 
+import { cid, uid } from "./_ids-test-utils";
 import { SessionRevalidator } from "./auth-revalidate";
 import type { AuthRevalidator } from "./types";
 
 function sessionFor(userId: string | null) {
-  return vi.fn<AuthRevalidator>(async () => (userId === null ? null : { userId }));
+  return vi.fn<AuthRevalidator>(async () => (userId === null ? null : { userId: uid(userId) }));
 }
 
 describe("SessionRevalidator", () => {
@@ -15,7 +16,7 @@ describe("SessionRevalidator", () => {
     Effect.gen(function* () {
       const sessions = new SessionRevalidator();
       const revalidate = sessionFor("alice");
-      const check = sessions.check("c-1", "alice", revalidate);
+      const check = sessions.check(cid("c-1"), "alice", revalidate);
 
       yield* check;
       yield* check;
@@ -38,7 +39,7 @@ describe("SessionRevalidator", () => {
     Effect.gen(function* () {
       const sessions = new SessionRevalidator();
 
-      expect(yield* sessions.check("c-1", "alice", sessionFor(null))).toBe("lost");
+      expect(yield* sessions.check(cid("c-1"), "alice", sessionFor(null))).toBe("lost");
     }),
   );
 
@@ -46,7 +47,7 @@ describe("SessionRevalidator", () => {
     Effect.gen(function* () {
       const sessions = new SessionRevalidator();
 
-      expect(yield* sessions.check("c-1", "alice", sessionFor("mallory"))).toBe("lost");
+      expect(yield* sessions.check(cid("c-1"), "alice", sessionFor("mallory"))).toBe("lost");
     }),
   );
 
@@ -57,12 +58,12 @@ describe("SessionRevalidator", () => {
       const revalidate = vi
         .fn<AuthRevalidator>()
         .mockRejectedValueOnce(new Error("db down"))
-        .mockResolvedValueOnce({ userId: "alice" });
+        .mockResolvedValueOnce({ userId: uid("alice") });
 
       const errSpy = vi.spyOn(console, "error").mockImplementation(() => undefined);
 
-      expect(yield* sessions.check("c-1", "alice", revalidate)).toBe("valid");
-      expect(yield* sessions.check("c-1", "alice", revalidate)).toBe("valid");
+      expect(yield* sessions.check(cid("c-1"), "alice", revalidate)).toBe("valid");
+      expect(yield* sessions.check(cid("c-1"), "alice", revalidate)).toBe("valid");
       expect(revalidate).toHaveBeenCalledTimes(2);
       expect(errSpy).toHaveBeenCalledOnce();
       expect(errSpy.mock.calls[0]?.[1]).toEqual(new Error("db down"));
@@ -75,7 +76,7 @@ describe("SessionRevalidator", () => {
     Effect.gen(function* () {
       const sessions = new SessionRevalidator();
       const revalidate = sessionFor("alice");
-      const check = sessions.check("c-1", "alice", revalidate);
+      const check = sessions.check(cid("c-1"), "alice", revalidate);
 
       yield* Effect.all([check, check], { concurrency: "unbounded" });
 
@@ -88,9 +89,9 @@ describe("SessionRevalidator", () => {
       const sessions = new SessionRevalidator();
       const revalidate = sessionFor("alice");
 
-      yield* sessions.check("c-1", "alice", revalidate);
-      yield* sessions.forget("c-1");
-      yield* sessions.check("c-1", "alice", revalidate);
+      yield* sessions.check(cid("c-1"), "alice", revalidate);
+      yield* sessions.forget(cid("c-1"));
+      yield* sessions.check(cid("c-1"), "alice", revalidate);
 
       expect(revalidate).toHaveBeenCalledTimes(2);
     }),

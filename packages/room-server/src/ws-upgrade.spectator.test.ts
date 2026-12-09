@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { eventEnvelope } from "@projects/room-protocol/envelope";
 import type { EventEnvelope } from "@projects/room-protocol/envelope";
 
+import { uid } from "./_ids-test-utils";
 import { rejectionPayload, snapshotPayload } from "./_room-actor-test-utils";
 import { createTestDb, seedRoom, seedUser } from "./_test-utils";
 import type { TestDb } from "./_test-utils";
@@ -115,7 +116,7 @@ describe("WS upgrade — spectator paths", () => {
 
     // Fill the room with four authenticated members.
     for (const userId of ["alice", "bob", "carol", "dave"]) {
-      lookupSession.mockResolvedValueOnce(userId);
+      lookupSession.mockResolvedValueOnce(uid(userId));
 
       // eslint-disable-next-line no-await-in-loop -- sequential upgrades required to deterministically allocate slots 0..3
       const upgrade = await authoriseRoomUpgrade(makeRequest("session=" + userId), "abc", {
@@ -133,7 +134,7 @@ describe("WS upgrade — spectator paths", () => {
     }
 
     // Eve is the 5th joiner. She has a session, so attach downgrades to Spectator (snapshot says so), and her submit attempt re-tries admission and fails room_full.
-    lookupSession.mockResolvedValueOnce("eve");
+    lookupSession.mockResolvedValueOnce(uid("eve"));
 
     const upgrade = await authoriseRoomUpgrade(makeRequest("session=eve"), "abc", {
       db: testDb,

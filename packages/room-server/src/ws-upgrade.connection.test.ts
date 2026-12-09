@@ -4,6 +4,7 @@ import type { Mock } from "vitest";
 import { eventEnvelope } from "@projects/room-protocol/envelope";
 import type { EventEnvelope } from "@projects/room-protocol/envelope";
 
+import { uid } from "./_ids-test-utils";
 import { rejectionPayload } from "./_room-actor-test-utils";
 import { createTestDb, seedRoom, seedUser } from "./_test-utils";
 import type { TestDb } from "./_test-utils";
@@ -44,7 +45,7 @@ type OpenSocket = {
 };
 
 async function open(userId: string): Promise<OpenSocket> {
-  lookupSession.mockResolvedValueOnce(userId);
+  lookupSession.mockResolvedValueOnce(uid(userId));
 
   const upgrade = await authoriseRoomUpgrade(new Request("http://localhost/ws/room/abc"), "abc", {
     db: testDb,
@@ -69,7 +70,7 @@ async function open(userId: string): Promise<OpenSocket> {
 }
 
 async function lastSeenOf(userId: string): Promise<number | null | undefined> {
-  return (await loadMembers(testDb, "room-1")).get(userId)?.lastSeenAt;
+  return (await loadMembers(testDb, "room-1")).get(uid(userId))?.lastSeenAt;
 }
 
 describe("onRoomMessage", () => {
@@ -110,7 +111,7 @@ describe("onRoomMessage", () => {
 
     await onRoomMessage(alice.ctx, leave, alice.send, alice.close, { db: testDb });
 
-    expect((await loadMembers(testDb, "room-1")).has("alice")).toBe(false);
+    expect((await loadMembers(testDb, "room-1")).has(uid("alice"))).toBe(false);
   });
 });
 
@@ -131,7 +132,7 @@ describe("buildAuthRevalidator", () => {
   it("re-reads the handshake's session as the current user, or null once it's gone", async () => {
     const lookup = vi
       .fn<SessionLookup>()
-      .mockResolvedValueOnce("alice")
+      .mockResolvedValueOnce(uid("alice"))
       .mockResolvedValueOnce(null);
 
     const revalidate = buildAuthRevalidator(new Request("http://localhost/ws/room/abc"), lookup);

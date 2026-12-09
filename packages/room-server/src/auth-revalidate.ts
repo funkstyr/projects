@@ -1,5 +1,7 @@
 import { Cache, Context, Data, Effect, Exit } from "effect";
 
+import type { ConnectionId, UserId } from "@projects/room-protocol/ids";
+
 import type { AuthRevalidator } from "./types";
 
 // Per-connection cache window for better-auth session lookups. The actor
@@ -24,13 +26,13 @@ class ConnectionRevalidator extends Context.Service<ConnectionRevalidator, AuthR
   "room-server/ConnectionRevalidator",
 ) {}
 
-type SessionLookup = { userId: string } | null;
+type SessionLookup = { userId: UserId } | null;
 
 export type SessionCheck = "valid" | "lost";
 
 export class SessionRevalidator {
   private readonly cache: Cache.Cache<
-    string,
+    ConnectionId,
     SessionLookup,
     AuthLookupFailed,
     ConnectionRevalidator
@@ -39,7 +41,7 @@ export class SessionRevalidator {
   constructor() {
     this.cache = Effect.runSync(
       Cache.makeWith(
-        (_connectionId: string) =>
+        (_connectionId: ConnectionId) =>
           Effect.gen(function* () {
             const revalidate = yield* ConnectionRevalidator;
 
@@ -63,7 +65,7 @@ export class SessionRevalidator {
   // user. Fail-open: a transient auth-DB hiccup shouldn't demote every active
   // chatter, so a failed lookup is logged and reported as `valid`.
   check(
-    connectionId: string,
+    connectionId: ConnectionId,
     expectedUserId: string,
     revalidate: AuthRevalidator,
   ): Effect.Effect<SessionCheck> {
@@ -82,7 +84,7 @@ export class SessionRevalidator {
     );
   }
 
-  forget(connectionId: string): Effect.Effect<void> {
+  forget(connectionId: ConnectionId): Effect.Effect<void> {
     return Cache.invalidate(this.cache, connectionId);
   }
 }

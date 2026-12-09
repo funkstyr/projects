@@ -6,6 +6,7 @@ import { roomEvent, roomMember } from "@projects/db/schema/room";
 import { eraseState } from "@projects/room-protocol/room-kind";
 import type { RoomRow } from "@projects/room-protocol/room-kind";
 
+import { uid } from "./_ids-test-utils";
 import {
   eventsOfKind,
   makeConnection,
@@ -188,7 +189,7 @@ describe("RoomActor.attach — concurrent first-join", () => {
 
     // A row the actor's in-memory roster doesn't know about: bob's admission
     // picks a free slot and its insert hits the (room_id, user_id) PK.
-    await insertMemberRow(testDb, room.id, "bob", 3, 0);
+    await insertMemberRow(testDb, room.id, uid("bob"), 3, 0);
 
     await expect(actor.attach(makeConnection("c-b", "bob"))).rejects.toThrow(
       'Failed query: insert into "room_member"',

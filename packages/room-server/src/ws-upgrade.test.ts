@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { uid } from "./_ids-test-utils";
 import { createTestDb, seedRoom, seedUser } from "./_test-utils";
 import type { TestDb } from "./_test-utils";
 import { resetRegistryForTests } from "./room-registry";
@@ -47,7 +48,7 @@ describe("authoriseRoomUpgrade", () => {
   });
 
   it("returns 404 room_not_found for a valid session but missing slug", async () => {
-    lookupSession.mockResolvedValueOnce("alice");
+    lookupSession.mockResolvedValueOnce(uid("alice"));
 
     const result = await authoriseRoomUpgrade(makeRequest(), "no-such-room", {
       db: testDb,
@@ -60,7 +61,7 @@ describe("authoriseRoomUpgrade", () => {
   it("returns ok with a fresh upgrade context for a valid session + existing room", async () => {
     await seedUser(testDb, "alice");
     await seedRoom(testDb, "room-1", "abc", "alice");
-    lookupSession.mockResolvedValueOnce("alice");
+    lookupSession.mockResolvedValueOnce(uid("alice"));
 
     const result = await authoriseRoomUpgrade(makeRequest(), "abc", { db: testDb, lookupSession });
 

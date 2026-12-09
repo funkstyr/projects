@@ -3,8 +3,10 @@ import type { AnyColumn, SQL } from "drizzle-orm";
 
 import { user } from "@projects/db/schema/auth";
 import { roomMember } from "@projects/db/schema/room";
+import type { UserId } from "@projects/room-protocol/ids";
 import { ROYALTY_MEMBER_CAP } from "@projects/room-protocol/limits";
 
+import { memberId } from "./checked-ids";
 import type { RoomServerDb } from "./types";
 
 // A Member's slot in a Room: 0 up to the Room kind's Member cap.
@@ -35,7 +37,7 @@ function isSlot(n: number): boolean {
 export async function loadMembers(
   db: RoomServerDb,
   roomId: string,
-): Promise<Map<string, MemberInfo>> {
+): Promise<Map<UserId, MemberInfo>> {
   const rows = await db
     .select({
       userId: roomMember.userId,
@@ -47,7 +49,7 @@ export async function loadMembers(
     .innerJoin(user, eq(roomMember.userId, user.id))
     .where(eq(roomMember.roomId, roomId));
 
-  const out = new Map<string, MemberInfo>();
+  const out = new Map<UserId, MemberInfo>();
 
   for (const row of rows) {
     if (!isSlot(row.slotIndex)) {
@@ -59,7 +61,7 @@ export async function loadMembers(
       continue;
     }
 
-    out.set(row.userId, {
+    out.set(memberId(row.userId), {
       slot: row.slotIndex,
       displayName: row.displayName,
       lastSeenAt: row.lastSeenAt instanceof Date ? row.lastSeenAt.getTime() : row.lastSeenAt,
@@ -69,7 +71,7 @@ export async function loadMembers(
   return out;
 }
 
-export async function loadDisplayName(db: RoomServerDb, userId: string): Promise<string | null> {
+export async function loadDisplayName(db: RoomServerDb, userId: UserId): Promise<string | null> {
   const rows = await db.select({ name: user.name }).from(user).where(eq(user.id, userId)).limit(1);
 
   return rows[0]?.name ?? null;
@@ -78,7 +80,7 @@ export async function loadDisplayName(db: RoomServerDb, userId: string): Promise
 export async function insertMemberRow(
   db: RoomServerDb,
   roomId: string,
-  userId: string,
+  userId: UserId,
   slot: Slot,
   joinedAt: number,
 ): Promise<void> {
@@ -94,7 +96,7 @@ export async function insertMemberRow(
 export async function setMemberLastSeen(
   db: RoomServerDb,
   roomId: string,
-  userId: string,
+  userId: UserId,
   lastSeenAt: number | null,
 ): Promise<void> {
   await db
@@ -107,7 +109,7 @@ export async function setMemberLastSeen(
 export async function deleteMemberRow(
   db: RoomServerDb,
   roomId: string,
-  userId: string,
+  userId: UserId,
 ): Promise<void> {
   await db
     .delete(roomMember)
@@ -125,6 +127,7 @@ export function isOpenRoom(roomId: AnyColumn): SQL {
 // Either the db or a transaction on it: room.create recounts inside its insert transaction.
 export type MembershipCountDb = Pick<RoomServerDb, "select">;
 
+// `userId` stays plain: packages/api calls this with the session's id (#454 moves it).
 export async function countMembershipsForUser(
   db: MembershipCountDb,
   userId: string,
@@ -137,7 +140,7 @@ export async function countMembershipsForUser(
   return rows[0]?.count ?? 0;
 }
 
-export type StaleMemberRow = { userId: string; slot: Slot };
+export type StaleMemberRow = { userId: UserId; slot: Slot };
 
 // Loads rows whose `last_seen_at` is non-null and older than `threshold`.
 // Online Members have `last_seen_at = null` and are excluded by `isNotNull`.
@@ -164,7 +167,7 @@ export async function loadStaleMembers(
       continue;
     }
 
-    out.push({ userId: row.userId, slot: row.slotIndex });
+    out.push({ userId: memberId(row.userId), slot: row.slotIndex });
   }
 
   return out;
@@ -178,7 +181,7 @@ export async function loadStaleMembers(
 export async function deleteStaleMember(
   db: RoomServerDb,
   roomId: string,
-  userId: string,
+  userId: UserId,
   threshold: number,
 ): Promise<boolean> {
   const result = await db

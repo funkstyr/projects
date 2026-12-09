@@ -1,3 +1,5 @@
+import type { UserId } from "@projects/room-protocol/ids";
+
 // How many (user, intent id) pairs a Room remembers. A client resends its
 // queued intents as soon as it reconnects (PartySocket flushes them), so the
 // repeats it guards against come seconds after the first, well inside this.
@@ -17,7 +19,7 @@ export function createSeenIntents(cap: number = SEEN_INTENTS_CAP): SeenIntents {
 // returns null. Ids are the client's own, so they are kept per user.
 export function repeatedIntent(
   seen: SeenIntents,
-  userId: string,
+  userId: UserId,
   intentId: string,
 ): "duplicate_intent" | null {
   const key = `${userId}\u0000${intentId}`;

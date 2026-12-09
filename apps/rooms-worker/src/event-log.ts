@@ -1,8 +1,9 @@
+import type { EventPosition } from "@projects/room-protocol/ids";
 import { EVENT_LOG_CAP, prunedPositions } from "@projects/room-server/room-step";
 
 // One stored event as pruning reads it: its kind is null when the stored
 // body doesn't read as JSON.
-export type StoredEventKind = { position: number; kind: string | null };
+export type StoredEventKind = { position: EventPosition; kind: string | null };
 
 // The positions to delete after a step, by room-server's per-kind rule (the
 // Bun host's too). `primary` is the Room's own kind, which `room.*` events

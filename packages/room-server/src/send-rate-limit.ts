@@ -1,3 +1,4 @@
+import type { UserId } from "@projects/room-protocol/ids";
 import type { RejectionReason } from "@projects/room-protocol/rejections";
 import type { ActorIntent, RateLimit } from "@projects/room-protocol/room-kind";
 
@@ -18,7 +19,7 @@ export function rateLimitRejection(
   rateLimits: ReadonlyArray<RateLimit>,
   state: SendRateLimitState,
   intentKind: ActorIntent["kind"],
-  userId: string,
+  userId: UserId,
   now: number,
 ): RejectionReason | null {
   const limit = rateLimits.find((l) => l.intentKinds.includes(intentKind));

@@ -1,5 +1,6 @@
 import type { EventEnvelope } from "@projects/room-protocol/envelope";
 
+import { cid } from "../_ids-test-utils";
 import { userIdOf } from "../_room-actor-test-utils";
 import type { Connection } from "../types";
 import type { Problem } from "./_problems";
@@ -18,7 +19,7 @@ export class Watcher {
 
   constructor(connectionId: string) {
     this.connection = {
-      connectionId,
+      connectionId: cid(connectionId),
       userId: null,
       send: (event) => {
         this.hear(event);

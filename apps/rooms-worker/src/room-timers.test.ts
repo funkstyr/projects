@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { userId } from "@projects/room-protocol/ids";
+
 import { dueVacates, nextAlarmAt, timerDue } from "./room-timers";
 
 describe("nextAlarmAt", () => {
@@ -9,8 +11,8 @@ describe("nextAlarmAt", () => {
 
   it("wakes for whichever timer is first", () => {
     const vacates = [
-      { userId: "a", at: 500 },
-      { userId: "b", at: 300 },
+      { userId: userId.assert("a"), at: 500 },
+      { userId: userId.assert("b"), at: 300 },
     ];
 
     expect(nextAlarmAt({ driverAt: 400, refreshAt: null, vacates })).toBe(300);
@@ -24,11 +26,11 @@ describe("nextAlarmAt", () => {
 describe("due timers", () => {
   it("only vacates whose time has come", () => {
     const vacates = [
-      { userId: "a", at: 100 },
-      { userId: "b", at: 900 },
+      { userId: userId.assert("a"), at: 100 },
+      { userId: userId.assert("b"), at: 900 },
     ];
 
-    expect(dueVacates(vacates, 100)).toEqual([{ userId: "a", at: 100 }]);
+    expect(dueVacates(vacates, 100)).toEqual([{ userId: userId.assert("a"), at: 100 }]);
   });
 
   it("the driver ticks once its time has come", () => {

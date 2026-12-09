@@ -7,7 +7,9 @@
 // the Bun server's actor, so both hosts follow one rule.
 export { VACATE_GRACE_MS } from "@projects/room-protocol/limits";
 
-export type PendingVacate = { userId: string; at: number };
+import type { UserId } from "@projects/room-protocol/ids";
+
+export type PendingVacate = { userId: UserId; at: number };
 
 // Each timer's next time, null when it has nothing pending.
 export type PendingTimers = {
