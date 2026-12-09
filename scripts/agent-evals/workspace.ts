@@ -1,7 +1,7 @@
 /**
- * A trial's checkout: a shared clone of the repo in a temp folder, at the
- * case's pinned commit (`main` there), on `eval/<case>` carrying the trial's
- * edits as one commit, with the repo's node_modules linked in and a `gh` shim
+ * A trial's checkout: a repo of its own in a temp folder, borrowing this
+ * repo's objects, at the case's pinned commit (`main` there), on
+ * `eval/<case>` carrying the trial's edits as one commit, with the repo's node_modules linked in and a `gh` shim
  * folder beside it. Removing it is deleting the folder.
  */
 import {
@@ -38,6 +38,24 @@ export function ensureCommit(repo: string, sha: string): void {
     git(repo, ["fetch", "-q", "--no-tags", "--depth", "1", "origin", sha]);
   }
 }
+
+// `dir` becomes an empty repo that reads this repo's objects, and knows where its history stops.
+const borrowObjects = (repo: string, dir: string): void => {
+  const common = path.resolve(repo, git(repo, ["rev-parse", "--git-common-dir"]).trim());
+  const shallow = path.join(common, "shallow");
+
+  git(path.dirname(dir), ["init", "-q", dir]);
+  writeFileSync(
+    path.join(dir, ".git/objects/info/alternates"),
+    `${path.join(common, "objects")}\n`,
+  );
+  // The linked node_modules stays out of the trial's commit whatever the pinned .gitignore says.
+  writeFileSync(path.join(dir, ".git/info/exclude"), "node_modules\n");
+
+  if (existsSync(shallow)) {
+    writeFileSync(path.join(dir, ".git/shallow"), readFileSync(shallow));
+  }
+};
 
 const applyEdits = (dir: string, trial: Trial): void => {
   for (const edit of trial.edits) {
@@ -79,11 +97,12 @@ export function openWorkspace(
   ensureCommit(repo, evalCase.pin);
 
   try {
-    // Its own .git (objects borrowed from this repo's), so nothing the agent does with git
-    // reaches this repo; no remote, so nothing reaches GitHub; `main` is the pin.
-    git(root, ["clone", "-q", "--shared", "--no-checkout", repo, dir]);
-    git(dir, ["remote", "remove", "origin"]);
-    git(dir, ["branch", "-q", "-f", "main", evalCase.pin]);
+    // Its own .git, borrowing this repo's objects (alternates) and shallow boundary, so the
+    // agent's git can't touch this repo's refs, stash or config; no remote, so nothing
+    // reaches GitHub; `main` is the pin. (Not `git clone`: it refuses a shallow source, and
+    // CI's checkout is one commit deep.)
+    borrowObjects(repo, dir);
+    git(dir, ["update-ref", "refs/heads/main", evalCase.pin]);
     git(dir, ["checkout", "-q", "-b", branch, evalCase.pin]);
     symlinkSync(path.join(repo, "node_modules"), path.join(dir, "node_modules"));
     applyEdits(dir, trial);
