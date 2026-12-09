@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { EventEnvelope } from "@projects/room-protocol/envelope";
+import type { RejectionReason } from "@projects/room-protocol/rejections";
 
 import type {
   ChatMessageEvent,
@@ -112,7 +113,11 @@ function offline(userId: string, slot: Slot, position: number, ts = 5000): Membe
   };
 }
 
-function rejected(intentId: string, reason: string, position: number): IntentRejectedEvent {
+function rejected(
+  intentId: string,
+  reason: RejectionReason,
+  position: number,
+): IntentRejectedEvent {
   return {
     kind: "room.intent_rejected",
     payload: { intentId, reason },

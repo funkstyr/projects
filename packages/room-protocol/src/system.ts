@@ -34,7 +34,15 @@ export const intentRejectedPayload = type({
   // Empty when the frame was too broken to read an id from (`invalid_json`):
   // the hosts still answer it, and clients must be able to decode that.
   intentId: "string",
-  reason: "string >= 1",
+  // One of the reasons in `rejections.ts` (`RejectionReason`), spelt out so
+  // the apps' builds can precompile it; `system.test.ts` holds the two equal.
+  // A reason a client doesn't know fails to decode, which its decode-failure
+  // report names.
+  reason:
+    "'invalid_json' | 'invalid_intent' | 'unknown_intent_kind' | 'system_only_intent' | 'unsupported_intent' | 'spectator_cannot_act' | 'not_a_member' | 'auth_lost' | 'membership_cap' | 'room_full' | 'room_closed' | 'duplicate_intent' | 'invalid_next_room' | 'next_room_unavailable' | 'rate_limit_send_message' | 'seat_required' | 'invalid_payload' | 'rate_limit_game_action' | 'rate_limit_tribute' | 'already_seated' | 'already_queued' | 'queue_full' | 'not_seated' | 'already_started' | 'game_in_progress' | 'tribute_in_progress' | 'no_game_in_progress' | 'not_your_turn' | 'not_a_bot_seat' | 'illegal_hand' | 'illegal_move' | 'cannot_pass_lead' | 'no_tribute_in_progress' | 'no_asks_left' | 'not_your_ask' | 'card_known' | 'not_your_return' | 'ask_not_done' | 'wrong_return_count' | 'cards_not_held' | 'not_host' | 'room_not_closed' | 'next_room_set' | 'game_over' | 'not_a_player'",
+  // What a refused frame got wrong (`invalid_intent`: the schema's summary;
+  // `unknown_intent_kind`: the kind), for logs. Clients word the reason.
+  "detail?": "string",
 });
 
 export type IntentRejectedPayload = typeof intentRejectedPayload.infer;

@@ -189,7 +189,7 @@ export async function playOnBun(scenario: Scenario, slug: string): Promise<HostR
         );
 
         if (!decoded.ok) {
-          throw new Error(`${step.kind}: ${decoded.error}`);
+          throw new Error(`${step.kind}: ${decoded.reason} (${decoded.detail})`);
         }
 
         const intent = decoded.value;

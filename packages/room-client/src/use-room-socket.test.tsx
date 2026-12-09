@@ -340,9 +340,9 @@ describe("useRoomSocket", () => {
     });
 
     const decoded = latestSocket().sent.map((raw) => decodeIntent(raw));
-    const ids = decoded.map((d) => (d.ok ? d.value.intentId : d.error));
+    const ids = decoded.map((d) => (d.ok ? d.value.intentId : d.detail));
 
-    expect(decoded.map((d) => (d.ok ? d.value.kind : d.error))).toEqual([
+    expect(decoded.map((d) => (d.ok ? d.value.kind : d.detail))).toEqual([
       "tictactoe.move",
       "tictactoe.rematch",
     ]);

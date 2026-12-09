@@ -1,8 +1,11 @@
 import { type } from "arktype";
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 
 import { ROYALTY_MEMBER_CAP, SNAPSHOT_EVENT_LIMIT } from "./limits";
+import { REJECTION_REASONS } from "./rejections";
+import type { RejectionReason } from "./rejections";
 import { intentRejectedPayload, roomMember, roomSnapshotPayload } from "./system";
+import type { IntentRejectedPayload } from "./system";
 
 const validMember = {
   userId: "u-1",
@@ -194,8 +197,34 @@ describe("roomSnapshotPayload", () => {
 
 describe("intentRejectedPayload", () => {
   it("accepts a valid rejection", () => {
-    const result = intentRejectedPayload({ intentId: "i-1", reason: "rate_limit" });
+    const result = intentRejectedPayload({ intentId: "i-1", reason: "rate_limit_send_message" });
     expect(result instanceof type.errors).toBe(false);
+  });
+
+  it("accepts what was wrong with a refused frame", () => {
+    const result = intentRejectedPayload({
+      intentId: "i-1",
+      reason: "unknown_intent_kind",
+      detail: "chat.nope",
+    });
+
+    expect(result instanceof type.errors).toBe(false);
+  });
+
+  it("spells out exactly the reasons in rejections.ts", () => {
+    expectTypeOf<IntentRejectedPayload["reason"]>().toEqualTypeOf<RejectionReason>();
+
+    for (const reason of REJECTION_REASONS) {
+      expect(intentRejectedPayload({ intentId: "i-1", reason })).toEqual({
+        intentId: "i-1",
+        reason,
+      });
+    }
+  });
+
+  it("refuses a reason no Room sends, so a client never words one it doesn't know", () => {
+    const result = intentRejectedPayload({ intentId: "i-1", reason: "rate_limit" });
+    expect(result instanceof type.errors).toBe(true);
   });
 
   it("accepts an empty intentId, sent when the frame was too broken to read one", () => {

@@ -13,6 +13,7 @@ import {
   ROYALTY_RATE_LIMIT_WINDOW_MS,
   ROYALTY_TRIBUTE_RATE_LIMIT_COUNT,
 } from "@projects/room-protocol/limits";
+import type { RejectionReason } from "@projects/room-protocol/rejections";
 import type { StateSnapshotPayload } from "@projects/room-protocol/royalty";
 
 import type { Card } from "./engine";
@@ -48,7 +49,7 @@ export type RoyaltySocketExtras = {
 
 const WINDOW_SECONDS = ROYALTY_RATE_LIMIT_WINDOW_MS / 1000;
 
-const REJECTION_COPY = new Map([
+const REJECTION_COPY = new Map<RejectionReason, string>([
   // The send budgets, worded like chat's.
   [
     "rate_limit_game_action",
@@ -86,7 +87,7 @@ const REJECTION_COPY = new Map([
   ["cards_not_held", "You can only return cards from your own hand."],
 ]);
 
-function royaltyRejectionCopy(reason: string): string {
+function royaltyRejectionCopy(reason: RejectionReason): string {
   return REJECTION_COPY.get(reason) ?? `Move rejected (${reason}).`;
 }
 

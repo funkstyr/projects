@@ -2,6 +2,7 @@ import type { Attributes, Meter } from "@opentelemetry/api";
 
 import type { EventEnvelope, IntentEnvelope } from "./envelope";
 import type { KnownEvent, KnownIntent } from "./kinds";
+import type { RejectionReason } from "./rejections";
 
 // The contract between a Room kind and the hosts that run it (the Bun
 // RoomActor and the rooms-worker's Durable Object). A kind is a
@@ -52,9 +53,11 @@ export type KindSignal = { readonly kind: `${string}.${string}` };
 
 export type RoomSignal = GameSignal | KindSignal;
 
-export type ReducerResult<TState, TEvent> =
+// A refusal names one of the reasons in `rejections.ts`; a kind may narrow
+// `TReason` to its own (`RoomRejection<"royalty">`).
+export type ReducerResult<TState, TEvent, TReason extends RejectionReason = RejectionReason> =
   | { ok: true; state: TState; emit: Array<TEvent>; signals?: Array<RoomSignal> }
-  | { ok: false; reason: string };
+  | { ok: false; reason: TReason };
 
 // A kind's per-recipient view of its state (e.g. the Royalty Table), which
 // the host wraps in a transient event and sends on attach and after every
@@ -104,7 +107,7 @@ export type RateLimit = {
   readonly intentKinds: ReadonlyArray<ActorIntent["kind"]>;
   readonly count: number;
   readonly windowMs: number;
-  readonly reason: string;
+  readonly reason: RejectionReason;
 };
 
 // Per-Member throttles a host applies around the reducer, so the reducer

@@ -1,0 +1,13 @@
+{
+  "kind": "room.intent_rejected",
+  "payload": {
+    "intentId": "i-3a9c",
+    "reason": "unknown_intent_kind",
+    "detail": "chat.nope"
+  },
+  "id": "rej-2c41d0e8-5b6a-4f1e-8d3c-9a7b6e5f4d21",
+  "ts": 1796300000000,
+  "position": 0,
+  "from": null,
+  "durable": false
+}

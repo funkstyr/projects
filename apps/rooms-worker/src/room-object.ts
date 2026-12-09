@@ -3,6 +3,7 @@ import { DurableObject } from "cloudflare:workers";
 
 import type { EventEnvelope } from "@projects/room-protocol/envelope";
 import { decodeIntent, systemOnlyIntent } from "@projects/room-protocol/kinds";
+import type { RejectionReason } from "@projects/room-protocol/rejections";
 import type { ActorIntent, DriverContext, SeatHolder } from "@projects/room-protocol/room-kind";
 import { createDebounceState } from "@projects/room-server/debounce";
 import type { NextRoomFacts } from "@projects/room-server/next-room";
@@ -151,7 +152,7 @@ export class RoomObject extends DurableObject<Env> {
     const decoded = decodeIntent(message);
 
     if (!decoded.ok) {
-      this.reject(ws, decoded.intentId, decoded.error);
+      this.reject(ws, decoded.intentId, decoded.reason, decoded.detail);
 
       return;
     }
@@ -206,7 +207,10 @@ export class RoomObject extends DurableObject<Env> {
   // Play again from the host must name a Royalty Room of theirs. Guests have
   // no create call, so the next Room's object founds it for the host if
   // nobody has connected to it yet (`foundAsNext`).
-  private async checkNextRoom(intent: ActorIntent, viewerId: string): Promise<string | null> {
+  private async checkNextRoom(
+    intent: ActorIntent,
+    viewerId: string,
+  ): Promise<RejectionReason | null> {
     if (this.room === null) {
       return null;
     }
@@ -520,10 +524,10 @@ export class RoomObject extends DurableObject<Env> {
     }
   }
 
-  private reject(ws: WebSocket, intentId: string, reason: string): void {
-    ws.send(
-      JSON.stringify(rejectionEnvelope(intentId, reason, this.room?.nextPosition ?? 0, clock)),
-    );
+  private reject(ws: WebSocket, intentId: string, reason: RejectionReason, detail?: string): void {
+    const position = this.room?.nextPosition ?? 0;
+
+    ws.send(JSON.stringify(rejectionEnvelope(intentId, reason, position, clock, detail)));
   }
 }
 

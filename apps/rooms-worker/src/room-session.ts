@@ -1,4 +1,5 @@
 import type { EventEnvelope } from "@projects/room-protocol/envelope";
+import type { RejectionReason } from "@projects/room-protocol/rejections";
 import type { ActorIntent, RateLimit, SeatFill } from "@projects/room-protocol/room-kind";
 import { createSeenIntents, repeatedIntent } from "@projects/room-server/intent-dedupe";
 import type { SeenIntents } from "@projects/room-server/intent-dedupe";
@@ -144,7 +145,7 @@ export function guestIntentRejection(
   intent: ActorIntent,
   guestId: string,
   now: number,
-): string | null {
+): RejectionReason | null {
   return (
     closedRoomRejection(room.closed, intent) ??
     chatRejection(intent.kind, room.holdsSeat) ??
@@ -213,7 +214,7 @@ export async function nextRoomRefusal(
   viewerId: string,
   foundNext: (founding: Founding) => Promise<NextRoomFacts | null>,
   onFailure: (message: string) => void = () => {},
-): Promise<string | null> {
+): Promise<RejectionReason | null> {
   const standing = { host: here.creatorId, closed: here.closed, finished: here.finished };
   const nextSlug = nextRoomToCheck(intent, viewerId, standing);
 

@@ -11,6 +11,7 @@ import { Toaster } from "@projects/core-ui/toaster";
 import type { RoomSocketOptions } from "@projects/room-client/room-endpoint";
 import { decodeIntent } from "@projects/room-protocol/kinds";
 import type { KnownEvent } from "@projects/room-protocol/kinds";
+import type { RejectionReason } from "@projects/room-protocol/rejections";
 import type { StateSnapshotPayload } from "@projects/room-protocol/royalty";
 
 import { useRoyaltySocket } from "./use-royalty-socket";
@@ -142,7 +143,7 @@ describe("useRoyaltySocket", () => {
     expect(await screen.findByText("The queue is full. You can keep watching.")).toBeTruthy();
   });
 
-  it.each([
+  it.each<[RejectionReason, string]>([
     ["rate_limit_game_action", "Slow down a bit — that's 30 moves in 10s."],
     ["rate_limit_tribute", "Slow down a bit — that's 10 tribute picks in 10s."],
     ["not_host", "Only the host can do that."],
@@ -207,7 +208,7 @@ describe("useRoyaltySocket", () => {
 
     const decoded = latestSocket().sent.map((raw) => decodeIntent(raw));
 
-    expect(decoded.map((d) => (d.ok ? d.value.kind : d.error))).toEqual([
+    expect(decoded.map((d) => (d.ok ? d.value.kind : d.detail))).toEqual([
       "royalty.claim_seat",
       "royalty.start",
       "royalty.play_hand",

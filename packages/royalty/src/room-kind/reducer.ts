@@ -2,6 +2,7 @@ import { type } from "arktype";
 
 import type { EventEnvelope } from "@projects/room-protocol/envelope";
 import type { KnownEvent } from "@projects/room-protocol/kinds";
+import type { HostRejection } from "@projects/room-protocol/rejections";
 import type { ReducerContext, RoomReducer } from "@projects/room-protocol/room-kind";
 import {
   gameStartedPayload,
@@ -364,6 +365,6 @@ function replayMove(
 }
 
 // Another kind's intent routed here (the actor is kind-agnostic).
-function unsupported(_intent: never): string {
+function unsupported(_intent: never): HostRejection {
   return "unsupported_intent";
 }

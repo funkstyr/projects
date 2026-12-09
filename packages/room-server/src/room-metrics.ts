@@ -1,6 +1,7 @@
 import { metrics } from "@opentelemetry/api";
 import type { Counter, Histogram, Meter, UpDownCounter } from "@opentelemetry/api";
 
+import type { RejectionReason } from "@projects/room-protocol/rejections";
 import type { RoomKindModule, RoomSignal } from "@projects/room-protocol/room-kind";
 
 // OpenTelemetry instruments for one Room. The library only touches
@@ -9,7 +10,9 @@ import type { RoomKindModule, RoomSignal } from "@projects/room-protocol/room-ki
 // style; Prometheus sees them as e.g. `room_intents_total`.
 const METER_NAME = "@projects/room-server";
 
-export type IntentOutcome = { outcome: "accepted" } | { outcome: "rejected"; reason: string };
+export type IntentOutcome =
+  | { outcome: "accepted" }
+  | { outcome: "rejected"; reason: RejectionReason };
 
 type RoomRole = "member" | "spectator";
 
