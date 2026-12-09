@@ -4,7 +4,10 @@ import type { Browser, Page, TestInfo } from "@playwright/test";
 import {
   ASTEROID,
   flightModeAtAsteroid,
+  jumpArrival,
+  JUMP_TIME,
   shipAtAsteroid,
+  shipAtGate,
   shipAtGasGiant,
   shipWithOreRefinery,
   SURVEY_TIME,
@@ -256,6 +259,33 @@ screenFlow("navigate estimates", "navigate", async ({ page, snap }) => {
   await page.getByRole("combobox", { name: "Destination" }).click();
   await expect(page.getByRole("option", { name: /~1 fuel/ }).first()).toBeVisible();
   await snap("destinations-drift");
+});
+
+screenFlow("jump through a gate", "jump", async ({ page, snap }) => {
+  await page.clock.install({ time: JUMP_TIME });
+  await serveEntries(page, [
+    ...shipAtGate(),
+    ...loadFixture("jump-gate"),
+    ...loadFixture("jump"),
+    ...jumpArrival(),
+  ]);
+  await page.goto(`spacetraders/fleet/${SHIP}`);
+
+  await page.getByRole("button", { name: "Navigate" }).click();
+
+  const dialog = page.getByRole("dialog");
+
+  await dialog.getByRole("combobox", { name: "Jump to" }).click();
+  await expect(page.getByRole("option", { name: /through/ }).first()).toBeVisible();
+  await snap("connections");
+
+  await page.getByRole("option", { name: "X1-KV7 through X1-KV7-I52" }).click();
+  await snap("jump-ready");
+
+  await dialog.getByRole("button", { name: "Jump" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("link", { name: "X1-KV7-I52" })).toBeVisible();
+  await snap("jumped");
 });
 
 screenFlow("chart an uncharted waypoint", "chart", async ({ page, snap }) => {
