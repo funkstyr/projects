@@ -6,7 +6,7 @@ import type { RoomRow } from "@projects/room-protocol/room-kind";
 import { intentRejectedPayload, roomSnapshotPayload } from "@projects/room-protocol/system";
 import type { IntentRejectedPayload, RoomSnapshotPayload } from "@projects/room-protocol/system";
 
-import { cid, uid } from "./_ids-test-utils";
+import { cid, iid, slugOf, uid } from "./_ids-test-utils";
 import { createTestDb, seedRoom, seedUser } from "./_test-utils";
 import type { TestDb } from "./_test-utils";
 import type { ChatIntent } from "./chat-reducer";
@@ -43,7 +43,7 @@ export function makeIntent(text: string, intentId: string): ChatIntent {
   return {
     kind: "chat.send_message",
     payload: { text },
-    intentId,
+    intentId: iid(intentId),
   };
 }
 
@@ -51,7 +51,7 @@ export function makeTypingIntent(intentId: string): ChatIntent {
   return {
     kind: "chat.typing_ping",
     payload: {},
-    intentId,
+    intentId: iid(intentId),
   };
 }
 
@@ -93,10 +93,10 @@ export function userIdOf(ev: EventEnvelope): string {
 function makeRoom(): RoomRow {
   return {
     id: "room-1",
-    slug: "slug-1",
+    slug: slugOf("slug1"),
     kind: "chat",
     name: null,
-    createdBy: "alice",
+    createdBy: uid("alice"),
     createdAt: 0,
   };
 }

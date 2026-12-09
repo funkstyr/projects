@@ -7,6 +7,7 @@ import { toast } from "@projects/core-ui/toast";
 import { ChatPanel } from "@projects/room-client/chat-panel";
 import { ConnectionBadge } from "@projects/room-client/connection-badge";
 import type { MemberView } from "@projects/room-client/use-room-chat";
+import type { RoomSlug } from "@projects/room-protocol/ids";
 import { client, queryClient, orpc } from "@/utils/orpc";
 
 import { LeaveRoomDialog } from "./leave-room-dialog";
@@ -15,7 +16,7 @@ import { MembersSheet } from "./members-sheet";
 import { roomName } from "./room-name";
 import { useRoomSocket } from "./use-room-socket";
 
-type Props = { slug: string };
+type Props = { slug: RoomSlug };
 
 export function ChatRoom({ slug }: Props): React.ReactElement {
   const { status, chat, actions } = useRoomSocket(slug);
@@ -106,7 +107,7 @@ function FullRoomBanner({ members }: { members: ReadonlyArray<MemberView> }): Re
   );
 }
 
-function SessionExpiredBanner({ slug }: { slug: string }): React.ReactElement {
+function SessionExpiredBanner({ slug }: { slug: RoomSlug }): React.ReactElement {
   const loginSearch = useMemo(() => ({ redirect: `/chat/r/${slug}` }), [slug]);
 
   return (
@@ -140,7 +141,7 @@ function SpectatorFooter({
   slug,
   anonymous,
 }: {
-  slug: string;
+  slug: RoomSlug;
   anonymous: boolean;
 }): React.ReactElement {
   const loginSearch = useMemo(() => ({ redirect: `/chat/r/${slug}` }), [slug]);

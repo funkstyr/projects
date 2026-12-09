@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { uid } from "../_ids-test-utils";
 import { makeIdCounter, makeRoom } from "./_room-test-utils";
 import { RoyaltyTable } from "./_table-harness";
 import { royaltyReducer } from "./reducer";
@@ -9,7 +10,7 @@ import type { RoyaltyState } from "./types";
 const BOT = { kind: "bot", strategy: "hard" };
 
 function ctx(fromUserId: string) {
-  return { now: () => 1000, nextEventId: makeIdCounter(), fromUserId };
+  return { now: () => 1000, nextEventId: makeIdCounter(), fromUserId: uid(fromUserId) };
 }
 
 function lobby(): RoyaltyState {
@@ -74,13 +75,16 @@ describe("claim", () => {
 describe("release", () => {
   it("gives the Seat back to a bot at once", () => {
     const seated = claim(lobby(), ctx("bob"));
-    const released = seated.ok ? release(seated.state, "bob", "bob", ctx("bob")) : seated;
+    const released = seated.ok ? release(seated.state, uid("bob"), uid("bob"), ctx("bob")) : seated;
 
     expect(released.ok && released.state.occupancy[0]).toEqual(BOT);
   });
 
   it("refuses someone with no Seat and no place in the queue", () => {
-    expect(release(lobby(), "bob", "bob", ctx("bob"))).toEqual({ ok: false, reason: "not_seated" });
+    expect(release(lobby(), uid("bob"), uid("bob"), ctx("bob"))).toEqual({
+      ok: false,
+      reason: "not_seated",
+    });
   });
 });
 
@@ -110,7 +114,11 @@ describe("seatAtNextDeal", () => {
 
     const seated = seatAtNextDeal(table.state, ctx("system"));
 
-    expect(seated?.state.occupancy[0]).toEqual({ kind: "human", userId: "bob", seatedAtGame: 2 });
+    expect(seated?.state.occupancy[0]).toEqual({
+      kind: "human",
+      userId: uid("bob"),
+      seatedAtGame: 2,
+    });
     expect(seated?.state.queue).toEqual([]);
     expect(seated?.event.kind).toBe("royalty.seat_changed");
   });

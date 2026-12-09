@@ -1,3 +1,4 @@
+import type { UserId } from "@projects/room-protocol/ids";
 import type { StateSnapshotPayload } from "@projects/room-protocol/royalty";
 
 import {
@@ -21,7 +22,7 @@ type WireHand = NonNullable<StateSnapshotPayload["top"]>;
 // anonymous Spectator (null) or a Member without a seat gets no cards.
 export function royaltyTable(
   state: RoyaltyState,
-  viewerUserId: string | null,
+  viewerUserId: UserId | null,
 ): StateSnapshotPayload {
   const { game, occupancy, gameNumber } = state;
   const mySeat = viewerUserId === null ? null : findHumanSeat(occupancy, viewerUserId);
@@ -114,7 +115,7 @@ function inTribute(
 // This Game's Rotation from where the viewer stands; null in any other Game.
 function rotationFor(
   { rotation, gameNumber, tribute }: RoyaltyState,
-  viewerUserId: string | null,
+  viewerUserId: UserId | null,
 ): NonNullable<StateSnapshotPayload["rotation"]> | null {
   // A tribute belongs to the Game it deals, so the Rotation shows from there.
   const shownGame = tribute === null ? gameNumber : gameNumber + 1;

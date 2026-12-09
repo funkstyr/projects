@@ -1,6 +1,7 @@
-import type { EventPosition } from "@projects/room-protocol/ids";
+import { roomSlug, userId } from "@projects/room-protocol/ids";
+import type { EventPosition, RoomSlug, UserId } from "@projects/room-protocol/ids";
 import { decodeEvent } from "@projects/room-protocol/kinds";
-import type { RoomKindModule, RoomRow } from "@projects/room-protocol/room-kind";
+import type { RoomFacts, RoomKindModule } from "@projects/room-protocol/room-kind";
 import { FIRST_POSITION, replayLog } from "@projects/room-server/room-step";
 import type { LoggedEvent } from "@projects/room-server/room-step";
 
@@ -17,8 +18,8 @@ export type LoadedRoom = {
   state: unknown;
   nextPosition: EventPosition;
   kind: WorkerRoomKind;
-  creatorId: string;
-  slug: string | null;
+  creatorId: UserId;
+  slug: RoomSlug | null;
   visibility: Visibility;
   // Closed for good (`room.closed` is in its log): every intent but the
   // host's Play again is refused.
@@ -54,12 +55,14 @@ export function foundRoom(
 export function loadRoom(store: RoomStore, objectId: string, host: HostOptions): LoadedRoom | null {
   const meta = store.meta();
 
-  const creatorId = meta.get("creator");
+  const creator = meta.get("creator");
   const kind = roomKindOf(meta.get("kind") ?? null);
 
-  if (creatorId === undefined || kind === null) {
+  if (creator === undefined || kind === null) {
     return null;
   }
+
+  const creatorId = userId.assert(creator);
 
   const log = store.events().map((row): LoggedEvent => {
     const parsed = decodeEvent(row.body);
@@ -70,16 +73,16 @@ export function loadRoom(store: RoomStore, objectId: string, host: HostOptions):
   const kindModule = moduleFor(kind, host);
   const initial = kindModule.reducer.initialState(roomRow(objectId, creatorId, kind));
   const { state, nextPosition, closed, finished } = replayLog(kindModule.reducer, initial, log);
-  const slug = meta.get("slug") ?? null;
+  const stored = meta.get("slug");
+  const slug = stored === undefined ? null : roomSlug.assert(stored);
   const visibility = visibilityOf(meta.get("visibility"));
 
   return { kindModule, state, nextPosition, kind, creatorId, slug, visibility, closed, finished };
 }
 
-function roomRow(objectId: string, creatorId: string, kind: WorkerRoomKind): RoomRow {
+function roomRow(objectId: string, creatorId: UserId, kind: WorkerRoomKind): RoomFacts {
   return {
     id: objectId,
-    slug: objectId,
     kind,
     name: null,
     createdBy: creatorId,

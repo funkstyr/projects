@@ -7,6 +7,7 @@ The browser's side of a Room: where its socket goes, the PartySocket lifecycle, 
 ```
 src/
 ├── tsconfig.json   # src/ with its tests, for the linter, editors and check-types' second pass (@projects/config/tsconfig.src.json)
+├── _ids-test-utils.ts   # uid / slugOf / pos: branded ids for tests, so none casts
 ├── room-endpoint.ts       # roomSocketOptions (Bun server or rooms-worker guest), storedGuestSecret, newGuestRoomSlug
 ├── decode-failures.ts     # onRoomDecodeFailure: listeners for server frames the socket couldn't decode (kind + error); game-shell's error reporter sends them
 ├── use-room-socket.ts     # useRoomSocket: socket lifecycle, decoded events, latest snapshot, rejection toasts (none for `duplicate_intent`), send(); `unavailable` after UNAVAILABLE_AFTER (3) failed tries in a row

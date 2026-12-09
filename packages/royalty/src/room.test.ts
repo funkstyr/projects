@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { iid, uid } from "./_ids-test-utils";
 import { royaltyRoomKind } from "./room";
 import { RoyaltyTable } from "./room-kind/_table-harness";
 
@@ -33,10 +34,10 @@ describe("royaltyRoomKind", () => {
   });
 
   it("frees a gone Player's Seat with a system royalty.vacate", () => {
-    expect(royaltyRoomKind.vacate?.("u2", "i-1")).toEqual({
+    expect(royaltyRoomKind.vacate?.(uid("u2"), iid("i-1"))).toEqual({
       kind: "royalty.vacate",
-      payload: { userId: "u2" },
-      intentId: "i-1",
+      payload: { userId: uid("u2") },
+      intentId: iid("i-1"),
     });
   });
 });

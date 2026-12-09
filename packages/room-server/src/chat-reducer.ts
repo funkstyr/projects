@@ -5,6 +5,7 @@ import type {
   TypingPingPayload,
 } from "@projects/room-protocol/chat";
 import type { EventEnvelope, IntentEnvelope } from "@projects/room-protocol/envelope";
+import { UNPLACED_POSITION } from "@projects/room-protocol/ids";
 import type {
   ActorIntent,
   ReducerContext,
@@ -91,7 +92,7 @@ function handleSendMessage(
     payload: { text },
     id: ctx.nextEventId(),
     ts: ctx.now(),
-    position: 0,
+    position: UNPLACED_POSITION,
     from: ctx.fromUserId,
     durable: true,
     replyTo: intent.intentId,
@@ -114,7 +115,7 @@ function handleTypingPing(
     payload: { userId: ctx.fromUserId },
     id: ctx.nextEventId(),
     ts: ctx.now(),
-    position: 0,
+    position: UNPLACED_POSITION,
     from: ctx.fromUserId,
     durable: false,
   };

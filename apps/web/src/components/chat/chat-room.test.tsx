@@ -14,6 +14,7 @@ import {
   latestSocket,
   openedSockets,
 } from "@projects/config/fake-websocket";
+import { eventPosition, roomSlug, userId } from "@projects/room-protocol/ids";
 import type { KnownEvent } from "@projects/room-protocol/kinds";
 import { orpc } from "@/utils/orpc";
 
@@ -21,16 +22,28 @@ import { ChatRoom } from "./chat-room";
 
 type SnapshotPayload = Extract<KnownEvent, { kind: "room.snapshot" }>["payload"];
 
-const alice = { userId: "u_alice", slot: 0, displayName: "Alice", online: true, lastSeenAt: null };
+const alice = {
+  userId: userId.assert("u_alice"),
+  slot: 0,
+  displayName: "Alice",
+  online: true,
+  lastSeenAt: null,
+};
 
-const bob = { userId: "u_bob", slot: 1, displayName: "Bob", online: false, lastSeenAt: 1 };
+const bob = {
+  userId: userId.assert("u_bob"),
+  slot: 1,
+  displayName: "Bob",
+  online: false,
+  lastSeenAt: 1,
+};
 
 const hello: KnownEvent = {
   kind: "chat.message_sent",
   payload: { text: "hello room" },
   id: "m1",
   ts: 1_796_300_000_000,
-  position: 1,
+  position: eventPosition.assert(1),
   from: "u_bob",
   durable: true,
 };
@@ -42,7 +55,7 @@ function snapshot(overrides: Partial<SnapshotPayload>): string {
     spectatorCount: 0,
     yourRole: "member",
     yourSlot: 0,
-    yourUserId: "u_alice",
+    yourUserId: userId.assert("u_alice"),
     ...overrides,
   };
 
@@ -51,7 +64,7 @@ function snapshot(overrides: Partial<SnapshotPayload>): string {
     payload,
     id: "s1",
     ts: 1_796_300_000_000,
-    position: 2,
+    position: eventPosition.assert(2),
     from: null,
     durable: false,
   });
@@ -62,7 +75,7 @@ const queryClient = new QueryClient();
 // The Chat Room page in an in-memory router, its socket on a FakeWebSocket.
 async function openRoom(frame: string): Promise<void> {
   const router = createRouter({
-    routeTree: createRootRoute({ component: () => <ChatRoom slug="chat1" /> }),
+    routeTree: createRootRoute({ component: () => <ChatRoom slug={roomSlug.assert("chat1")} /> }),
     history: createMemoryHistory({ initialEntries: ["/"] }),
   });
 
@@ -159,7 +172,9 @@ describe("ChatRoom", () => {
   });
 
   it("tells a signed-in Spectator the Room is full", async () => {
-    await openRoom(snapshot({ yourRole: "spectator", yourSlot: null, yourUserId: "u_carol" }));
+    await openRoom(
+      snapshot({ yourRole: "spectator", yourSlot: null, yourUserId: userId.assert("u_carol") }),
+    );
 
     await screen.findByText(/This Room is full/);
     screen.getByText("Waiting for a slot to open up...");
@@ -170,7 +185,7 @@ describe("ChatRoom", () => {
       snapshot({
         yourRole: "spectator",
         yourSlot: null,
-        yourUserId: "u_carol",
+        yourUserId: userId.assert("u_carol"),
         reason: "membership_cap",
       }),
     );

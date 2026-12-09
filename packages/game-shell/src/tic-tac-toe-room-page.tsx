@@ -1,3 +1,7 @@
+import { type } from "arktype";
+
+import { roomSlug } from "@projects/room-protocol/ids";
+import type { RoomSlug } from "@projects/room-protocol/ids";
 import { TicTacToeRoom } from "@projects/tic-tac-toe/tic-tac-toe-room";
 import { useTicTacToeSocket } from "@projects/tic-tac-toe/use-tictactoe-socket";
 
@@ -26,13 +30,19 @@ export function TicTacToeRoomPage({
     return <RoomsUnavailable kind="tictactoe" />;
   }
 
+  const roomSlugOf = roomSlug(slug);
+
+  if (roomSlugOf instanceof type.errors) {
+    return <RoomsUnavailable kind="tictactoe" reason="no_room" />;
+  }
+
   const socketOptionsFor = backend.socketOptionsFor("tictactoe", search.visibility);
 
   // Keyed so moving to another Room starts its socket and board fresh.
-  return <LiveRoom key={slug} slug={slug} socketOptionsFor={socketOptionsFor} />;
+  return <LiveRoom key={slug} slug={roomSlugOf} socketOptionsFor={socketOptionsFor} />;
 }
 
-type LiveRoomProps = { slug: string; socketOptionsFor: SocketOptionsFor };
+type LiveRoomProps = { slug: RoomSlug; socketOptionsFor: SocketOptionsFor };
 
 function LiveRoom({ slug, socketOptionsFor }: LiveRoomProps): React.ReactElement {
   const { connection, snapshot, move, rematch } = useTicTacToeSocket(slug, socketOptionsFor);

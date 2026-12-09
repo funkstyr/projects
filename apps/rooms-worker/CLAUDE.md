@@ -10,6 +10,7 @@ It hosts the `tictactoe` and `royalty` kinds. The web app uses it when `VITE_ROO
 src/
 ├── worker.ts        # Entry: checks the env (500 if invalid), checks Origin, routes `WS /ws/room/:slug` to its RoomObject and `GET /lobby[/quick]` to the Lobby; `POST /client-errors` (the guest site's crash reports) to Workers Logs as `client_error`
 ├── worker-env.ts    # checkWorkerEnv: arktype schema for `Env` (ALLOWED_ORIGINS a list of origins, the four bindings present); envOnce: checked once per isolate, `worker_env_invalid` logged once; misconfigured: the 500 (unit-tested)
+├── _ids-test-utils.ts # uid / iid / slugOf / pos: branded ids for tests, so none casts
 ├── client-errors.ts # workerClientErrors: room-server's client error beacon, logging each report as a `client_error` line
 ├── routes.ts        # Pure: Room slug from a `/ws/room/:slug` path, the Lobby path
 ├── room-object.ts   # RoomObject Durable Object: sockets, reducer steps, the one alarm (driver ticks, vacates, Listing refresh)
@@ -21,7 +22,7 @@ src/
 ├── room-timers.ts   # Pure: which timer the one alarm wakes for, what's due, VACATE_GRACE_MS (unit-tested)
 ├── lobby-object.ts  # LobbyObject Durable Object (one, named "lobby"): Listings in SQLite, RPC list/delist/open, prune alarm
 ├── lobby-directory.ts # Pure: the Lobby's rules — list, delist, open oldest first, TTL, prune, cap, quick match (unit-tested)
-├── room-session.ts  # Pure: guest identity, listing status + lobbyCall, the intent check (guestIntentRejection), afterStep, Play again's next-Room founding (nextRoomRefusal) (unit-tested); the reducer step and envelopes are `@projects/room-server/room-step`, shared with the Bun actor
+├── room-session.ts  # Pure: guest identity, freshIntentId (the Room's own intents), listing status + lobbyCall, the intent check (guestIntentRejection), afterStep, Play again's next-Room founding (nextRoomRefusal) (unit-tested); the reducer step and envelopes are `@projects/room-server/room-step`, shared with the Bun actor
 ├── log.ts           # logEvent: one structured Workers Logs object per line (room_founded, guest_attached/detached, seat_vacated, Lobby and analytics failures)
 ├── analytics-writer.ts # Royalty play signals → Analytics Engine data points (`royalty_play`) and Game archives → R2 (unit-tested)
 ├── room-kinds.ts    # The kinds this Worker hosts (`hosted`), each one's RoomKindModule from its game package (`@projects/<game>/room`), with chat in Royalty (room-server's `hostedModule`)

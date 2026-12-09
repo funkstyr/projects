@@ -1,3 +1,4 @@
+import type { RoomSlug, UserId } from "@projects/room-protocol/ids";
 import type { SeatFill } from "@projects/room-protocol/room-kind";
 
 import { LISTING_REFRESH_MS } from "./lobby-directory";
@@ -13,7 +14,7 @@ import type { RoomStore } from "./room-store";
 // The Room as the Lobby sees it. `slug` is null for Rooms founded before it
 // was stored; they are never listed.
 export type ListedRoom = Omit<ListingFacts, "connectedGuestIds"> & {
-  slug: string | null;
+  slug: RoomSlug | null;
   kind: WorkerRoomKind;
 };
 
@@ -44,7 +45,7 @@ export class RoomListing {
   // counts in memory, which hibernation forgets) and tells the Lobby only
   // when what it shows changes: listed or not, and a table's seat fill.
   // The caller arms the alarm.
-  sync(room: ListedRoom, connectedGuestIds: ReadonlyArray<string>, now: number): void {
+  sync(room: ListedRoom, connectedGuestIds: ReadonlyArray<UserId>, now: number): void {
     if (room.slug === null) {
       return;
     }
@@ -82,7 +83,7 @@ export class RoomListing {
   // Calls share one stub, so a quick list → delist arrives in that order; a
   // stub that has thrown may be broken, so the next call gets a fresh one.
   private async tell(
-    slug: string,
+    slug: RoomSlug,
     kind: WorkerRoomKind,
     call: "list" | "delist",
     fill: SeatFill | null,

@@ -69,6 +69,7 @@
     "tailwindcss": "catalog:"
   },
   "unexported": [
+    "src/_ids-test-utils.ts",
     "src/board-cell.tsx",
     "src/cell-keys.ts",
     "src/difficulty-selector.tsx",

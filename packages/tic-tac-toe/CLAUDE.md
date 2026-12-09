@@ -7,6 +7,7 @@ Tic-tac-toe: pure engine + React UI + bot + persistence. Consumed by `apps/web` 
 ```
 src/
 ├── tsconfig.json   # src/ with its tests, for the linter, editors and check-types' second pass (@projects/config/tsconfig.src.json)
+├── _ids-test-utils.ts   # uid / iid / slugOf: branded ids for tests, so none casts
 ├── engine.ts, engine.test.ts        # Pure game engine
 ├── engine.properties.test.ts       # Hard (random source pinned) against every opponent move: never loses, always takes a win on the spot
 ├── use-game.ts, use-game.test.ts    # React hook bridging engine ↔ UI

@@ -1,6 +1,7 @@
 import { Store } from "@tanstack/store";
 
 import type { EventEnvelope } from "@projects/room-protocol/envelope";
+import type { UserId } from "@projects/room-protocol/ids";
 import type { SpectatorReason } from "@projects/room-protocol/system";
 
 import {
@@ -199,7 +200,7 @@ export function applyEvent(store: RoomStore, event: EventEnvelope): void {
   }
 }
 
-export function removeTypingUser(store: RoomStore, userId: string): void {
+export function removeTypingUser(store: RoomStore, userId: UserId): void {
   store.setState((s) => {
     if (!s.typingUserIds.includes(userId)) {
       return s;
@@ -209,7 +210,7 @@ export function removeTypingUser(store: RoomStore, userId: string): void {
   });
 }
 
-function patchMember(store: RoomStore, userId: string, patch: Partial<MemberView>): void {
+function patchMember(store: RoomStore, userId: UserId, patch: Partial<MemberView>): void {
   store.setState((s) => ({
     ...s,
     members: s.members.map((m) => (m.userId === userId ? { ...m, ...patch } : m)),

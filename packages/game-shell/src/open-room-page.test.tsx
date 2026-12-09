@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { toast } from "@projects/core-ui/toast";
 
+import { slugOf } from "./_ids-test-utils";
 import { OpenRoomPage } from "./open-room-page";
 import { guestRoomBackend } from "./room-backend";
 import type { RoomBackend } from "./room-backend";
@@ -44,7 +45,7 @@ describe("OpenRoomPage", () => {
   });
 
   it("opens a Room on the backend and goes to it", async () => {
-    const openRoom = vi.fn<RoomBackend["openRoom"]>(async () => "srv-slug");
+    const openRoom = vi.fn<RoomBackend["openRoom"]>(async () => slugOf("srvSlug"));
 
     const router = await renderInRouter(() => (
       <OpenRoomPage kind="royalty" backend={backendWithoutLobby(openRoom)} />
@@ -52,13 +53,13 @@ describe("OpenRoomPage", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Open a Room" }));
 
-    await waitFor(() => expect(router.state.location.pathname).toBe("/royalty/m/srv-slug"));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/royalty/m/srvSlug"));
     expect(openRoom).toHaveBeenCalledWith("royalty");
   });
 
   it("hides Visibility, Quick match and Open games without a Lobby", async () => {
     await renderInRouter(() => (
-      <OpenRoomPage kind="tictactoe" backend={backendWithoutLobby(async () => "x")} />
+      <OpenRoomPage kind="tictactoe" backend={backendWithoutLobby(async () => slugOf("x"))} />
     ));
 
     expect(screen.queryByRole("radiogroup", { name: "Room visibility" })).toBeNull();

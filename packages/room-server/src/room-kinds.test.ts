@@ -8,20 +8,21 @@ import type {
 } from "@projects/room-protocol/room-kind";
 import { royaltyRoomKind } from "@projects/royalty/room";
 
+import { iid, slugOf, uid } from "./_ids-test-utils";
 import { chatRoomKind } from "./chat-kind";
 import { hostedModule, registerRoomKinds, roomKindModule } from "./room-kinds";
 
 const tictactoe = eraseState({ kind: "tictactoe", reducer: { ...chatRoomKind.reducer } });
 
-const ctx: ReducerContext = { now: () => 0, nextEventId: () => "e", fromUserId: "alice" };
+const ctx: ReducerContext = { now: () => 0, nextEventId: () => "e", fromUserId: uid("alice") };
 
-const say: ActorIntent = { kind: "chat.send_message", payload: { text: "hi" }, intentId: "i" };
+const say: ActorIntent = { kind: "chat.send_message", payload: { text: "hi" }, intentId: iid("i") };
 
 const room = {
   id: "r",
-  slug: "s",
+  slug: slugOf("slug0"),
   name: null,
-  createdBy: "alice",
+  createdBy: uid("alice"),
   createdAt: 0,
 } as const;
 
@@ -56,7 +57,7 @@ describe("roomKindModule", () => {
     registerRoomKinds([eraseState(royaltyRoomKind)]);
 
     const module = roomKindModule("royalty");
-    const start: ActorIntent = { kind: "royalty.start", payload: {}, intentId: "s" };
+    const start: ActorIntent = { kind: "royalty.start", payload: {}, intentId: iid("s") };
 
     expect(accepts(module, say, "royalty")).toBe(true);
     expect(accepts(module, start, "royalty")).toBe(true);

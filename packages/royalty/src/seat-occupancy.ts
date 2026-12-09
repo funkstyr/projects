@@ -1,3 +1,4 @@
+import type { UserId } from "@projects/room-protocol/ids";
 import { ROYALTY_QUEUE_CAP } from "@projects/room-protocol/limits";
 
 import { ALL_SEATS } from "./engine";
@@ -14,13 +15,13 @@ import type { StrategyName } from "./strategy/types";
 // A human Seat records the Game it was first dealt into; a Seat from an
 // older host without it counts as long-held (it can be rotated out).
 export type Slot =
-  | { kind: "human"; userId: string; seatedAtGame?: number }
+  | { kind: "human"; userId: UserId; seatedAtGame?: number }
   | { kind: "bot"; strategy: StrategyName };
 
 export type Occupancy = readonly [Slot, Slot, Slot, Slot];
 
 // The Seats plus the Players queued for the next deal, oldest first.
-export type Seating = { occupancy: Occupancy; queue: ReadonlyArray<string> };
+export type Seating = { occupancy: Occupancy; queue: ReadonlyArray<UserId> };
 
 export type SeatingResult =
   | { ok: true; seating: Seating }
@@ -34,14 +35,14 @@ export type ClaimContext = { gameInProgress: boolean; nextGame: number };
 export const ROTATION_SAFE_GAMES = 2;
 
 // Who gave up which Seat to whom at a deal.
-export type Rotation = { seat: Seat; out: string; in: string };
+export type Rotation = { seat: Seat; out: UserId; in: UserId };
 
 // Which side of a Rotation a viewer is on. Lives here, in a module that never
 // imports arktype, because arktype's precompile reads compiled JS without types
 // and takes `.in` read in a module that does for a read of a Type's `.in`.
 export function rotationViewer(
   rotation: Rotation,
-  viewerUserId: string | null,
+  viewerUserId: UserId | null,
 ): "in" | "out" | "other" {
   if (viewerUserId === rotation.in) {
     return "in";
@@ -63,11 +64,11 @@ export function allBotOccupancy(): Occupancy {
   return [ROOM_BOT, ROOM_BOT, ROOM_BOT, ROOM_BOT];
 }
 
-export function findHumanSeat(occupancy: Occupancy, userId: string): Seat | null {
+export function findHumanSeat(occupancy: Occupancy, userId: UserId): Seat | null {
   return ALL_SEATS.find((seat) => isHeldBy(occupancy[seat], userId)) ?? null;
 }
 
-function isHeldBy(slot: Slot, userId: string): boolean {
+function isHeldBy(slot: Slot, userId: UserId): boolean {
   return slot.kind === "human" && slot.userId === userId;
 }
 
@@ -84,7 +85,7 @@ function withSlot(occupancy: Occupancy, seat: Seat, slot: Slot): Occupancy {
 
 // Takes the lowest bot Seat now when no Game is in progress and one is free
 // of the queue; otherwise the Player joins the back of the queue, up to its cap.
-export function claimSeat(seating: Seating, userId: string, at: ClaimContext): SeatingResult {
+export function claimSeat(seating: Seating, userId: UserId, at: ClaimContext): SeatingResult {
   if (findHumanSeat(seating.occupancy, userId) !== null) {
     return { ok: false, reason: "already_seated" };
   }
@@ -115,7 +116,7 @@ export function claimSeat(seating: Seating, userId: string, at: ClaimContext): S
 
 // A held Seat goes back to a bot at once (it plays on the Player's hand); a
 // queued Player just leaves the queue.
-export function releaseSeat(seating: Seating, userId: string): SeatingResult {
+export function releaseSeat(seating: Seating, userId: UserId): SeatingResult {
   const seat = findHumanSeat(seating.occupancy, userId);
 
   if (seat !== null) {
@@ -180,7 +181,7 @@ export function protectedGames(slot: Slot, game: number): number {
   return Math.max(0, lastSafeGame - game + 1);
 }
 
-function seatedFor(userId: string, game: number): Slot {
+function seatedFor(userId: UserId, game: number): Slot {
   return { kind: "human", userId, seatedAtGame: game };
 }
 

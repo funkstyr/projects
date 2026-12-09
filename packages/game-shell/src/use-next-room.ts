@@ -4,6 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 
 import { toast } from "@projects/core-ui/toast";
 import { lobbyQueryKey } from "@projects/room-client/use-open-games";
+import type { RoomSlug } from "@projects/room-protocol/ids";
 import type { RejectionReason } from "@projects/room-protocol/rejections";
 import type { RoyaltySocketExtras } from "@projects/royalty/use-royalty-socket";
 
@@ -15,11 +16,11 @@ type RoomEvent = Parameters<NonNullable<RoyaltySocketExtras["onEvent"]>>[0];
 export type NextRoom = {
   // The host: open a Royalty Room, then point the closed Room at it with
   // `sendPlayAgain`. They go there once the Room confirms (`room.next`).
-  playAgain: (sendPlayAgain: (nextSlug: string) => void) => void;
+  playAgain: (sendPlayAgain: (nextSlug: RoomSlug) => void) => void;
   // From the click until the Room confirms or refuses: Play again waits.
   isPending: boolean;
   // Anyone: go to the Room the host opened.
-  joinNextRoom: (slug: string) => void;
+  joinNextRoom: (slug: RoomSlug) => void;
   // Fed every event on the closed Room's socket.
   onEvent: (event: RoomEvent) => void;
 };
@@ -45,13 +46,13 @@ export function useNextRoom(backend: RoomBackend): NextRoom {
 
   // The next Room this client asked for, so only its own Play again moves it.
   // A ref, set before the intent goes out, so a quick `room.next` finds it.
-  const requested = useRef<string | null>(null);
+  const requested = useRef<RoomSlug | null>(null);
 
   // Whether it is waiting for the Room to take or refuse it (for the button).
   const [waiting, setWaiting] = useState(false);
 
   const joinNextRoom = useCallback(
-    (slug: string) => {
+    (slug: RoomSlug) => {
       void navigate({ to: ROOM_ROUTE.royalty, params: { slug } });
     },
     [navigate],
@@ -76,7 +77,7 @@ export function useNextRoom(backend: RoomBackend): NextRoom {
   );
 
   const { mutate, isPending } = useMutation({
-    mutationFn: async (sendPlayAgain: (nextSlug: string) => void) => {
+    mutationFn: async (sendPlayAgain: (nextSlug: RoomSlug) => void) => {
       const slug = await backend.openRoom("royalty");
 
       requested.current = slug;
@@ -95,7 +96,7 @@ export function useNextRoom(backend: RoomBackend): NextRoom {
   });
 
   const playAgain = useCallback(
-    (sendPlayAgain: (nextSlug: string) => void) => {
+    (sendPlayAgain: (nextSlug: RoomSlug) => void) => {
       if (!isPending && requested.current === null) {
         mutate(sendPlayAgain);
       }

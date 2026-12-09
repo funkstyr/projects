@@ -3,6 +3,7 @@ import { afterEach, expect, test, vi } from "vitest";
 
 import type { StateSnapshotPayload } from "@projects/room-protocol/royalty";
 
+import { slugOf } from "./_ids-test-utils";
 import type { Card } from "./engine";
 import { RoyaltyRoom } from "./royalty-room";
 
@@ -28,7 +29,7 @@ function actions() {
 }
 
 // A closed Room's Table, as the host (`host`) or anyone else sees it.
-function closedTable(host: boolean, nextRoom: string | null = null): StateSnapshotPayload {
+function closedTable(host: boolean, nextSlug: string | null = null): StateSnapshotPayload {
   return {
     phase: "between_games",
     gameNumber: 2,
@@ -48,7 +49,7 @@ function closedTable(host: boolean, nextRoom: string | null = null): StateSnapsh
     myHand: null,
     host,
     closed: { gamesPlayed: 2, roleCounts: { king: 1, queen: 1, third: 0, joker: 0 } },
-    nextRoom,
+    nextRoom: nextSlug === null ? null : slugOf(nextSlug),
   };
 }
 

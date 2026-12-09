@@ -1,5 +1,6 @@
 import type { RoomSignal, ReducerResult } from "@projects/room-protocol/room-kind";
 
+import { iid, slugOf, uid } from "../_ids-test-utils";
 import { decide } from "../bot";
 import { gameIsOver } from "../engine";
 import { currentRoleAndTribute, effectiveAskerHand } from "../tribute/tribute-bundle";
@@ -12,10 +13,10 @@ const STEP_MS = 1000;
 
 const ROOM = {
   id: "room-1",
-  slug: "slug-1",
+  slug: slugOf("slug1"),
   kind: "royalty",
   name: null,
-  createdBy: "alice",
+  createdBy: uid("alice"),
   createdAt: 0,
 } as const;
 
@@ -43,12 +44,12 @@ export class RoyaltyTable {
     this.now += STEP_MS;
 
     const now = this.now;
-    const intent: RoyaltyIntent = { ...unnumbered, intentId: this.nextId() };
+    const intent: RoyaltyIntent = { ...unnumbered, intentId: iid(this.nextId()) };
 
     const result = royaltyReducer.handle(this.state, intent, {
       now: () => now,
       nextEventId: () => this.nextId(),
-      fromUserId: from,
+      fromUserId: uid(from),
     });
 
     if (result.ok) {
@@ -142,7 +143,10 @@ export class RoyaltyTable {
   }
 
   private driverStep(): void {
-    const next = royaltyBotDriver.next(this.state, { random: () => 0.5, nextIntentId: () => "d" });
+    const next = royaltyBotDriver.next(this.state, {
+      random: () => 0.5,
+      nextIntentId: () => iid("d"),
+    });
 
     if (next === null) {
       throw new Error("driver stalled");

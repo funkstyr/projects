@@ -3,10 +3,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { KnownEvent } from "@projects/room-protocol/kinds";
 
+import { pos, uid } from "./_ids-test-utils";
 import { chatLines, chatRejectionCopy, useChatActions, useRoomChat } from "./use-room-chat";
 import type { RoomIntent } from "./use-room-socket";
 
-const alice = { userId: "alice", slot: 0, displayName: "Alice", online: true, lastSeenAt: null };
+const alice = {
+  userId: uid("alice"),
+  slot: 0,
+  displayName: "Alice",
+  online: true,
+  lastSeenAt: null,
+};
 
 const snapshot: KnownEvent = {
   kind: "room.snapshot",
@@ -16,11 +23,11 @@ const snapshot: KnownEvent = {
     spectatorCount: 1,
     yourRole: "member",
     yourSlot: 0,
-    yourUserId: "alice",
+    yourUserId: uid("alice"),
   },
   id: "e-1",
   ts: 1,
-  position: 0,
+  position: pos(0),
   from: null,
   durable: false,
 };
@@ -31,7 +38,7 @@ function message(text: string, position: number): KnownEvent {
     payload: { text },
     id: `m-${position}`,
     ts: position,
-    position,
+    position: pos(position),
     from: "alice",
     durable: true,
   };
@@ -39,10 +46,10 @@ function message(text: string, position: number): KnownEvent {
 
 const typing: KnownEvent = {
   kind: "chat.typing",
-  payload: { userId: "bob" },
+  payload: { userId: uid("bob") },
   id: "t-1",
   ts: 2,
-  position: 1,
+  position: pos(1),
   from: "bob",
   durable: false,
 };
@@ -53,7 +60,7 @@ const table: KnownEvent = {
   payload: {},
   id: "r-1",
   ts: 3,
-  position: 1,
+  position: pos(1),
   from: "alice",
   durable: true,
 };

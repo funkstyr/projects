@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { intentId, userId as userIdSchema } from "@projects/room-protocol/ids";
 import { stateSnapshotPayload } from "@projects/room-protocol/royalty";
 import { applyPlay, classifyHand, dealGame, gameIsOver } from "@projects/royalty/engine";
 import type { Card, GameState, Hand, Seat } from "@projects/royalty/engine";
@@ -170,16 +171,16 @@ type Unnumbered = RoomIntent extends infer I
   : never;
 
 function tableOf(state: RoomState, userId: string): RoyaltySnapshot {
-  return stateSnapshotPayload.assert(room.view?.(state, userId)?.payload);
+  return stateSnapshotPayload.assert(room.view?.(state, userIdSchema.assert(userId))?.payload);
 }
 
 function send(state: RoomState, unnumbered: Unnumbered, from: string) {
-  const intent: RoomIntent = { ...unnumbered, intentId: crypto.randomUUID() };
+  const intent: RoomIntent = { ...unnumbered, intentId: intentId.assert(crypto.randomUUID()) };
 
   return room.handle(state, intent, {
     now: () => 0,
     nextEventId: () => crypto.randomUUID(),
-    fromUserId: from,
+    fromUserId: userIdSchema.assert(from),
   });
 }
 
@@ -225,10 +226,9 @@ function playUntil(start: RoomState, done: (state: RoomState) => boolean): RoomS
 function inTribute(): RoomState {
   let state = room.initialState({
     id: "room-1",
-    slug: "slug-1",
     kind: "royalty",
     name: null,
-    createdBy: "north",
+    createdBy: userIdSchema.assert("north"),
     createdAt: 0,
   });
 

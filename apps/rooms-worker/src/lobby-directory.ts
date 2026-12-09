@@ -1,3 +1,4 @@
+import type { RoomSlug } from "@projects/room-protocol/ids";
 import type { SeatFill } from "@projects/room-protocol/room-kind";
 
 import type { WorkerRoomKind } from "./room-kinds";
@@ -9,7 +10,7 @@ import type { WorkerRoomKind } from "./room-kinds";
 // opened it: no player id, no guest secret, no free text.
 // A table with Seats (Royalty) also carries its seat fill.
 export type Listing = {
-  slug: string;
+  slug: RoomSlug;
   kind: WorkerRoomKind;
   listedAt: number;
   confirmedAt: number;
@@ -17,7 +18,7 @@ export type Listing = {
 };
 
 // The Room being listed, as it tells the Lobby.
-export type ListedRoomFacts = { slug: string; kind: WorkerRoomKind; fill: SeatFill | null };
+export type ListedRoomFacts = { slug: RoomSlug; kind: WorkerRoomKind; fill: SeatFill | null };
 
 // A Listing not confirmed for this long is treated as gone: its Room
 // crashed, or lost a Lobby call, and stopped refreshing.
@@ -41,7 +42,7 @@ export const OPEN_PAGE_SIZE = 50;
 
 // A table with Seats adds its fill, so Open games can show how full it is.
 export type OpenRoom = {
-  slug: string;
+  slug: RoomSlug;
   kind: WorkerRoomKind;
   waitingSince: number;
   humanSeats?: number;
@@ -90,7 +91,7 @@ function openRoom(listing: Listing): OpenRoom {
   return listing.fill === null ? room : { ...room, ...listing.fill };
 }
 
-export function delist(listings: ReadonlyArray<Listing>, slug: string): ReadonlyArray<Listing> {
+export function delist(listings: ReadonlyArray<Listing>, slug: RoomSlug): ReadonlyArray<Listing> {
   return listings.filter((l) => l.slug !== slug);
 }
 

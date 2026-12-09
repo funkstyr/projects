@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { ReducerContext } from "@projects/room-protocol/room-kind";
 
+import { iid, pos, slugOf, uid } from "./_ids-test-utils";
 import { userIdOf } from "./_room-actor-test-utils";
 import { chatReducer } from "./chat-reducer";
 import type { ChatIntent, ChatState } from "./chat-reducer";
@@ -12,7 +13,7 @@ function makeCtx(overrides: Partial<ReducerContext> = {}): ReducerContext {
   return {
     now: () => 1000,
     nextEventId: () => `id-${++i}`,
-    fromUserId: "user-1",
+    fromUserId: uid("user-1"),
     ...overrides,
   };
 }
@@ -21,7 +22,7 @@ function makeIntent(text: string, intentId = "intent-1"): ChatIntent {
   return {
     kind: "chat.send_message",
     payload: { text },
-    intentId,
+    intentId: iid(intentId),
   };
 }
 
@@ -29,7 +30,7 @@ function makeTypingIntent(intentId = "intent-typing"): ChatIntent {
   return {
     kind: "chat.typing_ping",
     payload: {},
-    intentId,
+    intentId: iid(intentId),
   };
 }
 
@@ -37,10 +38,10 @@ describe("chatReducer.initialState", () => {
   it("returns an empty messages array", () => {
     const room = {
       id: "r-1",
-      slug: "slug-1",
+      slug: slugOf("slug1"),
       kind: "chat" as const,
       name: null,
-      createdBy: "u-1",
+      createdBy: uid("u-1"),
       createdAt: 0,
     };
 
@@ -55,7 +56,7 @@ describe("chatReducer.rehydrate", () => {
       payload: { text: `m${i}` },
       id: `e-${i}`,
       ts: i,
-      position: i,
+      position: pos(i),
       from: "u-1",
       durable: true,
     }));
@@ -99,7 +100,7 @@ describe("chatReducer.handle — happy paths", () => {
   });
 
   it("emits a chat.message_sent event with server-assigned envelope fields", () => {
-    const ctx = makeCtx({ now: () => 1234, fromUserId: "alice" });
+    const ctx = makeCtx({ now: () => 1234, fromUserId: uid("alice") });
     const result = chatReducer.handle({ messages: [] }, makeIntent("hi", "i-42"), ctx);
     expect(result.ok).toBe(true);
 
@@ -132,7 +133,7 @@ describe("chatReducer.handle — happy paths", () => {
 
 describe("chatReducer.handle — typing_ping", () => {
   it("emits a chat.typing event with userId taken from ctx.fromUserId", () => {
-    const ctx = makeCtx({ fromUserId: "alice", now: () => 5000 });
+    const ctx = makeCtx({ fromUserId: uid("alice"), now: () => 5000 });
     const result = chatReducer.handle({ messages: [] }, makeTypingIntent(), ctx);
     expect(result.ok).toBe(true);
 
@@ -184,7 +185,7 @@ describe("chatReducer.handle — state.messages cap", () => {
     const ctx: ReducerContext = {
       now: () => 1,
       nextEventId: () => `id-${++i}`,
-      fromUserId: "u-1",
+      fromUserId: uid("u-1"),
     };
 
     for (let n = 0; n < 150; n += 1) {

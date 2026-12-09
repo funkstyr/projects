@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { uid } from "./_ids-test-utils";
 import { createDebounceState, debouncedEventGoesOut } from "./debounce";
 
 describe("debouncedEventGoesOut", () => {
@@ -7,7 +8,7 @@ describe("debouncedEventGoesOut", () => {
     const state = createDebounceState();
 
     const sent = [0, 500, 1499, 1500, 1600].map((now) =>
-      debouncedEventGoesOut(state, "u1", 1500, now),
+      debouncedEventGoesOut(state, uid("u1"), 1500, now),
     );
 
     expect(sent).toEqual([true, false, false, true, false]);
@@ -16,8 +17,8 @@ describe("debouncedEventGoesOut", () => {
   it("keeps each sender's window apart", () => {
     const state = createDebounceState();
 
-    debouncedEventGoesOut(state, "u1", 1500, 0);
+    debouncedEventGoesOut(state, uid("u1"), 1500, 0);
 
-    expect(debouncedEventGoesOut(state, "u2", 1500, 10)).toBe(true);
+    expect(debouncedEventGoesOut(state, uid("u2"), 1500, 10)).toBe(true);
   });
 });

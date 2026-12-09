@@ -1,4 +1,5 @@
 import type { EventEnvelope } from "@projects/room-protocol/envelope";
+import type { UserId } from "@projects/room-protocol/ids";
 import { broadcastToSpectators, isEventKind } from "@projects/room-protocol/kinds";
 import type { RejectionReason } from "@projects/room-protocol/rejections";
 import type { IntentPolicy, SeatHolder } from "@projects/room-protocol/room-kind";
@@ -42,7 +43,7 @@ export function debounced(
   events: ReadonlyArray<EventEnvelope>,
   policy: IntentPolicy["debounced"],
   state: DebounceState,
-  fromUserId: string,
+  fromUserId: UserId,
   now: number,
 ): Array<EventEnvelope> {
   return events.filter(
@@ -91,7 +92,7 @@ export function historyNamesToAnnounce(
   remembered: ReadonlyMap<string, SeatHolder>,
   holders: ReadonlyArray<SeatHolder>,
 ): Array<SeatHolder> {
-  const seated = new Set(holders.map((holder) => holder.userId));
+  const seated = new Set<string>(holders.map((holder) => holder.userId));
 
   return [...new Set(authors)].flatMap((author) => {
     const name = author === null || seated.has(author) ? undefined : remembered.get(author);

@@ -2,10 +2,19 @@ import { describe, expect, it } from "vitest";
 
 import type { EventEnvelope } from "@projects/room-protocol/envelope";
 
+import { pos } from "./_ids-test-utils";
 import { RecentEvents } from "./recent-events";
 
 function event(kind: string, position: number): EventEnvelope {
-  return { kind, payload: {}, id: `e${position}`, ts: 0, position, from: null, durable: true };
+  return {
+    kind,
+    payload: {},
+    id: `e${position}`,
+    ts: 0,
+    position: pos(position),
+    from: null,
+    durable: true,
+  };
 }
 
 const positions = (events: ReadonlyArray<EventEnvelope>) => events.map((ev) => ev.position);

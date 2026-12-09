@@ -2,17 +2,20 @@ import { useCallback } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type } from "arktype";
 
+import { roomSlug } from "@projects/room-protocol/ids";
+import type { RoomSlug } from "@projects/room-protocol/ids";
+
 import { newGuestRoomSlug } from "./room-endpoint";
 import { lobbyQueryKey } from "./use-open-games";
 import type { LobbyKind } from "./use-open-games";
 
 const quickMatchResponse = type({
-  room: type({ slug: "string" }).or("null"),
+  room: type({ slug: roomSlug }).or("null"),
 });
 
 // The slug of the public Room that has waited longest (for Royalty, among
 // tables with a free Seat), or null if none is.
-async function readQuickMatch(roomHost: string, kind: LobbyKind): Promise<string | null> {
+async function readQuickMatch(roomHost: string, kind: LobbyKind): Promise<RoomSlug | null> {
   const response = await fetch(new URL(`/lobby/quick?kind=${kind}`, roomHost));
 
   if (!response.ok) {
@@ -30,7 +33,7 @@ async function readQuickMatch(roomHost: string, kind: LobbyKind): Promise<string
 
 // Where a Quick match lands: an existing Room, or a fresh one the guest
 // opens as public (so its Room page asks the rooms-worker to list it).
-export type QuickMatchRoom = { slug: string; search: { visibility?: "public" } };
+export type QuickMatchRoom = { slug: RoomSlug; search: { visibility?: "public" } };
 
 export type QuickMatch = { start: () => void; isPending: boolean };
 

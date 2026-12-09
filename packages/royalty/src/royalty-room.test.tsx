@@ -4,6 +4,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { createAgent } from "@projects/core-ui/ui-agent";
 import type { StateSnapshotPayload } from "@projects/room-protocol/royalty";
 
+import { uid } from "./_ids-test-utils";
 import type { Card } from "./engine";
 import { RoyaltyRoom } from "./royalty-room";
 
@@ -135,7 +136,7 @@ test("says so when the connection drops", () => {
   expect(screen.getByRole("status").textContent).toContain("Reconnecting");
 });
 
-const ME = { kind: "human", userId: "g-me" } as const;
+const ME = { kind: "human", userId: uid("g-me") } as const;
 
 test("a spectator with an open bot Seat can take it", async () => {
   const actions = noActions();
@@ -171,7 +172,7 @@ test("a queued Player sees their place, can leave the queue, and can't claim twi
 function humans(): StateSnapshotPayload["seats"] {
   return ([0, 1, 2, 3] as const).map((seat) => ({
     seat,
-    occupant: { kind: "human", userId: `g-${seat}` },
+    occupant: { kind: "human", userId: uid(`g-${seat}`) },
     cardCount: 13,
     finished: false,
     passed: false,

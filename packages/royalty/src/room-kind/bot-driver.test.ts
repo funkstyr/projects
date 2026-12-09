@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 
+import { iid } from "../_ids-test-utils";
 import { ROOM_BETWEEN_GAMES_MS, WATCH_BETWEEN_GAMES_MS } from "../engine";
 import { RoyaltyTable } from "./_table-harness";
 import { royaltyBotDriver } from "./bot-driver";
 import type { RoyaltyState } from "./reducer";
 
-const CONTEXT = { random: () => 0.5, nextIntentId: () => "t" };
+const CONTEXT = { random: () => 0.5, nextIntentId: () => iid("t") };
 
 function nextAction(state: RoyaltyState): string | null {
   const tick = royaltyBotDriver.next(state, CONTEXT);

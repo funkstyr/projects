@@ -7,6 +7,7 @@ Royalty card-game: pure engine + React UI + bot + persistence. Consumed by `apps
 ```
 src/
 ├── tsconfig.json   # src/ with its tests, for the linter, editors and check-types' second pass (@projects/config/tsconfig.src.json)
+├── _ids-test-utils.ts   # uid / iid / slugOf / pos: branded ids for tests, so none casts
 ├── engine.ts, engine.test.ts             # Pure game engine
 ├── scoring.ts, scoring.test.ts           # Pure scoring
 ├── bot.ts                                # AI opponent

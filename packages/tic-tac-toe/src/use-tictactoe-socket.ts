@@ -3,6 +3,7 @@ import { useCallback } from "react";
 import type { RoomSocketOptions } from "@projects/room-client/room-endpoint";
 import { useRoomSocket } from "@projects/room-client/use-room-socket";
 import type { RoomConnection } from "@projects/room-client/use-room-socket";
+import type { RoomSlug } from "@projects/room-protocol/ids";
 import type { RejectionReason } from "@projects/room-protocol/rejections";
 import type { StateSnapshotPayload } from "@projects/room-protocol/tictactoe";
 
@@ -35,8 +36,8 @@ function rejectionCopy(reason: RejectionReason): string {
 // `socketOptionsFor` picks the host (the app's env decides); pass a stable,
 // module-level function so the socket only reopens when the slug changes.
 export function useTicTacToeSocket(
-  slug: string,
-  socketOptionsFor: (slug: string) => RoomSocketOptions,
+  slug: RoomSlug,
+  socketOptionsFor: (slug: RoomSlug) => RoomSocketOptions,
 ): UseTicTacToeSocket {
   const { connection, snapshot, send } = useRoomSocket({
     slug,

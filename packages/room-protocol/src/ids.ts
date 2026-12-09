@@ -24,6 +24,10 @@ export const eventPosition = type("number.integer >= 0#EventPosition");
 
 export type EventPosition = typeof eventPosition.infer;
 
+// The position a reducer stamps on the events it emits: its host places each
+// one in the log (`stepRoom`) before it is stored or sent, overwriting this.
+export const UNPLACED_POSITION: EventPosition = eventPosition.assert(0);
+
 // A Room's slug as the hosts route it (`/ws/room/:slug`, the rooms-worker's
 // ROOM_PATH): never a URL or path.
 export const roomSlug = type("/^[A-Za-z0-9]{4,32}$/#RoomSlug");

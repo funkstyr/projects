@@ -12,6 +12,7 @@ import {
 import type { Arbitrary, Command as FastCheckCommand } from "fast-check";
 import { describe, expect, it } from "vitest";
 
+import { slugOf, uid } from "../_ids-test-utils";
 import { ALL_SEATS, gameIsOver } from "../engine";
 import type { Card, GameState, Seat, Title } from "../engine";
 import { tributeHands } from "../tribute/tribute-bundle";
@@ -27,14 +28,14 @@ import type { RoyaltyEvent, RoyaltyState } from "./types";
 // counts each finished Game once per Player, and a deal never adds or drops a Player.
 // After every run: any tail of the stored log replays to the live Game or to none.
 
-const HOST = "alice";
+const HOST = uid("alice");
 const USERS = [HOST, "bob", "carol", "dave", "erin", "fay"];
 const RUNS = 40;
 const MAX_COMMANDS = 120;
 
 const ROOM = {
   id: "room-1",
-  slug: "slug-1",
+  slug: slugOf("slug1"),
   kind: "royalty",
   name: null,
   createdBy: HOST,
@@ -126,7 +127,7 @@ function redactionProblems(state: RoyaltyState): Array<string> {
   }
 
   return [...USERS, null].flatMap((viewer) => {
-    const table = royaltyTable(state, viewer);
+    const table = royaltyTable(state, viewer === null ? null : uid(viewer));
 
     const shown = new Set(
       cardsIn(
@@ -216,7 +217,7 @@ function tallyProblems(run: Run): Array<string> {
   );
 
   for (const userId of new Set([...tallied.keys(), ...run.titlesOf.keys()])) {
-    const has = tallied.get(userId) ?? 0;
+    const has = tallied.get(uid(userId)) ?? 0;
     const expected = run.titlesOf.get(userId) ?? 0;
 
     if (has !== expected) {

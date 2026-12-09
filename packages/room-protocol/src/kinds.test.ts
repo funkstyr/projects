@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { eventPosition, intentId, roomSlug, userId } from "./ids";
 import {
   broadcastToSpectators,
   decodeEvent,
@@ -16,7 +17,7 @@ function validSendMessageIntent() {
   return {
     kind: "chat.send_message",
     payload: { text: "hello" },
-    intentId: "i-1",
+    intentId: intentId.assert("i-1"),
   } satisfies KnownIntent;
 }
 
@@ -26,7 +27,7 @@ function validMessageSentEvent() {
     payload: { text: "hello" },
     id: "e-1",
     ts: 1_700_000_000_000,
-    position: 0,
+    position: eventPosition.assert(0),
     from: "user-1",
     durable: true,
   } satisfies KnownEvent;
@@ -35,10 +36,10 @@ function validMessageSentEvent() {
 function validIntentRejectedEvent() {
   return {
     kind: "room.intent_rejected",
-    payload: { intentId: "i-1", reason: "rate_limit_send_message" },
+    payload: { intentId: intentId.assert("i-1"), reason: "rate_limit_send_message" },
     id: "e-2",
     ts: 1_700_000_000_001,
-    position: 1,
+    position: eventPosition.assert(1),
     from: null,
     durable: false,
     replyTo: "i-1",
@@ -51,7 +52,7 @@ function validRoomSnapshotEvent() {
     payload: {
       members: [
         {
-          userId: "user-1",
+          userId: userId.assert("user-1"),
           slot: 0,
           displayName: "Alice",
           online: true,
@@ -62,11 +63,11 @@ function validRoomSnapshotEvent() {
       spectatorCount: 0,
       yourRole: "member",
       yourSlot: 0,
-      yourUserId: "user-1",
+      yourUserId: userId.assert("user-1"),
     },
     id: "e-3",
     ts: 1_700_000_000_002,
-    position: 2,
+    position: eventPosition.assert(2),
     from: null,
     durable: false,
   } satisfies KnownEvent;
@@ -104,7 +105,7 @@ describe("decodeIntent — happy path", () => {
       JSON.stringify({
         kind: "chat.typing_ping",
         payload: {},
-        intentId: "i-typing",
+        intentId: intentId.assert("i-typing"),
       }),
     );
 
@@ -117,7 +118,7 @@ describe("decodeIntent — happy path", () => {
       JSON.stringify({
         kind: "room.leave",
         payload: {},
-        intentId: "i-leave",
+        intentId: intentId.assert("i-leave"),
       }),
     );
 
@@ -132,7 +133,7 @@ describe("decodeIntent — sad paths", () => {
       JSON.stringify({
         kind: "chat.unknown_action",
         payload: {},
-        intentId: "i-1",
+        intentId: intentId.assert("i-1"),
       }),
     );
 
@@ -140,7 +141,7 @@ describe("decodeIntent — sad paths", () => {
       ok: false,
       reason: "unknown_intent_kind",
       detail: "chat.unknown_action",
-      intentId: "i-1",
+      intentId: intentId.assert("i-1"),
     });
   });
 
@@ -160,7 +161,7 @@ describe("decodeIntent — sad paths", () => {
       JSON.stringify({
         kind: "chat.send_message",
         payload: { text: "" },
-        intentId: "i-1",
+        intentId: intentId.assert("i-1"),
       }),
     );
 
@@ -175,7 +176,7 @@ describe("decodeIntent — sad paths", () => {
       JSON.stringify({
         kind: "chat.send_message",
         payload: { text: "a".repeat(2001) },
-        intentId: "i-1",
+        intentId: intentId.assert("i-1"),
       }),
     );
 
@@ -184,10 +185,10 @@ describe("decodeIntent — sad paths", () => {
 
   it("echoes the intentId of a rejected intent when one is readable", () => {
     const result = decodeIntent(
-      JSON.stringify({ kind: "chat.send_message", payload: {}, intentId: "i-9" }),
+      JSON.stringify({ kind: "chat.send_message", payload: {}, intentId: intentId.assert("i-9") }),
     );
 
-    expect(result).toMatchObject({ ok: false, intentId: "i-9" });
+    expect(result).toMatchObject({ ok: false, intentId: intentId.assert("i-9") });
   });
 
   for (const bad of nonObjectFrames) {
@@ -219,10 +220,10 @@ describe("decodeEvent — happy paths for each event kind", () => {
     const result = decodeEvent(
       JSON.stringify({
         kind: "chat.typing",
-        payload: { userId: "user-1" },
+        payload: { userId: userId.assert("user-1") },
         id: "e-typing",
         ts: 1_700_000_000_010,
-        position: 5,
+        position: eventPosition.assert(5),
         from: "user-1",
         durable: false,
       }),
@@ -267,7 +268,7 @@ describe("decodeEvent — sad paths", () => {
         payload: {},
         id: "e-1",
         ts: 0,
-        position: 0,
+        position: eventPosition.assert(0),
         from: null,
         durable: false,
       }),
@@ -339,7 +340,7 @@ describe("decodeEvent — sad paths", () => {
     const result = decodeEvent(
       JSON.stringify({
         ...base,
-        payload: { intentId: "i-1" },
+        payload: { intentId: intentId.assert("i-1") },
       }),
     );
 
@@ -496,7 +497,7 @@ describe("royalty kinds", () => {
     const raw = JSON.stringify({
       kind: "royalty.bot_tick",
       payload: { action: "pass", seat: 1 },
-      intentId: "i-9",
+      intentId: intentId.assert("i-9"),
     });
 
     expect(decodeIntent(raw)).toEqual({ ok: true, value: JSON.parse(raw) });
@@ -517,7 +518,7 @@ describe("royalty kinds", () => {
       },
       id: "e-9",
       ts: 1,
-      position: 4,
+      position: eventPosition.assert(4),
       from: null,
       durable: true,
     } satisfies KnownEvent;
@@ -528,16 +529,25 @@ describe("royalty kinds", () => {
 
 describe("tictactoe kinds", () => {
   it("decodes a tictactoe.move intent", () => {
-    const raw = JSON.stringify({ kind: "tictactoe.move", payload: { cell: 4 }, intentId: "i-1" });
+    const raw = JSON.stringify({
+      kind: "tictactoe.move",
+      payload: { cell: 4 },
+      intentId: intentId.assert("i-1"),
+    });
 
     expect(decodeIntent(raw)).toEqual({
       ok: true,
-      value: { kind: "tictactoe.move", payload: { cell: 4 }, intentId: "i-1" },
+      value: { kind: "tictactoe.move", payload: { cell: 4 }, intentId: intentId.assert("i-1") },
     });
   });
 
   it("rejects a tictactoe.move off the board, echoing its intentId", () => {
-    const raw = JSON.stringify({ kind: "tictactoe.move", payload: { cell: 12 }, intentId: "i-2" });
+    const raw = JSON.stringify({
+      kind: "tictactoe.move",
+      payload: { cell: 12 },
+      intentId: intentId.assert("i-2"),
+    });
+
     const result = decodeIntent(raw);
 
     expect(result.ok).toBe(false);
@@ -569,8 +579,8 @@ describe("Play again", () => {
   it("decodes royalty.play_again naming the next Room", () => {
     const raw = JSON.stringify({
       kind: "royalty.play_again",
-      payload: { nextSlug: "aB3dE5gH7k" },
-      intentId: "i-again",
+      payload: { nextSlug: roomSlug.assert("aB3dE5gH7k") },
+      intentId: intentId.assert("i-again"),
     });
 
     expect(decodeIntent(raw)).toEqual({ ok: true, value: JSON.parse(raw) });
@@ -581,7 +591,7 @@ describe("Play again", () => {
       const raw = JSON.stringify({
         kind: "royalty.play_again",
         payload: { nextSlug },
-        intentId: "i",
+        intentId: intentId.assert("i"),
       });
 
       expect(decodeIntent(raw).ok).toBe(false);
@@ -594,7 +604,7 @@ describe("Play again", () => {
       payload: { slug: "aB3dE5gH7k" },
       id: "e-next",
       ts: 1,
-      position: 3,
+      position: eventPosition.assert(3),
       from: "u_alice",
       durable: true,
     });
@@ -606,10 +616,12 @@ describe("Play again", () => {
     expect(
       nextRoomSlugOf({
         kind: "royalty.play_again",
-        payload: { nextSlug: "aB3dE5gH7k" },
-        intentId: "i",
+        payload: { nextSlug: roomSlug.assert("aB3dE5gH7k") },
+        intentId: intentId.assert("i"),
       }),
     ).toBe("aB3dE5gH7k");
-    expect(nextRoomSlugOf({ kind: "royalty.close_room", payload: {}, intentId: "i" })).toBeNull();
+    expect(
+      nextRoomSlugOf({ kind: "royalty.close_room", payload: {}, intentId: intentId.assert("i") }),
+    ).toBeNull();
   });
 });

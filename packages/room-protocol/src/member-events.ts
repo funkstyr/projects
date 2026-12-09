@@ -11,7 +11,7 @@ export const memberJoinedPayload = type({
   displayName: "string >= 1",
 });
 
-export type MemberJoinedPayload = typeof memberJoinedPayload.inferIn;
+export type MemberJoinedPayload = typeof memberJoinedPayload.infer;
 
 export const memberLeftPayload = type({
   userId,
@@ -19,7 +19,7 @@ export const memberLeftPayload = type({
   reason: "'left' | 'ttl_expired'",
 });
 
-export type MemberLeftPayload = typeof memberLeftPayload.inferIn;
+export type MemberLeftPayload = typeof memberLeftPayload.infer;
 
 // `displayName` is the Member's name as they come online, so a rename made
 // while they were away reaches everyone in the Room. A guest Room (the
@@ -31,14 +31,14 @@ export const memberOnlinePayload = type({
   "displayName?": "string >= 1",
 });
 
-export type MemberOnlinePayload = typeof memberOnlinePayload.inferIn;
+export type MemberOnlinePayload = typeof memberOnlinePayload.infer;
 
 export const memberOfflinePayload = type({
   userId,
   slot,
 });
 
-export type MemberOfflinePayload = typeof memberOfflinePayload.inferIn;
+export type MemberOfflinePayload = typeof memberOfflinePayload.infer;
 
 // A connected Member renamed themselves (`account.updateProfile`): every
 // Room they're in announces the new name, so rosters and old messages
@@ -48,4 +48,4 @@ export const memberRenamedPayload = type({
   displayName: "string >= 1",
 });
 
-export type MemberRenamedPayload = typeof memberRenamedPayload.inferIn;
+export type MemberRenamedPayload = typeof memberRenamedPayload.infer;

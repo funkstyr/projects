@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { eraseState } from "@projects/room-protocol/room-kind";
 import type { RoomRow } from "@projects/room-protocol/room-kind";
 
+import { slugOf, uid } from "./_ids-test-utils";
 import {
   makeConnection,
   makeIdCounter,
@@ -140,10 +141,10 @@ describe("RoomActor — chat.send_message rate limit (5 per rolling 10s)", () =>
 
     const roomB: RoomRow = {
       id: "room-2",
-      slug: "slug-2",
+      slug: slugOf("slug2"),
       kind: "chat",
       name: null,
-      createdBy: "alice",
+      createdBy: uid("alice"),
       createdAt: 0,
     };
 

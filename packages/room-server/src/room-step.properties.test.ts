@@ -30,7 +30,7 @@ import { gameIsOver } from "@projects/royalty/engine";
 import { royaltyRoomKind } from "@projects/royalty/room";
 import { tictactoeRoomKind } from "@projects/tic-tac-toe/room";
 
-import { pos } from "./_ids-test-utils";
+import { iid, pos, slugOf, uid } from "./_ids-test-utils";
 import { closedRoomRejection } from "./next-room";
 import { kindOf, prunedPositions, replayLog, stepRoom } from "./room-step";
 import type { LoggedEvent } from "./room-step";
@@ -41,7 +41,7 @@ import type { LoggedEvent } from "./room-step";
 // must count up without gaps, a refused intent must change nothing, and the stored
 // log must rebuild the live Room.
 
-const HOST = "alice";
+const HOST = uid("alice");
 const USERS = [HOST, "bob", "carol", "dave", "erin", "spectator"];
 const PRUNE_CAP = 3;
 const RUNS = 60;
@@ -133,7 +133,7 @@ class Host<TState> {
     this.module = module;
     this.room = {
       id: "room-1",
-      slug: "aaaaaaaaaa",
+      slug: slugOf("aaaaaaaaaa"),
       kind: module.kind,
       name: null,
       createdBy: HOST,
@@ -167,7 +167,7 @@ class Host<TState> {
     // One instant per step, as a host's clock reads within one dispatch.
     const now = (this.now += 1000);
 
-    const step = stepRoom(this.module.reducer, this.state, intent, from, pos(position), {
+    const step = stepRoom(this.module.reducer, this.state, intent, uid(from), pos(position), {
       now: () => now,
       nextEventId: () => `e-${(this.ids += 1)}`,
     });
@@ -200,7 +200,7 @@ class Host<TState> {
   tick(random: number): void {
     const next = this.module.driver?.next(this.state, {
       random: () => random,
-      nextIntentId: () => `d-${(this.ids += 1)}`,
+      nextIntentId: () => iid(`d-${(this.ids += 1)}`),
     });
 
     if (next !== null && next !== undefined) {
@@ -284,7 +284,7 @@ type FramePayload = {
 };
 
 const frame = (kind: string, payload: FramePayload) =>
-  JSON.stringify({ kind, intentId: "i", payload });
+  JSON.stringify({ kind, intentId: iid("i"), payload });
 
 // Frames nobody should send: unknown kinds, wrong payloads, system-only kinds, junk.
 const garbage = oneof(
@@ -424,7 +424,7 @@ const royaltyCommands = oneof(
     weight: 1,
     arbitrary: user.map((from) =>
       command<RoyaltyHost["state"]>(`vacate ${from}`, (host) => {
-        const vacate = host.module.vacate?.(from, "v");
+        const vacate = host.module.vacate?.(uid(from), iid("v"));
 
         if (vacate !== undefined) {
           host.submit(vacate, "system");
@@ -482,7 +482,7 @@ describe("a Room's steps, for random intent sequences", () => {
       payload: { side: "X", cell: 4, extra: true },
       id: "e",
       ts: 0,
-      position: 0,
+      position: pos(0),
       from: "alice",
       durable: true,
     };

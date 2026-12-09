@@ -5,6 +5,7 @@ import type { RoomRow } from "@projects/room-protocol/room-kind";
 import { stateSnapshotPayload } from "@projects/room-protocol/royalty";
 import { royaltyRoomKind } from "@projects/royalty/room";
 
+import { iid, slugOf, uid } from "./_ids-test-utils";
 import {
   eventsOfKind,
   makeConnection,
@@ -29,10 +30,10 @@ beforeEach(async () => {
   await seedUser(testDb, "bob", "Bob");
   room = {
     id: "room-r",
-    slug: "slugHere1",
+    slug: slugOf("slugHere1"),
     kind: "royalty",
     name: null,
-    createdBy: "alice",
+    createdBy: uid("alice"),
     createdAt: 0,
   };
   await seedRoom(testDb, room.id, room.slug, room.createdBy, "royalty");
@@ -52,13 +53,13 @@ function makeActor(): RoomActor {
   });
 }
 
-const closeRoom = { kind: "royalty.close_room", payload: {}, intentId: "close" } as const;
+const closeRoom = { kind: "royalty.close_room", payload: {}, intentId: iid("close") } as const;
 
 function playAgain(nextSlug: string) {
   return {
     kind: "royalty.play_again",
-    payload: { nextSlug },
-    intentId: `again-${nextSlug}`,
+    payload: { nextSlug: slugOf(nextSlug) },
+    intentId: iid(`again-${nextSlug}`),
   } as const;
 }
 
@@ -105,7 +106,7 @@ describe("RoomActor — Play again", () => {
 
     for (const conn of conns) {
       expect(eventsOfKind(conn, "room.next").map((e) => e.payload)).toEqual([
-        { slug: "aliceNext" },
+        { slug: slugOf("aliceNext") },
       ]);
       expect(lastTable(conn).nextRoom).toBe("aliceNext");
       expect(conn.closed).toBe(true);
@@ -141,7 +142,7 @@ describe("RoomActor — Play again", () => {
 
   it("refuses Play again into a closed Room's next Room once it is closed too", async () => {
     const next = new RoomActor(
-      { ...room, id: "room-next", slug: "aliceNext" },
+      { ...room, id: "room-next", slug: slugOf("aliceNext") },
       roomKindModule("royalty"),
       { db: testDb, now: () => 1000, nextEventId: makeIdCounter() },
     );
@@ -185,7 +186,7 @@ describe("RoomActor — Play again", () => {
     const actor = makeActor();
     const [, bob] = await closedRoom(actor);
 
-    await actor.submit(bob!, { kind: "royalty.claim_seat", payload: {}, intentId: "claim" });
+    await actor.submit(bob!, { kind: "royalty.claim_seat", payload: {}, intentId: iid("claim") });
 
     expect(rejections(bob!)).toEqual(["room_closed"]);
   });

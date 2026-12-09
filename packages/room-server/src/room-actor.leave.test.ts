@@ -5,6 +5,7 @@ import { roomMember } from "@projects/db/schema/room";
 import { eraseState } from "@projects/room-protocol/room-kind";
 import type { RoomRow } from "@projects/room-protocol/room-kind";
 
+import { iid, uid } from "./_ids-test-utils";
 import {
   makeConnection,
   makeIdCounter,
@@ -38,7 +39,7 @@ describe("RoomActor — WS `room.leave`", () => {
     await actor.attach(bob);
 
     const bobBefore = bob.events.length;
-    await actor.leave(alice, "i-leave-1");
+    await actor.leave(alice, iid("i-leave-1"));
 
     const memberRows = await testDb.select().from(roomMember).where(eq(roomMember.userId, "alice"));
     expect(memberRows).toHaveLength(0);
@@ -64,7 +65,7 @@ describe("RoomActor — WS `room.leave`", () => {
     await actor.attach(anon);
     const before = anon.events.length;
 
-    await actor.leave(anon, "i-leave-1");
+    await actor.leave(anon, iid("i-leave-1"));
 
     const newEvents = anon.events.slice(before);
     expect(newEvents.map((e) => e.kind)).toEqual(["room.intent_rejected"]);
@@ -92,7 +93,7 @@ describe("RoomActor — WS `room.leave`", () => {
     expect(snapshotPayload(eve.events[0]!).yourRole).toBe("spectator");
     const before = eve.events.length;
 
-    await actor.leave(eve, "i-leave-1");
+    await actor.leave(eve, iid("i-leave-1"));
 
     const newEvents = eve.events.slice(before);
     expect(newEvents.map((e) => e.kind)).toEqual(["room.intent_rejected"]);
@@ -111,7 +112,7 @@ describe("RoomActor — WS `room.leave`", () => {
     await actor.attach(a1);
     await actor.attach(a2);
 
-    await actor.leave(a1, "i-leave-1");
+    await actor.leave(a1, iid("i-leave-1"));
 
     // After leave, a2 is also demoted to Spectator — its next submit should be promoted-or-rejected, not pass through as a Member.
     const a2Before = a2.events.length;
@@ -137,7 +138,7 @@ describe("RoomActor.leaveAsMember", () => {
     await actor.attach(alice);
     const before = alice.events.length;
 
-    const result = await actor.leaveAsMember("bob");
+    const result = await actor.leaveAsMember(uid("bob"));
     expect(result).toBe(false);
 
     expect(alice.events.slice(before).filter((e) => e.kind === "room.member_left")).toHaveLength(0);
@@ -157,7 +158,7 @@ describe("RoomActor.leaveAsMember", () => {
     await actor.detach(alice); // alice is now offline but row still exists
 
     const bobBefore = bob.events.length;
-    const result = await actor.leaveAsMember("alice");
+    const result = await actor.leaveAsMember(uid("alice"));
     expect(result).toBe(true);
 
     const bobNew = bob.events.slice(bobBefore);

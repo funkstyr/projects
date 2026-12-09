@@ -7,6 +7,7 @@ import { stateSnapshotPayload } from "@projects/room-protocol/royalty";
 import type { StateSnapshotPayload } from "@projects/room-protocol/royalty";
 import { royaltyRoomKind } from "@projects/royalty/room";
 
+import { iid, slugOf, uid } from "./_ids-test-utils";
 import {
   eventsOfKind,
   makeConnection,
@@ -38,10 +39,10 @@ beforeEach(async () => {
 
   room = {
     id: "room-g",
-    slug: "slug-g",
+    slug: slugOf("slugg"),
     kind: "royalty",
     name: null,
-    createdBy: "alice",
+    createdBy: uid("alice"),
     createdAt: 0,
   };
   await seedRoom(testDb, room.id, room.slug, room.createdBy, "royalty");
@@ -57,7 +58,7 @@ function makeActor(): RoomActor {
   });
 }
 
-const claim = { kind: "royalty.claim_seat", payload: {}, intentId: "claim" } as const;
+const claim = { kind: "royalty.claim_seat", payload: {}, intentId: iid("claim") } as const;
 
 async function sitDown(actor: RoomActor, userId: string, connectionId = `c-${userId}`) {
   const conn = makeConnection(connectionId, userId);
@@ -144,7 +145,7 @@ describe("RoomActor — disconnect grace for a Royalty Room", () => {
   });
 
   it("a Room kind without Seats starts no grace", async () => {
-    const chatRoom: RoomRow = { ...room, id: "room-c", slug: "slug-c", kind: "chat" };
+    const chatRoom: RoomRow = { ...room, id: "room-c", slug: slugOf("slugc"), kind: "chat" };
     await seedRoom(testDb, chatRoom.id, chatRoom.slug, chatRoom.createdBy, "chat");
 
     const actor = new RoomActor(chatRoom, eraseState(chatRoomKind), {
@@ -169,7 +170,7 @@ describe("RoomActor — leaving a Royalty Room", () => {
     const alice = await sitDown(actor, "alice");
     await sitDown(actor, "bob");
 
-    await actor.leave(alice, "i-leave");
+    await actor.leave(alice, iid("i-leave"));
 
     expect(latestTable(alice).seats[0]?.occupant).toEqual({ kind: "bot", strategy: "hard" });
     expect(latestTable(alice).mySeat).toBeNull();
@@ -187,7 +188,7 @@ describe("RoomActor — leaving a Royalty Room", () => {
 
     expect(latestTable(eve).queuePosition).toBe(1);
 
-    await actor.leave(eve, "i-leave");
+    await actor.leave(eve, iid("i-leave"));
 
     expect(latestTable(eve).waiting).toBe(0);
   });
@@ -201,7 +202,7 @@ describe("RoomActor — leaving a Royalty Room", () => {
 
     expect(graceTimers()).toBe(1);
 
-    await actor.leaveAsMember("bob");
+    await actor.leaveAsMember(uid("bob"));
 
     expect(graceTimers()).toBe(0);
     expect(latestTable(alice).seats[1]?.occupant).toEqual({ kind: "bot", strategy: "hard" });
@@ -212,7 +213,7 @@ describe("RoomActor — leaving a Royalty Room", () => {
     const alice = makeConnection("c-alice", "alice");
     await actor.attach(alice);
 
-    await actor.leave(alice, "i-leave");
+    await actor.leave(alice, iid("i-leave"));
 
     expect(eventsOfKind(alice, "room.intent_rejected")).toHaveLength(0);
     expect(eventsOfKind(alice, "room.member_left")).toHaveLength(1);

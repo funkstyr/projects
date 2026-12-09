@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { roomEvent } from "@projects/db/schema/room";
 import type { RoomRow } from "@projects/room-protocol/room-kind";
 
+import { pos, uid } from "./_ids-test-utils";
 import { setupRoomTest } from "./_room-actor-test-utils";
 import type { TestDb } from "./_test-utils";
 import { persistAndPruneEvent } from "./room-actor-persistence";
@@ -32,7 +33,7 @@ async function append(primary: string, kind: string, count: number): Promise<voi
     position: position + i,
     id: `e-${position + i}`,
     kind,
-    fromUserId: "alice",
+    fromUserId: uid("alice"),
     payload: "{}",
     ts: 0,
   }));
@@ -44,7 +45,14 @@ async function append(primary: string, kind: string, count: number): Promise<voi
 
   position += count - 1;
 
-  const ev = { kind, payload: {}, id: `e-${position}`, ts: 0, position, from: "alice" };
+  const ev = {
+    kind,
+    payload: {},
+    id: `e-${position}`,
+    ts: 0,
+    position: pos(position),
+    from: "alice",
+  };
 
   position += 1;
 

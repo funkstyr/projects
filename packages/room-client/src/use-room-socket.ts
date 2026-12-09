@@ -3,6 +3,8 @@ import { PartySocket } from "partysocket";
 
 import { toast } from "@projects/core-ui/toast";
 import type { IntentEnvelope } from "@projects/room-protocol/envelope";
+import { intentId } from "@projects/room-protocol/ids";
+import type { RoomSlug } from "@projects/room-protocol/ids";
 import { decodeEvent } from "@projects/room-protocol/kinds";
 import type { KnownEvent } from "@projects/room-protocol/kinds";
 import type { RejectionReason } from "@projects/room-protocol/rejections";
@@ -33,10 +35,10 @@ type PayloadByKind = { [E in KnownEvent as E["kind"]]: E["payload"] };
 export type RejectionCopy = (reason: RejectionReason) => string | null;
 
 export type UseRoomSocketOptions<K extends EventKind = never> = {
-  slug: string;
+  slug: RoomSlug;
   // Picks the host (the app's env decides). Pass a stable, module-level
   // function so the socket only reopens when the slug changes.
-  socketOptionsFor: (slug: string) => RoomSocketOptions;
+  socketOptionsFor: (slug: RoomSlug) => RoomSocketOptions;
   // The event whose latest payload is the whole view (a game's state
   // snapshot). Without one, `snapshot` stays null.
   snapshotKind?: K;
@@ -52,12 +54,12 @@ export type RoomSocket<K extends EventKind = never> = {
 };
 
 type View<K extends EventKind> = {
-  slug: string;
+  slug: RoomSlug;
   connection: RoomConnection;
   snapshot: PayloadByKind[K] | null;
 };
 
-function freshView<K extends EventKind>(slug: string): View<K> {
+function freshView<K extends EventKind>(slug: RoomSlug): View<K> {
   return { slug, connection: "connecting", snapshot: null };
 }
 
@@ -177,7 +179,9 @@ export function useRoomSocket<K extends EventKind = never>(
   }, [slug, socketOptionsFor]);
 
   const send = useCallback((intent: RoomIntent) => {
-    socketRef.current?.send(JSON.stringify({ ...intent, intentId: crypto.randomUUID() }));
+    socketRef.current?.send(
+      JSON.stringify({ ...intent, intentId: intentId.assert(crypto.randomUUID()) }),
+    );
   }, []);
 
   const current = view.slug === slug ? view : freshView<K>(slug);

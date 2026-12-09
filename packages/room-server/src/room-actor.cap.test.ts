@@ -6,6 +6,7 @@ import { eraseState } from "@projects/room-protocol/room-kind";
 import type { RoomRow } from "@projects/room-protocol/room-kind";
 import { royaltyRoomKind } from "@projects/royalty/room";
 
+import { iid, slugOf, uid } from "./_ids-test-utils";
 import {
   makeConnection,
   makeIdCounter,
@@ -130,10 +131,10 @@ describe("RoomActor — 10-Membership soft cap on WS attach", () => {
 async function fillCapWithHostedRoyaltyRoom(): Promise<RoomRow> {
   const royaltyRoom: RoomRow = {
     id: "room-royalty",
-    slug: "slug-royalty",
+    slug: slugOf("slugroyalty"),
     kind: "royalty",
     name: null,
-    createdBy: "alice",
+    createdBy: uid("alice"),
     createdAt: 0,
   };
 
@@ -170,7 +171,7 @@ async function hostClosesRoom(royaltyRoom: RoomRow): Promise<void> {
 
   const host = makeConnection("c-host", "alice");
   await actor.attach(host);
-  await actor.submit(host, { kind: "royalty.close_room", payload: {}, intentId: "close" });
+  await actor.submit(host, { kind: "royalty.close_room", payload: {}, intentId: iid("close") });
 
   expect(host.events.some((e) => e.kind === "room.closed")).toBe(true);
 }
@@ -178,11 +179,11 @@ async function hostClosesRoom(royaltyRoom: RoomRow): Promise<void> {
 describe("RoomActor — a closed Room frees its Members' cap slot", () => {
   it("no longer counts a closed Room toward the cap", async () => {
     const royaltyRoom = await fillCapWithHostedRoyaltyRoom();
-    expect(await countMembershipsForUser(testDb, "alice")).toBe(MEMBERSHIP_CAP);
+    expect(await countMembershipsForUser(testDb, uid("alice"))).toBe(MEMBERSHIP_CAP);
 
     await hostClosesRoom(royaltyRoom);
 
-    expect(await countMembershipsForUser(testDb, "alice")).toBe(MEMBERSHIP_CAP - 1);
+    expect(await countMembershipsForUser(testDb, uid("alice"))).toBe(MEMBERSHIP_CAP - 1);
   });
 
   it("lets a Member at the cap join a new Room once one of theirs is closed", async () => {
@@ -218,9 +219,9 @@ describe("countMembershipsForUser", () => {
       VALUES (${room.id}, 'bob', 1, ${Date.now()}, NULL)
     `);
 
-    const aliceCount = await countMembershipsForUser(testDb, "alice");
-    const bobCount = await countMembershipsForUser(testDb, "bob");
-    const daveCount = await countMembershipsForUser(testDb, "dave");
+    const aliceCount = await countMembershipsForUser(testDb, uid("alice"));
+    const bobCount = await countMembershipsForUser(testDb, uid("bob"));
+    const daveCount = await countMembershipsForUser(testDb, uid("dave"));
 
     expect(aliceCount).toBe(1);
     expect(bobCount).toBe(1);

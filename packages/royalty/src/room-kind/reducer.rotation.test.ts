@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { stateSnapshotPayload } from "@projects/room-protocol/royalty";
 
+import { iid, uid } from "../_ids-test-utils";
 import { decide } from "../bot";
 import { enumerateLegalPlays, finalTitles, gameIsOver } from "../engine";
 import type { Seat } from "../engine";
@@ -17,12 +18,12 @@ import type { RoyaltyEvent, RoyaltyIntent, RoyaltyState } from "./reducer";
 
 type Step = { state: RoyaltyState; events: Array<RoyaltyEvent> };
 
-const claim: RoyaltyIntent = { kind: "royalty.claim_seat", payload: {}, intentId: "i" };
-const start: RoyaltyIntent = { kind: "royalty.start", payload: {}, intentId: "i" };
-const pass: RoyaltyIntent = { kind: "royalty.pass", payload: {}, intentId: "i" };
+const claim: RoyaltyIntent = { kind: "royalty.claim_seat", payload: {}, intentId: iid("i") };
+const start: RoyaltyIntent = { kind: "royalty.start", payload: {}, intentId: iid("i") };
+const pass: RoyaltyIntent = { kind: "royalty.pass", payload: {}, intentId: iid("i") };
 
 function apply(step: Step, intent: RoyaltyIntent, from: string): Step {
-  const ctx = { now: () => 100, nextEventId: makeIdCounter(), fromUserId: from };
+  const ctx = { now: () => 100, nextEventId: makeIdCounter(), fromUserId: uid(from) };
   const result = royaltyReducer.handle(step.state, intent, ctx);
 
   if (!result.ok) {
@@ -37,7 +38,7 @@ function apply(step: Step, intent: RoyaltyIntent, from: string): Step {
 function deal(step: Step, seed: number): Step {
   let next = apply(
     step,
-    { kind: "royalty.bot_tick", payload: { action: "deal", seed }, intentId: "i" },
+    { kind: "royalty.bot_tick", payload: { action: "deal", seed }, intentId: iid("i") },
     "system",
   );
 
@@ -64,11 +65,11 @@ function tributeMove(step: Step, bundle: TributeBundle): Step {
 
   const intent: RoyaltyIntent =
     move.kind === "ask"
-      ? { kind: "royalty.tribute_ask", payload: { card: move.card }, intentId: "i" }
+      ? { kind: "royalty.tribute_ask", payload: { card: move.card }, intentId: iid("i") }
       : {
           kind: "royalty.tribute_return",
           payload: { cards: move.kind === "return" ? [...move.cards] : [] },
-          intentId: "i",
+          intentId: iid("i"),
         };
 
   return apply(step, intent, slot.userId);
@@ -96,7 +97,7 @@ function playOut(from: Step): Step {
     const move: RoyaltyIntent =
       hand === undefined
         ? pass
-        : { kind: "royalty.play_hand", payload: { cards: [...hand.cards] }, intentId: "i" };
+        : { kind: "royalty.play_hand", payload: { cards: [...hand.cards] }, intentId: iid("i") };
 
     step = apply(step, move, slot.userId);
   }
@@ -117,7 +118,9 @@ function userAt(step: Step, seat: Seat): string {
 }
 
 function tableFor(state: RoyaltyState, viewer: string | null) {
-  return stateSnapshotPayload.assert(royaltyReducer.view?.(state, viewer)?.payload);
+  return stateSnapshotPayload.assert(
+    royaltyReducer.view?.(state, viewer === null ? null : uid(viewer))?.payload,
+  );
 }
 
 // a–d sit in the lobby, e queues behind them, and Game 1 is dealt.
@@ -155,7 +158,11 @@ describe("royaltyReducer — Rotation", () => {
       queue: [out],
       rotation: { seat: joker, out, in: "e" },
     });
-    expect(dealt.state.occupancy[joker]).toEqual({ kind: "human", userId: "e", seatedAtGame: 3 });
+    expect(dealt.state.occupancy[joker]).toEqual({
+      kind: "human",
+      userId: uid("e"),
+      seatedAtGame: 3,
+    });
   });
 
   it("each viewer's Table says whether they rotated in, out, or watched it", () => {
@@ -181,7 +188,7 @@ describe("royaltyReducer — Rotation", () => {
 
     const { state } = apply(
       afterTwo,
-      { kind: "royalty.bot_tick", payload: { action: "deal", seed: 13 }, intentId: "i" },
+      { kind: "royalty.bot_tick", payload: { action: "deal", seed: 13 }, intentId: iid("i") },
       "system",
     );
 
@@ -212,7 +219,12 @@ describe("royaltyReducer — Rotation", () => {
     const joker = jokerSeat(afterThree);
 
     // Whoever finished Joker in Game 3, make it as if they only sat down for it.
-    const newcomer = { kind: "human", userId: userAt(afterThree, joker), seatedAtGame: 3 } as const;
+    const newcomer = {
+      kind: "human",
+      userId: uid(userAt(afterThree, joker)),
+      seatedAtGame: 3,
+    } as const;
+
     const seatOf = (seat: Seat) => (seat === joker ? newcomer : afterThree.state.occupancy[seat]);
     const occupancy: Occupancy = [seatOf(0), seatOf(1), seatOf(2), seatOf(3)];
 

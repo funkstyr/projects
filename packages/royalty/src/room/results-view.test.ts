@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 
 import type { StateSnapshotPayload } from "@projects/room-protocol/royalty";
 
+import { uid } from "../_ids-test-utils";
 import { nextDealExpected } from "./results-view";
 
 type Occupant = StateSnapshotPayload["seats"][number]["occupant"];
@@ -37,7 +38,7 @@ function tableWith(
 
 describe("nextDealExpected", () => {
   test("a Room with a Player in a Seat deals again", () => {
-    const player: Occupant = { kind: "human", userId: "u1" };
+    const player: Occupant = { kind: "human", userId: uid("u1") };
 
     expect(nextDealExpected(tableWith([player, BOT, BOT, BOT]))).toBe(true);
   });

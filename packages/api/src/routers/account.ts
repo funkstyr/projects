@@ -2,6 +2,7 @@ import { ORPCError } from "@orpc/server";
 import { type } from "arktype";
 
 import { auth } from "@projects/auth";
+import { userId as userIdSchema } from "@projects/room-protocol/ids";
 import { renameMemberEverywhere } from "@projects/room-server/room-registry";
 
 import { protectedProcedure } from "../index";
@@ -40,7 +41,7 @@ const updateProfile = protectedProcedure
     );
 
     // Rooms this User is in (and in memory) show the new name live.
-    renameMemberEverywhere(context.session.user.id, input.name);
+    renameMemberEverywhere(userIdSchema.assert(context.session.user.id), input.name);
 
     return saved;
   });

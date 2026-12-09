@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { stateSnapshotPayload } from "@projects/room-protocol/royalty";
 
+import { iid, pos, uid } from "../_ids-test-utils";
 import { ALL_SEATS, BOT_ASK_MS, BOT_RETURN_MS, finalTitles, KING_ASK_CAP } from "../engine";
 import type { Card, Seat, Title } from "../engine";
 import { RoyaltyTable } from "./_table-harness";
@@ -15,7 +16,7 @@ import type { RoyaltyState } from "./reducer";
 
 const SEED = 1234;
 
-const DRIVER = { random: () => 0.5, nextIntentId: () => "d" };
+const DRIVER = { random: () => 0.5, nextIntentId: () => iid("d") };
 
 type Humans = Partial<Record<Title, string>>;
 
@@ -34,7 +35,7 @@ function inTribute(humans: Humans = {}): RoyaltyTable {
     const userId = humans[titles[seat]];
 
     if (userId !== undefined) {
-      occupancy[seat] = { kind: "human", userId, seatedAtGame: 1 };
+      occupancy[seat] = { kind: "human", userId: uid(userId), seatedAtGame: 1 };
     }
   }
 
@@ -46,7 +47,7 @@ function inTribute(humans: Humans = {}): RoyaltyTable {
   table.events.push({
     id: "seated",
     ts: 0,
-    position: 0,
+    position: pos(0),
     from: null,
     durable: true,
     kind: "royalty.seat_changed",
@@ -82,7 +83,9 @@ function giveBack(table: RoyaltyTable, userId: string, cards: ReadonlyArray<Card
 }
 
 function tableFor(state: RoyaltyState, viewer: string | null) {
-  return stateSnapshotPayload.assert(royaltyReducer.view?.(state, viewer)?.payload);
+  return stateSnapshotPayload.assert(
+    royaltyReducer.view?.(state, viewer === null ? null : uid(viewer))?.payload,
+  );
 }
 
 function kinds(table: RoyaltyTable, from: number): Array<string> {
@@ -307,7 +310,7 @@ describe("royaltyBotDriver — tribute", () => {
 
     expect(royaltyBotDriver.next(table.state, DRIVER)).toBeNull();
 
-    table.send({ kind: "royalty.vacate", payload: { userId: "alice" } });
+    table.send({ kind: "royalty.vacate", payload: { userId: uid("alice") } });
 
     expect(royaltyBotDriver.next(table.state, DRIVER)).toMatchObject({
       intent: { payload: { action: "ask" } },

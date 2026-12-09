@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 
+import { uid } from "../_ids-test-utils";
 import type { Occupancy } from "../seat-occupancy";
 import { EMPTY_TALLY, summaryFor, tallyGame } from "./session-tally";
 
 const BOT = { kind: "bot", strategy: "hard" } as const;
-const human = (userId: string) => ({ kind: "human", userId }) as const;
+const human = (userId: string) => ({ kind: "human", userId: uid(userId) }) as const;
 
 const TITLES = { 0: "king", 1: "queen", 2: "third", 3: "joker" } as const;
 
@@ -15,8 +16,8 @@ describe("tallyGame", () => {
     expect(tallyGame(EMPTY_TALLY, occupancy, TITLES)).toEqual({
       games: 1,
       players: [
-        { userId: "alice", king: 1, queen: 0, third: 0, joker: 0 },
-        { userId: "bob", king: 0, queen: 0, third: 1, joker: 0 },
+        { userId: uid("alice"), king: 1, queen: 0, third: 0, joker: 0 },
+        { userId: uid("bob"), king: 0, queen: 0, third: 1, joker: 0 },
       ],
     });
   });
@@ -27,7 +28,7 @@ describe("tallyGame", () => {
 
     expect(second).toEqual({
       games: 2,
-      players: [{ userId: "alice", king: 1, queen: 0, third: 0, joker: 1 }],
+      players: [{ userId: uid("alice"), king: 1, queen: 0, third: 0, joker: 1 }],
     });
   });
 
@@ -39,11 +40,11 @@ describe("tallyGame", () => {
 describe("summaryFor", () => {
   const tally = {
     games: 3,
-    players: [{ userId: "alice", king: 2, queen: 0, third: 0, joker: 1 }],
+    players: [{ userId: uid("alice"), king: 2, queen: 0, third: 0, joker: 1 }],
   };
 
   it("adds a Player's titles up to their Games played", () => {
-    expect(summaryFor(tally, "alice")).toEqual({
+    expect(summaryFor(tally, uid("alice"))).toEqual({
       gamesPlayed: 3,
       roleCounts: { king: 2, queen: 0, third: 0, joker: 1 },
     });
@@ -52,7 +53,7 @@ describe("summaryFor", () => {
   it("is all zeros for someone who finished no Game here, and for an anonymous Spectator", () => {
     const none = { gamesPlayed: 0, roleCounts: { king: 0, queen: 0, third: 0, joker: 0 } };
 
-    expect(summaryFor(tally, "bob")).toEqual(none);
+    expect(summaryFor(tally, uid("bob"))).toEqual(none);
     expect(summaryFor(tally, null)).toEqual(none);
   });
 });

@@ -6,6 +6,8 @@ import { customAlphabet } from "nanoid";
 
 import { db } from "@projects/db";
 import { room, roomMember } from "@projects/db/schema/room";
+import { roomSlug, userId as userIdSchema } from "@projects/room-protocol/ids";
+import type { RoomSlug, UserId } from "@projects/room-protocol/ids";
 import { MEMBERSHIP_CAP } from "@projects/room-protocol/limits";
 import { ROOM_KINDS } from "@projects/room-protocol/room-kind";
 import type { RoomKind } from "@projects/room-protocol/room-kind";
@@ -31,7 +33,7 @@ export const createInput = type({
   "name?": "string <= 60",
 });
 
-type CreateResult = { slug: string };
+type CreateResult = { slug: RoomSlug };
 
 // Returned in MEMBERSHIP_CAP_EXCEEDED so the client renders "leave one first" without a follow-up room.list.
 // Open Rooms only, like the count: a closed Room holds no cap slot.
@@ -41,7 +43,7 @@ type MembershipSummary = {
   lastEventAt: number | null;
 };
 
-async function loadOwnMemberships(userId: string): Promise<Array<MembershipSummary>> {
+async function loadOwnMemberships(userId: UserId): Promise<Array<MembershipSummary>> {
   const rows = await db
     .select({
       slug: room.slug,
@@ -83,7 +85,7 @@ const create = protectedProcedure
   })
   .input(createInput)
   .handler(async ({ context, input, errors }): Promise<CreateResult> => {
-    const userId = context.session.user.id;
+    const userId = userIdSchema.assert(context.session.user.id);
 
     const capExceeded = async (count: number): Promise<never> => {
       const memberships = await loadOwnMemberships(userId);
@@ -100,7 +102,7 @@ const create = protectedProcedure
       return capExceeded(ownCount);
     }
 
-    const tryInsert = async (slug: string): Promise<{ collided: boolean }> => {
+    const tryInsert = async (slug: RoomSlug): Promise<{ collided: boolean }> => {
       try {
         const roomId = generateRoomId();
         await db.transaction(async (tx) => {
@@ -136,7 +138,7 @@ const create = protectedProcedure
       }
     };
 
-    let slug: string;
+    let slug: RoomSlug;
 
     try {
       slug = await refusingCapTaken(() => generateSlugWithRetry(tryInsert), capExceeded);
@@ -164,7 +166,7 @@ type ListRow = {
 
 // A Member's open Rooms. A closed Room drops out (still reachable by its link).
 const list = protectedProcedure.handler(async ({ context }): Promise<Array<ListRow>> => {
-  const userId = context.session.user.id;
+  const userId = userIdSchema.assert(context.session.user.id);
 
   const rows = await db
     .select({
@@ -207,7 +209,7 @@ type LeaveResult = { ok: true };
 const leave = protectedProcedure
   .input(leaveInput)
   .handler(async ({ context, input }): Promise<LeaveResult> => {
-    const userId = context.session.user.id;
+    const userId = userIdSchema.assert(context.session.user.id);
 
     const memberRows = await db
       .select({ userId: roomMember.userId })
@@ -223,7 +225,8 @@ const leave = protectedProcedure
       });
     }
 
-    const found = await getOrCreateActorBySlug(input.slug);
+    const slug = roomSlug(input.slug);
+    const found = slug instanceof type.errors ? null : await getOrCreateActorBySlug(slug);
 
     if (!found) {
       throw new ORPCError("NOT_FOUND", {

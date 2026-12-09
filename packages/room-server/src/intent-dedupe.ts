@@ -1,4 +1,4 @@
-import type { UserId } from "@projects/room-protocol/ids";
+import type { IntentId, UserId } from "@projects/room-protocol/ids";
 
 // How many (user, intent id) pairs a Room remembers. A client resends its
 // queued intents as soon as it reconnects (PartySocket flushes them), so the
@@ -20,7 +20,7 @@ export function createSeenIntents(cap: number = SEEN_INTENTS_CAP): SeenIntents {
 export function repeatedIntent(
   seen: SeenIntents,
   userId: UserId,
-  intentId: string,
+  intentId: IntentId,
 ): "duplicate_intent" | null {
   const key = `${userId}\u0000${intentId}`;
 

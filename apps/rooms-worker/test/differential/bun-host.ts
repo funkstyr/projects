@@ -24,7 +24,7 @@ import {
 } from "@projects/db/schema/room";
 import { applyMigrations } from "@projects/db/test-migrate";
 import type { EventEnvelope } from "@projects/room-protocol/envelope";
-import { userId } from "@projects/room-protocol/ids";
+import { roomSlug, userId } from "@projects/room-protocol/ids";
 import type { ConnectionId } from "@projects/room-protocol/ids";
 import { decodeIntent } from "@projects/room-protocol/kinds";
 import { VACATE_GRACE_MS } from "@projects/room-protocol/limits";
@@ -92,10 +92,10 @@ export async function playOnBun(scenario: Scenario, slug: string): Promise<HostR
 
   const room: RoomRow = {
     id: "room-diff",
-    slug,
+    slug: roomSlug.assert(slug),
     kind: "royalty",
     name: null,
-    createdBy: "host",
+    createdBy: userId.assert("host"),
     createdAt: 0,
   };
 

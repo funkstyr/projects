@@ -1,6 +1,8 @@
+import type { IntentId } from "@projects/room-protocol/ids";
 import { VACATE_GRACE_MS } from "@projects/room-protocol/limits";
 import type { ActorIntent } from "@projects/room-protocol/room-kind";
 
+import { iid, uid } from "../_ids-test-utils";
 import { TTL_MS } from "../ttl";
 import type { Rng } from "./_prng";
 
@@ -10,7 +12,7 @@ export const SIM_USERS = ["alice", "bob", "carol", "dave"] as const;
 export type SimStep =
   | { step: "attach"; userId: string; connectionId: string }
   | { step: "detach"; connectionId: string }
-  | { step: "leave"; connectionId: string; intentId: string }
+  | { step: "leave"; connectionId: string; intentId: IntentId }
   | { step: "submit"; connectionId: string; intent: ActorIntent; label: string }
   | { step: "advance"; ms: number };
 
@@ -123,7 +125,7 @@ function nextStep(rng: Rng, model: StepModel): SimStep {
     case "detach":
       return { step: "detach", connectionId: rng.pick(open) };
     case "leave":
-      return { step: "leave", connectionId: rng.pick(open), intentId: freshId(model, "i") };
+      return { step: "leave", connectionId: rng.pick(open), intentId: iid(freshId(model, "i")) };
     case "submit":
       return submitStep(rng, model, rng.pick(open));
     default:
@@ -155,14 +157,16 @@ function submitStep(rng: Rng, model: StepModel, connectionId: string): SimStep {
   return { step: "submit", connectionId, intent, label: intent.kind };
 }
 
-function intentFor(label: string, intentId: string, rng: Rng): ActorIntent {
+function intentFor(label: string, id: string, rng: Rng): ActorIntent {
+  const intentId = iid(id);
+
   switch (label) {
     case "claim":
       return { kind: "royalty.claim_seat", payload: {}, intentId };
     case "release":
       return { kind: "royalty.release_seat", payload: {}, intentId };
     case "vacate":
-      return { kind: "royalty.vacate", payload: { userId: rng.pick(SIM_USERS) }, intentId };
+      return { kind: "royalty.vacate", payload: { userId: uid(rng.pick(SIM_USERS)) }, intentId };
     case "pass":
       return { kind: "royalty.pass", payload: {}, intentId };
     default:

@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 
+import { roomSlug } from "@projects/room-protocol/ids";
 import type { GameArchive } from "@projects/royalty/game-archive";
 import type { RoyaltySignal } from "@projects/royalty/room-signals";
 
 import { royaltyArchiveSink } from "./royalty-archive-sink";
+
+const SLUG = roomSlug.assert("abcd");
 
 const ARCHIVE: GameArchive = {
   version: 1,
@@ -41,17 +44,17 @@ describe("royaltyArchiveSink", () => {
   it("writes an archived Game under its UTC end date with the Room slug", () => {
     const { sink, writes } = recordingSink();
 
-    sink(ARCHIVED, { slug: "abc" });
+    sink(ARCHIVED, { slug: SLUG });
 
     expect(writes).toHaveLength(1);
-    expect(writes[0]?.path).toBe("/data/games/2026/12/03/abc-4.json");
-    expect(JSON.parse(writes[0]?.body ?? "{}")).toEqual({ slug: "abc", ...ARCHIVE });
+    expect(writes[0]?.path).toBe("/data/games/2026/12/03/abcd-4.json");
+    expect(JSON.parse(writes[0]?.body ?? "{}")).toEqual({ slug: "abcd", ...ARCHIVE });
   });
 
   it("ignores every other signal", () => {
     const { sink, writes } = recordingSink();
 
-    sink({ kind: "game_started" }, { slug: "abc" });
+    sink({ kind: "game_started" }, { slug: SLUG });
 
     expect(writes).toEqual([]);
   });
@@ -59,7 +62,7 @@ describe("royaltyArchiveSink", () => {
   it("swallows a failed write", async () => {
     const { sink } = recordingSink(true);
 
-    expect(() => sink(ARCHIVED, { slug: "abc" })).not.toThrow();
+    expect(() => sink(ARCHIVED, { slug: SLUG })).not.toThrow();
 
     await Promise.resolve();
   });

@@ -1,6 +1,7 @@
 import type { Attributes, Meter } from "@opentelemetry/api";
 
 import type { EventEnvelope, IntentEnvelope } from "./envelope";
+import type { IntentId, RoomSlug, UserId } from "./ids";
 import type { KnownEvent, KnownIntent } from "./kinds";
 import type { RejectionReason } from "./rejections";
 
@@ -24,19 +25,24 @@ export function isRoomKind(value: string): value is RoomKind {
   return ROOM_KINDS.some((kind) => kind === value);
 }
 
-export type RoomRow = {
+// What a kind is told about its Room when it starts one. No slug: the
+// rooms-worker doesn't always know it (Rooms founded before it was stored),
+// and no kind needs it.
+export type RoomFacts = {
   id: string;
-  slug: string;
   kind: RoomKind;
   name: string | null;
-  createdBy: string;
+  createdBy: UserId;
   createdAt: number;
 };
+
+// A Room as the Bun host loads it from the `room` table.
+export type RoomRow = RoomFacts & { slug: RoomSlug };
 
 export type ReducerContext = {
   now: () => number;
   nextEventId: () => string;
-  fromUserId: string;
+  fromUserId: UserId;
 };
 
 // Game lifecycle a kind reports so the Room can count games without knowing
@@ -66,7 +72,7 @@ export type RoomView = { kind: string; payload: unknown };
 
 export type RoomReducer<TIntent extends IntentEnvelope, TEvent extends EventEnvelope, TState> = {
   readonly kind: RoomKind;
-  readonly initialState: (room: RoomRow) => TState;
+  readonly initialState: (room: RoomFacts) => TState;
   // Durable events arrive validated against the protocol, oldest first.
   readonly rehydrate: (state: TState, durableEvents: ReadonlyArray<KnownEvent>) => TState;
   readonly handle: (
@@ -74,13 +80,13 @@ export type RoomReducer<TIntent extends IntentEnvelope, TEvent extends EventEnve
     intent: TIntent,
     ctx: ReducerContext,
   ) => ReducerResult<TState, TEvent>;
-  readonly view?: (state: TState, viewerUserId: string | null) => RoomView | null;
+  readonly view?: (state: TState, viewerUserId: UserId | null) => RoomView | null;
   // Strips server-only fields from an event before any client sees it. The
   // persisted copy keeps them, so rehydration still has them.
   readonly redact?: (event: EventEnvelope) => EventEnvelope;
 };
 
-export type DriverContext = { random: () => number; nextIntentId: () => string };
+export type DriverContext = { random: () => number; nextIntentId: () => IntentId };
 
 export type DriverTick<TIntent> = { delayMs: number; intent: TIntent };
 
@@ -101,7 +107,7 @@ export type KindReducer<TState> = RoomReducer<ActorIntent, EventEnvelope, TState
 export type SeatFill = { humanSeats: number; queued: number };
 
 // A Player holding a Seat, and the Seat's name at the table ("North").
-export type SeatHolder = { userId: string; seat: number; name: string };
+export type SeatHolder = { userId: UserId; seat: number; name: string };
 
 // A per-Member budget shared by a set of intents: together they may be sent
 // `count` times in any rolling `windowMs`; past it, each is refused with
@@ -151,7 +157,7 @@ export type RoomKindModule<TState = unknown> = {
   readonly memberCap?: number;
   // For kinds with Seats: the system intent that frees a Player gone past
   // `VACATE_GRACE_MS`, or who left the Room. Kinds without it start no grace.
-  readonly vacate?: (userId: string, intentId: string) => ActorIntent;
+  readonly vacate?: (userId: UserId, intentId: IntentId) => ActorIntent;
   // Whether a game still has a Seat for a newcomer, which keeps a public
   // Room listed in the Lobby (rooms-worker).
   readonly hasOpenSeat?: (state: TState) => boolean;

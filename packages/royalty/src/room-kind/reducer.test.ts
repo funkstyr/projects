@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { ReducerContext } from "@projects/room-protocol/room-kind";
 import { gameEndedPayload } from "@projects/room-protocol/royalty";
 
+import { iid, uid } from "../_ids-test-utils";
 import { ALL_SEATS, dealGame, gameIsOver } from "../engine";
 import type { Card } from "../engine";
 import { makeIdCounter, makeRoom } from "./_room-test-utils";
@@ -13,13 +14,13 @@ import type { RoyaltyEvent, RoyaltyIntent, RoyaltyState } from "./reducer";
 const SEED = 1234;
 
 function ctx(fromUserId = "system"): ReducerContext {
-  return { now: () => 100, nextEventId: makeIdCounter(), fromUserId };
+  return { now: () => 100, nextEventId: makeIdCounter(), fromUserId: uid(fromUserId) };
 }
 
 type BotTick = Extract<RoyaltyIntent, { kind: "royalty.bot_tick" }>;
 
 function tick(payload: BotTick["payload"], intentId = "t-1"): RoyaltyIntent {
-  return { kind: "royalty.bot_tick", payload, intentId };
+  return { kind: "royalty.bot_tick", payload, intentId: iid(intentId) };
 }
 
 function fresh(): RoyaltyState {
@@ -58,7 +59,7 @@ function playOut(start: RoyaltyState, stop: (events: Array<RoyaltyEvent>) => boo
 
     const next = between
       ? { intent: tick({ action: "deal", seed: SEED + n }, `t-${n}`) }
-      : royaltyBotDriver.next(state, { random: () => 0.5, nextIntentId: () => `t-${n}` });
+      : royaltyBotDriver.next(state, { random: () => 0.5, nextIntentId: () => iid(`t-${n}`) });
 
     if (next === null) {
       throw new Error("driver stalled");
@@ -217,7 +218,7 @@ describe("royaltyReducer — bot plays", () => {
   it("rejects a bot tick for a seat a human holds", () => {
     const { state } = dealt();
     const seat = state.game!.turn;
-    const occupancy = state.occupancy.with(seat, { kind: "human", userId: "alice" });
+    const occupancy = state.occupancy.with(seat, { kind: "human", userId: uid("alice") });
 
     const result = royaltyReducer.handle(
       { ...state, occupancy: [occupancy[0]!, occupancy[1]!, occupancy[2]!, occupancy[3]!] },
@@ -330,15 +331,15 @@ describe("royaltyReducer — redaction", () => {
 
   it("a human Player's Table carries their own hand and only theirs", () => {
     const { state } = dealt();
-    const occupancy = state.occupancy.with(2, { kind: "human", userId: "alice" });
+    const occupancy = state.occupancy.with(2, { kind: "human", userId: uid("alice") });
 
     const seated: RoyaltyState = {
       ...state,
       occupancy: [occupancy[0]!, occupancy[1]!, occupancy[2]!, occupancy[3]!],
     };
 
-    const alice = royaltyReducer.view?.(seated, "alice")?.payload;
-    const bob = royaltyReducer.view?.(seated, "bob")?.payload;
+    const alice = royaltyReducer.view?.(seated, uid("alice"))?.payload;
+    const bob = royaltyReducer.view?.(seated, uid("bob"))?.payload;
 
     expect(alice).toMatchObject({ mySeat: 2, myHand: state.game!.players[2].hand });
     expect(bob).toMatchObject({ mySeat: null, myHand: null });

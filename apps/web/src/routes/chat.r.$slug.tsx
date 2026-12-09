@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { type } from "arktype";
 
+import { roomSlug } from "@projects/room-protocol/ids";
 import { ChatRoom } from "@/components/chat/chat-room";
 
 // This route is intentionally *not* auth-gated: anonymous visitors land
@@ -12,7 +14,13 @@ export const Route = createFileRoute("/chat/r/$slug")({
 });
 
 function RouteComponent(): React.ReactElement {
-  const { slug } = Route.useParams();
+  const slug = roomSlug(Route.useParams().slug);
+
+  if (slug instanceof type.errors) {
+    return (
+      <p className="text-muted-foreground p-8 text-center">There&apos;s no Room at this link.</p>
+    );
+  }
 
   // Keyed so moving to another Room starts its socket and store fresh.
   return <ChatRoom key={slug} slug={slug} />;

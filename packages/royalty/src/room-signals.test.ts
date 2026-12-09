@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { RoomSignal } from "@projects/room-protocol/room-kind";
 
+import { uid } from "./_ids-test-utils";
 import { RoyaltyTable } from "./room-kind/_table-harness";
 import { royaltyReducer } from "./room-kind/reducer";
 import { isRoyaltySignal, royaltySignals } from "./room-signals";
@@ -120,10 +121,9 @@ describe("royaltySignals", () => {
 
     const initial = royaltyReducer.initialState({
       id: "r",
-      slug: "s",
       kind: "royalty",
       name: null,
-      createdBy: "a",
+      createdBy: uid("a"),
       createdAt: 0,
     });
 

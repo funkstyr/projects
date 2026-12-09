@@ -2,22 +2,27 @@ import { describe, expect, it } from "vitest";
 
 import type { RoomSignal, ReducerContext } from "@projects/room-protocol/room-kind";
 
+import { iid, uid } from "../_ids-test-utils";
 import { makeIdCounter, makeRoom } from "./_room-test-utils";
 import { tictactoeReducer } from "./reducer";
 import type { TicTacToeEvent, TicTacToeIntent, TicTacToeState } from "./reducer";
 
 function ctx(fromUserId: string): ReducerContext {
-  return { now: () => 100, nextEventId: makeIdCounter(), fromUserId };
+  return { now: () => 100, nextEventId: makeIdCounter(), fromUserId: uid(fromUserId) };
 }
 
 function move(cell: number): TicTacToeIntent {
-  return { kind: "tictactoe.move", payload: { cell }, intentId: `m-${cell}` };
+  return { kind: "tictactoe.move", payload: { cell }, intentId: iid(`m-${cell}`) };
 }
 
-const rematch: TicTacToeIntent = { kind: "tictactoe.rematch", payload: {}, intentId: "r-1" };
+const rematch: TicTacToeIntent = { kind: "tictactoe.rematch", payload: {}, intentId: iid("r-1") };
 
 function fresh(): TicTacToeState {
-  return tictactoeReducer.initialState({ ...makeRoom(), kind: "tictactoe", createdBy: "alice" });
+  return tictactoeReducer.initialState({
+    ...makeRoom(),
+    kind: "tictactoe",
+    createdBy: uid("alice"),
+  });
 }
 
 type Step = { state: TicTacToeState; events: Array<TicTacToeEvent> };
@@ -157,7 +162,8 @@ describe("tictactoeReducer", () => {
       ["bob", move(4)],
     ]);
 
-    const view = (userId: string | null) => tictactoeReducer.view?.(state, userId)?.payload;
+    const view = (userId: string | null) =>
+      tictactoeReducer.view?.(state, userId === null ? null : uid(userId))?.payload;
 
     expect(view("alice")).toMatchObject({ mySide: "X", status: { kind: "playing", turn: "X" } });
     expect(view("bob")).toMatchObject({ mySide: "O" });
@@ -175,7 +181,7 @@ function signalsOf(steps: Array<[string, TicTacToeIntent, number]>): Array<RoomS
     const result = tictactoeReducer.handle(state, intent, {
       now: () => at,
       nextEventId: makeIdCounter(),
-      fromUserId: userId,
+      fromUserId: uid(userId),
     });
 
     if (!result.ok) {

@@ -9,6 +9,7 @@ import {
 } from "@projects/config/fake-websocket";
 import { createAgent } from "@projects/core-ui/ui-agent";
 
+import { slugOf } from "./_ids-test-utils";
 import { guestRoomBackend, serverRoomBackend } from "./room-backend";
 import type { RoomSearch } from "./room-search";
 import { RoyaltyRoomPage } from "./royalty-room-page";
@@ -48,28 +49,37 @@ async function socketUrl(): Promise<URL> {
 describe("TicTacToeRoomPage", () => {
   it("joins the Room by its slug, as a private Room unless asked", async () => {
     await renderInRouter(() => (
-      <TicTacToeRoomPage slug="ttt-1" search={NO_SEARCH} backend={guests} />
+      <TicTacToeRoomPage slug="ttt1" search={NO_SEARCH} backend={guests} />
     ));
 
     const url = await socketUrl();
 
-    expect(url.pathname).toBe("/ws/room/ttt-1");
+    expect(url.pathname).toBe("/ws/room/ttt1");
     expect(url.searchParams.get("kind")).toBe("tictactoe");
     expect(url.searchParams.get("visibility")).toBe("private");
   });
 
   it("founds the Room public when its link asks", async () => {
-    await renderInRouter(() => <TicTacToeRoomPage slug="ttt-1" search={PUBLIC} backend={guests} />);
+    await renderInRouter(() => <TicTacToeRoomPage slug="ttt1" search={PUBLIC} backend={guests} />);
 
     expect((await socketUrl()).searchParams.get("visibility")).toBe("public");
   });
 
   it("says online play isn't available without a Room backend", async () => {
     await renderInRouter(() => (
-      <TicTacToeRoomPage slug="ttt-1" search={NO_SEARCH} backend={undefined} />
+      <TicTacToeRoomPage slug="ttt1" search={NO_SEARCH} backend={undefined} />
     ));
 
     screen.getByRole("link", { name: "Play the bot instead" });
+  });
+
+  it("says there's no Room at a link whose slug can't be one, and opens no socket", async () => {
+    await renderInRouter(() => (
+      <TicTacToeRoomPage slug="not a slug" search={NO_SEARCH} backend={guests} />
+    ));
+
+    screen.getByRole("heading", { name: "There's no Room at this link" });
+    expect(openedSockets()).toBe(0);
   });
 });
 
@@ -157,7 +167,7 @@ async function openTable(): Promise<void> {
 
 describe("RoyaltyRoomPage", () => {
   it("founds a public Royalty Room when its link asks", async () => {
-    await renderInRouter(() => <RoyaltyRoomPage slug="roy-1" search={PUBLIC} backend={guests} />);
+    await renderInRouter(() => <RoyaltyRoomPage slug="roy1" search={PUBLIC} backend={guests} />);
 
     const url = await socketUrl();
 
@@ -166,24 +176,20 @@ describe("RoyaltyRoomPage", () => {
   });
 
   it("connects to the Bun server with the session on a signed-in backend", async () => {
-    const server = serverRoomBackend("http://localhost:3000", async () => "x");
+    const server = serverRoomBackend("http://localhost:3000", async () => slugOf("x"));
 
-    await renderInRouter(() => (
-      <RoyaltyRoomPage slug="roy-1" search={NO_SEARCH} backend={server} />
-    ));
+    await renderInRouter(() => <RoyaltyRoomPage slug="roy1" search={NO_SEARCH} backend={server} />);
 
     const url = await socketUrl();
 
-    expect(url.href).toMatch(/^ws:\/\/localhost:3000\/ws\/room\/roy-1/);
+    expect(url.href).toMatch(/^ws:\/\/localhost:3000\/ws\/room\/roy1/);
     expect(url.searchParams.get("guest")).toBeNull();
   });
 
   it("chats beside the Table on the Bun server, over the Room's socket", async () => {
-    const server = serverRoomBackend("http://localhost:3000", async () => "x");
+    const server = serverRoomBackend("http://localhost:3000", async () => slugOf("x"));
 
-    await renderInRouter(() => (
-      <RoyaltyRoomPage slug="roy-1" search={NO_SEARCH} backend={server} />
-    ));
+    await renderInRouter(() => <RoyaltyRoomPage slug="roy1" search={NO_SEARCH} backend={server} />);
     await openTable();
 
     screen.getByRole("region", { name: "Room chat" });
@@ -204,11 +210,9 @@ describe("RoyaltyRoomPage", () => {
   // The phone's Log/Chat sheet unmounts its Chat tab when it closes; the page holds one draft
   // for it and the side chat, so a half-typed line is in both and survives either.
   it("keeps one chat draft for the side chat and the phone sheet", async () => {
-    const server = serverRoomBackend("http://localhost:3000", async () => "x");
+    const server = serverRoomBackend("http://localhost:3000", async () => slugOf("x"));
 
-    await renderInRouter(() => (
-      <RoyaltyRoomPage slug="roy-1" search={NO_SEARCH} backend={server} />
-    ));
+    await renderInRouter(() => <RoyaltyRoomPage slug="roy1" search={NO_SEARCH} backend={server} />);
     await openTable();
 
     const side = screen.getByRole("region", { name: "Room chat" });
@@ -226,11 +230,9 @@ describe("RoyaltyRoomPage", () => {
   });
 
   it("asks an anonymous Spectator to sign in to chat", async () => {
-    const server = serverRoomBackend("http://localhost:3000", async () => "x");
+    const server = serverRoomBackend("http://localhost:3000", async () => slugOf("x"));
 
-    await renderInRouter(() => (
-      <RoyaltyRoomPage slug="roy-1" search={NO_SEARCH} backend={server} />
-    ));
+    await renderInRouter(() => <RoyaltyRoomPage slug="roy1" search={NO_SEARCH} backend={server} />);
     await socketUrl();
 
     act(() => latestSocket().accept());
@@ -242,11 +244,9 @@ describe("RoyaltyRoomPage", () => {
   });
 
   it("tells a signed-in Spectator of a full Room they can read along", async () => {
-    const server = serverRoomBackend("http://localhost:3000", async () => "x");
+    const server = serverRoomBackend("http://localhost:3000", async () => slugOf("x"));
 
-    await renderInRouter(() => (
-      <RoyaltyRoomPage slug="roy-1" search={NO_SEARCH} backend={server} />
-    ));
+    await renderInRouter(() => <RoyaltyRoomPage slug="roy1" search={NO_SEARCH} backend={server} />);
     await socketUrl();
 
     act(() => latestSocket().accept());
@@ -258,7 +258,7 @@ describe("RoyaltyRoomPage", () => {
 
   it("lets a seated guest chat beside the Table, never typing to themselves", async () => {
     await renderInRouter(() => (
-      <RoyaltyRoomPage slug="roy-1" search={NO_SEARCH} backend={chattyGuests} />
+      <RoyaltyRoomPage slug="roy1" search={NO_SEARCH} backend={chattyGuests} />
     ));
     await socketUrl();
 
@@ -274,7 +274,7 @@ describe("RoyaltyRoomPage", () => {
 
   it("disables chat for a guest without a Seat, saying why", async () => {
     await renderInRouter(() => (
-      <RoyaltyRoomPage slug="roy-1" search={NO_SEARCH} backend={chattyGuests} />
+      <RoyaltyRoomPage slug="roy1" search={NO_SEARCH} backend={chattyGuests} />
     ));
     await socketUrl();
 
@@ -287,7 +287,7 @@ describe("RoyaltyRoomPage", () => {
 
   it("shows a guest no chat on a backend without it", async () => {
     await renderInRouter(() => (
-      <RoyaltyRoomPage slug="roy-1" search={NO_SEARCH} backend={quietGuests} />
+      <RoyaltyRoomPage slug="roy1" search={NO_SEARCH} backend={quietGuests} />
     ));
     await socketUrl();
 
@@ -299,9 +299,16 @@ describe("RoyaltyRoomPage", () => {
 
   it("says online play isn't available without a Room backend", async () => {
     await renderInRouter(() => (
-      <RoyaltyRoomPage slug="roy-1" search={NO_SEARCH} backend={undefined} />
+      <RoyaltyRoomPage slug="roy1" search={NO_SEARCH} backend={undefined} />
     ));
 
     screen.getByRole("link", { name: "Play the bots instead" });
+  });
+
+  it("says there's no Room at a link whose slug can't be one, and opens no socket", async () => {
+    await renderInRouter(() => <RoyaltyRoomPage slug="x" search={NO_SEARCH} backend={guests} />);
+
+    screen.getByRole("heading", { name: "There's no Room at this link" });
+    expect(openedSockets()).toBe(0);
   });
 });

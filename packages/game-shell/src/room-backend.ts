@@ -5,11 +5,12 @@ import {
 } from "@projects/room-client/room-endpoint";
 import type { RoomSocketOptions, RoomVisibility } from "@projects/room-client/room-endpoint";
 import type { LobbyKind } from "@projects/room-client/use-open-games";
+import type { RoomSlug } from "@projects/room-protocol/ids";
 
 // The game Rooms the shell hosts. Chat Rooms are the web app's own.
 export type RoomKind = LobbyKind;
 
-export type SocketOptionsFor = (slug: string) => RoomSocketOptions;
+export type SocketOptionsFor = (slug: RoomSlug) => RoomSocketOptions;
 
 // The directory of public Rooms waiting for a player (UI copy: "Open
 // games"), read from the rooms-worker. Quick match reads it too.
@@ -23,7 +24,7 @@ export type ChatSenders = "members" | "seated";
 // them, and (when there is a Lobby) list and match public ones.
 export type RoomBackend = {
   // Opens a fresh Room of `kind` and resolves its slug.
-  openRoom: (kind: RoomKind) => Promise<string>;
+  openRoom: (kind: RoomKind) => Promise<RoomSlug>;
   // The same function for the same arguments every call, so a Room's
   // socket only reopens when its slug changes. Visibility only reaches a
   // backend with a Lobby, on the handshake that founds the Room.
@@ -78,7 +79,7 @@ export function guestRoomBackend(roomHost: string, guest: GuestRoomOptions): Roo
 // serves every kind. No Lobby yet; a Royalty Room there has chat.
 export function serverRoomBackend(
   serverUrl: string,
-  createRoom: (kind: RoomKind) => Promise<string>,
+  createRoom: (kind: RoomKind) => Promise<RoomSlug>,
 ): RoomBackend {
   const config = { serverUrl, roomHost: undefined, guestSecret: storedGuestSecret };
 

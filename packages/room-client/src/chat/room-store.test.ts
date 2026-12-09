@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { EventEnvelope } from "@projects/room-protocol/envelope";
 import type { RejectionReason } from "@projects/room-protocol/rejections";
 
+import { pos, uid } from "../_ids-test-utils";
 import type {
   ChatMessageEvent,
   ChatTypingEvent,
@@ -24,7 +25,7 @@ function chatMessage(text: string, from: string, ts: number, position: number): 
     payload: { text },
     id: `m-${position}`,
     ts,
-    position,
+    position: pos(position),
     from,
     durable: true,
   };
@@ -45,11 +46,11 @@ function snapshot(
       spectatorCount,
       yourRole,
       yourSlot: members.find((m) => m.userId === yourUserId)?.slot ?? null,
-      yourUserId,
+      yourUserId: yourUserId === null ? null : uid(yourUserId),
     },
     id: "snap-1",
     ts: 1000,
-    position: 0,
+    position: pos(0),
     from: null,
     durable: false,
   };
@@ -63,10 +64,10 @@ function joined(
 ): MemberJoinedEvent {
   return {
     kind: "room.member_joined",
-    payload: { userId, slot, displayName },
+    payload: { userId: uid(userId), slot, displayName },
     id: `j-${position}`,
     ts: 1000 + position,
-    position,
+    position: pos(position),
     from: null,
     durable: true,
   };
@@ -80,10 +81,10 @@ function left(
 ): MemberLeftEvent {
   return {
     kind: "room.member_left",
-    payload: { userId, slot, reason },
+    payload: { userId: uid(userId), slot, reason },
     id: `l-${position}`,
     ts: 1000 + position,
-    position,
+    position: pos(position),
     from: null,
     durable: true,
   };
@@ -92,10 +93,10 @@ function left(
 function online(userId: string, slot: Slot, position: number): MemberOnlineEvent {
   return {
     kind: "room.member_online",
-    payload: { userId, slot },
+    payload: { userId: uid(userId), slot },
     id: `o-${position}`,
     ts: 1000 + position,
-    position,
+    position: pos(position),
     from: null,
     durable: false,
   };
@@ -104,10 +105,10 @@ function online(userId: string, slot: Slot, position: number): MemberOnlineEvent
 function offline(userId: string, slot: Slot, position: number, ts = 5000): MemberOfflineEvent {
   return {
     kind: "room.member_offline",
-    payload: { userId, slot },
+    payload: { userId: uid(userId), slot },
     id: `off-${position}`,
     ts,
-    position,
+    position: pos(position),
     from: null,
     durable: false,
   };
@@ -123,7 +124,7 @@ function rejected(
     payload: { intentId, reason },
     id: `r-${position}`,
     ts: 1000 + position,
-    position,
+    position: pos(position),
     from: null,
     durable: false,
   };
@@ -132,24 +133,30 @@ function rejected(
 function typing(userId: string, position: number): ChatTypingEvent {
   return {
     kind: "chat.typing",
-    payload: { userId },
+    payload: { userId: uid(userId) },
     id: `t-${position}`,
     ts: 1000 + position,
-    position,
+    position: pos(position),
     from: userId,
     durable: false,
   };
 }
 
 const alice = {
-  userId: "alice",
+  userId: uid("alice"),
   slot: 0 as const,
   displayName: "Alice",
   online: true,
   lastSeenAt: null,
 };
 
-const bob = { userId: "bob", slot: 1 as const, displayName: "Bob", online: true, lastSeenAt: null };
+const bob = {
+  userId: uid("bob"),
+  slot: 1 as const,
+  displayName: "Bob",
+  online: true,
+  lastSeenAt: null,
+};
 
 describe("createRoomStore", () => {
   it("starts with empty state", () => {
@@ -180,7 +187,7 @@ describe("applyEvent — room.snapshot", () => {
     const store = createRoomStore();
 
     const carol: MemberView = {
-      userId: "carol",
+      userId: uid("carol"),
       slot: 2,
       displayName: "Carol",
       online: true,
@@ -232,7 +239,7 @@ describe("applyEvent — room.member_joined", () => {
     applyEvent(store, joined("bob", 1, "Bob", 3));
     const newBob = store.state.members.find((m) => m.userId === "bob");
     expect(newBob).toEqual({
-      userId: "bob",
+      userId: uid("bob"),
       slot: 1,
       displayName: "Bob",
       online: false,
@@ -355,11 +362,11 @@ describe("removeTypingUser", () => {
     applyEvent(store, snapshot([alice, bob]));
     applyEvent(store, typing("bob", 7));
 
-    removeTypingUser(store, "bob");
+    removeTypingUser(store, uid("bob"));
     expect(store.state.typingUserIds).toEqual([]);
 
     const before = store.state;
-    removeTypingUser(store, "ghost");
+    removeTypingUser(store, uid("ghost"));
     expect(store.state).toBe(before);
   });
 });
@@ -462,7 +469,7 @@ describe("display names", () => {
     applyEvent(store, snapshot([alice, bob]));
     applyEvent(store, {
       ...online("bob", 1, 6),
-      payload: { userId: "bob", slot: 1, displayName: "Robert" },
+      payload: { userId: uid("bob"), slot: 1, displayName: "Robert" },
     });
 
     expect(store.state.displayNamesByUserId["bob"]).toBe("Robert");
@@ -474,10 +481,10 @@ describe("display names", () => {
     applyEvent(store, snapshot([alice, bob]));
     applyEvent(store, {
       kind: "room.member_renamed",
-      payload: { userId: "bob", displayName: "Robert" },
+      payload: { userId: uid("bob"), displayName: "Robert" },
       id: "rn-6",
       ts: 1006,
-      position: 6,
+      position: pos(6),
       from: null,
       durable: false,
     });
