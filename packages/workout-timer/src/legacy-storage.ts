@@ -3,6 +3,7 @@ import { type } from "arktype";
 import { savedSetSchema, savedTimerV1Schema, savedWorkoutSchema } from "./schemas";
 import type { SavedSet, SavedTimerV1, SavedWorkout } from "./schemas";
 
+/** @deprecated The pre-collections `workout-timer:v1` blob, read once by `createTimerStore`. New saves are TanStack DB row collections: `createRowCollection` (`@projects/local-store/row-collection`). */
 export type LegacyLibrary = { sets: Array<SavedSet>; workouts: Array<SavedWorkout> };
 
 // `workout-timer:v1`, the blob written before the collections:
@@ -27,6 +28,7 @@ function setFromV1(timer: SavedTimerV1): SavedSet {
 // A v1 blob's timers become sets. Each set, workout or timer is validated on
 // its own, so one bad entry no longer costs the rest. Text that isn't JSON, or
 // another schemaVersion, is an empty library.
+/** @deprecated Reads the pre-collections `workout-timer:v1` blob for its one-time migration. New saves are TanStack DB row collections: `createRowCollection` (`@projects/local-store/row-collection`). */
 export function legacyLibrary(raw: string): LegacyLibrary {
   const blob = legacyBlob(raw);
 

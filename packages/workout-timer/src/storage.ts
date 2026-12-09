@@ -11,7 +11,10 @@ import type { SavedSet, SavedWorkout } from "./schemas";
 export const SETS_STORAGE_KEY = "workout-timer:sets";
 export const WORKOUTS_STORAGE_KEY = "workout-timer:workouts";
 
-// The single blob written before the collections: read once on load, moved in, removed.
+/**
+ * @deprecated The single blob written before the collections: read once on load, moved in,
+ * removed. Not a key to write: saves go to `SETS_STORAGE_KEY` and `WORKOUTS_STORAGE_KEY`.
+ */
 export const STORAGE_KEY = "workout-timer:v1";
 
 export type TimerStore = {

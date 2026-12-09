@@ -5,6 +5,7 @@ import type { LifetimeBlob } from "./lifetime";
 import { sessionSchema } from "./session-codec";
 import type { SerializedSession } from "./session-codec";
 
+/** @deprecated The pre-collections `royalty:v1` blob, read once by `createRoyaltyStore`. New saves are TanStack DB row collections: `createRowCollection` (`@projects/local-store/row-collection`). */
 export type LegacyStorage = {
   lifetime: LifetimeBlob;
   session: SerializedSession | null;
@@ -37,6 +38,7 @@ const count = type("number.integer >= 0");
 // started over on those too. A Session that fails the Session schema (one from
 // before bots had Strategies, say) is dropped. Lifetime fields are kept one by
 // one (a missing or broken one counts as 0), so one bad field never costs the rest.
+/** @deprecated Reads the pre-collections `royalty:v1` blob for its one-time migration. New saves are TanStack DB row collections: `createRowCollection` (`@projects/local-store/row-collection`). */
 export function legacyStorage(raw: string): LegacyStorage | null {
   const blob = legacyBlob(raw);
 
