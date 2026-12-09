@@ -1,3 +1,5 @@
+import { browserStorage } from "@projects/local-store/browser-storage";
+
 import { isFight } from "../engine/engine";
 import { parseSealedJson } from "./save-schema";
 import type { SaveSnapshot } from "./save-schema";
@@ -15,7 +17,7 @@ export function sealOf(snapshot: SaveSnapshot): string {
 
 // The last Save the game sealed, or null if none is stored or it fails its seal.
 export function readSealed(key: string): SaveSnapshot | null {
-  const text = localStorage.getItem(key);
+  const text = browserStorage().getItem(key);
 
   if (text === null) {
     return null;
@@ -31,7 +33,7 @@ export function readSealed(key: string): SaveSnapshot | null {
 }
 
 export function writeSealed(key: string, snapshot: SaveSnapshot): void {
-  localStorage.setItem(key, JSON.stringify({ snapshot, seal: sealOf(snapshot) }));
+  browserStorage().setItem(key, JSON.stringify({ snapshot, seal: sealOf(snapshot) }));
 }
 
 // Every field in a fixed order, so equal Saves always seal the same whatever

@@ -1,3 +1,5 @@
+import { browserStorage } from "@projects/local-store/browser-storage";
+
 export const MUTE_STORAGE_KEY = "workout-timer:muted";
 
 type AudioCtor = typeof AudioContext;
@@ -17,25 +19,19 @@ function getAudioContextCtor(): AudioCtor | null {
 let ctx: AudioContext | null = null;
 let muted: boolean = readPersistedMute();
 
+// browserStorage() stands in memory on the server or where storage is
+// blocked; a read or write that still throws keeps the default.
 function readPersistedMute(): boolean {
-  if (typeof window === "undefined") {
-    return false;
-  }
-
   try {
-    return window.localStorage.getItem(MUTE_STORAGE_KEY) === "true";
+    return browserStorage().getItem(MUTE_STORAGE_KEY) === "true";
   } catch {
     return false;
   }
 }
 
 function persistMute(value: boolean): void {
-  if (typeof window === "undefined") {
-    return;
-  }
-
   try {
-    window.localStorage.setItem(MUTE_STORAGE_KEY, value ? "true" : "false");
+    browserStorage().setItem(MUTE_STORAGE_KEY, value ? "true" : "false");
   } catch {
     return;
   }

@@ -9,6 +9,7 @@ import { expectNoHorizontalOverflow, expectTapTargets, testInEachTheme } from ".
 const TURN_MS = 20_000;
 
 declare global {
+  // oxlint-disable-next-line typescript/consistent-type-definitions -- augments the DOM's Window: only an interface merges
   interface Window {
     vibrations?: Array<VibratePattern>;
   }

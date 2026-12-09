@@ -17,6 +17,7 @@ export type RecordedTransition = {
 const KEYFRAME_META = ["composite", "computedOffset", "easing", "offset"];
 
 declare global {
+  // oxlint-disable-next-line typescript/consistent-type-definitions -- augments the DOM's Window: only an interface merges
   interface Window {
     recordedViewTransitions: Array<RecordedTransition>;
   }

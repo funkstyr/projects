@@ -35,7 +35,7 @@ royalty/src/
 └── royalty-app.tsx           # composition root
 ```
 
-**No `index.ts` barrel files.** Every import goes to the exact file that defines the symbol. Barrels defeat tree-shaking and force bundlers to walk dependency graphs they shouldn't have to. Import `@projects/core-ui/button`, not `@projects/core-ui`.
+**No `index.ts` barrel files.** Every import goes to the exact file that defines the symbol. Barrels defeat tree-shaking and force bundlers to walk dependency graphs they shouldn't have to. Import `@projects/core-ui/button`, not `@projects/core-ui`. Lint enforces it (`oxc/no-barrel-file`); a package's top-level `src` files are its subpath entry points and are exempt.
 
 **One concern per file.** A `.tsx` file may contain one main component plus tightly-coupled sub-components. It should not also export hooks or generic utils — those move to their own file.
 
@@ -218,8 +218,10 @@ The presets use `${configDir}` so `src`, `dist` and the path alias resolve again
 - **No enums, no namespaces.** `erasableSyntaxOnly` forbids them. Use string-literal union types: `type Title = "king" | "queen" | "third" | "joker"`.
 - **`readonly` for collections returned from pure functions.** `readonly Card[]` and `ReadonlySet<Seat>` are already pervasive in `engine.ts` — match that.
 - **Branded primitives over loose strings/numbers** when the value has invariants (a seat is `0 | 1 | 2 | 3`, not `number`).
-- **`type` over `interface`** unless you need declaration merging. Pre-existing files in the repo all use `type`.
+- **`type` over `interface`** unless you need declaration merging (lint: `typescript/consistent-type-definitions`; an augmentation such as `Window` or TanStack Router's `Register` disables it on its line with that reason).
 - **No `any`.** Reach for `unknown` and narrow, or fix the type at the boundary.
+- **Browser storage goes through `@projects/local-store`** (ADR 0008): collections, or `browserStorage()` for a single key. Lint refuses raw `localStorage` / `sessionStorage` (`no-restricted-globals`, `no-restricted-properties`) outside local-store, tests and e2e, and an allowlist in `oxlint.config.ts` that gives each entry's reason.
+- **Validation in packages is arktype**, precompiled (ADR 0013). zod is allowed only in `@projects/env` and the root `scripts/`; a zod import elsewhere in `packages/` is a lint error (`no-restricted-imports`).
 - **Trust internal code.** Validate at system boundaries (HTTP handlers, DB rows, user input via arktype). Don't re-validate values that already passed the type-checker.
 
 ### Enabling `isolatedDeclarations` on a library package

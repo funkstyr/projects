@@ -8,6 +8,7 @@ import type { createAgent } from "./ui-agent";
 import { startUiAgentWhenIdle } from "./ui-agent-when-idle";
 
 declare global {
+  // oxlint-disable-next-line typescript/consistent-type-definitions -- augments the DOM's Window: only an interface merges
   interface Window {
     uiAgent?: ReturnType<typeof createAgent>;
   }
