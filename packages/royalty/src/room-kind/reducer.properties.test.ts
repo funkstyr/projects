@@ -13,7 +13,7 @@ import type { Arbitrary, Command as FastCheckCommand } from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { ALL_SEATS, gameIsOver } from "../engine";
-import type { Card, Seat, Title } from "../engine";
+import type { Card, GameState, Seat, Title } from "../engine";
 import { tributeHands } from "../tribute/tribute-bundle";
 import { RoyaltyTable } from "./_table-harness";
 import { royaltyReducer } from "./reducer";
@@ -210,13 +210,17 @@ function tallyProblems(run: Run): Array<string> {
   const problems =
     session.games === run.games ? [] : [`tally says ${session.games} Games, not ${run.games}`];
 
-  for (const player of session.players) {
-    const titles = player.king + player.queen + player.third + player.joker;
+  // Every Player either side counts, so one the tally never credits shows up too.
+  const tallied = new Map(
+    session.players.map((p) => [p.userId, p.king + p.queen + p.third + p.joker]),
+  );
 
-    if (titles !== (run.titlesOf.get(player.userId) ?? 0)) {
-      problems.push(
-        `${player.userId} has ${titles} titles, not ${run.titlesOf.get(player.userId) ?? 0}`,
-      );
+  for (const userId of new Set([...tallied.keys(), ...run.titlesOf.keys()])) {
+    const has = tallied.get(userId) ?? 0;
+    const expected = run.titlesOf.get(userId) ?? 0;
+
+    if (has !== expected) {
+      problems.push(`${userId} has ${has} titles, not ${expected}`);
     }
   }
 
@@ -338,8 +342,22 @@ const roomCommands: Arbitrary<Command> = oneof(
   },
 );
 
-// Replays each tail of the stored log: the Game it rebuilds is the live one, or none. A tail
-// that starts after a Tribute's start must not deal that Game plain from its seed.
+// A Game as text, its Set of passed Seats included (JSON would drop it to `{}`).
+function comparable(game: GameState | null): string {
+  return JSON.stringify(
+    game && {
+      ...game,
+      trick: {
+        ...game.trick,
+        passedThisTrick: [...game.trick.passedThisTrick].toSorted((a, b) => a - b),
+      },
+    },
+  );
+}
+
+// Replays tails of the stored log. The whole log rebuilds the live Game exactly; a later tail
+// rebuilds it or none. A tail that starts after a Tribute's start must not deal that Game plain
+// from its seed.
 function replayProblems(table: RoyaltyTable): Array<string> {
   const log = table.durableEvents();
   const live = table.state.game;
@@ -355,7 +373,9 @@ function replayProblems(table: RoyaltyTable): Array<string> {
 
     const { game } = royaltyReducer.rehydrate(royaltyReducer.initialState(ROOM), log.slice(start));
 
-    return game === null || JSON.stringify(game) === JSON.stringify(live)
+    const matches = comparable(game) === comparable(live);
+
+    return matches || (game === null && start > 0)
       ? []
       : [`the log from ${start} (${event.kind}) replays to another Game`];
   });
