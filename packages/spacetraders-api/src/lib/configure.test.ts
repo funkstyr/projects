@@ -12,14 +12,33 @@ import {
 } from "./configure";
 import type { ConfigureOptions } from "./configure";
 
-function recordingFetch() {
+// An empty fleet page: what GET /my/ships answers before any ship is bought.
+const NO_SHIPS = { data: [], meta: { total: 0, page: 1, limit: 10 } };
+
+// GET / as the spec has it, with nothing in its lists.
+const STATUS = {
+  status: "SpaceTraders is currently online.",
+  version: "v2.3.0",
+  resetDate: "2026-12-06",
+  description: "SpaceTraders",
+  stats: { agents: 1, ships: 2, systems: 3, waypoints: 4 },
+  leaderboards: { mostCredits: [], mostSubmittedCharts: [] },
+  serverResets: { next: "2026-12-20T00:00:00.000Z", frequency: "fortnightly" },
+  announcements: [],
+  links: [],
+};
+
+// The bodies the fakes answer with.
+type FakeBody = typeof NO_SHIPS | typeof STATUS;
+
+function recordingFetch(body: FakeBody = NO_SHIPS) {
   const requests: Array<Request> = [];
 
   const fake: typeof fetch = (input) => {
     requests.push(new Request(input));
 
     return Promise.resolve(
-      new Response(JSON.stringify({ data: [] }), {
+      new Response(JSON.stringify(body), {
         status: 200,
         headers: { "content-type": "application/json" },
       }),
@@ -53,7 +72,7 @@ describe("configureSpaceTraders", () => {
   });
 
   it("public reads work with no token", async () => {
-    const { requests, fake } = recordingFetch();
+    const { requests, fake } = recordingFetch(STATUS);
     configureSpaceTraders({ getToken: () => undefined, fetch: fake });
 
     await getStatus();
@@ -146,6 +165,33 @@ function jsonResponse(status: number, body: ResponseBody): Response {
     headers: { "content-type": "application/json" },
   });
 }
+
+describe("response validation", () => {
+  it("a 200 body that breaks the spec throws an Error naming the field, with no HTTP status", async () => {
+    const agent = {
+      accountId: "a",
+      symbol: "PRJ",
+      headquarters: "X1-DG43-A1",
+      startingFaction: "COSMIC",
+      shipCount: 2,
+    };
+
+    const error = await failing(
+      () =>
+        new Response(JSON.stringify({ data: agent }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        }),
+    );
+
+    expect(error).toBeInstanceOf(Error);
+    expect(error).not.toBeInstanceOf(SpaceTradersApiError);
+    expect(apiErrorMessage(error)).toBe(
+      'SpaceTraders sent a response this app can\'t read (data.credits: Invalid key: Expected "credits" but received undefined).',
+    );
+    expect(apiErrorStatus(error)).toBeUndefined();
+  });
+});
 
 describe("error interceptor", () => {
   const recorded = "Failed to parse token. Token is missing or empty.";

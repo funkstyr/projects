@@ -2,12 +2,12 @@ import { useCallback } from "react";
 import type { ReactElement } from "react";
 import { useQuery } from "@tanstack/react-query";
 
-import { Button } from "@projects/core-ui/button";
 import type { Ship } from "@projects/spacetraders-api/query";
 
 import { shipSystems } from "../galaxy/ship-systems";
 import { useKnowSystems } from "../galaxy/use-know-systems";
 import { DataTable } from "../ui/data-table";
+import { LoadError } from "../ui/load-error";
 import { columnHelper } from "../ui/table-features";
 import { allShipsQuery } from "./all-ships-query";
 import { FLEET_FACETS, fleetSearch, shipHref } from "./fleet-filters";
@@ -55,15 +55,7 @@ export function FleetScreen(): ReactElement {
 
   if (ships === undefined) {
     if (shipsQuery.isError) {
-      return (
-        <div role="alert" className="flex flex-col items-start gap-2 text-sm">
-          <p>Could not load your fleet.</p>
-
-          <Button type="button" size="sm" onClick={retry}>
-            Retry
-          </Button>
-        </div>
-      );
+      return <LoadError what="your fleet" error={shipsQuery.error} onRetry={retry} />;
     }
 
     return <p className="text-muted-foreground text-sm">Loading fleet...</p>;

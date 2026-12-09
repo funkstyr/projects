@@ -19,7 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@projects/core-ui/select";
-import { navigateShipMutation } from "@projects/spacetraders-api/query";
+import { apiErrorMessage, navigateShipMutation } from "@projects/spacetraders-api/query";
 import type { Ship } from "@projects/spacetraders-api/query";
 
 import { destinationItems } from "./destination-items";
@@ -120,7 +120,7 @@ export function NavigateDialog({
 
         {waypointsQuery.isError ? (
           <p role="alert" className="text-destructive text-xs">
-            Could not load the waypoints of {systemSymbol}.
+            Could not load the waypoints of {systemSymbol}. {apiErrorMessage(waypointsQuery.error)}
           </p>
         ) : (
           <Select items={items} value={destination} onValueChange={setDestination}>

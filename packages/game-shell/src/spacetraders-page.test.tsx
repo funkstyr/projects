@@ -1,9 +1,12 @@
 import { useCallback } from "react";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { type } from "arktype";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { useStNavigate } from "@projects/spacetraders/spacetraders-app";
 
+import shipFixture from "../../spacetraders/fixtures/ship.json" with { type: "json" };
+import statusFixture from "../../spacetraders/fixtures/status.json" with { type: "json" };
 import {
   RouterLink,
   SpaceTradersAccountPage,
@@ -13,13 +16,12 @@ import {
 } from "./spacetraders-page";
 import { renderInRouter } from "./testing/render-in-router";
 
-const STATUS = {
-  status: "online",
-  version: "v2",
-  resetDate: "2026-12-06",
-  serverResets: { next: "2026-12-20T00:00:00.000Z", frequency: "weekly" },
-  leaderboards: { mostCredits: [], mostSubmittedCharts: [] },
-};
+// A recorded answer's body, from @projects/spacetraders' fixtures: the API validates every
+// response against the spec, so hand-built bodies would have to carry every required field.
+const recordedShip = type({ body: { data: { registration: "object", nav: "object" } } }).array();
+
+const [statusEntry] = type({ body: "object" }).array().assert(statusFixture);
+const STATUS = statusEntry?.body;
 
 const AGENT = {
   data: {
@@ -32,16 +34,16 @@ const AGENT = {
   },
 };
 
-// Two ships, one docked and one in orbit: just the fields the fleet table reads.
+// Two ships, one docked and one in orbit: the recorded ship under another symbol, role and status.
 function ship(symbol: string, role: string, status: string) {
+  const [entry] = recordedShip.assert(shipFixture);
+  const data = entry?.body.data;
+
   return {
+    ...data,
     symbol,
-    registration: { name: symbol, factionSymbol: "COSMIC", role },
-    nav: { systemSymbol: "X1-DG43", waypointSymbol: "X1-DG43-A1", status, flightMode: "CRUISE" },
-    fuel: { current: 10, capacity: 100 },
-    cargo: { units: 0, capacity: 40, inventory: [] },
-    mounts: [],
-    modules: [],
+    registration: { ...data?.registration, name: symbol, role },
+    nav: { ...data?.nav, status },
   };
 }
 
@@ -50,7 +52,7 @@ const SHIPS = {
   meta: { total: 2, page: 1, limit: 20 },
 };
 
-function bodyFor(pathname: string): typeof STATUS | typeof AGENT | typeof SHIPS | undefined {
+function bodyFor(pathname: string): object | undefined {
   if (pathname === "/v2/") {
     return STATUS;
   }
