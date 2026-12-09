@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { roomMember } from "@projects/db/schema/room";
 import type { RoomKindModule, RoomRow } from "@projects/room-protocol/room-kind";
 
+import { uid } from "../_ids-test-utils";
 import type { TestDb } from "../_test-utils";
 import type { MemberInfo } from "../member-presence";
 import type { RoomActor } from "../room-actor";
@@ -144,8 +145,8 @@ async function rebuildProblems(ctx: InvariantContext): Promise<Array<Problem>> {
   for (const viewer of [...SIM_USERS, null]) {
     differences.push(
       firstDifference(
-        module.reducer.view?.(state, viewer),
-        module.reducer.view?.(replayed.state, viewer),
+        module.reducer.view?.(state, viewer === null ? null : uid(viewer)),
+        module.reducer.view?.(replayed.state, viewer === null ? null : uid(viewer)),
         `${viewer ?? "a Spectator"}'s view`,
       ),
     );

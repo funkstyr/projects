@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { type } from "arktype";
 
+import { roomSlug } from "@projects/room-protocol/ids";
+import type { RoomSlug } from "@projects/room-protocol/ids";
 import type { GameRoomKind } from "@projects/room-protocol/room-kind";
 
 // TanStack Query pauses the interval while the tab is hidden and reads again
@@ -13,7 +15,7 @@ export type LobbyKind = GameRoomKind;
 // A Royalty table also says how full it is: human Seats and queued Players.
 const lobbyResponse = type({
   rooms: type({
-    slug: "string",
+    slug: roomSlug,
     kind: "string",
     waitingSince: "number",
     "humanSeats?": "number",
@@ -23,7 +25,7 @@ const lobbyResponse = type({
 
 // One listed Room. A Royalty table also says how full it is.
 export type OpenGame = {
-  slug: string;
+  slug: RoomSlug;
   kind: string;
   waitingSince: number;
   humanSeats?: number;

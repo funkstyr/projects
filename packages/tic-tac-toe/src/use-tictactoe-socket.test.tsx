@@ -12,6 +12,7 @@ import { decodeIntent } from "@projects/room-protocol/kinds";
 import type { KnownEvent } from "@projects/room-protocol/kinds";
 import type { StateSnapshotPayload } from "@projects/room-protocol/tictactoe";
 
+import { slugOf } from "./_ids-test-utils";
 import { useTicTacToeSocket } from "./use-tictactoe-socket";
 
 const socketOptions = (slug: string) => ({
@@ -70,7 +71,7 @@ async function socketNumber(count: number): Promise<void> {
 }
 
 async function connect() {
-  const hook = renderHook(() => useTicTacToeSocket("ttt1", socketOptions));
+  const hook = renderHook(() => useTicTacToeSocket(slugOf("ttt1"), socketOptions));
 
   await socketNumber(1);
 

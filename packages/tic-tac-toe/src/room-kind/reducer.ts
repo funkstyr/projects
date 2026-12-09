@@ -1,4 +1,6 @@
 import type { EventEnvelope, IntentEnvelope } from "@projects/room-protocol/envelope";
+import { UNPLACED_POSITION } from "@projects/room-protocol/ids";
+import type { IntentId, UserId } from "@projects/room-protocol/ids";
 import type { KnownEvent } from "@projects/room-protocol/kinds";
 import type {
   ActorIntent,
@@ -96,7 +98,7 @@ export const tictactoeReducer: RoomReducer<ActorIntent, TicTacToeEvent, TicTacTo
 function handleMove(
   state: TicTacToeState,
   cell: number,
-  intentId: string,
+  intentId: IntentId,
   ctx: ReducerContext,
 ): Result {
   const current = status(state.board);
@@ -158,7 +160,7 @@ function signalsFor(before: TicTacToeState, after: TicTacToeState, now: number):
   return signals;
 }
 
-function handleRematch(state: TicTacToeState, intentId: string, ctx: ReducerContext): Result {
+function handleRematch(state: TicTacToeState, intentId: IntentId, ctx: ReducerContext): Result {
   if (status(state.board).kind === "playing") {
     return { ok: false, reason: "game_in_progress" };
   }
@@ -209,7 +211,13 @@ function startGame(gameNumber: number, x: string, o: string | null): TicTacToeSt
 // Moves come from a Member, so their events carry the mover in `from`. The
 // actor assigns `position`.
 function eventBase(ctx: ReducerContext): Omit<EventEnvelope, "kind" | "payload"> {
-  return { id: ctx.nextEventId(), ts: ctx.now(), position: 0, from: ctx.fromUserId, durable: true };
+  return {
+    id: ctx.nextEventId(),
+    ts: ctx.now(),
+    position: UNPLACED_POSITION,
+    from: ctx.fromUserId,
+    durable: true,
+  };
 }
 
 function replay(state: TicTacToeState, event: KnownEvent): TicTacToeState {
@@ -231,7 +239,7 @@ function replay(state: TicTacToeState, event: KnownEvent): TicTacToeState {
   return { ...state, board: applyMove(state.board, cell, side), players, startedAt };
 }
 
-function snapshot(state: TicTacToeState, viewerUserId: string | null): StateSnapshotPayload {
+function snapshot(state: TicTacToeState, viewerUserId: UserId | null): StateSnapshotPayload {
   return {
     gameNumber: state.gameNumber,
     board: [...state.board],

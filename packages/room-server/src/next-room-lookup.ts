@@ -1,7 +1,9 @@
 import { eq, sql } from "drizzle-orm";
 
 import { room } from "@projects/db/schema/room";
+import type { RoomSlug } from "@projects/room-protocol/ids";
 
+import { memberId } from "./checked-ids";
 import { isOpenRoom } from "./member-presence";
 import type { NextRoomFacts } from "./next-room";
 import type { RoomServerDb } from "./types";
@@ -10,7 +12,7 @@ import type { RoomServerDb } from "./types";
 // when no Room has that slug.
 export async function loadNextRoomFacts(
   db: RoomServerDb,
-  slug: string,
+  slug: RoomSlug,
 ): Promise<NextRoomFacts | null> {
   const rows = await db
     .select({
@@ -26,5 +28,5 @@ export async function loadNextRoomFacts(
 
   return row === undefined
     ? null
-    : { kind: row.kind, createdBy: row.createdBy, closed: row.open === 0 };
+    : { kind: row.kind, createdBy: memberId(row.createdBy), closed: row.open === 0 };
 }

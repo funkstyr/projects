@@ -4,7 +4,7 @@ import type { Mock } from "vitest";
 import { eventEnvelope } from "@projects/room-protocol/envelope";
 import type { EventEnvelope } from "@projects/room-protocol/envelope";
 
-import { uid } from "./_ids-test-utils";
+import { iid, slugOf, uid } from "./_ids-test-utils";
 import { rejectionPayload } from "./_room-actor-test-utils";
 import { createTestDb, seedRoom, seedUser } from "./_test-utils";
 import type { TestDb } from "./_test-utils";
@@ -30,7 +30,7 @@ beforeEach(async () => {
   lookupSession.mockReset();
   await seedUser(testDb, "alice", "Alice");
   await seedUser(testDb, "bob", "Bob");
-  await seedRoom(testDb, "room-1", "abc", "alice");
+  await seedRoom(testDb, "room-1", "abcd", "alice");
 });
 
 afterEach(() => {
@@ -47,10 +47,14 @@ type OpenSocket = {
 async function open(userId: string): Promise<OpenSocket> {
   lookupSession.mockResolvedValueOnce(uid(userId));
 
-  const upgrade = await authoriseRoomUpgrade(new Request("http://localhost/ws/room/abc"), "abc", {
-    db: testDb,
-    lookupSession,
-  });
+  const upgrade = await authoriseRoomUpgrade(
+    new Request("http://localhost/ws/room/abcd"),
+    slugOf("abcd"),
+    {
+      db: testDb,
+      lookupSession,
+    },
+  );
 
   if (!upgrade.ok) {
     throw new Error("unexpected non-ok upgrade");
@@ -77,7 +81,7 @@ describe("onRoomMessage", () => {
   it("rejects an undecodable intent before it reaches the Room", async () => {
     const alice = await open("alice");
     const before = alice.sent.length;
-    const unknown = JSON.stringify({ kind: "nope", payload: {}, intentId: "i-1" });
+    const unknown = JSON.stringify({ kind: "nope", payload: {}, intentId: iid("i-1") });
 
     await onRoomMessage(alice.ctx, unknown, alice.send, alice.close, { db: testDb });
 
@@ -85,7 +89,7 @@ describe("onRoomMessage", () => {
     expect(rejection?.kind).toBe("room.intent_rejected");
     expect(rejection?.position).toBe(0);
     expect(rejectionPayload(rejection!)).toMatchObject({
-      intentId: "i-1",
+      intentId: iid("i-1"),
       reason: "unknown_intent_kind",
       detail: "nope",
     });
@@ -107,7 +111,7 @@ describe("onRoomMessage", () => {
 
   it("routes room.leave to the actor, which removes the Member", async () => {
     const alice = await open("alice");
-    const leave = JSON.stringify({ kind: "room.leave", payload: {}, intentId: "i-1" });
+    const leave = JSON.stringify({ kind: "room.leave", payload: {}, intentId: iid("i-1") });
 
     await onRoomMessage(alice.ctx, leave, alice.send, alice.close, { db: testDb });
 
@@ -135,7 +139,7 @@ describe("buildAuthRevalidator", () => {
       .mockResolvedValueOnce(uid("alice"))
       .mockResolvedValueOnce(null);
 
-    const revalidate = buildAuthRevalidator(new Request("http://localhost/ws/room/abc"), lookup);
+    const revalidate = buildAuthRevalidator(new Request("http://localhost/ws/room/abcd"), lookup);
 
     expect(await revalidate()).toEqual({ userId: "alice" });
     expect(await revalidate()).toBeNull();
@@ -167,7 +171,7 @@ describe("closeAllRoomConnections", () => {
 
     await closeAllRoomConnections(1001, "server_shutdown", { db: testDb });
 
-    const found = await getOrCreateActorBySlug("abc", { db: testDb });
+    const found = await getOrCreateActorBySlug(slugOf("abcd"), { db: testDb });
     expect(found?.actor.connectionCount).toBe(0);
   });
 });

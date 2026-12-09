@@ -1,4 +1,6 @@
 import type { EventEnvelope, IntentEnvelope } from "@projects/room-protocol/envelope";
+import type { RoomSlug, UserId } from "@projects/room-protocol/ids";
+import { UNPLACED_POSITION } from "@projects/room-protocol/ids";
 import type { RoomClosedPayload, RoomNextPayload } from "@projects/room-protocol/room-intents";
 import type { ReducerContext, ReducerResult } from "@projects/room-protocol/room-kind";
 import type {
@@ -106,7 +108,7 @@ export type RoomTribute = { bundle: TributeBundle; attempts: ReadonlyArray<Tribu
 // `rotation` is the last Rotation and the Game it was dealt for.
 export type RoyaltyState = {
   occupancy: Occupancy;
-  queue: ReadonlyArray<string>;
+  queue: ReadonlyArray<UserId>;
   started: boolean;
   gameNumber: number;
   game: GameState | null;
@@ -117,13 +119,13 @@ export type RoyaltyState = {
   playLog: PlayLog;
   // Who created the Room (`createdBy`: a Member, or the founding guest on
   // the rooms-worker). Only they may close it.
-  host: string;
+  host: UserId;
   // Closed by the host: nothing more is played, and every viewer sees the
   // session summary.
   closed: boolean;
   // The Room the host opened after closing this one (Play again): its slug,
   // set once. Every viewer can follow them there.
-  nextRoom: string | null;
+  nextRoom: RoomSlug | null;
   // Every finished Game's titles per Player, for the session summary.
   session: SessionTally;
 };
@@ -135,5 +137,5 @@ export function eventBase(
   ctx: ReducerContext,
   from: string | null,
 ): Omit<EventEnvelope, "kind" | "payload"> {
-  return { id: ctx.nextEventId(), ts: ctx.now(), position: 0, from, durable: true };
+  return { id: ctx.nextEventId(), ts: ctx.now(), position: UNPLACED_POSITION, from, durable: true };
 }

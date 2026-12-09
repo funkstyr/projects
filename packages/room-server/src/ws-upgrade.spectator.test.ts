@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { eventEnvelope } from "@projects/room-protocol/envelope";
 import type { EventEnvelope } from "@projects/room-protocol/envelope";
 
-import { uid } from "./_ids-test-utils";
+import { slugOf, uid } from "./_ids-test-utils";
 import { rejectionPayload, snapshotPayload } from "./_room-actor-test-utils";
 import { createTestDb, seedRoom, seedUser } from "./_test-utils";
 import type { TestDb } from "./_test-utils";
@@ -59,13 +59,13 @@ function makeRequest(cookie: string | null): Request {
     headers["cookie"] = cookie;
   }
 
-  return new Request("http://localhost/ws/room/abc", { headers });
+  return new Request("http://localhost/ws/room/abcd", { headers });
 }
 
 async function seed(): Promise<void> {
   await seedUser(testDb, "alice", "Alice");
   await seedUser(testDb, "bob", "Bob");
-  await seedRoom(testDb, "room-1", "abc", "alice");
+  await seedRoom(testDb, "room-1", "abcd", "alice");
 }
 
 const chatIntent = (text: string, intentId: string): string =>
@@ -78,7 +78,7 @@ describe("WS upgrade — spectator paths", () => {
     await seed();
     lookupSession.mockResolvedValue(null);
 
-    const upgrade = await authoriseRoomUpgrade(makeRequest(null), "abc", {
+    const upgrade = await authoriseRoomUpgrade(makeRequest(null), slugOf("abcd"), {
       db: testDb,
       lookupSession,
     });
@@ -119,7 +119,7 @@ describe("WS upgrade — spectator paths", () => {
       lookupSession.mockResolvedValueOnce(uid(userId));
 
       // eslint-disable-next-line no-await-in-loop -- sequential upgrades required to deterministically allocate slots 0..3
-      const upgrade = await authoriseRoomUpgrade(makeRequest("session=" + userId), "abc", {
+      const upgrade = await authoriseRoomUpgrade(makeRequest("session=" + userId), slugOf("abcd"), {
         db: testDb,
         lookupSession,
       });
@@ -136,7 +136,7 @@ describe("WS upgrade — spectator paths", () => {
     // Eve is the 5th joiner. She has a session, so attach downgrades to Spectator (snapshot says so), and her submit attempt re-tries admission and fails room_full.
     lookupSession.mockResolvedValueOnce(uid("eve"));
 
-    const upgrade = await authoriseRoomUpgrade(makeRequest("session=eve"), "abc", {
+    const upgrade = await authoriseRoomUpgrade(makeRequest("session=eve"), slugOf("abcd"), {
       db: testDb,
       lookupSession,
     });

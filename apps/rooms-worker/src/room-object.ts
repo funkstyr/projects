@@ -2,7 +2,12 @@ import { type } from "arktype";
 import { DurableObject } from "cloudflare:workers";
 
 import type { EventEnvelope } from "@projects/room-protocol/envelope";
-import { eventPosition, userId as userIdSchema } from "@projects/room-protocol/ids";
+import {
+  eventPosition,
+  intentId as intentIdSchema,
+  userId as userIdSchema,
+} from "@projects/room-protocol/ids";
+import type { UserId } from "@projects/room-protocol/ids";
 import { decodeIntent, systemOnlyIntent } from "@projects/room-protocol/kinds";
 import type { RejectionReason } from "@projects/room-protocol/rejections";
 import type { ActorIntent, DriverContext, SeatHolder } from "@projects/room-protocol/room-kind";
@@ -13,6 +18,7 @@ import {
   rejectionEnvelope,
   serverEvent,
   stepRoom,
+  SYSTEM_USER_ID,
   viewEnvelope,
 } from "@projects/room-server/room-step";
 import type { EventClock, RoomStep } from "@projects/room-server/room-step";
@@ -50,7 +56,7 @@ import type { Founding, SqlUsage } from "./room-store";
 import { dueVacates, timerDue, VACATE_GRACE_MS } from "./room-timers";
 import { roomSlugOf } from "./routes";
 
-function roleOf(viewerId: string | null): "guest" | "spectator" {
+function roleOf(viewerId: UserId | null): "guest" | "spectator" {
   return viewerId === null ? "spectator" : "guest";
 }
 
@@ -61,7 +67,7 @@ const attachment = type({ viewerId: userIdSchema.or("null") });
 type Attachment = typeof attachment.infer;
 
 // The `fromUserId` of intents the Room feeds itself (bot moves, vacates).
-const SYSTEM = "system";
+const SYSTEM = SYSTEM_USER_ID;
 
 const clock: EventClock = { now: () => Date.now(), nextEventId: () => crypto.randomUUID() };
 
@@ -211,7 +217,7 @@ export class RoomObject extends DurableObject<Env> {
   // nobody has connected to it yet (`foundAsNext`).
   private async checkNextRoom(
     intent: ActorIntent,
-    viewerId: string,
+    viewerId: UserId,
   ): Promise<RejectionReason | null> {
     if (this.room === null) {
       return null;
@@ -257,7 +263,10 @@ export class RoomObject extends DurableObject<Env> {
     for (const due of dueVacates(this.store.vacates(), now)) {
       this.store.cancelVacate(due.userId);
 
-      const intent = this.room?.kindModule.vacate?.(due.userId, crypto.randomUUID());
+      const intent = this.room?.kindModule.vacate?.(
+        due.userId,
+        intentIdSchema.assert(crypto.randomUUID()),
+      );
 
       // A rejection (they'd already left their Seat) needs nothing more.
       if (intent !== undefined) {
@@ -310,7 +319,7 @@ export class RoomObject extends DurableObject<Env> {
   }
 
   // One reducer step, committed and broadcast. Null when there is no Room.
-  private apply(intent: ActorIntent, fromUserId: string): RoomStep<unknown> | null {
+  private apply(intent: ActorIntent, fromUserId: UserId): RoomStep<unknown> | null {
     const room = this.room;
 
     if (room === null) {
@@ -513,7 +522,7 @@ export class RoomObject extends DurableObject<Env> {
     }
   }
 
-  private sendView(ws: WebSocket, viewerId: string | null): void {
+  private sendView(ws: WebSocket, viewerId: UserId | null): void {
     if (this.room === null) {
       return;
     }
@@ -534,7 +543,7 @@ export class RoomObject extends DurableObject<Env> {
 }
 
 function driverContext(): DriverContext {
-  return { random: Math.random, nextIntentId: () => crypto.randomUUID() };
+  return { random: Math.random, nextIntentId: () => intentIdSchema.assert(crypto.randomUUID()) };
 }
 
 // The Players holding Seats now; none before the Room is founded or in a
@@ -544,7 +553,7 @@ function seatHolders(room: LoadedRoom | null): ReadonlyArray<SeatHolder> {
 }
 
 // Whether `viewerId` holds a Seat; null in a kind without Seats.
-function holdsSeat(room: LoadedRoom, viewerId: string | null): boolean | null {
+function holdsSeat(room: LoadedRoom, viewerId: UserId | null): boolean | null {
   if (room.kindModule.seatHolders === undefined) {
     return null;
   }

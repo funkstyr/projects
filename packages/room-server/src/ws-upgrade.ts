@@ -1,6 +1,6 @@
 import { customAlphabet } from "nanoid";
 
-import type { ConnectionId, UserId } from "@projects/room-protocol/ids";
+import type { ConnectionId, RoomSlug, UserId } from "@projects/room-protocol/ids";
 import { decodeIntent } from "@projects/room-protocol/kinds";
 import type { RejectionReason } from "@projects/room-protocol/rejections";
 
@@ -30,7 +30,7 @@ const generateRejectionId = customAlphabet(eventIdAlphabet, 21);
 // upgrade request's headers are not re-evaluated mid-connection.
 export type RoomUpgradeContext = {
   userId: UserId | null;
-  slug: string;
+  slug: RoomSlug;
   roomId: string;
   connectionId: ConnectionId;
 };
@@ -38,6 +38,14 @@ export type RoomUpgradeContext = {
 export type AuthoriseSuccess = { ok: true; ctx: RoomUpgradeContext };
 
 export type AuthoriseFailure = { ok: false; status: number; reason: string };
+
+// No Room has this slug, or it isn't one (the app checks the route's slug
+// with `roomSlug` and answers this when it fails).
+export const ROOM_NOT_FOUND: AuthoriseFailure = {
+  ok: false,
+  status: 404,
+  reason: "room_not_found",
+};
 
 export type AuthoriseResult = AuthoriseSuccess | AuthoriseFailure;
 
@@ -59,7 +67,7 @@ const lookupBetterAuthSession: SessionLookup = async (headers) => {
 
 export async function authoriseRoomUpgrade(
   req: Request,
-  slug: string,
+  slug: RoomSlug,
   deps: UpgradeDeps = {},
 ): Promise<AuthoriseResult> {
   const lookupSession = deps.lookupSession ?? lookupBetterAuthSession;
@@ -68,7 +76,7 @@ export async function authoriseRoomUpgrade(
   const found = await getOrCreateActorBySlug(slug, deps);
 
   if (!found) {
-    return { ok: false, status: 404, reason: "room_not_found" };
+    return ROOM_NOT_FOUND;
   }
 
   return {
@@ -102,7 +110,7 @@ export type WsSend = (raw: string) => void;
 
 export type WsClose = (code: number, reason: string) => void;
 
-type ConnEntry = { conn: Connection; slug: string };
+type ConnEntry = { conn: Connection; slug: RoomSlug };
 
 const connByConnectionId = new Map<ConnectionId, ConnEntry>();
 
@@ -216,7 +224,7 @@ export async function closeAllRoomConnections(
   );
 }
 
-async function detachQuietly(slug: string, deps: RegistryDeps, conn: Connection): Promise<void> {
+async function detachQuietly(slug: RoomSlug, deps: RegistryDeps, conn: Connection): Promise<void> {
   try {
     const found = await getOrCreateActorBySlug(slug, deps);
 

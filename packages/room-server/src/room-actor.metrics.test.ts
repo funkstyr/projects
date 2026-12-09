@@ -5,6 +5,7 @@ import type { RoomRow } from "@projects/room-protocol/room-kind";
 import type { ActorIntent } from "@projects/room-protocol/room-kind";
 import { tictactoeRoomKind } from "@projects/tic-tac-toe/room";
 
+import { iid, slugOf, uid } from "./_ids-test-utils";
 import { makeTestMeter } from "./_metrics-test-utils";
 import type { TestMeter } from "./_metrics-test-utils";
 import { makeConnection, makeIdCounter } from "./_room-actor-test-utils";
@@ -17,10 +18,10 @@ let telemetry: TestMeter;
 
 const room: RoomRow = {
   id: "room-m",
-  slug: "slug-m",
+  slug: slugOf("slugm"),
   kind: "tictactoe",
   name: null,
-  createdBy: "alice",
+  createdBy: uid("alice"),
   createdAt: 0,
 };
 
@@ -42,7 +43,7 @@ function makeActor(): RoomActor {
 }
 
 function move(cell: number): ActorIntent {
-  return { kind: "tictactoe.move", payload: { cell }, intentId: `m-${cell}` };
+  return { kind: "tictactoe.move", payload: { cell }, intentId: iid(`m-${cell}`) };
 }
 
 describe("RoomActor metrics", () => {

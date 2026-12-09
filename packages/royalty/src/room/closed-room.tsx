@@ -2,6 +2,7 @@ import type { JSX } from "react";
 import { useCallback, useState } from "react";
 
 import { Button } from "@projects/core-ui/button";
+import type { RoomSlug } from "@projects/room-protocol/ids";
 
 import { SessionSummarySheet } from "../session-summary-sheet";
 import type { SessionSummary } from "../storage";
@@ -11,10 +12,10 @@ import type { SessionSummary } from "../storage";
 type NextRoomActions = {
   host: boolean;
   // The Room the host opened after closing this one, once they have.
-  nextRoom: string | null;
+  nextRoom: RoomSlug | null;
   onPlayAgain?: (() => void) | undefined;
   playAgainPending: boolean;
-  onJoinNextRoom?: ((slug: string) => void) | undefined;
+  onJoinNextRoom?: ((slug: RoomSlug) => void) | undefined;
 };
 
 type ClosedRoomProps = NextRoomActions & { summary: SessionSummary };

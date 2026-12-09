@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { EventEnvelope } from "@projects/room-protocol/envelope";
 import { createDebounceState } from "@projects/room-server/debounce";
 
+import { pos, uid } from "./_ids-test-utils";
 import {
   authorNamesToRemember,
   chatRejection,
@@ -14,7 +15,7 @@ import {
 } from "./guest-chat";
 
 function event(kind: string, from: string | null = "g-1"): EventEnvelope {
-  return { kind, payload: {}, id: kind, ts: 0, position: 0, from, durable: false };
+  return { kind, payload: {}, id: kind, ts: 0, position: pos(0), from, durable: false };
 }
 
 describe("chatRejection", () => {
@@ -60,21 +61,21 @@ describe("debounced", () => {
     const state = createDebounceState();
     const say = event("chat.message_sent");
 
-    expect(debounced([event("chat.typing"), say], policy, state, "g-1", 0)).toHaveLength(2);
-    expect(debounced([event("chat.typing"), say], policy, state, "g-1", 100)).toEqual([say]);
-    expect(debounced([event("chat.typing")], policy, state, "g-1", 1500)).toHaveLength(1);
+    expect(debounced([event("chat.typing"), say], policy, state, uid("g-1"), 0)).toHaveLength(2);
+    expect(debounced([event("chat.typing"), say], policy, state, uid("g-1"), 100)).toEqual([say]);
+    expect(debounced([event("chat.typing")], policy, state, uid("g-1"), 1500)).toHaveLength(1);
   });
 
   it("drops nothing in a kind without a debounced event", () => {
     const events = [event("chat.typing"), event("chat.typing")];
 
-    expect(debounced(events, undefined, createDebounceState(), "g-1", 0)).toEqual(events);
+    expect(debounced(events, undefined, createDebounceState(), uid("g-1"), 0)).toEqual(events);
   });
 });
 
 describe("seatNamesToAnnounce", () => {
-  const north = { userId: "g-1", seat: 0, name: "North" };
-  const east = { userId: "g-2", seat: 1, name: "East" };
+  const north = { userId: uid("g-1"), seat: 0, name: "North" };
+  const east = { userId: uid("g-2"), seat: 1, name: "East" };
 
   it("announces a guest who just took a Seat, by its name", () => {
     expect(seatNamesToAnnounce([north], [north, east])).toEqual([east]);
@@ -92,8 +93,8 @@ describe("seatNamesToAnnounce", () => {
 });
 
 describe("authorNamesToRemember", () => {
-  const north = { userId: "g-1", seat: 0, name: "North" };
-  const east = { userId: "g-2", seat: 1, name: "East" };
+  const north = { userId: uid("g-1"), seat: 0, name: "North" };
+  const east = { userId: uid("g-2"), seat: 1, name: "East" };
 
   it("remembers the Seat name of a message's author the Room hasn't stored", () => {
     const said = [event("chat.message_sent", "g-2")];
@@ -126,8 +127,8 @@ describe("authorNamesToRemember", () => {
 });
 
 describe("historyNamesToAnnounce", () => {
-  const north = { userId: "g-1", seat: 0, name: "North" };
-  const east = { userId: "g-2", seat: 1, name: "East" };
+  const north = { userId: uid("g-1"), seat: 0, name: "North" };
+  const east = { userId: uid("g-2"), seat: 1, name: "East" };
 
   const remembered = new Map([
     ["g-1", north],

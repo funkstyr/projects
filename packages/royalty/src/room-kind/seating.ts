@@ -1,3 +1,4 @@
+import type { UserId } from "@projects/room-protocol/ids";
 import type { ReducerContext } from "@projects/room-protocol/room-kind";
 
 import { ALL_SEATS, finalTitles, gameIsOver } from "../engine";
@@ -26,7 +27,7 @@ export function claim(state: RoyaltyState, ctx: ReducerContext): RoyaltyResult {
 // is null) the named Player's.
 export function release(
   state: RoyaltyState,
-  userId: string,
+  userId: UserId,
   from: string | null,
   ctx: ReducerContext,
 ): RoyaltyResult {

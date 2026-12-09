@@ -8,6 +8,7 @@ import { gameEndedPayload, stateSnapshotPayload } from "@projects/room-protocol/
 import type { StateSnapshotPayload } from "@projects/room-protocol/royalty";
 import { royaltyRoomKind } from "@projects/royalty/room";
 
+import { iid, slugOf, uid } from "./_ids-test-utils";
 import {
   eventsOfKind,
   makeConnection,
@@ -33,10 +34,10 @@ const LONG_TEST_MS = 30_000;
 
 const room: RoomRow = {
   id: "room-r",
-  slug: "slug-r",
+  slug: slugOf("slugr"),
   kind: "royalty",
   name: null,
-  createdBy: "alice",
+  createdBy: uid("alice"),
   createdAt: 0,
 };
 
@@ -89,20 +90,24 @@ describe("RoomActor — a Royalty Room's chat can't push out its Game", () => {
       const first = makeActor(scheduler);
       const host = makeConnection("c-host", "alice");
       await first.attach(host);
-      await first.submit(host, { kind: "royalty.start", payload: {}, intentId: "start" });
+      await first.submit(host, { kind: "royalty.start", payload: {}, intentId: iid("start") });
 
       // Game 1 plays out between bots, then Game 2's tribute opens: the host
       // queues during Game 1 (bots deal only for a Player) and stands up once
       // seated, leaving the tribute to the bots.
       await scheduler.runNext();
-      await first.submit(host, { kind: "royalty.claim_seat", payload: {}, intentId: "claim" });
+      await first.submit(host, { kind: "royalty.claim_seat", payload: {}, intentId: iid("claim") });
 
       for (let i = 0; i < 1000 && eventsOfKind(host, "royalty.tribute_started").length === 0; i++) {
         // eslint-disable-next-line no-await-in-loop -- ticks are sequential by design
         await scheduler.runNext();
       }
 
-      await first.submit(host, { kind: "royalty.release_seat", payload: {}, intentId: "release" });
+      await first.submit(host, {
+        kind: "royalty.release_seat",
+        payload: {},
+        intentId: iid("release"),
+      });
 
       for (let i = 0; i < 1000 && eventsOfKind(host, "royalty.tribute_asked").length === 0; i++) {
         // eslint-disable-next-line no-await-in-loop -- ticks are sequential by design

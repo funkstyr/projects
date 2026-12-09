@@ -6,7 +6,7 @@ import type { RoomRow } from "@projects/room-protocol/room-kind";
 import { stateSnapshotPayload } from "@projects/room-protocol/royalty";
 import { royaltyRoomKind } from "@projects/royalty/room";
 
-import { uid } from "./_ids-test-utils";
+import { iid, slugOf, uid } from "./_ids-test-utils";
 import {
   eventsOfKind,
   makeConnection,
@@ -30,10 +30,10 @@ beforeEach(async () => {
   await seedUser(testDb, "bob", "Bob");
   room = {
     id: "room-r",
-    slug: "slug-r",
+    slug: slugOf("slugr"),
     kind: "royalty",
     name: null,
-    createdBy: "alice",
+    createdBy: uid("alice"),
     createdAt: 0,
   };
   await seedRoom(testDb, room.id, room.slug, room.createdBy, "royalty");
@@ -50,7 +50,7 @@ function makeActor(): RoomActor {
   });
 }
 
-const closeRoom = { kind: "royalty.close_room", payload: {}, intentId: "close" } as const;
+const closeRoom = { kind: "royalty.close_room", payload: {}, intentId: iid("close") } as const;
 
 // Alice (the host), Bob and an anonymous Spectator, all attached.
 async function fullRoom(actor: RoomActor): Promise<Array<CapturedConnection>> {
@@ -109,7 +109,7 @@ describe("RoomActor — closing a Royalty Room", () => {
     const back = makeConnection("c-alice-2", "alice");
     await actor.attach(back);
     await actor.submit(back, makeIntent("anyone?", "say"));
-    await actor.submit(back, { kind: "royalty.claim_seat", payload: {}, intentId: "claim" });
+    await actor.submit(back, { kind: "royalty.claim_seat", payload: {}, intentId: iid("claim") });
 
     expect(rejections(back)).toEqual(["room_closed", "room_closed"]);
   });

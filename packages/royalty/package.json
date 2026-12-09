@@ -92,6 +92,7 @@
     "tailwindcss": "catalog:"
   },
   "unexported": [
+    "src/_ids-test-utils.ts",
     "src/_test-utils.ts",
     "src/bot-pacing.ts",
     "src/legacy-storage.ts",

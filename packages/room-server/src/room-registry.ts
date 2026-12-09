@@ -2,9 +2,10 @@ import type { Meter } from "@opentelemetry/api";
 import { eq } from "drizzle-orm";
 
 import { room as roomTable } from "@projects/db/schema/room";
+import type { RoomSlug, UserId } from "@projects/room-protocol/ids";
 import type { RoomRow } from "@projects/room-protocol/room-kind";
 
-import { memberId } from "./checked-ids";
+import { checkedSlug, memberId } from "./checked-ids";
 import { RoomActor } from "./room-actor";
 import type { RoomActorDeps, SignalSink } from "./room-actor";
 import { roomKindModule } from "./room-kinds";
@@ -35,7 +36,7 @@ export function setSignalSink(sink: SignalSink | undefined): void {
 }
 
 export async function getOrCreateActorBySlug(
-  slug: string,
+  slug: RoomSlug,
   deps: RegistryDeps = {},
 ): Promise<ResolvedRoom | null> {
   const resident = residentBySlug.get(slug);
@@ -57,10 +58,10 @@ export async function getOrCreateActorBySlug(
 
   const roomRow: RoomRow = {
     id: row.id,
-    slug: row.slug,
+    slug: checkedSlug(row.slug),
     kind: row.kind,
     name: row.name,
-    createdBy: row.createdBy,
+    createdBy: memberId(row.createdBy),
     createdAt: row.createdAt.getTime(),
   };
 
@@ -108,12 +109,9 @@ export function iterateActors(): Iterable<RoomActor> {
 // A User renamed themselves (`account.updateProfile`): each Room in memory
 // that they're a Member of announces it. Rooms not in memory read the new
 // name when they next load. In-process only, as the registry is.
-// `userId` stays plain: packages/api calls this with the session's id (#454 moves it).
-export function renameMemberEverywhere(userId: string, displayName: string): void {
-  const member = memberId(userId);
-
+export function renameMemberEverywhere(userId: UserId, displayName: string): void {
   for (const actor of actors.values()) {
-    actor.renameMember(member, displayName);
+    actor.renameMember(userId, displayName);
   }
 }
 

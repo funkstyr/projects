@@ -5,6 +5,7 @@ import type { RoomRow } from "@projects/room-protocol/room-kind";
 import { stateSnapshotPayload } from "@projects/room-protocol/royalty";
 import { royaltyRoomKind } from "@projects/royalty/room";
 
+import { iid, slugOf, uid } from "./_ids-test-utils";
 import {
   eventsOfKind,
   makeConnection,
@@ -80,10 +81,10 @@ describe("RoomActor — a late joiner's recent events", () => {
 
       const room: RoomRow = {
         id: "room-r",
-        slug: "slug-r",
+        slug: slugOf("slugr"),
         kind: "royalty",
         name: null,
-        createdBy: "alice",
+        createdBy: uid("alice"),
         createdAt: 0,
       };
 
@@ -96,7 +97,7 @@ describe("RoomActor — a late joiner's recent events", () => {
 
       await actor.attach(host);
       await sendMessages(actor, host);
-      await actor.submit(host, { kind: "royalty.start", payload: {}, intentId: "start" });
+      await actor.submit(host, { kind: "royalty.start", payload: {}, intentId: iid("start") });
 
       for (let i = 0; i < 2000 && eventsOfKind(host, "royalty.game_ended").length === 0; i++) {
         // eslint-disable-next-line no-await-in-loop -- ticks are sequential by design

@@ -13,7 +13,7 @@ export const roomMember = type({
   lastSeenAt: "number.integer | null",
 });
 
-export type RoomMember = typeof roomMember.inferIn;
+export type RoomMember = typeof roomMember.infer;
 
 // Only emitted when `yourRole === "spectator"` was forced; absent on
 // anonymous-spectator and full-room-spectator attaches.
@@ -25,11 +25,11 @@ export const roomSnapshotPayload = type({
   spectatorCount: "number.integer >= 0",
   yourRole: "'member' | 'spectator'",
   yourSlot: "(0 <= number.integer < 12) | null",
-  yourUserId: "string | null",
+  yourUserId: userId.or("null"),
   "reason?": "'membership_cap'",
 });
 
-export type RoomSnapshotPayload = typeof roomSnapshotPayload.inferIn;
+export type RoomSnapshotPayload = typeof roomSnapshotPayload.infer;
 
 export const intentRejectedPayload = type({
   // Empty when the frame was too broken to read an id from (`invalid_json`):
@@ -46,4 +46,4 @@ export const intentRejectedPayload = type({
   "detail?": "string",
 });
 
-export type IntentRejectedPayload = typeof intentRejectedPayload.inferIn;
+export type IntentRejectedPayload = typeof intentRejectedPayload.infer;

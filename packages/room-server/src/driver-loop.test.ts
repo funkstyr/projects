@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { RoomDriver } from "@projects/room-protocol/room-kind";
 
+import { iid } from "./_ids-test-utils";
 import { makeManualScheduler } from "./_room-actor-test-utils";
 import { DriverLoop } from "./driver-loop";
 
@@ -16,7 +17,7 @@ function makeLoop(dispatch: (intent: string) => Promise<boolean>) {
     driver: everySecond,
     schedule: scheduler.schedule,
     random: () => 0,
-    nextIntentId: () => "id",
+    nextIntentId: () => iid("id"),
     dispatch,
   });
 

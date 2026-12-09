@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { userId } from "@projects/room-protocol/ids";
 
+import { iid, slugOf, uid } from "./_ids-test-utils";
 import {
   afterStep,
   createIntentMemory,
@@ -40,16 +41,16 @@ describe("guest identity", () => {
 
   it("a Room with no stored slug is keyed by its object id", () => {
     expect(slugFor({ slug: null }, "do-id-1")).toBe("do-id-1");
-    expect(slugFor({ slug: "abc" }, "do-id-1")).toBe("abc");
+    expect(slugFor({ slug: slugOf("abcd") }, "do-id-1")).toBe("abcd");
   });
 });
 
 // A public tic-tac-toe Room whose creator `g-1` is the only guest here.
 const waiting: ListingFacts = {
   visibility: "public",
-  creatorId: "g-1",
+  creatorId: uid("g-1"),
   hasOpenSeat: true,
-  connectedGuestIds: ["g-1"],
+  connectedGuestIds: [uid("g-1")],
   table: null,
   closed: false,
 };
@@ -58,14 +59,16 @@ const waiting: ListingFacts = {
 const royaltyTable: ListingFacts = {
   ...waiting,
   hasOpenSeat: true,
-  connectedGuestIds: ["g-1", "g-2"],
+  connectedGuestIds: [uid("g-1"), uid("g-2")],
   table: { fill: { humanSeats: 2, queued: 0 }, queueCap: 8 },
 };
 
 describe("listingStatus", () => {
   it("lists a tic-tac-toe Room only while its creator waits alone", () => {
     expect(listingStatus(waiting)).toBe("listed");
-    expect(listingStatus({ ...waiting, connectedGuestIds: ["g-1", "g-2"] })).toBe("delisted");
+    expect(listingStatus({ ...waiting, connectedGuestIds: [uid("g-1"), uid("g-2")] })).toBe(
+      "delisted",
+    );
   });
 
   it("keeps a Royalty table listed after a second guest sits down", () => {
@@ -122,7 +125,7 @@ describe("guestIntentRejection", () => {
   const chatMessage = {
     kind: "chat.send_message",
     payload: { text: "gg" },
-    intentId: "i",
+    intentId: iid("i"),
   } as const;
 
   const budget = {
@@ -139,7 +142,7 @@ describe("guestIntentRejection", () => {
       guestIntentRejection(
         { closed: true, rateLimits: [], holdsSeat: true },
         limits,
-        { kind: "royalty.claim_seat", payload: {}, intentId: "i" },
+        { kind: "royalty.claim_seat", payload: {}, intentId: iid("i") },
         userId.assert("g-1"),
         0,
       ),
@@ -151,8 +154,8 @@ describe("guestIntentRejection", () => {
 
     const again = {
       kind: "royalty.play_again",
-      payload: { nextSlug: "Kq7mZp2rTx" },
-      intentId: "i",
+      payload: { nextSlug: slugOf("Kq7mZp2rTx") },
+      intentId: iid("i"),
     } as const;
 
     const room = {
@@ -163,7 +166,7 @@ describe("guestIntentRejection", () => {
 
     expect(guestIntentRejection(room, limits, again, userId.assert("g-1"), 0)).toBeNull();
     expect(
-      guestIntentRejection(room, limits, { ...again, intentId: "j" }, userId.assert("g-1"), 1),
+      guestIntentRejection(room, limits, { ...again, intentId: iid("j") }, userId.assert("g-1"), 1),
     ).toBe("rate_limit_game_action");
   });
 
@@ -171,18 +174,18 @@ describe("guestIntentRejection", () => {
     const room = { closed: false, rateLimits: [budget], holdsSeat: true };
     const limits = createIntentMemory();
 
-    const pass = { kind: "royalty.pass", payload: {}, intentId: "i" } as const;
+    const pass = { kind: "royalty.pass", payload: {}, intentId: iid("i") } as const;
 
     expect(guestIntentRejection(room, limits, pass, userId.assert("g-1"), 0)).toBeNull();
     expect(
-      guestIntentRejection(room, limits, { ...pass, intentId: "j" }, userId.assert("g-1"), 1),
+      guestIntentRejection(room, limits, { ...pass, intentId: iid("j") }, userId.assert("g-1"), 1),
     ).toBe("rate_limit_game_action");
   });
 
   it("refuses an envelope it has taken as duplicate_intent, before it spends the budget", () => {
     const room = { closed: false, rateLimits: [{ ...budget, count: 2 }], holdsSeat: true };
     const memory = createIntentMemory();
-    const pass = { kind: "royalty.pass", payload: {}, intentId: "i" } as const;
+    const pass = { kind: "royalty.pass", payload: {}, intentId: iid("i") } as const;
 
     expect(guestIntentRejection(room, memory, pass, userId.assert("g-1"), 0)).toBeNull();
     expect(guestIntentRejection(room, memory, pass, userId.assert("g-1"), 1)).toBe(
@@ -190,7 +193,7 @@ describe("guestIntentRejection", () => {
     );
     // The repeat spent nothing: a budget of two still has room for a new one.
     expect(
-      guestIntentRejection(room, memory, { ...pass, intentId: "j" }, userId.assert("g-1"), 2),
+      guestIntentRejection(room, memory, { ...pass, intentId: iid("j") }, userId.assert("g-1"), 2),
     ).toBeNull();
   });
 
@@ -251,19 +254,19 @@ describe("afterStep", () => {
 });
 
 describe("Play again's next Room", () => {
-  const here = { kind: "royalty", creatorId: "g-host", visibility: "public" } as const;
+  const here = { kind: "royalty", creatorId: uid("g-host"), visibility: "public" } as const;
 
   it("is founded for the host, with this Room's kind and Visibility", () => {
-    expect(nextRoomFounding(here, "Kq7mZp2rTx")).toEqual({
-      creatorId: "g-host",
+    expect(nextRoomFounding(here, slugOf("Kq7mZp2rTx"))).toEqual({
+      creatorId: uid("g-host"),
       kind: "royalty",
-      slug: "Kq7mZp2rTx",
+      slug: slugOf("Kq7mZp2rTx"),
       visibility: "public",
     });
   });
 
   it("reads a founded Room's facts, and none for an unfounded one", () => {
-    expect(nextRoomFacts({ kind: "royalty", creatorId: "g-host", closed: false })).toEqual({
+    expect(nextRoomFacts({ kind: "royalty", creatorId: uid("g-host"), closed: false })).toEqual({
       kind: "royalty",
       createdBy: "g-host",
       closed: false,
@@ -273,25 +276,29 @@ describe("Play again's next Room", () => {
 });
 
 function playAgain(nextSlug: string) {
-  return { kind: "royalty.play_again", payload: { nextSlug }, intentId: "i" } as const;
+  return {
+    kind: "royalty.play_again",
+    payload: { nextSlug: slugOf(nextSlug) },
+    intentId: iid("i"),
+  } as const;
 }
 
 describe("nextRoomRefusal", () => {
   const here = {
-    slug: "royHere1",
+    slug: slugOf("royHere1"),
     kind: "royalty",
-    creatorId: "g-host",
+    creatorId: uid("g-host"),
     visibility: "private",
     closed: true,
     finished: false,
   } as const;
 
-  const theirs = { kind: "royalty", createdBy: "g-host", closed: false };
+  const theirs = { kind: "royalty", createdBy: uid("g-host"), closed: false };
 
   it("founds the host's next Room through the object and lets Play again through", async () => {
     const asked: Array<string> = [];
 
-    const refusal = await nextRoomRefusal(here, playAgain("royNext1"), "g-host", async (f) => {
+    const refusal = await nextRoomRefusal(here, playAgain("royNext1"), uid("g-host"), async (f) => {
       asked.push(f.slug);
 
       return theirs;
@@ -302,9 +309,9 @@ describe("nextRoomRefusal", () => {
   });
 
   it("refuses a next Room another guest founded", async () => {
-    const refusal = await nextRoomRefusal(here, playAgain("royNext1"), "g-host", async () => ({
+    const refusal = await nextRoomRefusal(here, playAgain("royNext1"), uid("g-host"), async () => ({
       ...theirs,
-      createdBy: "g-other",
+      createdBy: uid("g-other"),
     }));
 
     expect(refusal).toBe("invalid_next_room");
@@ -313,7 +320,7 @@ describe("nextRoomRefusal", () => {
   it("refuses this Room itself without calling it", async () => {
     let called = false;
 
-    const refusal = await nextRoomRefusal(here, playAgain(here.slug), "g-host", async () => {
+    const refusal = await nextRoomRefusal(here, playAgain(here.slug), uid("g-host"), async () => {
       called = true;
 
       return theirs;
@@ -324,7 +331,7 @@ describe("nextRoomRefusal", () => {
   });
 
   it("says the next Room is unavailable when the object can't be reached", async () => {
-    const refusal = await nextRoomRefusal(here, playAgain("royNext1"), "g-host", async () => {
+    const refusal = await nextRoomRefusal(here, playAgain("royNext1"), uid("g-host"), async () => {
       throw new Error("overloaded");
     });
 
@@ -343,8 +350,8 @@ describe("nextRoomRefusal", () => {
     const open = { ...here, closed: false };
     const finished = { ...here, finished: true };
 
-    expect(await nextRoomRefusal(open, playAgain("royNext1"), "g-host", found)).toBeNull();
-    expect(await nextRoomRefusal(finished, playAgain("royNext1"), "g-host", found)).toBeNull();
+    expect(await nextRoomRefusal(open, playAgain("royNext1"), uid("g-host"), found)).toBeNull();
+    expect(await nextRoomRefusal(finished, playAgain("royNext1"), uid("g-host"), found)).toBeNull();
     expect(called).toBe(false);
   });
 
@@ -357,12 +364,12 @@ describe("nextRoomRefusal", () => {
       return theirs;
     };
 
-    expect(await nextRoomRefusal(here, playAgain("royNext1"), "g-other", found)).toBeNull();
+    expect(await nextRoomRefusal(here, playAgain("royNext1"), uid("g-other"), found)).toBeNull();
     expect(
       await nextRoomRefusal(
         here,
-        { kind: "royalty.pass", payload: {}, intentId: "i" },
-        "g-host",
+        { kind: "royalty.pass", payload: {}, intentId: iid("i") },
+        uid("g-host"),
         found,
       ),
     ).toBeNull();

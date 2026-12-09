@@ -7,6 +7,7 @@ import { stateSnapshotPayload } from "@projects/room-protocol/tictactoe";
 import type { StateSnapshotPayload } from "@projects/room-protocol/tictactoe";
 import { tictactoeRoomKind } from "@projects/tic-tac-toe/room";
 
+import { iid, slugOf, uid } from "./_ids-test-utils";
 import {
   eventsOfKind,
   makeConnection,
@@ -27,10 +28,10 @@ beforeEach(async () => {
   await seedUser(testDb, "bob", "Bob");
   room = {
     id: "room-t",
-    slug: "slug-t",
+    slug: slugOf("slugt"),
     kind: "tictactoe",
     name: null,
-    createdBy: "alice",
+    createdBy: uid("alice"),
     createdAt: 0,
   };
   await seedRoom(testDb, room.id, room.slug, room.createdBy, "tictactoe");
@@ -45,7 +46,7 @@ function makeActor(): RoomActor {
 }
 
 function move(cell: number): ActorIntent {
-  return { kind: "tictactoe.move", payload: { cell }, intentId: `m-${cell}` };
+  return { kind: "tictactoe.move", payload: { cell }, intentId: iid(`m-${cell}`) };
 }
 
 function latestBoard(conn: CapturedConnection): StateSnapshotPayload {

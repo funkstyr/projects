@@ -8,7 +8,7 @@ export const intentEnvelope = type({
   intentId,
 });
 
-export type IntentEnvelope = typeof intentEnvelope.inferIn;
+export type IntentEnvelope = typeof intentEnvelope.infer;
 
 export const eventEnvelope = type({
   kind: "string >= 1",
@@ -21,4 +21,4 @@ export const eventEnvelope = type({
   "replyTo?": "string >= 1",
 });
 
-export type EventEnvelope = typeof eventEnvelope.inferIn;
+export type EventEnvelope = typeof eventEnvelope.infer;

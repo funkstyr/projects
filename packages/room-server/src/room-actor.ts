@@ -4,7 +4,13 @@ import { Clock, Effect, Semaphore } from "effect";
 import { customAlphabet } from "nanoid";
 
 import type { EventEnvelope } from "@projects/room-protocol/envelope";
-import type { ConnectionId, EventPosition, UserId } from "@projects/room-protocol/ids";
+import type {
+  ConnectionId,
+  EventPosition,
+  IntentId,
+  RoomSlug,
+  UserId,
+} from "@projects/room-protocol/ids";
 import {
   broadcastToSpectators,
   isEventKind,
@@ -38,7 +44,7 @@ import type {
 
 import { clockFromNow } from "./actor-clock";
 import { SessionRevalidator } from "./auth-revalidate";
-import { memberId } from "./checked-ids";
+import { hostIntentId } from "./checked-ids";
 import { createDebounceState, debouncedEventGoesOut } from "./debounce";
 import { DriverLoop, scheduleWithTimeout } from "./driver-loop";
 import type { ScheduleFn } from "./driver-loop";
@@ -69,6 +75,7 @@ import {
   replayLog,
   serverEvent,
   stepRoom,
+  SYSTEM_USER_ID,
   viewEnvelope,
 } from "./room-step";
 import type { EventClock, RoomStep } from "./room-step";
@@ -81,9 +88,6 @@ const tracer = trace.getTracer("@projects/room-server");
 
 const idAlphabet = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ0123456789";
 const generateEventId = customAlphabet(idAlphabet, 21);
-
-// The `fromUserId` a driver's synthetic intents carry. Not a real User id.
-export const SYSTEM_USER_ID = "system";
 
 export type RoomActorDeps = {
   db: RoomServerDb;
@@ -99,7 +103,7 @@ export type RoomActorDeps = {
   signalSink?: SignalSink;
 };
 
-export type SignalSink = (signal: RoomSignal, room: { slug: string }) => void;
+export type SignalSink = (signal: RoomSignal, room: { slug: RoomSlug }) => void;
 
 export type ActorInspection = {
   state: unknown;
@@ -188,7 +192,7 @@ export class RoomActor {
             driver: kindModule.driver,
             schedule: this.schedule,
             random: deps.random ?? Math.random,
-            nextIntentId: this.nextEventId,
+            nextIntentId: () => hostIntentId(this.nextEventId()),
             dispatch: async (intent) => (await this.dispatch(intent, SYSTEM_USER_ID)).ok,
           });
   }
@@ -443,7 +447,7 @@ export class RoomActor {
   }
 
   // WS path for `room.leave`. Routed from `ws-upgrade` since the chat reducer doesn't see room-namespace intents.
-  async leave(conn: Connection, intentId: string): Promise<void> {
+  async leave(conn: Connection, intentId: IntentId): Promise<void> {
     if (conn.userId === null || this.spectators.has(conn.connectionId)) {
       this.sendRejection(conn, intentId, "not_a_member");
 
@@ -458,13 +462,10 @@ export class RoomActor {
   }
 
   // Shared handler for WS `room.leave` and the orpc procedure. Returns false if `userId` isn't a Member; on success demotes the User's connections to Spectator (kept open for reading) and emits a durable member_left.
-  // `userId` stays plain: packages/api calls this with the session's id (#454 moves it).
-  async leaveAsMember(userId: string): Promise<boolean> {
-    const member = memberId(userId);
-
+  async leaveAsMember(userId: UserId): Promise<boolean> {
     await this.ensureRehydrated();
 
-    return this.asUser(member, () => this.leaveUnlocked(member));
+    return this.asUser(userId, () => this.leaveUnlocked(userId));
   }
 
   private async leaveUnlocked(userId: UserId): Promise<boolean> {
@@ -511,7 +512,7 @@ export class RoomActor {
   // The kind's system intent freeing `userId`'s Seat or queue spot, if the
   // kind has Seats.
   private async dispatchVacate(userId: UserId): Promise<void> {
-    const intent = this.kindModule.vacate?.(userId, this.nextEventId());
+    const intent = this.kindModule.vacate?.(userId, hostIntentId(this.nextEventId()));
 
     if (intent !== undefined) {
       await this.dispatch(intent, SYSTEM_USER_ID);
@@ -604,7 +605,7 @@ export class RoomActor {
   // already open: the client created it first), never anywhere else.
   private async checkNextRoom(
     intent: ActorIntent,
-    fromUserId: string,
+    fromUserId: UserId,
   ): Promise<RejectionReason | null> {
     const standing = { host: this.room.createdBy, closed: this.closed, finished: this.finished };
     const nextSlug = nextRoomToCheck(intent, fromUserId, standing);
@@ -621,7 +622,7 @@ export class RoomActor {
   // One reducer step: handle, commit, persist and broadcast what it emitted,
   // then refresh every connection's view and the driver. Under the dispatch
   // lock, so steps apply in arrival order.
-  private dispatch(intent: ActorIntent, fromUserId: string): Promise<RoomStep<unknown>> {
+  private dispatch(intent: ActorIntent, fromUserId: UserId): Promise<RoomStep<unknown>> {
     const step = Effect.tryPromise({
       try: () => this.dispatchUnlocked(intent, fromUserId),
       catch: (cause) => cause,
@@ -632,7 +633,7 @@ export class RoomActor {
 
   private async dispatchUnlocked(
     intent: ActorIntent,
-    fromUserId: string,
+    fromUserId: UserId,
   ): Promise<RoomStep<unknown>> {
     // Checked again under the lock: an intent whose checks were still running
     // when the Room closed must not reach a reducer (chat has no closed rule).

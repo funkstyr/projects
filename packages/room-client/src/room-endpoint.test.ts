@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 
+import { slugOf } from "./_ids-test-utils";
 import { newGuestRoomSlug, roomSocketOptions } from "./room-endpoint";
 
 describe("roomSocketOptions", () => {
   it("targets the Bun server's Room path when no room host is set", () => {
-    const options = roomSocketOptions("abc123", {
+    const options = roomSocketOptions(slugOf("abc123"), {
       serverUrl: "https://api.example.com",
       roomHost: undefined,
       guestSecret: () => "unused",
@@ -19,7 +20,7 @@ describe("roomSocketOptions", () => {
   });
 
   it("targets the room host as a guest, asking for a private Room, when one is set", () => {
-    const options = roomSocketOptions("abc123", {
+    const options = roomSocketOptions(slugOf("abc123"), {
       serverUrl: "http://localhost:3000",
       roomHost: "http://localhost:8787",
       guestSecret: () => "secret-1234567890abcdef",
@@ -35,7 +36,7 @@ describe("roomSocketOptions", () => {
   });
 
   it("asks the room host for a public Room when the guest opens one", () => {
-    const options = roomSocketOptions("abc123", {
+    const options = roomSocketOptions(slugOf("abc123"), {
       serverUrl: "http://localhost:3000",
       roomHost: "http://localhost:8787",
       guestSecret: () => "secret-1234567890abcdef",
@@ -48,7 +49,7 @@ describe("roomSocketOptions", () => {
 
 describe("roomSocketOptions for another kind", () => {
   it("founds a guest Room as the kind it's asked for", () => {
-    const options = roomSocketOptions("abc123", {
+    const options = roomSocketOptions(slugOf("abc123"), {
       serverUrl: "http://localhost:3000",
       roomHost: "http://localhost:8787",
       guestSecret: () => "secret-1234567890abcdef",

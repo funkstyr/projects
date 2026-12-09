@@ -1,3 +1,4 @@
+import type { IntentId } from "@projects/room-protocol/ids";
 import type { RoomDriver } from "@projects/room-protocol/room-kind";
 
 // Runs `run` after `delayMs`; returns a cancel. The default is setTimeout;
@@ -25,7 +26,7 @@ export type DriverLoopDeps<TState, TIntent> = {
   driver: RoomDriver<TState, TIntent>;
   schedule: ScheduleFn;
   random: () => number;
-  nextIntentId: () => string;
+  nextIntentId: () => IntentId;
   // Applies a synthetic intent; true when the reducer accepted it.
   dispatch: (intent: TIntent) => Promise<boolean>;
 };

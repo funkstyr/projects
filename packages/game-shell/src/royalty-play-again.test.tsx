@@ -8,18 +8,20 @@ import {
   latestSocket,
   openedSockets,
 } from "@projects/config/fake-websocket";
+import type { RoomSlug } from "@projects/room-protocol/ids";
 
+import { slugOf } from "./_ids-test-utils";
 import { guestRoomBackend, serverRoomBackend } from "./room-backend";
 import type { RoomBackend, RoomKind } from "./room-backend";
 import type { RoomSearch } from "./room-search";
 import { RoyaltyRoomPage } from "./royalty-room-page";
 import { renderInRouter } from "./testing/render-in-router";
 
-const NEXT = "Kq7mZp2rTx";
+const NEXT = slugOf("Kq7mZp2rTx");
 
 const NO_SEARCH: RoomSearch = {};
 
-type CreateRoom = (kind: RoomKind) => Promise<string>;
+type CreateRoom = (kind: RoomKind) => Promise<RoomSlug>;
 
 beforeEach(() => {
   vi.stubGlobal("WebSocket", FakeWebSocket);

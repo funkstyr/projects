@@ -1,6 +1,6 @@
 import type { EventEnvelope } from "@projects/room-protocol/envelope";
 import { userId as userIdSchema } from "@projects/room-protocol/ids";
-import type { UserId } from "@projects/room-protocol/ids";
+import type { RoomSlug, UserId } from "@projects/room-protocol/ids";
 import type { RejectionReason } from "@projects/room-protocol/rejections";
 import type { ActorIntent, RateLimit, SeatFill } from "@projects/room-protocol/room-kind";
 import { createSeenIntents, repeatedIntent } from "@projects/room-server/intent-dedupe";
@@ -66,11 +66,11 @@ export type TableFacts = { fill: SeatFill; queueCap: number };
 
 export type ListingFacts = {
   visibility: Visibility;
-  creatorId: string;
+  creatorId: UserId;
   hasOpenSeat: boolean;
   // Player ids of every guest connected now, one per socket; Spectators
   // aren't guests and are left out.
-  connectedGuestIds: ReadonlyArray<string>;
+  connectedGuestIds: ReadonlyArray<UserId>;
   // Null for kinds without Seats and a queue (tic-tac-toe).
   table: TableFacts | null;
   // Closed by its host: nobody can join it any more.
@@ -180,8 +180,8 @@ export function afterStep(
 // connected to it yet: guests have no create call, a Room is founded by its
 // first handshake, so the closed Room founds it on the host's behalf.
 export function nextRoomFounding(
-  here: { kind: string; creatorId: string; visibility: Visibility },
-  nextSlug: string,
+  here: { kind: string; creatorId: UserId; visibility: Visibility },
+  nextSlug: RoomSlug,
 ): Founding {
   return {
     creatorId: here.creatorId,
@@ -193,7 +193,7 @@ export function nextRoomFounding(
 
 // A Room as `nextRoomRejection` reads it; null when it was never founded.
 export function nextRoomFacts(
-  room: { kind: string; creatorId: string; closed: boolean } | null,
+  room: { kind: string; creatorId: UserId; closed: boolean } | null,
 ): NextRoomFacts | null {
   return room === null ? null : { kind: room.kind, createdBy: room.creatorId, closed: room.closed };
 }
@@ -205,15 +205,15 @@ export function nextRoomFacts(
 // Room itself. A failure is reported (its message) to `onFailure` and refused.
 export async function nextRoomRefusal(
   here: {
-    slug: string | null;
+    slug: RoomSlug | null;
     kind: string;
-    creatorId: string;
+    creatorId: UserId;
     visibility: Visibility;
     closed: boolean;
     finished: boolean;
   },
   intent: ActorIntent,
-  viewerId: string,
+  viewerId: UserId,
   foundNext: (founding: Founding) => Promise<NextRoomFacts | null>,
   onFailure: (message: string) => void = () => {},
 ): Promise<RejectionReason | null> {

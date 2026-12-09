@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import { env } from "@projects/env/web";
+import { roomSlug } from "@projects/room-protocol/ids";
 
 import { roomBackend, serverRoomSocketOptions, usesGuestRooms } from "./room-endpoint";
 
 describe("serverRoomSocketOptions", () => {
   it("always targets the Bun server's Room path, with no guest query", () => {
-    const options = serverRoomSocketOptions("chat1");
+    const options = serverRoomSocketOptions(roomSlug.assert("chat1"));
 
     expect(options).toEqual({
       host: new URL(env.VITE_SERVER_URL).host,
@@ -27,9 +28,9 @@ describe("roomBackend", () => {
   });
 
   it("founds a guest Room as its own kind, or joins a Bun-server Room with the session", () => {
-    const royalty = roomBackend.socketOptionsFor("royalty")("abc");
+    const royalty = roomBackend.socketOptionsFor("royalty")(roomSlug.assert("abcd"));
 
-    expect(royalty.basePath).toBe("ws/room/abc");
+    expect(royalty.basePath).toBe("ws/room/abcd");
     expect(royalty.query?.["kind"]).toBe(env.VITE_ROOM_HOST === undefined ? undefined : "royalty");
   });
 });

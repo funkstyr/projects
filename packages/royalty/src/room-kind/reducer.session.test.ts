@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { iid, uid } from "../_ids-test-utils";
 import { royaltyRoomKind } from "../room";
 import { RoyaltyTable } from "./_table-harness";
 import { royaltyBotDriver } from "./bot-driver";
@@ -7,7 +8,7 @@ import { royaltyReducer } from "./reducer";
 import { royaltyTable } from "./table";
 
 // The harness's Room was created by alice: she is its host.
-const HOST = "alice";
+const HOST = uid("alice");
 
 function close(table: RoyaltyTable, from: string): ReturnType<RoyaltyTable["send"]> {
   return table.send({ kind: "royalty.close_room", payload: {} }, from);
@@ -49,7 +50,7 @@ describe("royalty reducer — closing the Room", () => {
     const table = new RoyaltyTable();
 
     expect(close(table, "bob")).toEqual({ ok: false, reason: "not_host" });
-    expect(royaltyTable(table.state, "bob").closed ?? null).toBeNull();
+    expect(royaltyTable(table.state, uid("bob")).closed ?? null).toBeNull();
   });
 
   it("closes the Room for the host with a durable room.closed", () => {
@@ -65,7 +66,7 @@ describe("royalty reducer — closing the Room", () => {
     const table = new RoyaltyTable();
 
     expect(royaltyTable(table.state, HOST).host).toBe(true);
-    expect(royaltyTable(table.state, "bob").host).toBe(false);
+    expect(royaltyTable(table.state, uid("bob")).host).toBe(false);
     expect(royaltyTable(table.state, null).host).toBe(false);
   });
 
@@ -79,9 +80,9 @@ describe("royalty reducer — closing the Room", () => {
       reason: "room_closed",
     });
     expect(close(table, HOST)).toEqual({ ok: false, reason: "room_closed" });
-    expect(royaltyBotDriver.next(table.state, { random: () => 0.5, nextIntentId: () => "t" })).toBe(
-      null,
-    );
+    expect(
+      royaltyBotDriver.next(table.state, { random: () => 0.5, nextIntentId: () => iid("t") }),
+    ).toBe(null);
   });
 
   it("delists a closed Room: it has no open Seat", () => {

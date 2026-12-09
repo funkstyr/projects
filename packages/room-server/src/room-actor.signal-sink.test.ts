@@ -4,6 +4,7 @@ import { eraseState } from "@projects/room-protocol/room-kind";
 import type { RoomSignal, RoomRow } from "@projects/room-protocol/room-kind";
 import { royaltyRoomKind } from "@projects/royalty/room";
 
+import { iid, slugOf, uid } from "./_ids-test-utils";
 import {
   eventsOfKind,
   makeConnection,
@@ -18,10 +19,10 @@ let testDb: TestDb;
 
 const room: RoomRow = {
   id: "room-s",
-  slug: "slug-s",
+  slug: slugOf("slugs"),
   kind: "royalty",
   name: null,
-  createdBy: "alice",
+  createdBy: uid("alice"),
   createdAt: 0,
 };
 
@@ -48,10 +49,10 @@ describe("RoomActor — signal sink", () => {
     const host = makeConnection("c-host", "alice");
 
     await actor.attach(host);
-    await actor.submit(host, { kind: "royalty.start", payload: {}, intentId: "start" });
+    await actor.submit(host, { kind: "royalty.start", payload: {}, intentId: iid("start") });
     await scheduler.runNext();
 
-    expect(seen).toContainEqual({ kind: "game_started", slug: "slug-s" });
+    expect(seen).toContainEqual({ kind: "game_started", slug: slugOf("slugs") });
   });
 
   it("a throwing sink never stops play", async () => {
@@ -71,7 +72,7 @@ describe("RoomActor — signal sink", () => {
     const host = makeConnection("c-host", "alice");
 
     await actor.attach(host);
-    await actor.submit(host, { kind: "royalty.start", payload: {}, intentId: "start" });
+    await actor.submit(host, { kind: "royalty.start", payload: {}, intentId: iid("start") });
     await scheduler.runNext();
     await scheduler.runNext();
 

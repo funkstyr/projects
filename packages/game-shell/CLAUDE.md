@@ -7,6 +7,7 @@ The game pages and app chrome `apps/web` and `apps/static` share, so neither kee
 ```
 src/
 ├── tsconfig.json   # src/ with its tests, for the linter, editors and check-types' second pass (@projects/config/tsconfig.src.json)
+├── _ids-test-utils.ts   # slugOf: branded slugs for tests, so none casts
 ├── client-error-reporter.ts  # installErrorReporter / useClientErrorReporter: uncaught errors, unhandled rejections, error-screen catches and undecodable Room frames, beaconed to `clientErrorEndpoint(server)` (POST /client-errors), deduped, 10 a page; reportClientError
 ├── error-screen.tsx          # ErrorScreen: the routers' defaultErrorComponent (web, static): "Something went wrong", Reload, reported as `boundary`; CrashProbe: throws on `?crash-test` (home pages, for e2e)
 ├── room-backend.ts           # RoomBackend seam: guestRoomBackend (rooms-worker + Lobby), serverRoomBackend (Bun server, no Lobby)
@@ -31,7 +32,7 @@ src/
 ├── nav-menu-popup.tsx        # NavMenuPopup: the sections menu itself, loaded on idle or first use (unexported)
 ├── projects-grid.tsx         # ProjectsGrid: the home-page launcher, one card per game or tool
 ├── launcher/                 # project-card.tsx, project-art.tsx (ProjectsGrid's cards and SVG art)
-├── rooms-unavailable.tsx     # "Online play isn't available here" (unexported)
+├── rooms-unavailable.tsx     # "Online play isn't available here", or "There's no Room at this link" for a slug that can't be one (unexported)
 ├── game-routes.ts            # Room page paths both apps mount (unexported)
 ├── lobby/                    # open-games.tsx, room-options.tsx (Visibility disclosure), visibility-selector.tsx, open-room-label.ts
 ├── testing/                  # renderInRouter: a page in an in-memory router (tests only)

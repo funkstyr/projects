@@ -15,6 +15,7 @@ import {
 } from "@projects/royalty/engine";
 import { royaltyRoomKind } from "@projects/royalty/room";
 
+import { iid, slugOf, uid } from "./_ids-test-utils";
 import {
   eventsOfKind,
   makeConnection,
@@ -36,10 +37,10 @@ beforeEach(async () => {
   await seedUser(testDb, "alice", "Alice");
   room = {
     id: "room-r",
-    slug: "slug-r",
+    slug: slugOf("slugr"),
     kind: "royalty",
     name: null,
-    createdBy: "alice",
+    createdBy: uid("alice"),
     createdAt: 0,
   };
   await seedRoom(testDb, room.id, room.slug, room.createdBy, "royalty");
@@ -69,13 +70,13 @@ function latestTable(conn: CapturedConnection): StateSnapshotPayload {
 async function startRoom(actor: RoomActor): Promise<CapturedConnection> {
   const host = makeConnection("c-host", "alice");
   await actor.attach(host);
-  await actor.submit(host, { kind: "royalty.start", payload: {}, intentId: "start" });
+  await actor.submit(host, { kind: "royalty.start", payload: {}, intentId: iid("start") });
 
   return host;
 }
 
-const CLAIM = { kind: "royalty.claim_seat", payload: {}, intentId: "claim" } as const;
-const RELEASE = { kind: "royalty.release_seat", payload: {}, intentId: "release" } as const;
+const CLAIM = { kind: "royalty.claim_seat", payload: {}, intentId: iid("claim") } as const;
+const RELEASE = { kind: "royalty.release_seat", payload: {}, intentId: iid("release") } as const;
 
 // Bots deal the next Game only for a Player seated or queued, so the host
 // queues during Game 1 (seated at Game 2's deal) and stands up once Game 2's
@@ -259,12 +260,12 @@ describe("RoomActor — Royalty Room", () => {
     await actor.submit(alice, {
       kind: "royalty.bot_tick",
       payload: { action: "deal", seed: 1 },
-      intentId: "forged",
+      intentId: iid("forged"),
     });
 
     const rejection = eventsOfKind(alice, "room.intent_rejected").at(-1)!;
     expect(rejectionPayload(rejection)).toEqual({
-      intentId: "forged",
+      intentId: iid("forged"),
       reason: "system_only_intent",
     });
     expect(latestTable(alice).gameNumber).toBe(0);
@@ -333,7 +334,7 @@ describe("RoomActor — Royalty Room", () => {
 });
 
 describe("RoomActor — a Royalty Room's queue of signed-in Players", () => {
-  const claim = { kind: "royalty.claim_seat", payload: {}, intentId: "claim" } as const;
+  const claim = { kind: "royalty.claim_seat", payload: {}, intentId: iid("claim") } as const;
 
   // Signs in `ids`, attaches each and has them claim, in order.
   async function seatAll(actor: RoomActor, ids: ReadonlyArray<string>) {

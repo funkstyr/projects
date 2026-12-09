@@ -3,6 +3,7 @@ import type { JSX, ReactNode } from "react";
 
 import { RoomWaitNotice } from "@projects/room-client/room-wait-notice";
 import type { RoomConnection } from "@projects/room-client/use-room-socket";
+import type { RoomSlug } from "@projects/room-protocol/ids";
 import type { StateSnapshotPayload } from "@projects/room-protocol/royalty";
 
 import type { Card } from "./engine";
@@ -61,7 +62,7 @@ type RoyaltyRoomProps = {
   onPlayAgain?: () => void;
   // Play again is on its way: its button waits.
   playAgainPending?: boolean;
-  onJoinNextRoom?: (slug: string) => void;
+  onJoinNextRoom?: (slug: RoomSlug) => void;
   // The Room's chat, where it has one: beside the Table under the play log, or on a phone in the
   // Log/Chat sheet.
   chat?: RoyaltyChat | undefined;

@@ -4,6 +4,7 @@ import { afterEach, expect, test, vi } from "vitest";
 
 import { createAgent } from "@projects/core-ui/ui-agent";
 
+import { pos, uid } from "./_ids-test-utils";
 import { useChatDraft } from "./chat-draft";
 import { ChatPanel } from "./chat-panel";
 import type { ChatActions, RoomChat } from "./use-room-chat";
@@ -21,8 +22,8 @@ const chat: RoomChat = {
   sessionExpired: false,
   spectatorCount: 0,
   members: [
-    { userId: "alice", slot: 0, displayName: "Alice", online: true, lastSeenAt: null },
-    { userId: "bob", slot: 1, displayName: "Bob", online: true, lastSeenAt: null },
+    { userId: uid("alice"), slot: 0, displayName: "Alice", online: true, lastSeenAt: null },
+    { userId: uid("bob"), slot: 1, displayName: "Bob", online: true, lastSeenAt: null },
   ],
   displayNamesByUserId: { alice: "Alice", bob: "Bob" },
   timeline: [
@@ -31,7 +32,7 @@ const chat: RoomChat = {
       payload: { text: "good luck" },
       id: "m-1",
       ts: 0,
-      position: 0,
+      position: pos(0),
       from: "bob",
       durable: true,
     },
@@ -117,23 +118,23 @@ const comings: RoomChat = {
     {
       ...base,
       kind: "room.member_joined",
-      payload: { userId: "carol", slot: 2, displayName: "Carol" },
+      payload: { userId: uid("carol"), slot: 2, displayName: "Carol" },
       id: "j",
-      position: 1,
+      position: pos(1),
     },
     {
       ...base,
       kind: "room.member_left",
-      payload: { userId: "bob", slot: 1, reason: "left" },
+      payload: { userId: uid("bob"), slot: 1, reason: "left" },
       id: "l",
-      position: 2,
+      position: pos(2),
     },
     {
       ...base,
       kind: "room.member_left",
-      payload: { userId: "dave", slot: 3, reason: "ttl_expired" },
+      payload: { userId: uid("dave"), slot: 3, reason: "ttl_expired" },
       id: "t",
-      position: 3,
+      position: pos(3),
     },
   ],
 };
@@ -156,7 +157,7 @@ function said(from: string, text: string, position: number): RoomChat["timeline"
     payload: { text },
     id: `m-${from}-${position}`,
     ts: 0,
-    position,
+    position: pos(position),
     from,
     durable: true,
   };

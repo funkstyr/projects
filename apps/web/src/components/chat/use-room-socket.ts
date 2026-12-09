@@ -6,6 +6,7 @@ import {
 import type { ChatActions, RoomChat } from "@projects/room-client/use-room-chat";
 import { useRoomSocket as useSharedRoomSocket } from "@projects/room-client/use-room-socket";
 import type { RoomConnection } from "@projects/room-client/use-room-socket";
+import type { RoomSlug } from "@projects/room-protocol/ids";
 import { serverRoomSocketOptions } from "@/components/rooms/room-endpoint";
 
 type UseChatRoomSocket = {
@@ -17,7 +18,7 @@ type UseChatRoomSocket = {
 // A chat Room on the Bun server: the shared Room socket, with every event
 // folded into the Room's chat. The chat is per mount: callers key the
 // component by `slug`.
-export function useRoomSocket(slug: string): UseChatRoomSocket {
+export function useRoomSocket(slug: RoomSlug): UseChatRoomSocket {
   const chat = useRoomChat();
 
   const room = useSharedRoomSocket({

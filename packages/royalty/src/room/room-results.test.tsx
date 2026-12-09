@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import type { StateSnapshotPayload } from "@projects/room-protocol/royalty";
 
+import { uid } from "../_ids-test-utils";
 import { ROOM_BETWEEN_GAMES_MS } from "../engine";
 import { RoomResults } from "./room-results";
 
@@ -15,7 +16,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const PLAYER = { kind: "human", userId: "u1" } as const;
+const PLAYER = { kind: "human", userId: uid("u1") } as const;
 const BOT = { kind: "bot", strategy: "easy" } as const;
 
 function seat(at: 0 | 1 | 2 | 3): StateSnapshotPayload["seats"][number] {

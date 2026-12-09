@@ -3,12 +3,13 @@ import { describe, expect, it } from "vitest";
 
 import { eventEnvelope, intentEnvelope } from "./envelope";
 import type { EventEnvelope, IntentEnvelope } from "./envelope";
+import { eventPosition, intentId } from "./ids";
 
 function validIntent() {
   return {
     kind: "chat.send_message",
     payload: { text: "hi" },
-    intentId: "i-1",
+    intentId: intentId.assert("i-1"),
   } satisfies IntentEnvelope;
 }
 
@@ -18,7 +19,7 @@ function validEvent() {
     payload: { text: "hi" },
     id: "e-1",
     ts: 1_700_000_000_000,
-    position: 0,
+    position: eventPosition.assert(0),
     from: "user-1",
     durable: true,
   } satisfies EventEnvelope;
@@ -34,7 +35,7 @@ describe("intentEnvelope — happy path", () => {
     const result = intentEnvelope({
       kind: "anything",
       payload: { whatever: 42, nested: { deep: [1, 2, 3] } },
-      intentId: "i-1",
+      intentId: intentId.assert("i-1"),
     });
 
     expect(result instanceof type.errors).toBe(false);

@@ -9,6 +9,7 @@ import {
 } from "@projects/config/fake-websocket";
 import { Toaster } from "@projects/core-ui/toaster";
 import type { EventEnvelope } from "@projects/room-protocol/envelope";
+import { eventPosition, roomSlug, userId } from "@projects/room-protocol/ids";
 import { decodeIntent } from "@projects/room-protocol/kinds";
 import type { KnownEvent } from "@projects/room-protocol/kinds";
 
@@ -31,13 +32,19 @@ function event<K extends KnownEvent["kind"]>(
     payload,
     id: `e${position}`,
     ts: 1_796_300_000_000,
-    position,
+    position: eventPosition.assert(position),
     from,
     durable: true,
   };
 }
 
-const alice = { userId: "u_alice", slot: 0, displayName: "Alice", online: true, lastSeenAt: null };
+const alice = {
+  userId: userId.assert("u_alice"),
+  slot: 0,
+  displayName: "Alice",
+  online: true,
+  lastSeenAt: null,
+};
 
 function snapshot(recentEvents: Array<EventEnvelope>): string {
   return JSON.stringify(
@@ -47,7 +54,7 @@ function snapshot(recentEvents: Array<EventEnvelope>): string {
       spectatorCount: 2,
       yourRole: "member",
       yourSlot: 0,
-      yourUserId: "u_alice",
+      yourUserId: userId.assert("u_alice"),
     }),
   );
 }
@@ -60,7 +67,7 @@ async function socketNumber(count: number): Promise<void> {
 }
 
 async function connect() {
-  const hook = renderHook(() => useRoomSocket("chat1"));
+  const hook = renderHook(() => useRoomSocket(roomSlug.assert("chat1")));
 
   await socketNumber(1);
 
@@ -113,7 +120,11 @@ describe("useRoomSocket", () => {
     const { result } = await connect();
 
     act(() => latestSocket().deliver(snapshot([])));
-    act(() => latestSocket().deliver(JSON.stringify(event("chat.typing", { userId: "u_bob" }))));
+    act(() =>
+      latestSocket().deliver(
+        JSON.stringify(event("chat.typing", { userId: userId.assert("u_bob") })),
+      ),
+    );
 
     expect(result.current.chat.typingUserIds).toEqual(["u_bob"]);
 

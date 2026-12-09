@@ -1,3 +1,5 @@
+import type { UserId } from "@projects/room-protocol/ids";
+
 // When each sender's debounced event (chat typing) last went out. Pure and
 // I/O-free: the Bun actor and the rooms-worker's Durable Object each keep
 // one per Room.
@@ -12,7 +14,7 @@ export function createDebounceState(): DebounceState {
 // doesn't.
 export function debouncedEventGoesOut(
   state: DebounceState,
-  userId: string,
+  userId: UserId,
   windowMs: number,
   now: number,
 ): boolean {

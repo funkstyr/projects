@@ -32,6 +32,7 @@ import { createContext } from "@projects/api/context";
 import { appRouter } from "@projects/api/routers/index";
 import { auth } from "@projects/auth";
 import { env } from "@projects/env/server";
+import { roomSlug } from "@projects/room-protocol/ids";
 import { CLIENT_ERROR_PATH, clientErrorBeacon } from "@projects/room-server/client-error-beacon";
 import { isAllowedOrigin } from "@projects/room-server/origin";
 import { registerRoomKinds } from "@projects/room-server/room-kinds";
@@ -43,6 +44,7 @@ import {
 import { startTtlSweeper } from "@projects/room-server/ttl";
 import {
   authoriseRoomUpgrade,
+  ROOM_NOT_FOUND,
   buildAuthRevalidator,
   closeAllRoomConnections,
   onRoomClose,
@@ -212,8 +214,10 @@ app.get(
     return next();
   },
   upgradeWebSocket(async (c) => {
-    const slug = c.req.param("slug") ?? "";
-    const result = await authoriseRoomUpgrade(c.req.raw, slug);
+    const slug = roomSlug(c.req.param("slug") ?? "");
+
+    const result =
+      slug instanceof type.errors ? ROOM_NOT_FOUND : await authoriseRoomUpgrade(c.req.raw, slug);
 
     if (!result.ok) {
       const closeCode = result.status === 401 ? 4401 : 4404;

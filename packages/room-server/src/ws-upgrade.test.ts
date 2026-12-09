@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { uid } from "./_ids-test-utils";
+import { slugOf, uid } from "./_ids-test-utils";
 import { createTestDb, seedRoom, seedUser } from "./_test-utils";
 import type { TestDb } from "./_test-utils";
 import { resetRegistryForTests } from "./room-registry";
@@ -32,10 +32,13 @@ function makeRequest(): Request {
 describe("authoriseRoomUpgrade", () => {
   it("returns ok with userId=null when there is no session — cookie-less spectator attach", async () => {
     await seedUser(testDb, "alice");
-    await seedRoom(testDb, "room-1", "abc", "alice");
+    await seedRoom(testDb, "room-1", "abcd", "alice");
     lookupSession.mockResolvedValueOnce(null);
 
-    const result = await authoriseRoomUpgrade(makeRequest(), "abc", { db: testDb, lookupSession });
+    const result = await authoriseRoomUpgrade(makeRequest(), slugOf("abcd"), {
+      db: testDb,
+      lookupSession,
+    });
 
     expect(result.ok).toBe(true);
 
@@ -50,7 +53,7 @@ describe("authoriseRoomUpgrade", () => {
   it("returns 404 room_not_found for a valid session but missing slug", async () => {
     lookupSession.mockResolvedValueOnce(uid("alice"));
 
-    const result = await authoriseRoomUpgrade(makeRequest(), "no-such-room", {
+    const result = await authoriseRoomUpgrade(makeRequest(), slugOf("nosuchroom"), {
       db: testDb,
       lookupSession,
     });
@@ -60,10 +63,13 @@ describe("authoriseRoomUpgrade", () => {
 
   it("returns ok with a fresh upgrade context for a valid session + existing room", async () => {
     await seedUser(testDb, "alice");
-    await seedRoom(testDb, "room-1", "abc", "alice");
+    await seedRoom(testDb, "room-1", "abcd", "alice");
     lookupSession.mockResolvedValueOnce(uid("alice"));
 
-    const result = await authoriseRoomUpgrade(makeRequest(), "abc", { db: testDb, lookupSession });
+    const result = await authoriseRoomUpgrade(makeRequest(), slugOf("abcd"), {
+      db: testDb,
+      lookupSession,
+    });
 
     expect(result.ok).toBe(true);
 
@@ -72,7 +78,7 @@ describe("authoriseRoomUpgrade", () => {
     }
 
     expect(result.ctx.userId).toBe("alice");
-    expect(result.ctx.slug).toBe("abc");
+    expect(result.ctx.slug).toBe("abcd");
     expect(result.ctx.roomId).toBe("room-1");
     expect(result.ctx.connectionId).toMatch(/^[A-Za-z0-9]{16}$/);
   });

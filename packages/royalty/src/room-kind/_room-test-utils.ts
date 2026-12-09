@@ -1,14 +1,16 @@
 import type { RoomRow } from "@projects/room-protocol/room-kind";
 
+import { slugOf, uid } from "../_ids-test-utils";
+
 // The Room row a reducer test starts from; a reducer reads only its id and
 // creator.
 export function makeRoom(): RoomRow {
   return {
     id: "room-1",
-    slug: "slug-1",
+    slug: slugOf("slug1"),
     kind: "royalty",
     name: null,
-    createdBy: "alice",
+    createdBy: uid("alice"),
     createdAt: 0,
   };
 }

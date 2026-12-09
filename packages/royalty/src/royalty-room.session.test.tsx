@@ -3,6 +3,7 @@ import { afterEach, expect, test, vi } from "vitest";
 
 import type { StateSnapshotPayload } from "@projects/room-protocol/royalty";
 
+import { uid } from "./_ids-test-utils";
 import type { Card } from "./engine";
 import { RoyaltyRoom } from "./royalty-room";
 
@@ -23,7 +24,7 @@ function noActions() {
 
 const BOT = { kind: "bot", strategy: "hard" } as const;
 
-const ME = { kind: "human", userId: "g-me" } as const;
+const ME = { kind: "human", userId: uid("g-me") } as const;
 
 // Game 3 just ended; the viewer holds South (seat 2) unless `mySeat` says
 // otherwise.

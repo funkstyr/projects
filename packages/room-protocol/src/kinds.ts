@@ -2,7 +2,7 @@ import { type } from "arktype";
 
 import { sendMessagePayload, messageSentPayload, typingPingPayload, typingPayload } from "./chat";
 import { eventEnvelope, intentEnvelope } from "./envelope";
-import type { EventEnvelope } from "./envelope";
+import type { RoomSlug } from "./ids";
 import {
   memberJoinedPayload,
   memberLeftPayload,
@@ -189,9 +189,9 @@ export type EventKind = keyof typeof eventSchemas;
 
 // Unions of every kind's parsed shape. Types only: no union schema is built,
 // since every decode looks up its kind's own schema.
-export type KnownIntent = (typeof intentSchemas)[IntentKind]["inferIn"];
+export type KnownIntent = (typeof intentSchemas)[IntentKind]["infer"];
 
-export type KnownEvent = (typeof eventSchemas)[EventKind]["inferIn"];
+export type KnownEvent = (typeof eventSchemas)[EventKind]["infer"];
 
 // A registered intent or event as the decoders return it: its ids and
 // position branded (`ids.ts`), so a decoded `userId` can't pass for an
@@ -286,7 +286,7 @@ export const systemOnlyIntent: Record<IntentKind, boolean> = {
 // The Room an intent sends a closed Room's viewers to (Play again's next
 // Room), or null. It is the one intent a closed Room still takes, and hosts
 // check the slug names a Room the sender created before the reducer sees it.
-export function nextRoomSlugOf(intent: KnownIntent): string | null {
+export function nextRoomSlugOf(intent: KnownIntent): RoomSlug | null {
   return intent.kind === "royalty.play_again" ? intent.payload.nextSlug : null;
 }
 
@@ -352,7 +352,7 @@ export function decodeIntent(raw: string): IntentDecodeResult {
 // Narrows an event envelope to a registered kind with a valid payload. The
 // envelope's own shape is already checked (by `decodeEvent`, or by the caller
 // building it from trusted columns); only `kind` and `payload` are open here.
-export function parseKnownEvent(envelope: EventEnvelope): ParseResult<DecodedEvent> {
+export function parseKnownEvent(envelope: typeof eventEnvelope.inferIn): ParseResult<DecodedEvent> {
   if (!isEventKind(envelope.kind)) {
     return { ok: false, error: `unknown_event_kind:${envelope.kind}` };
   }

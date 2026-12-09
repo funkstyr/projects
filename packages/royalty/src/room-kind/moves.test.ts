@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { uid } from "../_ids-test-utils";
 import { enumerateLegalPlays, gameIsOver } from "../engine";
 import { findHumanSeat } from "../seat-occupancy";
 import { makeIdCounter } from "./_room-test-utils";
@@ -7,7 +8,7 @@ import { RoyaltyTable } from "./_table-harness";
 import { botMove, humanMove } from "./moves";
 
 function ctx(fromUserId: string) {
-  return { now: () => 1000, nextEventId: makeIdCounter(), fromUserId };
+  return { now: () => 1000, nextEventId: makeIdCounter(), fromUserId: uid(fromUserId) };
 }
 
 // Bob seated, the first Game dealt.
@@ -24,7 +25,7 @@ function dealt(): RoyaltyTable {
 function bobsTurn(): RoyaltyTable {
   const table = dealt();
 
-  table.stepUntil(({ state }) => state.game?.turn === findHumanSeat(state.occupancy, "bob"));
+  table.stepUntil(({ state }) => state.game?.turn === findHumanSeat(state.occupancy, uid("bob")));
 
   return table;
 }
@@ -51,7 +52,7 @@ describe("humanMove", () => {
   it("refuses a move out of turn", () => {
     const table = dealt();
 
-    table.stepUntil(({ state }) => state.game?.turn !== findHumanSeat(state.occupancy, "bob"));
+    table.stepUntil(({ state }) => state.game?.turn !== findHumanSeat(state.occupancy, uid("bob")));
 
     expect(humanMove(table.state, "pass", ctx("bob"))).toEqual({
       ok: false,
@@ -61,7 +62,7 @@ describe("humanMove", () => {
 
   it("refuses cards that make no Hand", () => {
     const table = bobsTurn();
-    const seat = findHumanSeat(table.state.occupancy, "bob") ?? 0;
+    const seat = findHumanSeat(table.state.occupancy, uid("bob")) ?? 0;
     const hand = table.state.game?.players[seat].hand ?? [];
     // Two cards of different ranks are never a Hand of any type.
     const [first] = hand;
@@ -80,7 +81,8 @@ describe("humanMove", () => {
 
     table.stepUntil(
       ({ state }) =>
-        state.game?.trick.top === null && state.game.turn === findHumanSeat(state.occupancy, "bob"),
+        state.game?.trick.top === null &&
+        state.game.turn === findHumanSeat(state.occupancy, uid("bob")),
     );
 
     const result = humanMove(table.state, "pass", ctx("bob"));
@@ -91,7 +93,7 @@ describe("humanMove", () => {
   it("plays a legal Hand as Bob, from Bob's Seat", () => {
     const table = bobsTurn();
     const game = table.state.game;
-    const seat = findHumanSeat(table.state.occupancy, "bob") ?? 0;
+    const seat = findHumanSeat(table.state.occupancy, uid("bob")) ?? 0;
 
     const [hand] =
       game === null ? [] : enumerateLegalPlays(game.players[seat].hand, game.trick.top);
@@ -111,7 +113,7 @@ describe("humanMove", () => {
 describe("botMove", () => {
   it("refuses a tick for a Player's Seat", () => {
     const table = dealt();
-    const seat = findHumanSeat(table.state.occupancy, "bob") ?? 0;
+    const seat = findHumanSeat(table.state.occupancy, uid("bob")) ?? 0;
 
     expect(botMove(table.state, { action: "pass", seat }, ctx("system"))).toEqual({
       ok: false,

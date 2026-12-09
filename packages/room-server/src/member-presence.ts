@@ -127,10 +127,9 @@ export function isOpenRoom(roomId: AnyColumn): SQL {
 // Either the db or a transaction on it: room.create recounts inside its insert transaction.
 export type MembershipCountDb = Pick<RoomServerDb, "select">;
 
-// `userId` stays plain: packages/api calls this with the session's id (#454 moves it).
 export async function countMembershipsForUser(
   db: MembershipCountDb,
-  userId: string,
+  userId: UserId,
 ): Promise<number> {
   const rows = await db
     .select({ count: sql<number>`count(*)`.mapWith(Number) })

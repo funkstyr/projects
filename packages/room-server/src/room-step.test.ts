@@ -4,7 +4,7 @@ import type { EventEnvelope } from "@projects/room-protocol/envelope";
 import type { KnownEvent } from "@projects/room-protocol/kinds";
 import type { ActorIntent, KindReducer, RoomRow } from "@projects/room-protocol/room-kind";
 
-import { pos } from "./_ids-test-utils";
+import { iid, pos, slugOf, uid } from "./_ids-test-utils";
 import {
   closesRoom,
   finishesRoom,
@@ -34,7 +34,7 @@ const counter: KindReducer<Count> = {
       return { ok: false, reason: "not_your_turn" };
     }
 
-    const base = { id: ctx.nextEventId(), ts: ctx.now(), position: 0, from: ctx.fromUserId };
+    const base = { id: ctx.nextEventId(), ts: ctx.now(), position: pos(0), from: ctx.fromUserId };
 
     const emit: Array<EventEnvelope> = [
       { ...base, kind: "chat.typing", payload: { userId: ctx.fromUserId }, durable: false },
@@ -57,22 +57,29 @@ const counter: KindReducer<Count> = {
 
 const room: RoomRow = {
   id: "room-1",
-  slug: "slug-1",
+  slug: slugOf("slug1"),
   kind: "chat",
   name: null,
-  createdBy: "alice",
+  createdBy: uid("alice"),
   createdAt: 0,
 };
 
 const clock = { now: () => 50, nextEventId: () => "e-1" };
 
 function send(text: string): ActorIntent {
-  return { kind: "chat.send_message", payload: { text }, intentId: "i-1" };
+  return { kind: "chat.send_message", payload: { text }, intentId: iid("i-1") };
 }
 
 describe("stepRoom", () => {
   it("positions each durable event from the Room's next position", () => {
-    const step = stepRoom(counter, counter.initialState(room), send("hi"), "alice", pos(7), clock);
+    const step = stepRoom(
+      counter,
+      counter.initialState(room),
+      send("hi"),
+      uid("alice"),
+      pos(7),
+      clock,
+    );
 
     expect(step).toMatchObject({
       ok: true,
@@ -87,14 +94,21 @@ describe("stepRoom", () => {
 
   it("returns the next state without touching the old one", () => {
     const before = counter.initialState(room);
-    const step = stepRoom(counter, before, send("hi"), "alice", pos(0), clock);
+    const step = stepRoom(counter, before, send("hi"), uid("alice"), pos(0), clock);
 
     expect(step).toMatchObject({ ok: true, state: { messages: 1 } });
     expect(before.messages).toBe(0);
   });
 
   it("passes the reducer's game signals through", () => {
-    const step = stepRoom(counter, counter.initialState(room), send("hi"), "alice", pos(0), clock);
+    const step = stepRoom(
+      counter,
+      counter.initialState(room),
+      send("hi"),
+      uid("alice"),
+      pos(0),
+      clock,
+    );
 
     expect(step).toMatchObject({ ok: true, signals: [{ kind: "game_started" }] });
   });
@@ -104,7 +118,7 @@ describe("stepRoom", () => {
       counter,
       counter.initialState(room),
       send("boom"),
-      "alice",
+      uid("alice"),
       pos(3),
       clock,
     );
@@ -117,7 +131,7 @@ describe("rejectionEnvelope", () => {
   it("is a transient room.intent_rejected for the sender at the current position", () => {
     expect(rejectionEnvelope("i-9", "not_your_turn", pos(4), clock)).toEqual({
       kind: "room.intent_rejected",
-      payload: { intentId: "i-9", reason: "not_your_turn" },
+      payload: { intentId: iid("i-9"), reason: "not_your_turn" },
       id: "e-1",
       ts: 50,
       position: 4,
@@ -131,7 +145,7 @@ describe("viewEnvelope", () => {
   it("wraps the viewer's view in a transient event", () => {
     const state = { messages: 2, mine: { bob: 2 } };
 
-    expect(viewEnvelope(counter, state, "bob", pos(5), clock)).toEqual({
+    expect(viewEnvelope(counter, state, uid("bob"), pos(5), clock)).toEqual({
       kind: "chat.count",
       payload: 2,
       id: "e-1",
@@ -153,7 +167,7 @@ function sent(position: number): KnownEvent {
     payload: { text: "hi" },
     id: `e-${position}`,
     ts: 0,
-    position,
+    position: pos(position),
     from: "alice",
     durable: true,
   };
@@ -208,7 +222,12 @@ describe("closesRoom", () => {
 });
 
 describe("finishesRoom", () => {
-  const next: KnownEvent = { ...sent(5), kind: "room.next", payload: { slug: "Kq7mZp2rTx" } };
+  const next: KnownEvent = {
+    ...sent(5),
+    kind: "room.next",
+    payload: { slug: slugOf("Kq7mZp2rTx") },
+  };
+
   const closed: KnownEvent = { ...sent(4), kind: "room.closed", payload: {} };
 
   it("is true once the host has pointed everyone at the next Room", () => {

@@ -1,6 +1,7 @@
 import { type } from "arktype";
 
 import type { EventEnvelope } from "@projects/room-protocol/envelope";
+import type { RoomSlug } from "@projects/room-protocol/ids";
 import type { KnownEvent } from "@projects/room-protocol/kinds";
 import type { HostRejection } from "@projects/room-protocol/rejections";
 import type { ActorIntent, ReducerContext, RoomReducer } from "@projects/room-protocol/room-kind";
@@ -247,7 +248,7 @@ function closeRoom(state: RoyaltyState, ctx: ReducerContext): RoyaltyResult {
 
 // After closing the Room, the host points everyone at the next one, once.
 // The hosts have already checked the host created that Royalty Room.
-function playAgain(state: RoyaltyState, nextSlug: string, ctx: ReducerContext): RoyaltyResult {
+function playAgain(state: RoyaltyState, nextSlug: RoomSlug, ctx: ReducerContext): RoyaltyResult {
   if (ctx.fromUserId !== state.host) {
     return { ok: false, reason: "not_host" };
   }

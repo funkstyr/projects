@@ -8,6 +8,7 @@ import { eraseState } from "@projects/room-protocol/room-kind";
 import type { ActorIntent, RoomRow } from "@projects/room-protocol/room-kind";
 import { royaltyRoomKind } from "@projects/royalty/room";
 
+import { iid, slugOf, uid } from "./_ids-test-utils";
 import {
   eventsOfKind,
   makeConnection,
@@ -30,10 +31,10 @@ beforeEach(async () => {
   await seedUser(testDb, "alice", "Alice");
   room = {
     id: "room-r",
-    slug: "slug-r",
+    slug: slugOf("slugr"),
     kind: "royalty",
     name: null,
-    createdBy: "alice",
+    createdBy: uid("alice"),
     createdAt: 0,
   };
   await seedRoom(testDb, room.id, room.slug, room.createdBy, "royalty");
@@ -89,7 +90,7 @@ function claimAndRelease(count: number): Array<ActorIntent> {
   return Array.from({ length: count }, (_, i) => ({
     kind: i % 2 === 0 ? "royalty.claim_seat" : "royalty.release_seat",
     payload: {},
-    intentId: `seat-${i}`,
+    intentId: iid(`seat-${i}`),
   }));
 }
 
@@ -113,7 +114,7 @@ describe("RoomActor — Royalty send budgets", () => {
       (_, i) => ({
         kind: "royalty.tribute_ask",
         payload: { card: { rank: "2", suit: "H" } },
-        intentId: `ask-${i}`,
+        intentId: iid(`ask-${i}`),
       }),
     );
 
@@ -126,7 +127,7 @@ describe("RoomActor — Royalty send budgets", () => {
   it("never counts the bots' ticks: a whole Game of them at one instant goes through", async () => {
     const { actor, alice, runTicks } = await aliceInRoom();
 
-    await actor.submit(alice, { kind: "royalty.start", payload: {}, intentId: "start" });
+    await actor.submit(alice, { kind: "royalty.start", payload: {}, intentId: iid("start") });
     await runTicks(200);
 
     expect(eventsOfKind(alice, "royalty.hand_played").length).toBeGreaterThan(

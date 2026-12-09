@@ -14,6 +14,7 @@ import type { KnownEvent } from "@projects/room-protocol/kinds";
 import type { RejectionReason } from "@projects/room-protocol/rejections";
 import type { StateSnapshotPayload } from "@projects/room-protocol/royalty";
 
+import { slugOf } from "./_ids-test-utils";
 import { useRoyaltySocket } from "./use-royalty-socket";
 
 const socketOptions = (slug: string): RoomSocketOptions => ({
@@ -88,7 +89,7 @@ async function socketNumber(count: number): Promise<void> {
 }
 
 async function connect() {
-  const hook = renderHook(() => useRoyaltySocket("roy1", socketOptions));
+  const hook = renderHook(() => useRoyaltySocket(slugOf("roy1"), socketOptions));
 
   await socketNumber(1);
 
@@ -203,7 +204,7 @@ describe("useRoyaltySocket", () => {
       result.current.ask({ rank: "2", suit: "H" });
       result.current.giveBack([{ rank: 3, suit: "C" }]);
       result.current.closeRoom();
-      result.current.playAgain("Kq7mZp2rTx");
+      result.current.playAgain(slugOf("Kq7mZp2rTx"));
     });
 
     const decoded = latestSocket().sent.map((raw) => decodeIntent(raw));
@@ -227,7 +228,7 @@ describe("useRoyaltySocket", () => {
     const onEvent = vi.fn<(event: KnownEvent) => void>();
 
     const { result } = renderHook(() =>
-      useRoyaltySocket("roy1", socketOptions, { onEvent, rejectionCopy: chatCopy }),
+      useRoyaltySocket(slugOf("roy1"), socketOptions, { onEvent, rejectionCopy: chatCopy }),
     );
 
     await socketNumber(1);

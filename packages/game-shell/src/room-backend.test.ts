@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
+import type { RoomSlug } from "@projects/room-protocol/ids";
+
+import { slugOf } from "./_ids-test-utils";
 import { guestRoomBackend, serverRoomBackend } from "./room-backend";
 import type { RoomKind } from "./room-backend";
 
@@ -7,7 +10,7 @@ describe("guestRoomBackend", () => {
   const backend = guestRoomBackend("https://rooms.example.com", { chat: false });
 
   it("founds a Room on the rooms-worker as a guest of the asked kind and Visibility", () => {
-    const options = backend.socketOptionsFor("royalty", "public")("abc123");
+    const options = backend.socketOptionsFor("royalty", "public")(slugOf("abc123"));
 
     expect(options).toMatchObject({
       host: "rooms.example.com",
@@ -20,7 +23,7 @@ describe("guestRoomBackend", () => {
   });
 
   it("asks for a private Room when no Visibility is given", () => {
-    const options = backend.socketOptionsFor("tictactoe")("abc123");
+    const options = backend.socketOptionsFor("tictactoe")(slugOf("abc123"));
 
     expect(options.query).toMatchObject({ kind: "tictactoe", visibility: "private" });
   });
@@ -58,18 +61,18 @@ describe("guestRoomBackend", () => {
 
 describe("serverRoomBackend", () => {
   it("opens a Room by creating its row on the Bun server", async () => {
-    const createRoom = vi.fn<(kind: RoomKind) => Promise<string>>(async () => "srv-slug");
+    const createRoom = vi.fn<(kind: RoomKind) => Promise<RoomSlug>>(async () => slugOf("srvSlug"));
 
     const backend = serverRoomBackend("http://localhost:3000", createRoom);
 
-    await expect(backend.openRoom("royalty")).resolves.toBe("srv-slug");
+    await expect(backend.openRoom("royalty")).resolves.toBe("srvSlug");
     expect(createRoom).toHaveBeenCalledWith("royalty");
   });
 
   it("connects to the Bun server with the session, not a guest secret", () => {
-    const backend = serverRoomBackend("http://localhost:3000", async () => "x");
+    const backend = serverRoomBackend("http://localhost:3000", async () => slugOf("x"));
 
-    const options = backend.socketOptionsFor("royalty")("abc123");
+    const options = backend.socketOptionsFor("royalty")(slugOf("abc123"));
 
     expect(options).toEqual({
       host: "localhost:3000",
@@ -80,12 +83,14 @@ describe("serverRoomBackend", () => {
   });
 
   it("has no Lobby, so Open games and Quick match stay hidden", () => {
-    const backend = serverRoomBackend("http://localhost:3000", async () => "x");
+    const backend = serverRoomBackend("http://localhost:3000", async () => slugOf("x"));
 
     expect(backend.lobby).toBeUndefined();
   });
 
   it("carries chat its Members send in its game Rooms", () => {
-    expect(serverRoomBackend("http://localhost:3000", async () => "x").chat).toBe("members");
+    expect(serverRoomBackend("http://localhost:3000", async () => slugOf("x")).chat).toBe(
+      "members",
+    );
   });
 });

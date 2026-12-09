@@ -1,17 +1,21 @@
 import { customAlphabet } from "nanoid";
 
+import type { RoomSlug } from "@projects/room-protocol/ids";
+
+import { checkedSlug } from "./checked-ids";
+
 const alphabet = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const generate = customAlphabet(alphabet, 10);
 
-export function generateSlug(): string {
-  return generate();
+export function generateSlug(): RoomSlug {
+  return checkedSlug(generate());
 }
 
 export type SlugInsertResult = { collided: boolean };
 
-export type SlugInsert = (slug: string) => Promise<SlugInsertResult>;
+export type SlugInsert = (slug: RoomSlug) => Promise<SlugInsertResult>;
 
-export async function generateSlugWithRetry(insert: SlugInsert): Promise<string> {
+export async function generateSlugWithRetry(insert: SlugInsert): Promise<RoomSlug> {
   const first = generateSlug();
   const r1 = await insert(first);
 

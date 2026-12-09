@@ -8,6 +8,7 @@ import { eraseState } from "@projects/room-protocol/room-kind";
 import type { ActorIntent, ReducerContext, RoomRow } from "@projects/room-protocol/room-kind";
 import { royaltyRoomKind } from "@projects/royalty/room";
 
+import { iid, pos, slugOf, uid } from "./_ids-test-utils";
 import { chatRoomKind } from "./chat-kind";
 import { dispatchByKind } from "./kind-dispatch";
 import type { DispatchedState } from "./kind-dispatch";
@@ -16,22 +17,26 @@ const chatState = type({ messages: type({ payload: messageSentPayload }).array()
 
 const room: RoomRow = {
   id: "room-r",
-  slug: "slug-r",
+  slug: slugOf("slugr"),
   kind: "royalty",
   name: null,
-  createdBy: "alice",
+  createdBy: uid("alice"),
   createdAt: 0,
 };
 
-const ctx: ReducerContext = { now: () => 1000, nextEventId: () => "e-1", fromUserId: "alice" };
+const ctx: ReducerContext = { now: () => 1000, nextEventId: () => "e-1", fromUserId: uid("alice") };
 
 const royaltyWithChat = dispatchByKind(royaltyRoomKind, [eraseState(chatRoomKind)]);
 
 const chatOnly = dispatchByKind(chatRoomKind);
 
-const say: ActorIntent = { kind: "chat.send_message", payload: { text: "gg" }, intentId: "i-1" };
+const say: ActorIntent = {
+  kind: "chat.send_message",
+  payload: { text: "gg" },
+  intentId: iid("i-1"),
+};
 
-const start: ActorIntent = { kind: "royalty.start", payload: {}, intentId: "i-2" };
+const start: ActorIntent = { kind: "royalty.start", payload: {}, intentId: iid("i-2") };
 
 type RoyaltyRoomState = DispatchedState<ReturnType<typeof royaltyRoomKind.reducer.initialState>>;
 
@@ -91,7 +96,12 @@ describe("dispatchByKind — a Royalty Room that also takes chat", () => {
 
   it("refuses an intent of a kind the Room doesn't take as unknown_intent_kind", () => {
     const initial = royaltyWithChat.reducer.initialState(room);
-    const move: ActorIntent = { kind: "tictactoe.move", payload: { cell: 0 }, intentId: "i-3" };
+
+    const move: ActorIntent = {
+      kind: "tictactoe.move",
+      payload: { cell: 0 },
+      intentId: iid("i-3"),
+    };
 
     expect(royaltyWithChat.reducer.handle(initial, move, ctx)).toEqual({
       ok: false,
@@ -106,7 +116,7 @@ describe("dispatchByKind — a Royalty Room that also takes chat", () => {
         payload: {},
         id: "e-1",
         ts: 1,
-        position: 0,
+        position: pos(0),
         from: "alice",
         durable: true,
       },
@@ -115,7 +125,7 @@ describe("dispatchByKind — a Royalty Room that also takes chat", () => {
         payload: { text: "hi" },
         id: "e-2",
         ts: 2,
-        position: 1,
+        position: pos(1),
         from: "alice",
         durable: true,
       },
@@ -133,7 +143,9 @@ describe("dispatchByKind — a Royalty Room that also takes chat", () => {
   it("shows each viewer the Royalty Table", () => {
     const state = royaltyWithChat.reducer.initialState(room);
 
-    expect(royaltyWithChat.reducer.view?.(state, "alice")?.kind).toBe("royalty.state_snapshot");
+    expect(royaltyWithChat.reducer.view?.(state, uid("alice"))?.kind).toBe(
+      "royalty.state_snapshot",
+    );
   });
 
   it("redacts a Royalty event with the Royalty reducer and passes chat through", () => {
@@ -142,7 +154,7 @@ describe("dispatchByKind — a Royalty Room that also takes chat", () => {
       payload: { gameNumber: 1, opener: 0, seed: 42 },
       id: "e-1",
       ts: 1,
-      position: 0,
+      position: pos(0),
       from: null,
       durable: true,
     };
@@ -158,7 +170,7 @@ describe("dispatchByKind — a Royalty Room that also takes chat", () => {
 
     const tick = royaltyWithChat.driver?.next(state, {
       random: () => 0.5,
-      nextIntentId: () => "t",
+      nextIntentId: () => iid("t"),
     });
 
     expect(tick?.intent.kind).toBe("royalty.bot_tick");
@@ -170,11 +182,11 @@ describe("dispatchByKind — a Royalty Room that also takes chat", () => {
     expect(royaltyWithChat.hasOpenSeat?.(state)).toBe(true);
     expect(royaltyWithChat.table?.fill(state)).toEqual({ humanSeats: 0, queued: 0 });
     expect(royaltyWithChat.memberCap).toBe(royaltyRoomKind.memberCap);
-    expect(royaltyWithChat.vacate?.("alice", "v-1").kind).toBe("royalty.vacate");
+    expect(royaltyWithChat.vacate?.(uid("alice"), iid("v-1")).kind).toBe("royalty.vacate");
   });
 
   it("names who holds a Seat from the Royalty state", () => {
-    const claim: ActorIntent = { kind: "royalty.claim_seat", payload: {}, intentId: "i-3" };
+    const claim: ActorIntent = { kind: "royalty.claim_seat", payload: {}, intentId: iid("i-3") };
     const { state } = handled(royaltyWithChat.reducer.initialState(room), claim);
 
     expect(royaltyWithChat.seatHolders?.(state)).toEqual([
@@ -236,7 +248,7 @@ describe("dispatchByKind — a Chat Room on its own", () => {
   it("has no view, driver or Seats", () => {
     const state = chatOnly.reducer.initialState({ ...room, kind: "chat" });
 
-    expect(chatOnly.reducer.view?.(state, "alice") ?? null).toBeNull();
+    expect(chatOnly.reducer.view?.(state, uid("alice")) ?? null).toBeNull();
     expect(chatOnly.driver).toBeUndefined();
     expect(chatOnly.table).toBeUndefined();
     expect(chatOnly.hasOpenSeat).toBeUndefined();

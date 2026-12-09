@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { ReducerContext } from "@projects/room-protocol/room-kind";
 
+import { iid, uid } from "./_ids-test-utils";
 import { tictactoeRoomKind } from "./room";
 import { makeIdCounter, makeRoom } from "./room-kind/_room-test-utils";
 import type { TicTacToeIntent, TicTacToeState } from "./room-kind/reducer";
@@ -9,11 +10,11 @@ import type { TicTacToeIntent, TicTacToeState } from "./room-kind/reducer";
 const { reducer } = tictactoeRoomKind;
 
 function move(cell: number, intentId: string): TicTacToeIntent {
-  return { kind: "tictactoe.move", payload: { cell }, intentId };
+  return { kind: "tictactoe.move", payload: { cell }, intentId: iid(intentId) };
 }
 
 function ctx(fromUserId: string): ReducerContext {
-  return { now: () => 0, nextEventId: makeIdCounter(), fromUserId };
+  return { now: () => 0, nextEventId: makeIdCounter(), fromUserId: uid(fromUserId) };
 }
 
 function moved(state: TicTacToeState, intent: TicTacToeIntent, from: string): TicTacToeState {
@@ -28,7 +29,12 @@ function moved(state: TicTacToeState, intent: TicTacToeIntent, from: string): Ti
 
 describe("tictactoeRoomKind", () => {
   it("has an open seat until a second player takes O", () => {
-    const fresh = reducer.initialState({ ...makeRoom(), kind: "tictactoe", createdBy: "alice" });
+    const fresh = reducer.initialState({
+      ...makeRoom(),
+      kind: "tictactoe",
+      createdBy: uid("alice"),
+    });
+
     const afterX = moved(fresh, move(4, "i-1"), "alice");
 
     expect(tictactoeRoomKind.hasOpenSeat?.(afterX)).toBe(true);

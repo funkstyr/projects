@@ -1,5 +1,8 @@
+import { type } from "arktype";
 import { DurableObject } from "cloudflare:workers";
 
+import { roomSlug } from "@projects/room-protocol/ids";
+import type { RoomSlug } from "@projects/room-protocol/ids";
 import type { SeatFill } from "@projects/room-protocol/room-kind";
 
 import { delist, list, LISTING_TTL_MS, openListings, prune, quickMatch } from "./lobby-directory";
@@ -38,7 +41,7 @@ export class LobbyObject extends DurableObject<Env> {
 
   // False when the Lobby is full and refused a new Room. `fill` is a
   // table's seat fill (Royalty), null for kinds without Seats.
-  async list(slug: string, kind: WorkerRoomKind, fill: SeatFill | null = null): Promise<boolean> {
+  async list(slug: RoomSlug, kind: WorkerRoomKind, fill: SeatFill | null = null): Promise<boolean> {
     const now = Date.now();
     const next = list(this.listings, { slug, kind, fill }, now);
     const listing = next.find((l) => l.slug === slug);
@@ -67,7 +70,7 @@ export class LobbyObject extends DurableObject<Env> {
     return true;
   }
 
-  delist(slug: string): void {
+  delist(slug: RoomSlug): void {
     this.ctx.storage.sql.exec("DELETE FROM listing WHERE slug = ?", slug);
     this.listings = delist(this.listings, slug);
   }
@@ -127,16 +130,19 @@ export class LobbyObject extends DurableObject<Env> {
 
     const listings: Array<Listing> = [];
 
-    // A kind this Worker no longer hosts (after a deploy drops one) is skipped.
+    // A kind this Worker no longer hosts (after a deploy drops one) is
+    // skipped, as is a row whose slug isn't one (never written: the Room's
+    // own slug comes from its route).
     for (const row of rows) {
       const kind = roomKindOf(row.kind);
+      const slug = roomSlug(row.slug);
 
-      if (kind === null) {
+      if (kind === null || slug instanceof type.errors) {
         continue;
       }
 
       listings.push({
-        slug: row.slug,
+        slug,
         kind,
         listedAt: row.listed_at,
         confirmedAt: row.confirmed_at,

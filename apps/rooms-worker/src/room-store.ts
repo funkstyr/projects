@@ -1,5 +1,5 @@
 import { eventPosition, userId as userIdSchema } from "@projects/room-protocol/ids";
-import type { EventPosition, UserId } from "@projects/room-protocol/ids";
+import type { EventPosition, RoomSlug, UserId } from "@projects/room-protocol/ids";
 import type { SeatHolder } from "@projects/room-protocol/room-kind";
 
 import { eventsToPrune } from "./event-log";
@@ -8,9 +8,9 @@ import type { ListingState, Visibility } from "./room-session";
 import type { PendingVacate } from "./room-timers";
 
 export type Founding = {
-  creatorId: string;
+  creatorId: UserId;
   kind: string;
-  slug: string;
+  slug: RoomSlug;
   visibility: Visibility;
 };
 
@@ -122,7 +122,10 @@ export class RoomStore {
     this.names ??= new Map(
       this.run<{ user_id: string; seat: number; name: string }>(
         "SELECT user_id, seat, name FROM seat_name",
-      ).map((row) => [row.user_id, { userId: row.user_id, seat: row.seat, name: row.name }]),
+      ).map((row) => [
+        row.user_id,
+        { userId: userIdSchema.assert(row.user_id), seat: row.seat, name: row.name },
+      ]),
     );
 
     return this.names;

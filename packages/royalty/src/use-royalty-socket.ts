@@ -7,6 +7,7 @@ import type {
   RoomConnection,
   RoomIntent,
 } from "@projects/room-client/use-room-socket";
+import type { RoomSlug } from "@projects/room-protocol/ids";
 import type { KnownEvent } from "@projects/room-protocol/kinds";
 import {
   ROYALTY_GAME_ACTION_RATE_LIMIT_COUNT,
@@ -30,7 +31,7 @@ export type RoyaltyActions = {
   closeRoom: () => void;
   // The host, once the Room is closed, sends everyone to the Royalty Room
   // they just opened (`nextSlug`).
-  playAgain: (nextSlug: string) => void;
+  playAgain: (nextSlug: RoomSlug) => void;
 };
 
 export type UseRoyaltySocket = RoyaltyActions & {
@@ -98,8 +99,8 @@ function royaltyRejectionCopy(reason: RejectionReason): string {
 // toast. Pass a stable, module-level `socketOptionsFor` so the socket only
 // reopens when the slug changes; callers key the component by `slug`.
 export function useRoyaltySocket(
-  slug: string,
-  socketOptionsFor: (slug: string) => RoomSocketOptions,
+  slug: RoomSlug,
+  socketOptionsFor: (slug: RoomSlug) => RoomSocketOptions,
   extras: RoyaltySocketExtras = {},
 ): UseRoyaltySocket {
   const room = useRoomSocket({
@@ -139,7 +140,7 @@ export function useRoyaltySocket(
   const closeRoom = useCallback(() => send({ kind: "royalty.close_room", payload: {} }), [send]);
 
   const playAgain = useCallback(
-    (nextSlug: string) => send({ kind: "royalty.play_again", payload: { nextSlug } }),
+    (nextSlug: RoomSlug) => send({ kind: "royalty.play_again", payload: { nextSlug } }),
     [send],
   );
 

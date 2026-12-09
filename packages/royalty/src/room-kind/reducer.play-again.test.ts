@@ -1,20 +1,23 @@
 import { describe, expect, it } from "vitest";
 
+import type { RoomSlug } from "@projects/room-protocol/ids";
+
+import { slugOf, uid } from "../_ids-test-utils";
 import { royaltyRoomKind } from "../room";
 import { RoyaltyTable } from "./_table-harness";
 import { royaltyReducer } from "./reducer";
 import { royaltyTable } from "./table";
 
 // The harness's Room was created by alice: she is its host.
-const HOST = "alice";
+const HOST = uid("alice");
 
-const NEXT = "Kq7mZp2rTx";
+const NEXT = slugOf("Kq7mZp2rTx");
 
 function close(table: RoyaltyTable): void {
   table.send({ kind: "royalty.close_room", payload: {} }, HOST);
 }
 
-function playAgain(table: RoyaltyTable, from: string, nextSlug = NEXT) {
+function playAgain(table: RoyaltyTable, from: string, nextSlug: RoomSlug = NEXT) {
   return table.send({ kind: "royalty.play_again", payload: { nextSlug } }, from);
 }
 
@@ -38,20 +41,20 @@ describe("royalty reducer — Play again", () => {
       durable: true,
     });
 
-    for (const viewer of [HOST, "bob", null]) {
+    for (const viewer of [HOST, uid("bob"), null]) {
       expect(royaltyTable(table.state, viewer).nextRoom).toBe(NEXT);
     }
   });
 
   it("has no next Room until the host plays again", () => {
-    expect(royaltyTable(closedTable().state, "bob").nextRoom).toBeNull();
+    expect(royaltyTable(closedTable().state, uid("bob")).nextRoom).toBeNull();
   });
 
   it("refuses Play again from anyone but the host", () => {
     const table = closedTable();
 
     expect(playAgain(table, "bob")).toEqual({ ok: false, reason: "not_host" });
-    expect(royaltyTable(table.state, "bob").nextRoom).toBeNull();
+    expect(royaltyTable(table.state, uid("bob")).nextRoom).toBeNull();
   });
 
   it("refuses Play again while the Room is still open", () => {
@@ -65,7 +68,10 @@ describe("royalty reducer — Play again", () => {
 
     playAgain(table, HOST);
 
-    expect(playAgain(table, HOST, "Zz9yXw8vUt")).toEqual({ ok: false, reason: "next_room_set" });
+    expect(playAgain(table, HOST, slugOf("Zz9yXw8vUt"))).toEqual({
+      ok: false,
+      reason: "next_room_set",
+    });
     expect(royaltyTable(table.state, HOST).nextRoom).toBe(NEXT);
   });
 
@@ -87,8 +93,8 @@ describe("royalty reducer — Play again", () => {
 
     const rebuilt = royaltyReducer.rehydrate(new RoyaltyTable().state, table.durableEvents());
 
-    expect(royaltyTable(rebuilt, "bob").nextRoom).toBe(NEXT);
-    expect(royaltyTable(rebuilt, "bob").closed).not.toBeNull();
+    expect(royaltyTable(rebuilt, uid("bob")).nextRoom).toBe(NEXT);
+    expect(royaltyTable(rebuilt, uid("bob")).closed).not.toBeNull();
   });
 });
 

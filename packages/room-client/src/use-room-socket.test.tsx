@@ -12,6 +12,7 @@ import { decodeIntent } from "@projects/room-protocol/kinds";
 import type { KnownEvent } from "@projects/room-protocol/kinds";
 import type { StateSnapshotPayload } from "@projects/room-protocol/tictactoe";
 
+import { pos, slugOf, uid } from "./_ids-test-utils";
 import { onRoomDecodeFailure } from "./decode-failures";
 import type { RoomDecodeFailure } from "./decode-failures";
 import { useRoomSocket } from "./use-room-socket";
@@ -38,7 +39,7 @@ function frame<K extends KnownEvent["kind"]>(kind: K, payload: PayloadOf<K>): st
     payload,
     id: `e${position}`,
     ts: 1_796_300_000_000,
-    position,
+    position: pos(position),
     from: null,
     durable: false,
   });
@@ -50,7 +51,7 @@ const UNDECODABLE_BOARD = JSON.stringify({
   payload: { board: "full" },
   id: "bad",
   ts: 0,
-  position: 0,
+  position: pos(0),
   from: null,
   durable: false,
 });
@@ -75,7 +76,7 @@ const COPY = new Map([
 type Options = UseRoomSocketOptions<"tictactoe.state_snapshot">;
 
 const defaults: Options = {
-  slug: "ttt1",
+  slug: slugOf("ttt1"),
   socketOptionsFor,
   snapshotKind: "tictactoe.state_snapshot",
   rejectionCopy: (reason) => COPY.get(reason) ?? null,
@@ -143,7 +144,7 @@ describe("useRoomSocket", () => {
   });
 
   it("has no snapshot when no kind is asked for", async () => {
-    const { result } = renderHook(() => useRoomSocket({ slug: "ttt1", socketOptionsFor }));
+    const { result } = renderHook(() => useRoomSocket({ slug: slugOf("ttt1"), socketOptionsFor }));
 
     await socketNumber(1);
 
@@ -158,7 +159,7 @@ describe("useRoomSocket", () => {
 
     await connect({ onEvent });
 
-    act(() => latestSocket().deliver(frame("chat.typing", { userId: "u_bob" })));
+    act(() => latestSocket().deliver(frame("chat.typing", { userId: uid("u_bob") })));
 
     expect(onEvent).toHaveBeenCalledWith(expect.objectContaining({ kind: "chat.typing" }));
   });
@@ -320,7 +321,7 @@ describe("useRoomSocket", () => {
     const { result } = await connect();
 
     act(() => latestSocket().deliver(frame("room.closed", {})));
-    act(() => latestSocket().deliver(frame("room.next", { slug: "Kq7mZp2rTx" })));
+    act(() => latestSocket().deliver(frame("room.next", { slug: slugOf("Kq7mZp2rTx") })));
     act(() => latestSocket().deliver(frame("tictactoe.state_snapshot", board(EMPTY))));
     act(() => latestSocket().drop());
 
@@ -356,7 +357,7 @@ describe("useRoomSocket", () => {
 
     act(() => first.deliver(frame("tictactoe.state_snapshot", board(EMPTY))));
 
-    rerender({ ...defaults, slug: "ttt2" });
+    rerender({ ...defaults, slug: slugOf("ttt2") });
 
     expect(result.current.connection).toBe("connecting");
     expect(result.current.snapshot).toBeNull();

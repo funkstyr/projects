@@ -1,3 +1,4 @@
+import type { UserId } from "@projects/room-protocol/ids";
 import type { SessionTally } from "@projects/room-protocol/royalty";
 
 import { ALL_SEATS } from "../engine";
@@ -36,7 +37,7 @@ export function tallyGame(
 
 function withTitle(
   players: SessionTally["players"],
-  userId: string,
+  userId: UserId,
   title: Title,
 ): SessionTally["players"] {
   const index = players.findIndex((p) => p.userId === userId);
@@ -48,7 +49,7 @@ function withTitle(
 
 // One viewer's summary; all zeros for anyone with no finished Game here
 // (an anonymous Spectator is null).
-export function summaryFor(tally: SessionTally, userId: string | null): SessionSummary {
+export function summaryFor(tally: SessionTally, userId: UserId | null): SessionSummary {
   const mine = tally.players.find((p) => p.userId === userId);
 
   const roleCounts = {

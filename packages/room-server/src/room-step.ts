@@ -1,6 +1,6 @@
 import type { EventEnvelope } from "@projects/room-protocol/envelope";
-import { eventPosition } from "@projects/room-protocol/ids";
-import type { EventPosition } from "@projects/room-protocol/ids";
+import { eventPosition, userId } from "@projects/room-protocol/ids";
+import type { EventPosition, UserId } from "@projects/room-protocol/ids";
 import type { KnownEvent } from "@projects/room-protocol/kinds";
 import type { RejectionReason } from "@projects/room-protocol/rejections";
 import type { ActorIntent, RoomSignal, KindReducer } from "@projects/room-protocol/room-kind";
@@ -29,6 +29,10 @@ export function positionAfter(position: number): EventPosition {
   return eventPosition.assert(position + 1);
 }
 
+// The `fromUserId` the intents a Room feeds itself carry (a driver's ticks,
+// vacates). Not a real User id.
+export const SYSTEM_USER_ID: UserId = userId.assert("system");
+
 export type EventClock = { now: () => number; nextEventId: () => string };
 
 export type RoomStep<TState> =
@@ -50,7 +54,7 @@ export function stepRoom<TState>(
   reducer: KindReducer<TState>,
   state: TState,
   intent: ActorIntent,
-  fromUserId: string,
+  fromUserId: UserId,
   nextPosition: EventPosition,
   clock: EventClock,
 ): RoomStep<TState> {
@@ -118,7 +122,7 @@ export function rejectionEnvelope(
 export function viewEnvelope<TState>(
   reducer: KindReducer<TState>,
   state: TState,
-  viewerId: string | null,
+  viewerId: UserId | null,
   position: EventPosition,
   clock: EventClock,
 ): EventEnvelope | null {

@@ -3,7 +3,7 @@ import { createClient } from "@libsql/client";
 import type { RoomRow } from "@projects/room-protocol/room-kind";
 import { royaltyRoomKind } from "@projects/royalty/room";
 
-import { cid, uid } from "../_ids-test-utils";
+import { cid, slugOf, uid } from "../_ids-test-utils";
 import { createTestDb, seedRoom, seedUser, tempDbUrl, testDbOn } from "../_test-utils";
 import { RoomActor } from "../room-actor";
 import { hostedModule } from "../room-kinds";
@@ -38,10 +38,10 @@ export type SimFailure = {
 
 const ROOM: RoomRow = {
   id: "room-sim",
-  slug: "slug-sim",
+  slug: slugOf("slugsim"),
   kind: "royalty",
   name: null,
-  createdBy: "alice",
+  createdBy: uid("alice"),
   createdAt: 0,
 };
 

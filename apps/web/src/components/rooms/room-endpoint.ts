@@ -3,6 +3,7 @@ import { guestRoomBackend, serverRoomBackend } from "@projects/game-shell/room-b
 import type { RoomBackend } from "@projects/game-shell/room-backend";
 import { roomSocketOptions, storedGuestSecret } from "@projects/room-client/room-endpoint";
 import type { RoomSocketOptions } from "@projects/room-client/room-endpoint";
+import type { RoomSlug } from "@projects/room-protocol/ids";
 import { client } from "@/utils/orpc";
 
 // Game Rooms are guest Rooms on the Cloudflare rooms-worker when
@@ -20,7 +21,7 @@ export const roomBackend: RoomBackend =
     : guestRoomBackend(env.VITE_ROOM_HOST, { chat: env.VITE_GUEST_ROOM_CHAT });
 
 // Chat Rooms only live on the Bun server, whatever `VITE_ROOM_HOST` says.
-export function serverRoomSocketOptions(slug: string): RoomSocketOptions {
+export function serverRoomSocketOptions(slug: RoomSlug): RoomSocketOptions {
   return roomSocketOptions(slug, {
     serverUrl: env.VITE_SERVER_URL,
     roomHost: undefined,

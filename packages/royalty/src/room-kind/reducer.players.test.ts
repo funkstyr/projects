@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { ReducerContext } from "@projects/room-protocol/room-kind";
 import { stateSnapshotPayload } from "@projects/room-protocol/royalty";
 
+import { iid, uid } from "../_ids-test-utils";
 import { dealGame, enumerateLegalPlays, gameIsOver } from "../engine";
 import type { Card } from "../engine";
 import { makeIdCounter, makeRoom } from "./_room-test-utils";
@@ -14,7 +15,7 @@ import type { RoyaltyEvent, RoyaltyIntent, RoyaltyState } from "./reducer";
 // and every move a Player sends going through the same rules as a bot's.
 
 function ctx(fromUserId: string): ReducerContext {
-  return { now: () => 100, nextEventId: makeIdCounter(), fromUserId };
+  return { now: () => 100, nextEventId: makeIdCounter(), fromUserId: uid(fromUserId) };
 }
 
 function fresh(): RoyaltyState {
@@ -48,7 +49,7 @@ function botsUntilHuman(step: Step): Step {
 
     const next = royaltyBotDriver.next(current.state, {
       random: () => 0.5,
-      nextIntentId: () => "t",
+      nextIntentId: () => iid("t"),
     });
 
     if (next === null) {
@@ -61,21 +62,21 @@ function botsUntilHuman(step: Step): Step {
   throw new Error("driver never stopped");
 }
 
-const claim: RoyaltyIntent = { kind: "royalty.claim_seat", payload: {}, intentId: "i" };
-const start: RoyaltyIntent = { kind: "royalty.start", payload: {}, intentId: "i" };
-const pass: RoyaltyIntent = { kind: "royalty.pass", payload: {}, intentId: "i" };
-const release: RoyaltyIntent = { kind: "royalty.release_seat", payload: {}, intentId: "i" };
+const claim: RoyaltyIntent = { kind: "royalty.claim_seat", payload: {}, intentId: iid("i") };
+const start: RoyaltyIntent = { kind: "royalty.start", payload: {}, intentId: iid("i") };
+const pass: RoyaltyIntent = { kind: "royalty.pass", payload: {}, intentId: iid("i") };
+const release: RoyaltyIntent = { kind: "royalty.release_seat", payload: {}, intentId: iid("i") };
 
 function play(cards: ReadonlyArray<Card>): RoyaltyIntent {
-  return { kind: "royalty.play_hand", payload: { cards: [...cards] }, intentId: "i" };
+  return { kind: "royalty.play_hand", payload: { cards: [...cards] }, intentId: iid("i") };
 }
 
 function deal(seed: number): RoyaltyIntent {
-  return { kind: "royalty.bot_tick", payload: { action: "deal", seed }, intentId: "i" };
+  return { kind: "royalty.bot_tick", payload: { action: "deal", seed }, intentId: iid("i") };
 }
 
 function vacate(userId: string): RoyaltyIntent {
-  return { kind: "royalty.vacate", payload: { userId }, intentId: "i" };
+  return { kind: "royalty.vacate", payload: { userId: uid(userId) }, intentId: iid("i") };
 }
 
 // A deal where Seat 0 holds the 3 of clubs, so Alice leads Game 1.
@@ -112,7 +113,9 @@ function playGameOut(from: Step): Step {
 }
 
 function tableFor(state: RoyaltyState, viewer: string | null) {
-  return stateSnapshotPayload.assert(royaltyReducer.view?.(state, viewer)?.payload);
+  return stateSnapshotPayload.assert(
+    royaltyReducer.view?.(state, viewer === null ? null : uid(viewer))?.payload,
+  );
 }
 
 describe("royaltyReducer — lobby and Seats", () => {
@@ -120,7 +123,7 @@ describe("royaltyReducer — lobby and Seats", () => {
     const step = apply({ state: fresh(), events: [] }, claim, "alice");
 
     expect(
-      royaltyBotDriver.next(step.state, { random: () => 0.5, nextIntentId: () => "t" }),
+      royaltyBotDriver.next(step.state, { random: () => 0.5, nextIntentId: () => iid("t") }),
     ).toBeNull();
 
     const started = apply(step, start, "alice");
@@ -141,7 +144,7 @@ describe("royaltyReducer — lobby and Seats", () => {
         durable: true,
         payload: {
           occupancy: [
-            { kind: "human", userId: "alice", seatedAtGame: 1 },
+            { kind: "human", userId: uid("alice"), seatedAtGame: 1 },
             { kind: "bot", strategy: "hard" },
             { kind: "bot", strategy: "hard" },
             { kind: "bot", strategy: "hard" },
@@ -176,7 +179,7 @@ describe("royaltyReducer — lobby and Seats", () => {
 
     expect(released.state.occupancy.every((slot) => slot.kind === "bot")).toBe(true);
     expect(
-      royaltyBotDriver.next(released.state, { random: () => 0.5, nextIntentId: () => "t" }),
+      royaltyBotDriver.next(released.state, { random: () => 0.5, nextIntentId: () => iid("t") }),
     ).not.toBeNull();
   });
 
@@ -241,7 +244,7 @@ describe("royaltyReducer — lobby and Seats", () => {
     step = apply(step, start, "a");
     step = apply(step, deal(3), "system");
 
-    expect(step.state.occupancy[1]).toEqual({ kind: "human", userId: "e", seatedAtGame: 1 });
+    expect(step.state.occupancy[1]).toEqual({ kind: "human", userId: uid("e"), seatedAtGame: 1 });
     expect(step.state.queue).toEqual([]);
   });
 
@@ -274,7 +277,7 @@ describe("royaltyReducer — a Player's moves", () => {
 
     expect(step.state.game!.turn).toBe(0);
     expect(
-      royaltyBotDriver.next(step.state, { random: () => 0.5, nextIntentId: () => "t" }),
+      royaltyBotDriver.next(step.state, { random: () => 0.5, nextIntentId: () => iid("t") }),
     ).toBeNull();
   });
 

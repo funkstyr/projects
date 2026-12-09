@@ -1,3 +1,5 @@
+import { roomSlug } from "@projects/room-protocol/ids";
+import type { RoomSlug } from "@projects/room-protocol/ids";
 import type { GameRoomKind } from "@projects/room-protocol/room-kind";
 
 export type RoomSocketOptions = {
@@ -25,7 +27,7 @@ export type RoomEndpointConfig = {
 // Where a Room's socket goes. Both hosts serve `/ws/room/:slug`:
 // the Bun server identifies a Member by session cookie, the Cloudflare
 // rooms-worker by a guest secret the browser keeps.
-export function roomSocketOptions(slug: string, config: RoomEndpointConfig): RoomSocketOptions {
+export function roomSocketOptions(slug: RoomSlug, config: RoomEndpointConfig): RoomSocketOptions {
   const url = new URL(config.roomHost ?? config.serverUrl);
 
   const options: RoomSocketOptions = {
@@ -73,8 +75,10 @@ const SLUG_ALPHABET = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
 // Guest Rooms have no database row to create: the Durable Object for a slug
 // comes into being on first connect, so the browser picks the slug.
-export function newGuestRoomSlug(): string {
+export function newGuestRoomSlug(): RoomSlug {
   const bytes = crypto.getRandomValues(new Uint8Array(10));
 
-  return Array.from(bytes, (b) => SLUG_ALPHABET[b % SLUG_ALPHABET.length]).join("");
+  return roomSlug.assert(
+    Array.from(bytes, (b) => SLUG_ALPHABET[b % SLUG_ALPHABET.length]).join(""),
+  );
 }

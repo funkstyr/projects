@@ -118,6 +118,7 @@
     "tailwindcss": "catalog:"
   },
   "unexported": [
+    "src/_ids-test-utils.ts",
     "src/game-routes.ts",
     "src/nav-current.ts",
     "src/nav-header.tsx",

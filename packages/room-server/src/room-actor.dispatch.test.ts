@@ -9,6 +9,7 @@ import { enumerateLegalPlays } from "@projects/royalty/engine";
 import type { Card } from "@projects/royalty/engine";
 import { royaltyRoomKind } from "@projects/royalty/room";
 
+import { iid, slugOf, uid } from "./_ids-test-utils";
 import {
   eventsOfKind,
   makeConnection,
@@ -32,14 +33,14 @@ let now = 1000;
 
 const royaltyRoom: RoomRow = {
   id: "room-r",
-  slug: "slug-r",
+  slug: slugOf("slugr"),
   kind: "royalty",
   name: null,
-  createdBy: "alice",
+  createdBy: uid("alice"),
   createdAt: 0,
 };
 
-const chatRoom: RoomRow = { ...royaltyRoom, id: "room-c", slug: "slug-c", kind: "chat" };
+const chatRoom: RoomRow = { ...royaltyRoom, id: "room-c", slug: slugOf("slugc"), kind: "chat" };
 
 beforeEach(async () => {
   now = 1000;
@@ -72,12 +73,12 @@ function latestTable(conn: CapturedConnection): StateSnapshotPayload {
   return stateSnapshotPayload.assert(last.payload);
 }
 
-const claim: ActorIntent = { kind: "royalty.claim_seat", payload: {}, intentId: "claim" };
+const claim: ActorIntent = { kind: "royalty.claim_seat", payload: {}, intentId: iid("claim") };
 
-const start: ActorIntent = { kind: "royalty.start", payload: {}, intentId: "start" };
+const start: ActorIntent = { kind: "royalty.start", payload: {}, intentId: iid("start") };
 
 function playHand(cards: ReadonlyArray<Card>, intentId: string): ActorIntent {
-  return { kind: "royalty.play_hand", payload: { cards: [...cards] }, intentId };
+  return { kind: "royalty.play_hand", payload: { cards: [...cards] }, intentId: iid(intentId) };
 }
 
 // Alice takes a Seat and starts the Room; the first tick deals.
@@ -116,7 +117,7 @@ async function alicePlaysAHand(
       }
 
       // eslint-disable-next-line no-await-in-loop -- moves are sequential by design
-      await actor.submit(alice, { kind: "royalty.pass", payload: {}, intentId: `pass-${i}` });
+      await actor.submit(alice, { kind: "royalty.pass", payload: {}, intentId: iid(`pass-${i}`) });
     } else {
       // eslint-disable-next-line no-await-in-loop -- ticks are sequential by design
       await scheduler.runNext();
@@ -238,7 +239,7 @@ describe("RoomActor — a Chat Room", () => {
     const [rejection] = eventsOfKind(alice, "room.intent_rejected");
 
     expect(rejection && rejectionPayload(rejection)).toEqual({
-      intentId: "stray",
+      intentId: iid("stray"),
       reason: "unknown_intent_kind",
     });
   });

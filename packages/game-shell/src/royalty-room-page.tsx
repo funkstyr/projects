@@ -1,4 +1,5 @@
 import { useCallback } from "react";
+import { type } from "arktype";
 
 import { useChatDraft } from "@projects/room-client/chat-draft";
 import type { ChatDraft } from "@projects/room-client/chat-draft";
@@ -11,6 +12,8 @@ import {
   useRoomChat,
 } from "@projects/room-client/use-room-chat";
 import type { ChatActions, RoomChat } from "@projects/room-client/use-room-chat";
+import { roomSlug } from "@projects/room-protocol/ids";
+import type { RoomSlug } from "@projects/room-protocol/ids";
 import { RoyaltyRoom } from "@projects/royalty/royalty-room";
 import type { RoyaltyChat } from "@projects/royalty/royalty-room";
 import { useRoyaltySocket } from "@projects/royalty/use-royalty-socket";
@@ -41,14 +44,22 @@ export function RoyaltyRoomPage({
     return <RoomsUnavailable kind="royalty" />;
   }
 
+  const roomSlugOf = roomSlug(slug);
+
+  if (roomSlugOf instanceof type.errors) {
+    return <RoomsUnavailable kind="royalty" reason="no_room" />;
+  }
+
   const socketOptionsFor = backend.socketOptionsFor("royalty", search.visibility);
 
   // Keyed so moving to another Room starts its socket, Table and chat fresh.
-  return <LiveRoom key={slug} slug={slug} socketOptionsFor={socketOptionsFor} backend={backend} />;
+  return (
+    <LiveRoom key={slug} slug={roomSlugOf} socketOptionsFor={socketOptionsFor} backend={backend} />
+  );
 }
 
 type LiveRoomProps = {
-  slug: string;
+  slug: RoomSlug;
   socketOptionsFor: SocketOptionsFor;
   backend: RoomBackend;
 };

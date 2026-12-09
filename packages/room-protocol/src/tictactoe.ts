@@ -16,16 +16,16 @@ const winningLine = type([cellIndex, cellIndex, cellIndex]);
 // non-X Member to move on O's turn claims O.
 export const movePayload = type({ cell: cellIndex });
 
-export type MovePayload = typeof movePayload.inferIn;
+export type MovePayload = typeof movePayload.infer;
 
 // Either player asks for another Game once the current one is decided.
 export const rematchPayload = type({});
 
-export type RematchPayload = typeof rematchPayload.inferIn;
+export type RematchPayload = typeof rematchPayload.infer;
 
 export const movedPayload = type({ side, cell: cellIndex });
 
-export type MovedPayload = typeof movedPayload.inferIn;
+export type MovedPayload = typeof movedPayload.infer;
 
 // A fresh board, with the players' sides swapped from the last Game.
 export const gameStartedPayload = type({
@@ -34,7 +34,7 @@ export const gameStartedPayload = type({
   o: "string >= 1",
 });
 
-export type GameStartedPayload = typeof gameStartedPayload.inferIn;
+export type GameStartedPayload = typeof gameStartedPayload.infer;
 
 const status = type({ kind: "'playing'", turn: side })
   .or({ kind: "'won'", winner: side, line: winningLine })
@@ -50,4 +50,4 @@ export const stateSnapshotPayload = type({
   mySide: side.or("null"),
 });
 
-export type StateSnapshotPayload = typeof stateSnapshotPayload.inferIn;
+export type StateSnapshotPayload = typeof stateSnapshotPayload.infer;
