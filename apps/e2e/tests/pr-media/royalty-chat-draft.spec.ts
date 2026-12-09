@@ -5,8 +5,7 @@ import { newUser, open, signUp } from "../../web-tests/users";
 import { logTicker } from "../royalty/log-sheet";
 import { recordFlow } from "./media";
 
-// A signed-in Royalty Room's chat on a phone (guest Rooms carry none while GUEST_ROOM_CHAT is
-// off): a half-typed line across closing the Log/Chat sheet, then the ticker after the phone is
+// A signed-in Royalty Room's chat on a phone (production's guest Rooms carry none): a half-typed line across closing the Log/Chat sheet, then the ticker after the phone is
 // turned on its side, where the chat shows beside the Table, and back. Only steps that hold on
 // main too are asserted, so the same flow captures a before and an after.
 test(

@@ -18,7 +18,7 @@ const TAKES_CHAT: ReadonlySet<RoomKind> = new Set(["royalty"]);
 
 // The module a Room of this kind runs on either host: the kind's own, plus
 // chat where the kind takes it and the host allows it (the rooms-worker's
-// `GUEST_ROOM_CHAT`), dispatching intents by kind.
+// `GUEST_ROOM_CHAT` var), dispatching intents by kind.
 export function hostedModule(
   kindModule: RoomKindModule,
   { chat = true }: { chat?: boolean } = {},

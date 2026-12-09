@@ -8,7 +8,7 @@ import { renderInRouter } from "./testing/render-in-router";
 import { TicTacToePage } from "./tic-tac-toe-page";
 import { TimerPage } from "./timer-page";
 
-const guests = guestRoomBackend("https://rooms.example");
+const guests = guestRoomBackend("https://rooms.example", { chat: false });
 
 const EASY = { difficulty: "easy" } as const;
 

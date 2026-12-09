@@ -5,7 +5,6 @@ import {
 } from "@projects/room-client/room-endpoint";
 import type { RoomSocketOptions, RoomVisibility } from "@projects/room-client/room-endpoint";
 import type { LobbyKind } from "@projects/room-client/use-open-games";
-import { GUEST_ROOM_CHAT } from "@projects/room-protocol/features";
 
 // The game Rooms the shell hosts. Chat Rooms are the web app's own.
 export type RoomKind = LobbyKind;
@@ -37,10 +36,14 @@ export type RoomBackend = {
   chat?: ChatSenders;
 };
 
+// What a guest backend offers beyond play: chat for seated guests, which needs a rooms-worker
+// with its `GUEST_ROOM_CHAT` var on too (the build's `VITE_GUEST_ROOM_CHAT`). Off in production.
+export type GuestRoomOptions = { chat: boolean };
+
 // Guest Rooms on the Cloudflare rooms-worker: there is no row to create, so
 // opening one is picking a fresh slug, and the browser's guest secret holds
 // its Seat.
-export function guestRoomBackend(roomHost: string): RoomBackend {
+export function guestRoomBackend(roomHost: string, guest: GuestRoomOptions): RoomBackend {
   const optionsFor = (kind: RoomKind, visibility: RoomVisibility): SocketOptionsFor => {
     const config = {
       serverUrl: roomHost,
@@ -65,8 +68,7 @@ export function guestRoomBackend(roomHost: string): RoomBackend {
     openRoom: async () => newGuestRoomSlug(),
     socketOptionsFor: (kind, visibility = "private") => options[kind][visibility],
     lobby: { roomHost },
-    // Seated guests chat only while `GUEST_ROOM_CHAT` is on.
-    ...(GUEST_ROOM_CHAT && { chat: "seated" as const }),
+    ...(guest.chat && { chat: "seated" as const }),
   };
 }
 

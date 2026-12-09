@@ -4,7 +4,7 @@ import { replayLog } from "@projects/room-server/room-step";
 import type { LoggedEvent } from "@projects/room-server/room-step";
 
 import { moduleFor, roomKindOf } from "./room-kinds";
-import type { WorkerRoomKind } from "./room-kinds";
+import type { HostOptions, WorkerRoomKind } from "./room-kinds";
 import { visibilityOf } from "./room-session";
 import type { Visibility } from "./room-session";
 import type { Founding, RoomStore } from "./room-store";
@@ -31,10 +31,11 @@ export function foundRoom(
   store: RoomStore,
   objectId: string,
   founding: Founding & { kind: WorkerRoomKind },
+  host: HostOptions,
 ): LoadedRoom {
   store.found(founding);
 
-  const kindModule = moduleFor(founding.kind);
+  const kindModule = moduleFor(founding.kind, host);
   const row = roomRow(objectId, founding.creatorId, founding.kind);
   const state = kindModule.reducer.initialState(row);
 
@@ -42,7 +43,7 @@ export function foundRoom(
 }
 
 // Rebuilds the Room from its stored events; null when it was never founded.
-export function loadRoom(store: RoomStore, objectId: string): LoadedRoom | null {
+export function loadRoom(store: RoomStore, objectId: string, host: HostOptions): LoadedRoom | null {
   const meta = store.meta();
 
   const creatorId = meta.get("creator");
@@ -58,7 +59,7 @@ export function loadRoom(store: RoomStore, objectId: string): LoadedRoom | null 
     return { position: row.position, event: parsed.ok ? parsed.value : null };
   });
 
-  const kindModule = moduleFor(kind);
+  const kindModule = moduleFor(kind, host);
   const initial = kindModule.reducer.initialState(roomRow(objectId, creatorId, kind));
   const { state, nextPosition, closed, finished } = replayLog(kindModule.reducer, initial, log);
   const slug = meta.get("slug") ?? null;

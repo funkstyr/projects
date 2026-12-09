@@ -84,7 +84,9 @@ describe("OpenRoomPage", () => {
   it("lists Open games and offers Quick match once, as the main action, with a Lobby", async () => {
     emptyLobby();
 
-    await renderInRouter(() => <OpenRoomPage kind="royalty" backend={guestRoomBackend(HOST)} />);
+    await renderInRouter(() => (
+      <OpenRoomPage kind="royalty" backend={guestRoomBackend(HOST, { chat: false })} />
+    ));
 
     expect(screen.getByRole("heading", { name: "Open games" })).toBeTruthy();
     expect(await screen.findByText(/^No one is waiting right now\./)).toBeTruthy();
@@ -99,7 +101,9 @@ describe("OpenRoomPage", () => {
   it("keeps Visibility in Room options, closed and private until changed", async () => {
     emptyLobby();
 
-    await renderInRouter(() => <OpenRoomPage kind="royalty" backend={guestRoomBackend(HOST)} />);
+    await renderInRouter(() => (
+      <OpenRoomPage kind="royalty" backend={guestRoomBackend(HOST, { chat: false })} />
+    ));
 
     const options = screen.getByRole("button", { name: "Room options" });
 
@@ -115,7 +119,7 @@ describe("OpenRoomPage", () => {
     emptyLobby();
 
     const router = await renderInRouter(() => (
-      <OpenRoomPage kind="tictactoe" backend={guestRoomBackend(HOST)} />
+      <OpenRoomPage kind="tictactoe" backend={guestRoomBackend(HOST, { chat: false })} />
     ));
 
     fireEvent.click(screen.getByRole("button", { name: "Room options" }));

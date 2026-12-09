@@ -3,7 +3,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { checkWorkerEnv, envOnce, misconfigured } from "./worker-env";
 
 // Bindings are objects workerd provides; their contents don't matter to the check.
-const BINDINGS = { ROOM: {}, LOBBY: {}, ROYALTY_ANALYTICS: {}, GAME_ARCHIVE: {} };
+const BINDINGS = {
+  ROOM: {},
+  LOBBY: {},
+  ROYALTY_ANALYTICS: {},
+  GAME_ARCHIVE: {},
+  GUEST_ROOM_CHAT: "off",
+};
 
 describe("checkWorkerEnv", () => {
   it("passes production's origins, a Preview wildcard and a local port, as their list", () => {
@@ -22,6 +28,18 @@ describe("checkWorkerEnv", () => {
         "http://localhost:4173",
       ],
     });
+  });
+
+  it("takes guest chat on or off, and refuses anything else, naming the var", () => {
+    const origins = "https://funkstyr.me";
+
+    expect(
+      checkWorkerEnv({ ...BINDINGS, ALLOWED_ORIGINS: origins, GUEST_ROOM_CHAT: "on" }).ok,
+    ).toBe(true);
+
+    const typo = checkWorkerEnv({ ...BINDINGS, ALLOWED_ORIGINS: origins, GUEST_ROOM_CHAT: "true" });
+
+    expect(typo.ok ? "" : typo.problem).toMatch(/^GUEST_ROOM_CHAT must be/);
   });
 
   it("refuses an empty list, naming the var", () => {
@@ -50,6 +68,7 @@ describe("checkWorkerEnv", () => {
       LOBBY: {},
       ROYALTY_ANALYTICS: {},
       ALLOWED_ORIGINS: "https://funkstyr.me",
+      GUEST_ROOM_CHAT: "off",
     });
 
     expect(check.ok ? "" : check.problem).toMatch(/GAME_ARCHIVE/);

@@ -1,12 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { GUEST_ROOM_CHAT } from "@projects/room-protocol/features";
-
 import { guestRoomBackend, serverRoomBackend } from "./room-backend";
 import type { RoomKind } from "./room-backend";
 
 describe("guestRoomBackend", () => {
-  const backend = guestRoomBackend("https://rooms.example.com");
+  const backend = guestRoomBackend("https://rooms.example.com", { chat: false });
 
   it("founds a Room on the rooms-worker as a guest of the asked kind and Visibility", () => {
     const options = backend.socketOptionsFor("royalty", "public")("abc123");
@@ -49,11 +47,11 @@ describe("guestRoomBackend", () => {
     expect(backend.lobby).toEqual({ roomHost: "https://rooms.example.com" });
   });
 
-  it.runIf(GUEST_ROOM_CHAT)("carries chat only seated guests may send", () => {
-    expect(backend.chat).toBe("seated");
+  it("carries chat only seated guests may send, while guest chat is on", () => {
+    expect(guestRoomBackend("https://rooms.example.com", { chat: true }).chat).toBe("seated");
   });
 
-  it.runIf(!GUEST_ROOM_CHAT)("carries no chat while guest chat is off", () => {
+  it("carries no chat while guest chat is off, as in production", () => {
     expect(backend.chat).toBeUndefined();
   });
 });

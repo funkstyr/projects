@@ -27,7 +27,8 @@ import {
 } from "./guest-chat";
 import { logEvent } from "./log";
 import { RoomAlarm } from "./room-alarm";
-import { roomKindOf } from "./room-kinds";
+import { hostOptionsOf, roomKindOf } from "./room-kinds";
+import type { HostOptions } from "./room-kinds";
 import { listedRoom, RoomListing } from "./room-listing";
 import { foundRoom, loadRoom } from "./room-loader";
 import type { LoadedRoom } from "./room-loader";
@@ -73,6 +74,7 @@ export class RoomObject extends DurableObject<Env> {
   private readonly store: RoomStore;
   private readonly timers: RoomAlarm;
   private readonly listing: RoomListing;
+  private readonly host: HostOptions;
   // Each guest's recent intents, for the kind's send budgets. In memory only:
   // it resets if the object hibernates, which a guest sending fast enough to
   // meet a budget keeps it from doing.
@@ -86,9 +88,10 @@ export class RoomObject extends DurableObject<Env> {
     this.store.migrate();
     this.timers = new RoomAlarm(ctx.storage);
     this.listing = new RoomListing(this.store, env.LOBBY, (p) => ctx.waitUntil(p));
+    this.host = hostOptionsOf(env);
 
     void ctx.blockConcurrencyWhile(async () => {
-      this.room = loadRoom(this.store, ctx.id.toString());
+      this.room = loadRoom(this.store, ctx.id.toString(), this.host);
     });
   }
 
@@ -109,7 +112,7 @@ export class RoomObject extends DurableObject<Env> {
     if (this.room === null && viewerId !== null && kind !== null && slug !== null) {
       const visibility = visibilityOf(url.searchParams.get("visibility"));
       const founding = { creatorId: viewerId, kind, slug, visibility };
-      this.room = foundRoom(this.store, this.ctx.id.toString(), founding);
+      this.room = foundRoom(this.store, this.ctx.id.toString(), founding, this.host);
       logEvent("room_founded", { slug, kind, visibility });
     }
 
@@ -223,7 +226,7 @@ export class RoomObject extends DurableObject<Env> {
     const kind = roomKindOf(founding.kind);
 
     if (this.room === null && kind !== null) {
-      this.room = foundRoom(this.store, this.ctx.id.toString(), { ...founding, kind });
+      this.room = foundRoom(this.store, this.ctx.id.toString(), { ...founding, kind }, this.host);
       logEvent("room_founded", { slug: founding.slug, kind, visibility: founding.visibility });
     }
 

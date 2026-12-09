@@ -108,7 +108,10 @@ describe("RoyaltyRoomPage — Play again", () => {
   });
 
   it("picks a fresh slug for a guest host, which the closed Room founds for them", async () => {
-    await openClosedRoom(guestRoomBackend("https://rooms.example"), closedTable(true));
+    await openClosedRoom(
+      guestRoomBackend("https://rooms.example", { chat: false }),
+      closedTable(true),
+    );
 
     fireEvent.click(await screen.findByRole("button", { name: "Play again" }));
 
@@ -123,7 +126,7 @@ describe("RoyaltyRoomPage — Play again", () => {
 
   it("doesn't follow a next Room this client didn't ask for", async () => {
     const router = await openClosedRoom(
-      guestRoomBackend("https://rooms.example"),
+      guestRoomBackend("https://rooms.example", { chat: false }),
       closedTable(true),
     );
 
@@ -196,7 +199,7 @@ describe("RoyaltyRoomPage — Play again", () => {
 
   it("takes everyone else to the next Room with Join the next game", async () => {
     const router = await openClosedRoom(
-      guestRoomBackend("https://rooms.example"),
+      guestRoomBackend("https://rooms.example", { chat: false }),
       closedTable(false, NEXT),
     );
 
