@@ -6,7 +6,7 @@ import {
   double,
   integer,
   property,
-  subarray,
+  record,
   tuple,
 } from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -19,10 +19,9 @@ import {
   classifyHand,
   dealGame,
   enumerateLegalPlays,
-  freshDeck,
   gameIsOver,
 } from "./engine";
-import type { Action, Card, GameState, Hand, HandType, Seat } from "./engine";
+import type { Action, Card, GameState, Hand, HandType, Rank, Seat, Suit } from "./engine";
 
 // Whole Games played by bots, random legal players and garbage input, each move checked
 // against the rules. fast-check picks the deal, who sits where and every random choice,
@@ -216,6 +215,11 @@ function playGame(seed: number, players: ReadonlyArray<Player>, random: () => nu
 }
 
 const player = constantFrom<Player>("easy", "hard", "random");
+const rank = constantFrom<Rank>(3, 4, 5, 6, 7, 8, 9, 10, "J", "Q", "K", "A", "2");
+const suit = constantFrom<Suit>("C", "S", "D", "H");
+
+// Any cards at all: repeats and any order included.
+const looseCards = array(record({ rank, suit }), { minLength: 1, maxLength: 6 });
 
 const choices = array(double({ min: 0, max: 1, maxExcluded: true, noNaN: true }), {
   maxLength: 300,
@@ -248,7 +252,7 @@ describe("applyPlay refuses what the rules don't allow", () => {
         boolean(),
         constantFrom(...HAND_TYPES),
         boolean(),
-        subarray(freshDeck(), { minLength: 1, maxLength: 6 }),
+        looseCards,
         choices,
         (seed, openTrick, type, fromHand, loose, random) => {
           let state = dealGame(seed, "three-of-clubs-holder");
