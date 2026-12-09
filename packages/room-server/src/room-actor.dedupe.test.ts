@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
+import { eraseState } from "@projects/room-protocol/room-kind";
 import type { RoomRow } from "@projects/room-protocol/room-kind";
 
 import {
@@ -22,7 +23,7 @@ beforeEach(async () => {
 });
 
 function makeActor(): RoomActor {
-  return new RoomActor(room, chatRoomKind, {
+  return new RoomActor(room, eraseState(chatRoomKind), {
     db: testDb,
     now: () => 1000,
     nextEventId: makeIdCounter(),

@@ -1,6 +1,7 @@
 import type { EventEnvelope, IntentEnvelope } from "@projects/room-protocol/envelope";
 import type { KnownEvent } from "@projects/room-protocol/kinds";
 import type {
+  ActorIntent,
   GameSignal,
   ReducerContext,
   ReducerResult,
@@ -57,7 +58,7 @@ export type TicTacToeState = {
 
 type Result = ReducerResult<TicTacToeState, TicTacToeEvent>;
 
-export const tictactoeReducer: RoomReducer<TicTacToeIntent, TicTacToeEvent, TicTacToeState> = {
+export const tictactoeReducer: RoomReducer<ActorIntent, TicTacToeEvent, TicTacToeState> = {
   kind: "tictactoe",
 
   initialState(room): TicTacToeState {

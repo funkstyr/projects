@@ -5,7 +5,12 @@ import type {
   TypingPingPayload,
 } from "@projects/room-protocol/chat";
 import type { EventEnvelope, IntentEnvelope } from "@projects/room-protocol/envelope";
-import type { ReducerContext, ReducerResult, RoomReducer } from "@projects/room-protocol/room-kind";
+import type {
+  ActorIntent,
+  ReducerContext,
+  ReducerResult,
+  RoomReducer,
+} from "@projects/room-protocol/room-kind";
 
 type ChatSendMessageIntent = IntentEnvelope & {
   kind: "chat.send_message";
@@ -35,7 +40,7 @@ export type ChatState = { messages: Array<ChatMessageSentEvent> };
 
 const MAX_SNAPSHOT_MESSAGES = 100;
 
-export const chatReducer: RoomReducer<ChatIntent, ChatEvent, ChatState> = {
+export const chatReducer: RoomReducer<ActorIntent, ChatEvent, ChatState> = {
   kind: "chat",
 
   initialState(): ChatState {
@@ -55,7 +60,7 @@ export const chatReducer: RoomReducer<ChatIntent, ChatEvent, ChatState> = {
 
   handle(
     state: ChatState,
-    intent: ChatIntent,
+    intent: ActorIntent,
     ctx: ReducerContext,
   ): ReducerResult<ChatState, ChatEvent> {
     switch (intent.kind) {

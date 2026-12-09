@@ -1,5 +1,8 @@
 // sleep(ms, signal) rejects with the signal's reason, its timer cleared, once the signal aborts.
-export type Clock = { now(): number; sleep(ms: number, signal?: AbortSignal): Promise<void> };
+export type Clock = {
+  now: () => number;
+  sleep: (ms: number, signal?: AbortSignal) => Promise<void>;
+};
 
 type BucketOptions = { perSecond: number; burst: number; clock: Clock };
 
@@ -41,7 +44,7 @@ const realClock: Clock = {
 
 // take(signal) resolves when a token is free; an aborted signal rejects it at once and drops it
 // from the queue, so it never spends a token.
-export type TokenBucket = { take(signal?: AbortSignal): Promise<void> };
+export type TokenBucket = { take: (signal?: AbortSignal) => Promise<void> };
 
 export function createTokenBucket(options: BucketOptions): TokenBucket {
   const { perSecond, burst, clock } = options;

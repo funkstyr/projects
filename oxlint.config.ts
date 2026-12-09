@@ -116,6 +116,10 @@ export default defineConfig({
     "import/no-cycle": "error",
     // calls to APIs their library marks @deprecated.
     "typescript/no-deprecated": "error",
+    // methods in types written as properties (`fn: (x: A) => B`), which tsc
+    // checks contravariantly: a method's parameters are checked both ways,
+    // so a Room kind's reducer for one state passed for another.
+    "typescript/method-signature-style": ["error", "property"],
     // conditions the types prove always true or false: dead branches.
     "typescript/no-unnecessary-condition": "error",
     // `||` that also swallows 0 and false. Strings are exempt: `||` on a

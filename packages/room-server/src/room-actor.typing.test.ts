@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { roomEvent } from "@projects/db/schema/room";
+import { eraseState } from "@projects/room-protocol/room-kind";
 import type { RoomRow } from "@projects/room-protocol/room-kind";
 
 import {
@@ -27,7 +28,7 @@ beforeEach(async () => {
 
 describe("RoomActor — chat.typing broadcast lane", () => {
   it("writes no row to room_event when a chat.typing is broadcast", async () => {
-    const actor = new RoomActor(room, chatRoomKind, {
+    const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
       now: () => 1000,
       nextEventId: makeIdCounter(),
@@ -47,7 +48,7 @@ describe("RoomActor — chat.typing broadcast lane", () => {
   });
 
   it("broadcasts chat.typing { userId: sender } to every Member connection", async () => {
-    const actor = new RoomActor(room, chatRoomKind, {
+    const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
       now: () => 1000,
       nextEventId: makeIdCounter(),
@@ -72,7 +73,7 @@ describe("RoomActor — chat.typing broadcast lane", () => {
   it("debounces a second typing_ping from the same Member within 1.5s (no extra broadcast)", async () => {
     let nowMs = 10_000;
 
-    const actor = new RoomActor(room, chatRoomKind, {
+    const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
       now: () => nowMs,
       nextEventId: makeIdCounter(),
@@ -97,7 +98,7 @@ describe("RoomActor — chat.typing broadcast lane", () => {
   it("re-broadcasts chat.typing after the 1.5s window elapses", async () => {
     let nowMs = 10_000;
 
-    const actor = new RoomActor(room, chatRoomKind, {
+    const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
       now: () => nowMs,
       nextEventId: makeIdCounter(),
@@ -118,7 +119,7 @@ describe("RoomActor — chat.typing broadcast lane", () => {
   it("debounce is per Member — Bob's typing is not throttled by Alice's", async () => {
     let nowMs = 10_000;
 
-    const actor = new RoomActor(room, chatRoomKind, {
+    const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
       now: () => nowMs,
       nextEventId: makeIdCounter(),
@@ -138,7 +139,7 @@ describe("RoomActor — chat.typing broadcast lane", () => {
   });
 
   it("does not deliver chat.typing to Spectator connections", async () => {
-    const actor = new RoomActor(room, chatRoomKind, {
+    const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
       now: () => 1000,
       nextEventId: makeIdCounter(),
@@ -162,7 +163,7 @@ describe("RoomActor — chat.typing broadcast lane", () => {
   it("integration: 2 Members + 1 Spectator — Spectator never sees a typing event", async () => {
     let nowMs = 10_000;
 
-    const actor = new RoomActor(room, chatRoomKind, {
+    const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
       now: () => nowMs,
       nextEventId: makeIdCounter(),
@@ -193,7 +194,7 @@ describe("RoomActor — chat.typing broadcast lane", () => {
   });
 
   it("room.snapshot does not include any typing state and recentEvents excludes chat.typing", async () => {
-    const actor = new RoomActor(room, chatRoomKind, {
+    const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
       now: () => 1000,
       nextEventId: makeIdCounter(),

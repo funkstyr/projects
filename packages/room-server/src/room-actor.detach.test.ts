@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { roomMember } from "@projects/db/schema/room";
+import { eraseState } from "@projects/room-protocol/room-kind";
 import type { RoomRow } from "@projects/room-protocol/room-kind";
 
 import {
@@ -28,7 +29,7 @@ describe("RoomActor.detach", () => {
   it("emits room.member_offline and writes lastSeenAt when the user's last connection closes", async () => {
     let clock = 1000;
 
-    const actor = new RoomActor(room, chatRoomKind, {
+    const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
       now: () => clock,
       nextEventId: makeIdCounter(),
@@ -54,7 +55,7 @@ describe("RoomActor.detach", () => {
   });
 
   it("does not emit member_offline when the user still has other live connections", async () => {
-    const actor = new RoomActor(room, chatRoomKind, {
+    const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
       now: () => 1000,
       nextEventId: makeIdCounter(),
@@ -77,7 +78,7 @@ describe("RoomActor.detach", () => {
   it("keeps lastSeenAt null across partial disconnects, then sets it on the last detach", async () => {
     let clock = 1000;
 
-    const actor = new RoomActor(room, chatRoomKind, {
+    const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
       now: () => clock,
       nextEventId: makeIdCounter(),
@@ -104,7 +105,7 @@ describe("RoomActor.detach", () => {
   });
 
   it("stops broadcasting subsequent events to a detached connection", async () => {
-    const actor = new RoomActor(room, chatRoomKind, {
+    const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
       now: () => 1,
       nextEventId: makeIdCounter(),

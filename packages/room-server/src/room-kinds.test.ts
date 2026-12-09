@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { eraseState } from "@projects/room-protocol/room-kind";
 import type {
   ActorIntent,
   ReducerContext,
@@ -10,7 +11,7 @@ import { royaltyRoomKind } from "@projects/royalty/room";
 import { chatRoomKind } from "./chat-kind";
 import { hostedModule, registerRoomKinds, roomKindModule } from "./room-kinds";
 
-const tictactoe: RoomKindModule = { kind: "tictactoe", reducer: { ...chatRoomKind.reducer } };
+const tictactoe = eraseState({ kind: "tictactoe", reducer: { ...chatRoomKind.reducer } });
 
 const ctx: ReducerContext = { now: () => 0, nextEventId: () => "e", fromUserId: "alice" };
 
@@ -52,7 +53,7 @@ describe("roomKindModule", () => {
   });
 
   it("lets a Royalty Room take chat alongside its own intents", () => {
-    registerRoomKinds([royaltyRoomKind]);
+    registerRoomKinds([eraseState(royaltyRoomKind)]);
 
     const module = roomKindModule("royalty");
     const start: ActorIntent = { kind: "royalty.start", payload: {}, intentId: "s" };

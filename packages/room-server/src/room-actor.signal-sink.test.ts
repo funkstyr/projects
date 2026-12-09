@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
+import { eraseState } from "@projects/room-protocol/room-kind";
 import type { RoomSignal, RoomRow } from "@projects/room-protocol/room-kind";
 import { royaltyRoomKind } from "@projects/royalty/room";
 
@@ -35,7 +36,7 @@ describe("RoomActor — signal sink", () => {
     const seen: Array<{ kind: string; slug: string }> = [];
     const scheduler = makeManualScheduler();
 
-    const actor = new RoomActor(room, royaltyRoomKind, {
+    const actor = new RoomActor(room, eraseState(royaltyRoomKind), {
       db: testDb,
       now: () => 1000,
       nextEventId: makeIdCounter(),
@@ -56,7 +57,7 @@ describe("RoomActor — signal sink", () => {
   it("a throwing sink never stops play", async () => {
     const scheduler = makeManualScheduler();
 
-    const actor = new RoomActor(room, royaltyRoomKind, {
+    const actor = new RoomActor(room, eraseState(royaltyRoomKind), {
       db: testDb,
       now: () => 1000,
       nextEventId: makeIdCounter(),

@@ -66,14 +66,18 @@ export type RoomView = { kind: string; payload: unknown };
 
 export interface RoomReducer<TIntent extends IntentEnvelope, TEvent extends EventEnvelope, TState> {
   readonly kind: RoomKind;
-  initialState(room: RoomRow): TState;
+  readonly initialState: (room: RoomRow) => TState;
   // Durable events arrive validated against the protocol, oldest first.
-  rehydrate(state: TState, durableEvents: ReadonlyArray<KnownEvent>): TState;
-  handle(state: TState, intent: TIntent, ctx: ReducerContext): ReducerResult<TState, TEvent>;
-  view?(state: TState, viewerUserId: string | null): RoomView | null;
+  readonly rehydrate: (state: TState, durableEvents: ReadonlyArray<KnownEvent>) => TState;
+  readonly handle: (
+    state: TState,
+    intent: TIntent,
+    ctx: ReducerContext,
+  ) => ReducerResult<TState, TEvent>;
+  readonly view?: (state: TState, viewerUserId: string | null) => RoomView | null;
   // Strips server-only fields from an event before any client sees it. The
   // persisted copy keeps them, so rehydration still has them.
-  redact?(event: EventEnvelope): EventEnvelope;
+  readonly redact?: (event: EventEnvelope) => EventEnvelope;
 }
 
 export type DriverContext = { random: () => number; nextIntentId: () => string };
@@ -83,7 +87,7 @@ export type DriverTick<TIntent> = { delayMs: number; intent: TIntent };
 // Decides the next synthetic intent a Room should feed itself (e.g. a bot's
 // move) and how long to wait first. Pure: the host owns the timer.
 export type RoomDriver<TState, TIntent> = {
-  next(state: TState, ctx: DriverContext): DriverTick<TIntent> | null;
+  readonly next: (state: TState, ctx: DriverContext) => DriverTick<TIntent> | null;
 };
 
 // Every intent a host hands to a reducer. `room.leave` is the host's own.
@@ -125,13 +129,17 @@ export type IntentPolicy = {
 // Room kind).
 export type KindMetrics = (signal: KindSignal, labels: Attributes) => void;
 
-// One Room kind, as both hosts run it. Only `kind` and `reducer` are
-// required; the rest are rules some kinds have.
 // One module per game kind: what each host (the Bun server, the rooms-worker)
 // registers, typed with `satisfies GameRoomKinds`, so a kind added to
-// `ROOM_KINDS` fails tsc at both until each hosts it.
+// `ROOM_KINDS` fails tsc at both until each hosts it. Each is held with its
+// state forgotten (`eraseState`).
 export type GameRoomKinds = { readonly [K in GameRoomKind]: RoomKindModule };
 
+// One Room kind, as both hosts run it. Only `kind` and `reducer` are
+// required; the rest are rules some kinds have. Every member is a property,
+// not a method (lint: `method-signature-style`), so tsc checks the state each
+// takes contravariantly: a module for one kind's state doesn't pass where
+// another's is required.
 export type RoomKindModule<TState = unknown> = {
   readonly kind: RoomKind;
   readonly reducer: KindReducer<TState>;
@@ -143,18 +151,31 @@ export type RoomKindModule<TState = unknown> = {
   readonly memberCap?: number;
   // For kinds with Seats: the system intent that frees a Player gone past
   // `VACATE_GRACE_MS`, or who left the Room. Kinds without it start no grace.
-  vacate?(userId: string, intentId: string): ActorIntent;
+  readonly vacate?: (userId: string, intentId: string) => ActorIntent;
   // Whether a game still has a Seat for a newcomer, which keeps a public
   // Room listed in the Lobby (rooms-worker).
-  hasOpenSeat?(state: TState): boolean;
+  readonly hasOpenSeat?: (state: TState) => boolean;
   // For tables with Seats and a queue: how full it is, and the most Players
   // its queue holds. Such a table stays listed while anyone is connected and
   // its queue has room.
-  readonly table?: { fill(state: TState): SeatFill; readonly queueCap: number };
+  readonly table?: { readonly fill: (state: TState) => SeatFill; readonly queueCap: number };
   // For kinds with Seats: the Players holding one now. Guest Rooms
   // (rooms-worker) let only these send chat, and name them by their Seat.
-  seatHolders?(state: TState): ReadonlyArray<SeatHolder>;
+  readonly seatHolders?: (state: TState) => ReadonlyArray<SeatHolder>;
   readonly intentPolicy?: IntentPolicy;
   // Builds the kind's own instruments on `meter` (once per Room).
-  metrics?(meter: Meter): KindMetrics;
+  readonly metrics?: (meter: Meter) => KindMetrics;
 };
+
+// The one place a kind's state type is forgotten. A host keeps Rooms of
+// several kinds side by side, so it holds each kind's module at `unknown`
+// state. That is sound only because a host hands a module back nothing but
+// the state that same module made (`initialState`, `rehydrate`, `handle`),
+// never another kind's: keep it so, and erase nowhere else.
+export function eraseState<TState>(module: RoomKindModule<TState>): RoomKindModule {
+  // SAFETY: every state the erased module's members take is one its own
+  // `initialState`, `rehydrate` or `handle` returned (see above), so it is a
+  // `TState` whatever its static type.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the one sanctioned erasure (above)
+  return module as RoomKindModule;
+}

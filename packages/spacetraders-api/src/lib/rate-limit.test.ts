@@ -45,7 +45,7 @@ function tooMany(retryAfter?: string): Response {
   return new Response(null, { status: 429, headers });
 }
 
-function takeMany(b: { take(): Promise<void> }, count: number): Promise<Array<void>> {
+function takeMany(b: { take: () => Promise<void> }, count: number): Promise<Array<void>> {
   return Promise.all(Array.from({ length: count }, () => b.take()));
 }
 

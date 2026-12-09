@@ -20,7 +20,9 @@ export type DispatchedState<TState> = {
 // beside Royalty's), and the one debounced event. One intent in two budgets,
 // or two kinds each debouncing, is a wiring mistake, caught when the Room's
 // module is built rather than by a silently dropped limit.
-function mergePolicies(modules: ReadonlyArray<RoomKindModule>): IntentPolicy | undefined {
+function mergePolicies(
+  modules: ReadonlyArray<{ readonly intentPolicy?: IntentPolicy }>,
+): IntentPolicy | undefined {
   const policies = modules.flatMap((m) => (m.intentPolicy === undefined ? [] : [m.intentPolicy]));
 
   if (policies.length === 0) {

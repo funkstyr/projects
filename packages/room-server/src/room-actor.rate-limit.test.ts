@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
+import { eraseState } from "@projects/room-protocol/room-kind";
 import type { RoomRow } from "@projects/room-protocol/room-kind";
 
 import {
@@ -30,7 +31,7 @@ describe("RoomActor — chat.send_message rate limit (5 per rolling 10s)", () =>
   it("admits the first five sends and rejects the sixth with rate_limit_send_message", async () => {
     let clock = 1000;
 
-    const actor = new RoomActor(room, chatRoomKind, {
+    const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
       now: () => clock,
       nextEventId: makeIdCounter(),
@@ -63,7 +64,7 @@ describe("RoomActor — chat.send_message rate limit (5 per rolling 10s)", () =>
   it("admits a fresh send once the oldest stamp ages out past the 10s window", async () => {
     let clock = 1000;
 
-    const actor = new RoomActor(room, chatRoomKind, {
+    const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
       now: () => clock,
       nextEventId: makeIdCounter(),
@@ -90,7 +91,7 @@ describe("RoomActor — chat.send_message rate limit (5 per rolling 10s)", () =>
   it("keeps separate budgets per Member in the same Room", async () => {
     let clock = 1000;
 
-    const actor = new RoomActor(room, chatRoomKind, {
+    const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
       now: () => clock,
       nextEventId: makeIdCounter(),
@@ -131,7 +132,7 @@ describe("RoomActor — chat.send_message rate limit (5 per rolling 10s)", () =>
   it("keeps separate budgets per Room for the same Member (in-memory state is per actor)", async () => {
     let clock = 1000;
 
-    const actorA = new RoomActor(room, chatRoomKind, {
+    const actorA = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
       now: () => clock,
       nextEventId: makeIdCounter(),
@@ -148,7 +149,7 @@ describe("RoomActor — chat.send_message rate limit (5 per rolling 10s)", () =>
 
     await seedRoom(testDb, roomB.id, roomB.slug, roomB.createdBy);
 
-    const actorB = new RoomActor(roomB, chatRoomKind, {
+    const actorB = new RoomActor(roomB, eraseState(chatRoomKind), {
       db: testDb,
       now: () => clock,
       nextEventId: makeIdCounter(),
@@ -175,7 +176,7 @@ describe("RoomActor — chat.send_message rate limit (5 per rolling 10s)", () =>
   it("does not rate-limit chat.typing_ping", async () => {
     let clock = 1000;
 
-    const actor = new RoomActor(room, chatRoomKind, {
+    const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
       now: () => clock,
       nextEventId: makeIdCounter(),
@@ -210,7 +211,7 @@ describe("RoomActor — rate-limit state is in-memory only", () => {
   it("resets the budget on a fresh actor instance (hibernation rehydrate)", async () => {
     let clock = 1000;
 
-    const actorOne = new RoomActor(room, chatRoomKind, {
+    const actorOne = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
       now: () => clock,
       nextEventId: makeIdCounter(),
@@ -226,7 +227,7 @@ describe("RoomActor — rate-limit state is in-memory only", () => {
     }
 
     // New actor over the same room (simulating wake-up after hibernation).
-    const actorTwo = new RoomActor(room, chatRoomKind, {
+    const actorTwo = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
       now: () => clock,
       nextEventId: makeIdCounter(),
