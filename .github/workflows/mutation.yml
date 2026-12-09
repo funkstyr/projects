@@ -54,14 +54,16 @@ jobs:
             stryker-${{ github.head_ref || github.ref_name }}-
             stryker-main-
 
+      # Writes the quality report's Mutation section, for the job below to
+      # post (this job has no write access).
       - name: Mutation (the PR's modules)
         if: ${{ github.event_name == 'pull_request' }}
         env:
           BASE_REF: ${{ github.base_ref }}
-          MUTATION_REPORT: quality-report/mutation.json
+          MUTATION_SUMMARY: mutation-comment/comment.md
         run: |
-          mkdir -p quality-report
-          MUTATION_SUMMARY="$GITHUB_STEP_SUMMARY" bun scripts/mutation.ts --changed "origin/$BASE_REF"
+          mkdir -p mutation-comment
+          bun scripts/mutation.ts --changed "origin/$BASE_REF"
 
       - name: Mutation (every module)
         if: ${{ github.event_name != 'pull_request' }}
@@ -75,18 +77,15 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
-      # The quality report's Mutation section, rendered to markdown here
-      # (no write access) for the job below to post.
-      - name: Render the comment
+      - name: Link the run
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          QUALITY_COMMENT: mutation-comment/comment.md
         run: |
-          mkdir -p mutation-comment
-          if [ -f quality-report/mutation.json ]; then
-            bun scripts/quality-report.ts quality-report
+          if [ -f mutation-comment/comment.md ]; then
+            cat mutation-comment/comment.md >> "$GITHUB_STEP_SUMMARY"
+            printf '<sub>For %s · [run](%s) · Stryker reports in its artifacts.</sub>\n' "${HEAD_SHA:0:7}" "$RUN_URL" >> mutation-comment/comment.md
           fi
 
       - if: ${{ !cancelled() && github.event_name == 'pull_request' }}
