@@ -1,10 +1,10 @@
 import { customAlphabet } from "nanoid";
 
-import { userId as userIdSchema } from "@projects/room-protocol/ids";
 import type { ConnectionId, UserId } from "@projects/room-protocol/ids";
 import { decodeIntent } from "@projects/room-protocol/kinds";
 import type { RejectionReason } from "@projects/room-protocol/rejections";
 
+import { memberId } from "./checked-ids";
 import { getOrCreateActorBySlug } from "./room-registry";
 import type { RegistryDeps } from "./room-registry";
 import type { AuthRevalidator, Connection } from "./types";
@@ -54,7 +54,7 @@ const lookupBetterAuthSession: SessionLookup = async (headers) => {
   const { auth } = await import("@projects/auth");
   const session = await auth.api.getSession({ headers });
 
-  return session ? userIdSchema.assert(session.user.id) : null;
+  return session ? memberId(session.user.id) : null;
 };
 
 export async function authoriseRoomUpgrade(

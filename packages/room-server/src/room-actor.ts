@@ -38,6 +38,7 @@ import type {
 
 import { clockFromNow } from "./actor-clock";
 import { SessionRevalidator } from "./auth-revalidate";
+import { memberId } from "./checked-ids";
 import { createDebounceState, debouncedEventGoesOut } from "./debounce";
 import { DriverLoop, scheduleWithTimeout } from "./driver-loop";
 import type { ScheduleFn } from "./driver-loop";
@@ -50,7 +51,6 @@ import {
   insertMemberRow,
   loadDisplayName,
   loadStaleMembers,
-  memberId,
   setMemberLastSeen,
 } from "./member-presence";
 import type { MemberInfo } from "./member-presence";

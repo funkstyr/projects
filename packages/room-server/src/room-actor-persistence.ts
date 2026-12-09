@@ -2,12 +2,12 @@ import { and, eq, inArray } from "drizzle-orm";
 
 import { roomEvent } from "@projects/db/schema/room";
 import type { EventEnvelope } from "@projects/room-protocol/envelope";
-import { eventPosition } from "@projects/room-protocol/ids";
 import type { UserId } from "@projects/room-protocol/ids";
 import { durable, parseKnownEvent } from "@projects/room-protocol/kinds";
 import type { KnownEvent } from "@projects/room-protocol/kinds";
 import type { RoomRow } from "@projects/room-protocol/room-kind";
 
+import { storedPosition } from "./checked-ids";
 import { loadMembers } from "./member-presence";
 import type { MemberInfo } from "./member-presence";
 import { prunedPositions } from "./room-step";
@@ -31,7 +31,7 @@ export async function rehydrateRoom(db: RoomServerDb, room: RoomRow): Promise<Re
     .orderBy(roomEvent.position);
 
   const log = rows.map((row) => ({
-    position: eventPosition.assert(row.position),
+    position: storedPosition(row.position),
     event: rowToDurableEvent(row),
   }));
 
@@ -66,7 +66,7 @@ export async function persistAndPruneEvent(
       .where(eq(roomEvent.roomId, roomId));
 
     const pruned = prunedPositions(
-      log.map((row) => ({ position: eventPosition.assert(row.position), kind: row.kind })),
+      log.map((row) => ({ position: storedPosition(row.position), kind: row.kind })),
       primary,
     );
 

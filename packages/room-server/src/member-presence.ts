@@ -3,10 +3,10 @@ import type { AnyColumn, SQL } from "drizzle-orm";
 
 import { user } from "@projects/db/schema/auth";
 import { roomMember } from "@projects/db/schema/room";
-import { userId as userIdSchema } from "@projects/room-protocol/ids";
 import type { UserId } from "@projects/room-protocol/ids";
 import { ROYALTY_MEMBER_CAP } from "@projects/room-protocol/limits";
 
+import { memberId } from "./checked-ids";
 import type { RoomServerDb } from "./types";
 
 // A Member's slot in a Room: 0 up to the Room kind's Member cap.
@@ -32,12 +32,6 @@ export function allocateSlot(taken: ReadonlySet<number>, cap: number): Slot | nu
 // Rows past the largest cap any Room kind has are corrupt, not just full.
 function isSlot(n: number): boolean {
   return Number.isInteger(n) && n >= 0 && n < ROYALTY_MEMBER_CAP;
-}
-
-// A user id from outside the branded code (a DB row, `@projects/api`'s
-// session), checked.
-export function memberId(value: string): UserId {
-  return userIdSchema.assert(value);
 }
 
 export async function loadMembers(

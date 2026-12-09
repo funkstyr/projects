@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 import { room as roomTable } from "@projects/db/schema/room";
 import type { RoomRow } from "@projects/room-protocol/room-kind";
 
-import { memberId } from "./member-presence";
+import { memberId } from "./checked-ids";
 import { RoomActor } from "./room-actor";
 import type { RoomActorDeps, SignalSink } from "./room-actor";
 import { roomKindModule } from "./room-kinds";
