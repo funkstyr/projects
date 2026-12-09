@@ -60,13 +60,6 @@ jobs:
       - name: Lint
         run: bun run lint
 
-      - name: Report lint warnings in changed files
-        if: ${{ github.event_name == 'pull_request' }}
-        env:
-          LINT_BASE: origin/${{ github.base_ref }}
-          LINT_REPORT: quality-report/lint.json
-        run: bun scripts/lint-report.ts
-
       - name: Format
         run: bun run format
 
@@ -94,6 +87,16 @@ jobs:
 
       - name: DB schema drift
         run: bun db:check
+
+      # Last, since it can fail: a changed file that newly crosses max-lines or
+      # complexity, or grows while over (scripts/lint-ratchet.ts), shouldn't
+      # skip the checks above.
+      - name: Lint warnings and size ratchet in changed files
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        env:
+          LINT_BASE: origin/${{ github.base_ref }}
+          LINT_REPORT: quality-report/lint.json
+        run: bun scripts/lint-report.ts
 
       - if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

@@ -20,7 +20,7 @@ import { z } from "zod";
 import { changedFiles, renamedFrom, textOnMergeBase } from "./changed-files";
 import { measureSources } from "./lint-measure";
 import type { Source } from "./lint-measure";
-import { RATCHET_RULES, ratchetViolations } from "./lint-ratchet";
+import { RATCHET_RULES, ratchetViolations, violationItem } from "./lint-ratchet";
 import { renderLintSection, warningsInFiles } from "./lint-warnings";
 import type { LintWarning } from "./lint-warnings";
 import { writeQualityFile } from "./quality-section";
@@ -86,6 +86,6 @@ if (process.env["LINT_REPORT"]) {
 
 if (violations.length > 0) {
   console.error("A changed file crossed a size or complexity limit, or grew while over it:");
-  console.error(renderLintSection([], violations).body);
+  console.error(violations.map(violationItem).join("\n"));
   process.exitCode = 1;
 }
