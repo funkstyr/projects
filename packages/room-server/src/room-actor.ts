@@ -95,6 +95,12 @@ export type RoomActorDeps = {
 
 export type SignalSink = (signal: RoomSignal, room: { slug: string }) => void;
 
+export type ActorInspection = {
+  state: unknown;
+  members: ReadonlyMap<string, MemberInfo>;
+  online: ReadonlySet<string>;
+};
+
 type PromoteResult = { ok: true } | { ok: false; reason: "room_full" | SpectatorReason };
 
 // Ties each member-lifecycle event kind to its payload so a mismatched
@@ -186,6 +192,20 @@ export class RoomActor {
 
   get nextPositionForTests(): number {
     return this.nextPosition;
+  }
+
+  // What the actor holds in memory, for the simulation test's invariants:
+  // the kind's state, the Members and which of them are online.
+  inspectForTests(): ActorInspection {
+    const online = new Set<string>();
+
+    for (const userId of this.connectionsByUser.keys()) {
+      if (this.isUserOnline(userId)) {
+        online.add(userId);
+      }
+    }
+
+    return { state: this.state, members: new Map(this.members), online };
   }
 
   async attach(conn: Connection): Promise<void> {
