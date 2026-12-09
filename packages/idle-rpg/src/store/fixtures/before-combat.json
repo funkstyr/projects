@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "saveId": "6f1d2c3b-4a5e-4f60-8172-93a4b5c6d7e8",
+  "revision": 7,
+  "lastSettledAt": 1780001800000,
+  "skills": [
+    {
+      "id": "mining",
+      "xp": 0
+    },
+    {
+      "id": "smithing",
+      "xp": 0
+    },
+    {
+      "id": "fishing",
+      "xp": 0
+    },
+    {
+      "id": "cooking",
+      "xp": 0
+    },
+    {
+      "id": "woodcutting",
+      "xp": 3000
+    }
+  ],
+  "items": [
+    {
+      "id": "oak-log",
+      "count": 600
+    }
+  ],
+  "activeAction": {
+    "actionId": "chop-oak",
+    "startedAt": 1780000000000,
+    "lastSettledAt": 1780001800000
+  },
+  "stopReason": null
+}
