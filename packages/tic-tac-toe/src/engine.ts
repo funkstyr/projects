@@ -117,16 +117,20 @@ export function applyMove(board: Board, index: number, side: Side): Board {
   return isBoard(next) ? next : board;
 }
 
-function pickEasy(board: Board): number {
+// Where the AI's randomness comes from: a number in [0, 1), like `Math.random`. Tests pass
+// their own, so every choice can be pinned.
+export type Random = () => number;
+
+function pickEasy(board: Board, random: Random): number {
   const moves = legalMoves(board);
 
   return expectDefined(
-    moves[Math.floor(Math.random() * moves.length)],
+    moves[Math.floor(random() * moves.length)],
     "pickEasy called on a board with no legal moves",
   );
 }
 
-function pickMedium(board: Board, aiSide: Side): number {
+function pickMedium(board: Board, aiSide: Side, random: Random): number {
   const win = findImmediateWin(board, aiSide);
 
   if (win !== null) {
@@ -139,7 +143,7 @@ function pickMedium(board: Board, aiSide: Side): number {
     return block;
   }
 
-  return pickEasy(board);
+  return pickEasy(board, random);
 }
 
 // Exact game value with `toMove` to play: 1 if X wins with best play, -1 if
@@ -178,8 +182,15 @@ function valueForX(board: Board, toMove: Side): number {
   return value;
 }
 
-// The first legal move with the best exact value for `aiSide`.
+// A win on the spot when there is one (a slower forced win scores the same, and would drag the
+// game out); otherwise the first legal move with the best exact value for `aiSide`.
 function bestMove(board: Board, aiSide: Side): number {
+  const win = findImmediateWin(board, aiSide);
+
+  if (win !== null) {
+    return win;
+  }
+
   const sign = aiSide === "X" ? 1 : -1;
   const moves = legalMoves(board);
   let best = expectDefined(moves[0], "bestMove reached a board with no legal moves");
@@ -199,22 +210,27 @@ function bestMove(board: Board, aiSide: Side): number {
 
 const HARD_SLIP_PROBABILITY = 0.2;
 
-function pickHard(board: Board, aiSide: Side): number {
-  if (Math.random() < HARD_SLIP_PROBABILITY) {
-    return pickEasy(board);
+function pickHard(board: Board, aiSide: Side, random: Random): number {
+  if (random() < HARD_SLIP_PROBABILITY) {
+    return pickEasy(board, random);
   }
 
   return bestMove(board, aiSide);
 }
 
-export function nextAiMove(board: Board, aiSide: Side, difficulty: Difficulty): number {
+export function nextAiMove(
+  board: Board,
+  aiSide: Side,
+  difficulty: Difficulty,
+  random: Random = Math.random,
+): number {
   if (difficulty === "easy") {
-    return pickEasy(board);
+    return pickEasy(board, random);
   }
 
   if (difficulty === "medium") {
-    return pickMedium(board, aiSide);
+    return pickMedium(board, aiSide, random);
   }
 
-  return pickHard(board, aiSide);
+  return pickHard(board, aiSide, random);
 }

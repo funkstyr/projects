@@ -145,8 +145,10 @@ export function computeState(
   } else if (isPaused) {
     remainingMs = Math.max(0, anchor.pausedRemainingMs ?? 0);
   } else {
+    // Clamped both ways: a clock that runs past the phase's end shows 0, one set back before
+    // its start shows the whole phase, never more.
     const elapsed = now - anchor.phaseStartTs;
-    remainingMs = Math.max(0, descriptor.durationMs - elapsed);
+    remainingMs = Math.max(0, Math.min(descriptor.durationMs, descriptor.durationMs - elapsed));
   }
 
   const downstream = sumDurationsFrom(sequence, anchor.phaseIndex + 1);
