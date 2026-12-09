@@ -3,6 +3,7 @@ import { useCallback } from "react";
 import type { RoomSocketOptions } from "@projects/room-client/room-endpoint";
 import { useRoomSocket } from "@projects/room-client/use-room-socket";
 import type { RoomConnection } from "@projects/room-client/use-room-socket";
+import type { RejectionReason } from "@projects/room-protocol/rejections";
 import type { StateSnapshotPayload } from "@projects/room-protocol/tictactoe";
 
 export type UseTicTacToeSocket = {
@@ -12,7 +13,7 @@ export type UseTicTacToeSocket = {
   rematch: () => void;
 };
 
-function rejectionCopy(reason: string): string {
+function rejectionCopy(reason: RejectionReason): string {
   switch (reason) {
     case "not_your_turn":
       return "It isn't your turn yet.";

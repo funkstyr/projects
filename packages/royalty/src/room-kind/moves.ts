@@ -1,3 +1,4 @@
+import type { KindRejection } from "@projects/room-protocol/rejections";
 import type { ReducerContext } from "@projects/room-protocol/room-kind";
 import type { BotTickPayload, PlayHandPayload } from "@projects/room-protocol/royalty";
 
@@ -99,7 +100,7 @@ function applyMove(
 }
 
 // Why the engine refused, in words a Player's toast can use.
-function rejectionFor(state: RoyaltyState, action: Action): string {
+function rejectionFor(state: RoyaltyState, action: Action): KindRejection<"royalty"> {
   if (action.kind === "pass") {
     return state.game?.trick.top === null ? "cannot_pass_lead" : "illegal_move";
   }

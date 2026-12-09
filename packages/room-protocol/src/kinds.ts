@@ -287,9 +287,16 @@ export type ParseResult<T> = { ok: true; value: T } | { ok: false; error: string
 
 // A rejected intent still echoes back the `intentId` it carried (when one
 // was readable) so the client can match the rejection to its pending send.
+// A refused frame's `reason` is one of three; `detail` says what was wrong
+// (the schema's summary, or the kind nobody registered).
 export type IntentDecodeResult =
   | { ok: true; value: KnownIntent }
-  | { ok: false; error: string; intentId: string };
+  | {
+      ok: false;
+      reason: "invalid_json" | "invalid_intent" | "unknown_intent_kind";
+      detail: string;
+      intentId: string;
+    };
 
 export function isIntentKind(kind: string): kind is IntentKind {
   return Object.hasOwn(intentSchemas, kind);
@@ -310,7 +317,7 @@ export function decodeIntent(raw: string): IntentDecodeResult {
   const json = wireJson(raw);
 
   if (json instanceof type.errors) {
-    return { ok: false, error: "invalid_json", intentId: "" };
+    return { ok: false, reason: "invalid_json", detail: json.summary, intentId: "" };
   }
 
   const probe = intentIdProbe(json);
@@ -319,17 +326,17 @@ export function decodeIntent(raw: string): IntentDecodeResult {
   const envelope = intentEnvelope(json);
 
   if (envelope instanceof type.errors) {
-    return { ok: false, error: envelope.summary, intentId };
+    return { ok: false, reason: "invalid_intent", detail: envelope.summary, intentId };
   }
 
   if (!isIntentKind(envelope.kind)) {
-    return { ok: false, error: `unknown_intent_kind:${envelope.kind}`, intentId };
+    return { ok: false, reason: "unknown_intent_kind", detail: envelope.kind, intentId };
   }
 
   const intent = intentSchemas[envelope.kind](json);
 
   if (intent instanceof type.errors) {
-    return { ok: false, error: intent.summary, intentId };
+    return { ok: false, reason: "invalid_intent", detail: intent.summary, intentId };
   }
 
   return { ok: true, value: intent };

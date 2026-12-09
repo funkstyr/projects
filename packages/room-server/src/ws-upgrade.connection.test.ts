@@ -85,7 +85,8 @@ describe("onRoomMessage", () => {
     expect(rejection?.position).toBe(0);
     expect(rejectionPayload(rejection!)).toMatchObject({
       intentId: "i-1",
-      reason: "unknown_intent_kind:nope",
+      reason: "unknown_intent_kind",
+      detail: "nope",
     });
   });
 
@@ -96,7 +97,11 @@ describe("onRoomMessage", () => {
     await onRoomMessage(alice.ctx, "not json", alice.send, alice.close, { db: testDb });
 
     const [rejection] = alice.sent.slice(before);
-    expect(rejectionPayload(rejection!)).toEqual({ intentId: "", reason: "invalid_json" });
+    expect(rejectionPayload(rejection!)).toEqual({
+      intentId: "",
+      reason: "invalid_json",
+      detail: expect.any(String),
+    });
   });
 
   it("routes room.leave to the actor, which removes the Member", async () => {

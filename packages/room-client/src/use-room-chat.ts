@@ -3,6 +3,7 @@ import { useSelector } from "@tanstack/react-store";
 
 import type { KnownEvent } from "@projects/room-protocol/kinds";
 import { SEND_RATE_LIMIT_COUNT, SEND_RATE_LIMIT_WINDOW_MS } from "@projects/room-protocol/limits";
+import type { RejectionReason } from "@projects/room-protocol/rejections";
 
 import { createKeyedTimers } from "./chat/keyed-timers";
 import { isChatMessage, isChatTyping } from "./chat/room-events";
@@ -32,18 +33,15 @@ export const SEAT_REQUIRED_COPY = "Take a Seat to chat. Until then you can read 
 // Chat's rejections are transient UI: a toast, leaving the pending input
 // alone so the User can edit and resend. Null for every other reason, so a
 // Room's own copy can take over.
-export function chatRejectionCopy(reason: string): string | null {
-  if (reason === "seat_required") {
-    return SEAT_REQUIRED_COPY;
+export function chatRejectionCopy(reason: RejectionReason): string | null {
+  switch (reason) {
+    case "seat_required":
+      return SEAT_REQUIRED_COPY;
+    case "rate_limit_send_message":
+      return `Slow down a bit — you can send ${SEND_RATE_LIMIT_COUNT} messages per ${SEND_RATE_LIMIT_WINDOW_MS / 1000}s.`;
+    default:
+      return null;
   }
-
-  if (reason !== "rate_limit_send_message") {
-    return null;
-  }
-
-  const seconds = SEND_RATE_LIMIT_WINDOW_MS / 1000;
-
-  return `Slow down a bit — you can send ${SEND_RATE_LIMIT_COUNT} messages per ${seconds}s.`;
 }
 
 export type RoomChat = {

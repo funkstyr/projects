@@ -1,6 +1,7 @@
 import { customAlphabet } from "nanoid";
 
 import { decodeIntent } from "@projects/room-protocol/kinds";
+import type { RejectionReason } from "@projects/room-protocol/rejections";
 
 import { getOrCreateActorBySlug } from "./room-registry";
 import type { RegistryDeps } from "./room-registry";
@@ -132,7 +133,7 @@ export async function onRoomMessage(
   const parsed = decodeIntent(raw);
 
   if (!parsed.ok) {
-    sendRejection(send, parsed.intentId, parsed.error);
+    sendRejection(send, parsed.intentId, parsed.reason, parsed.detail);
 
     return;
   }
@@ -214,7 +215,12 @@ async function detachQuietly(slug: string, deps: RegistryDeps, conn: Connection)
   }
 }
 
-function sendRejection(send: WsSend, intentId: string, reason: string): void {
+function sendRejection(
+  send: WsSend,
+  intentId: string,
+  reason: RejectionReason,
+  detail?: string,
+): void {
   // Pre-actor rejection: the intent failed `parseIntent` or routing before
   // reaching a RoomActor, so we have no monotonic counter. `position` is
   // informational for transient events; `0` is a sentinel meaning
@@ -222,7 +228,7 @@ function sendRejection(send: WsSend, intentId: string, reason: string): void {
   send(
     JSON.stringify({
       kind: "room.intent_rejected",
-      payload: { intentId, reason },
+      payload: detail === undefined ? { intentId, reason } : { intentId, reason, detail },
       id: generateRejectionId(),
       ts: Date.now(),
       position: 0,

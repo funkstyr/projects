@@ -22,6 +22,7 @@ import type {
   MemberOnlinePayload,
   MemberRenamedPayload,
 } from "@projects/room-protocol/member-events";
+import type { RejectionReason } from "@projects/room-protocol/rejections";
 import type {
   ActorIntent,
   RoomKindModule,
@@ -594,7 +595,10 @@ export class RoomActor {
 
   // Play again from the host must name a Royalty Room they created (it is
   // already open: the client created it first), never anywhere else.
-  private async checkNextRoom(intent: ActorIntent, fromUserId: string): Promise<string | null> {
+  private async checkNextRoom(
+    intent: ActorIntent,
+    fromUserId: string,
+  ): Promise<RejectionReason | null> {
     const standing = { host: this.room.createdBy, closed: this.closed, finished: this.finished };
     const nextSlug = nextRoomToCheck(intent, fromUserId, standing);
 
@@ -924,7 +928,7 @@ export class RoomActor {
   // The userId to forward into the reducer, or why the connection can't act. Anonymous Spectator → `spectator_cannot_act`; authenticated Spectator → try to promote; Member → pass-through.
   private async resolveSubmittingMember(
     conn: Connection,
-  ): Promise<{ ok: true; userId: string } | { ok: false; reason: string }> {
+  ): Promise<{ ok: true; userId: string } | { ok: false; reason: RejectionReason }> {
     if (this.spectators.has(conn.connectionId)) {
       if (conn.userId === null) {
         return { ok: false, reason: "spectator_cannot_act" };
@@ -983,7 +987,7 @@ export class RoomActor {
     return { ok: true };
   }
 
-  private sendRejection(conn: Connection, intentId: string, reason: string): void {
+  private sendRejection(conn: Connection, intentId: string, reason: RejectionReason): void {
     conn.send(rejectionEnvelope(intentId, reason, this.nextPosition, this.eventClock));
   }
 
@@ -1120,6 +1124,6 @@ export class RoomActor {
   }
 }
 
-function rejected(reason: string): IntentOutcome {
+function rejected(reason: RejectionReason): IntentOutcome {
   return { outcome: "rejected", reason };
 }

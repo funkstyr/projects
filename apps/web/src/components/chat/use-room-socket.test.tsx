@@ -182,7 +182,7 @@ describe("useRoomSocket", () => {
 
     const decoded = latestSocket().sent.map((raw) => decodeIntent(raw));
 
-    expect(decoded.map((d) => (d.ok ? d.value.kind : d.error))).toEqual([
+    expect(decoded.map((d) => (d.ok ? d.value.kind : d.detail))).toEqual([
       "chat.send_message",
       "chat.typing_ping",
     ]);

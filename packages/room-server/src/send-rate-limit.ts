@@ -1,3 +1,4 @@
+import type { RejectionReason } from "@projects/room-protocol/rejections";
 import type { ActorIntent, RateLimit } from "@projects/room-protocol/room-kind";
 
 // Rolling-window send timestamps per budget and Member, pruned in place on
@@ -19,7 +20,7 @@ export function rateLimitRejection(
   intentKind: ActorIntent["kind"],
   userId: string,
   now: number,
-): string | null {
+): RejectionReason | null {
   const limit = rateLimits.find((l) => l.intentKinds.includes(intentKind));
 
   if (limit === undefined) {

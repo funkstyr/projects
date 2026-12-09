@@ -72,8 +72,13 @@ function validRoomSnapshotEvent() {
   } satisfies KnownEvent;
 }
 
-function errorOf<T>(result: ParseResult<T> | IntentDecodeResult): string {
+function errorOf<T>(result: ParseResult<T>): string {
   return result.ok ? "" : result.error;
+}
+
+// A refused frame's reason and what was wrong with it.
+function refusalOf(result: IntentDecodeResult): { reason: string; detail: string } | null {
+  return result.ok ? null : { reason: result.reason, detail: result.detail };
 }
 
 function valueOf<T>(result: ParseResult<T>): T | null {
@@ -122,7 +127,7 @@ describe("decodeIntent — happy path", () => {
 });
 
 describe("decodeIntent — sad paths", () => {
-  it("rejects an unknown kind with unknown_intent_kind:<kind>", () => {
+  it("rejects an unknown kind with unknown_intent_kind, naming the kind", () => {
     const result = decodeIntent(
       JSON.stringify({
         kind: "chat.unknown_action",
@@ -133,19 +138,21 @@ describe("decodeIntent — sad paths", () => {
 
     expect(result).toEqual({
       ok: false,
-      error: "unknown_intent_kind:chat.unknown_action",
+      reason: "unknown_intent_kind",
+      detail: "chat.unknown_action",
       intentId: "i-1",
     });
   });
 
-  it("rejects a malformed envelope (missing intentId) with a non-empty error", () => {
+  it("rejects a malformed envelope (missing intentId) as invalid_intent, saying why", () => {
     const result = decodeIntent(
       JSON.stringify({ kind: "chat.send_message", payload: { text: "hi" } }),
     );
 
-    expect(result.ok).toBe(false);
-    expect(errorOf(result).length).toBeGreaterThan(0);
-    expect(errorOf(result).startsWith("unknown_intent_kind:")).toBe(false);
+    expect(refusalOf(result)).toEqual({
+      reason: "invalid_intent",
+      detail: expect.stringContaining("intentId"),
+    });
   });
 
   it("rejects a malformed payload (empty text) with a non-empty error", () => {
@@ -157,9 +164,10 @@ describe("decodeIntent — sad paths", () => {
       }),
     );
 
-    expect(result.ok).toBe(false);
-    expect(errorOf(result).length).toBeGreaterThan(0);
-    expect(errorOf(result).startsWith("unknown_intent_kind:")).toBe(false);
+    expect(refusalOf(result)).toEqual({
+      reason: "invalid_intent",
+      detail: expect.stringContaining("text"),
+    });
   });
 
   it("rejects a malformed payload (text too long)", () => {
@@ -185,13 +193,18 @@ describe("decodeIntent — sad paths", () => {
   for (const bad of nonObjectFrames) {
     it(`rejects non-object input (${bad})`, () => {
       const result = decodeIntent(bad);
-      expect(result.ok).toBe(false);
-      expect(errorOf(result).length).toBeGreaterThan(0);
+      expect(refusalOf(result)?.reason).toMatch(/^invalid_(intent|json)$/);
+      expect(refusalOf(result)?.detail.length).toBeGreaterThan(0);
     });
   }
 
   it("rejects a frame that is not JSON with invalid_json", () => {
-    expect(decodeIntent("{not json")).toEqual({ ok: false, error: "invalid_json", intentId: "" });
+    expect(decodeIntent("{not json")).toEqual({
+      ok: false,
+      reason: "invalid_json",
+      detail: expect.any(String),
+      intentId: "",
+    });
   });
 });
 

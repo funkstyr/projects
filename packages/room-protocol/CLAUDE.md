@@ -16,7 +16,8 @@ src/
 ├── room-intents.ts    # Room-level intents (leave) and host events (room.closed, room.next)
 ├── royalty.ts         # royalty.* payloads (Player intents incl. tribute_ask/return, bot_tick, vacate, game_started/ended, hand_played, passed, seat_changed, tribute_started/asked/hit/miss/returned, state_snapshot Table)
 ├── tictactoe.ts       # tictactoe.* payloads (move, rematch, moved, game_started, state_snapshot board)
-├── system.ts          # room_snapshot, intent_rejected, RoomMember
+├── system.ts          # room_snapshot, intent_rejected (reason: one of REJECTION_REASONS; optional detail), RoomMember
+├── rejections.ts      # Every rejection reason: HOST_REJECTIONS, each kind's (KIND_REJECTIONS), RoomRejection<K>, RejectionReason
 ├── room-kind.ts       # ROOM_KINDS / RoomKind and the kind ↔ host contract: RoomReducer, RoomDriver, signals, RoomKindModule (types only)
 ├── limits.ts          # MEMBERSHIP_CAP, send rate-limit constants (shared with UI copy)
 └── wire-fixtures.test.ts # Every frame in fixtures/ still decodes; every kind has one
@@ -30,7 +31,7 @@ Each module has a co-located `*.test.ts`.
 
 ## Subpath exports
 
-`./envelope`, `./chat`, `./system`, `./member-events`, `./room-intents`, `./royalty`, `./tictactoe`, `./limits`, `./kinds`, `./room-kind`.
+`./envelope`, `./chat`, `./system`, `./rejections`, `./member-events`, `./room-intents`, `./royalty`, `./tictactoe`, `./limits`, `./kinds`, `./room-kind`.
 
 ## Commands
 
@@ -47,5 +48,6 @@ Each module has a co-located `*.test.ts`.
 - **One schema per kind, no union.** Each `intentSchemas` / `eventSchemas` entry is its kind's full-envelope Type, and there is no runtime union of all kinds (`KnownIntent` / `KnownEvent` are types only). The apps precompile these (ADR 0013), so write each as a plain definition from static values: no wrappers or helpers that build Types at runtime.
 - **`room-kind.ts` is the one spelling of `RoomKind`** (`ROOM_KINDS`): `@projects/db`'s `room.kind` column and the create-Room API take it from here. It also holds the contract a Room kind implements for the hosts (`RoomKindModule`: reducer, optional driver, `vacate`, `memberCap`, `hasOpenSeat`, `table`, `intentPolicy`, `metrics`). It's types only (plus the kind list) so game packages can implement it without depending on a host; `@opentelemetry/api` is a type-only dependency for the `metrics` hook.
 - Intents carry no authoritative facts (`id`, `ts`, `from`); the server assigns them on the event.
+- **Rejection reasons are a closed set** (`rejections.ts`): the host's, chat's, Royalty's and tic-tac-toe's lists. Reducers return `ReducerResult`'s failure with a `RejectionReason` (a kind may narrow it, e.g. `KindRejection<"royalty">`), hosts send only those, and `intent_rejected` decodes only those, so renaming or dropping one fails tsc in every host that sends it and every client that words it (`chatRejectionCopy`, each game's copy). A new reason goes in its list first. `decodeIntent` refuses a frame as `invalid_json`, `invalid_intent` or `unknown_intent_kind`, with what was wrong in `detail` (the schema's summary, or the kind), which hosts pass on for logs.
 - Limits that the UI quotes live in `limits.ts`, so client copy and server enforcement can't drift.
 - **Wire fixtures are append-only.** Old frames keep arriving: deployed clients and the rooms-worker update separately, and the rooms-worker replays its stored event log on every load. `fixtures/` holds one frame per file, named `<kind>.<variant>.json`; `wire-fixtures.test.ts` decodes every one and fails if a registered kind has none. When a message changes, keep every existing file (a `.current` file simply becomes one of the old shapes) and add one for the new shape, named for what it adds (e.g. `royalty.seat_changed.with-rotation.json`). Never edit or delete a fixture to make a schema change pass: make the new field optional instead. `bun check:wire-fixtures` (in `bun check` and CI) fails on any edited, deleted or renamed fixture since the merge base with `origin/main`. A new kind needs its fixture in the same change.

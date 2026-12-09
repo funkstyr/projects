@@ -20,6 +20,10 @@
       "types": "./dist/system.d.ts",
       "import": "./dist/system.js"
     },
+    "./rejections": {
+      "types": "./dist/rejections.d.ts",
+      "import": "./dist/rejections.js"
+    },
     "./member-events": {
       "types": "./dist/member-events.d.ts",
       "import": "./dist/member-events.js"

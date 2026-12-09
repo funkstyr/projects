@@ -5,6 +5,7 @@ import { toast } from "@projects/core-ui/toast";
 import type { IntentEnvelope } from "@projects/room-protocol/envelope";
 import { decodeEvent } from "@projects/room-protocol/kinds";
 import type { KnownEvent } from "@projects/room-protocol/kinds";
+import type { RejectionReason } from "@projects/room-protocol/rejections";
 
 import { reportRoomDecodeFailure } from "./decode-failures";
 import type { RoomSocketOptions } from "./room-endpoint";
@@ -27,7 +28,9 @@ type EventOf<K extends EventKind> = Extract<KnownEvent, { kind: K }>;
 type PayloadByKind = { [E in KnownEvent as E["kind"]]: E["payload"] };
 
 // The copy a rejection reason toasts with, or null to show nothing.
-export type RejectionCopy = (reason: string) => string | null;
+// A Room's words for a refusal, or null to say nothing. Reasons are the
+// protocol's (`rejections.ts`), so a renamed one fails tsc here.
+export type RejectionCopy = (reason: RejectionReason) => string | null;
 
 export type UseRoomSocketOptions<K extends EventKind = never> = {
   slug: string;

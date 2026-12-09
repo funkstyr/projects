@@ -1,5 +1,6 @@
 import type { EventEnvelope } from "@projects/room-protocol/envelope";
 import { broadcastToSpectators, isEventKind } from "@projects/room-protocol/kinds";
+import type { RejectionReason } from "@projects/room-protocol/rejections";
 import type { IntentPolicy, SeatHolder } from "@projects/room-protocol/room-kind";
 import { debouncedEventGoesOut } from "@projects/room-server/debounce";
 import type { DebounceState } from "@projects/room-server/debounce";
@@ -18,7 +19,10 @@ export const SEAT_REQUIRED = "seat_required";
 
 // Why a guest's chat intent is refused, or null. `holdsSeat` is null in a
 // kind without Seats, which takes no chat: its reducer refuses it.
-export function chatRejection(intentKind: string, holdsSeat: boolean | null): string | null {
+export function chatRejection(
+  intentKind: string,
+  holdsSeat: boolean | null,
+): RejectionReason | null {
   if (kindOf(intentKind) !== "chat" || holdsSeat === null) {
     return null;
   }

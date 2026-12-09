@@ -26,11 +26,11 @@ const counter: KindReducer<Count> = {
   rehydrate: (state, events) => ({ ...state, messages: state.messages + events.length }),
   handle(state, intent, ctx) {
     if (intent.kind !== "chat.send_message") {
-      return { ok: false, reason: "unsupported" };
+      return { ok: false, reason: "unsupported_intent" };
     }
 
     if (intent.payload.text === "boom") {
-      return { ok: false, reason: "boom_refused" };
+      return { ok: false, reason: "not_your_turn" };
     }
 
     const base = { id: ctx.nextEventId(), ts: ctx.now(), position: 0, from: ctx.fromUserId };
@@ -101,7 +101,7 @@ describe("stepRoom", () => {
   it("reports a reducer refusal with its reason", () => {
     const step = stepRoom(counter, counter.initialState(room), send("boom"), "alice", 3, clock);
 
-    expect(step).toEqual({ ok: false, reason: "boom_refused" });
+    expect(step).toEqual({ ok: false, reason: "not_your_turn" });
   });
 });
 

@@ -4,6 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 
 import { toast } from "@projects/core-ui/toast";
 import { lobbyQueryKey } from "@projects/room-client/use-open-games";
+import type { RejectionReason } from "@projects/room-protocol/rejections";
 import type { RoyaltySocketExtras } from "@projects/royalty/use-royalty-socket";
 
 import { ROOM_ROUTE } from "./game-routes";
@@ -25,7 +26,7 @@ export type NextRoom = {
 
 // Why a Room refuses Play again; any other rejection (a chat message into the
 // closed Room, say) leaves it on its way.
-const PLAY_AGAIN_REJECTIONS: ReadonlySet<string> = new Set([
+const PLAY_AGAIN_REJECTIONS: ReadonlySet<RejectionReason> = new Set<RejectionReason>([
   "not_host",
   "room_not_closed",
   "next_room_set",

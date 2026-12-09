@@ -1,4 +1,5 @@
 import { nextRoomSlugOf } from "@projects/room-protocol/kinds";
+import type { RejectionReason } from "@projects/room-protocol/rejections";
 import type { ActorIntent } from "@projects/room-protocol/room-kind";
 
 // Play again, as both hosts gate it: the Bun RoomActor and the rooms-worker's
@@ -6,7 +7,7 @@ import type { ActorIntent } from "@projects/room-protocol/room-kind";
 
 // Why an intent is refused for the Room being closed, or null. A closed Room
 // takes only Play again (its reducer decides who may send it, and once).
-export function closedRoomRejection(closed: boolean, intent: ActorIntent): string | null {
+export function closedRoomRejection(closed: boolean, intent: ActorIntent): RejectionReason | null {
   return closed && nextRoomSlugOf(intent) === null ? "room_closed" : null;
 }
 
@@ -40,7 +41,7 @@ export function nextRoomRejection(
   fromUserId: string,
   nextSlug: string,
   next: NextRoomFacts | null,
-): string | null {
+): RejectionReason | null {
   const valid =
     next !== null &&
     nextSlug !== here.slug &&

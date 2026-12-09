@@ -1,5 +1,6 @@
 import type { EventEnvelope } from "@projects/room-protocol/envelope";
 import type { KnownEvent } from "@projects/room-protocol/kinds";
+import type { RejectionReason } from "@projects/room-protocol/rejections";
 import type { ActorIntent, RoomSignal, KindReducer } from "@projects/room-protocol/room-kind";
 
 // The pure half of a Room step, shared by both hosts: the Bun RoomActor and
@@ -28,7 +29,7 @@ export type RoomStep<TState> =
       nextPosition: number;
       signals: Array<RoomSignal>;
     }
-  | { ok: false; reason: string };
+  | { ok: false; reason: RejectionReason };
 
 // Runs one intent through the reducer and stamps each durable event with the
 // Room's next position. Nothing is committed: the caller persists the
@@ -87,13 +88,15 @@ export function serverEvent(
 }
 
 // Tells only the sender their intent was refused, and why.
+// `detail` says what a refused frame got wrong (`decodeIntent`'s), for logs.
 export function rejectionEnvelope(
   intentId: string,
-  reason: string,
+  reason: RejectionReason,
   position: number,
   clock: EventClock,
+  detail?: string,
 ): EventEnvelope {
-  const payload = { intentId, reason };
+  const payload = detail === undefined ? { intentId, reason } : { intentId, reason, detail };
 
   return serverEvent({ kind: "room.intent_rejected", payload, durable: false }, position, clock);
 }
