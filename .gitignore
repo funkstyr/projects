@@ -80,3 +80,6 @@ temp
 # Stryker (bun run mutation): sandboxes, reports, incremental files
 .stryker/
 **/.stryker-tmp/
+
+# Agent eval results and transcripts (bun run agent-evals)
+.agent-evals/

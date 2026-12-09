@@ -82,6 +82,7 @@ All run from the repo root. They fan out via Turbo.
 - `bun obs:up` / `obs:down`: Local observability stack (Grafana on :3002); see `infra/observability/CLAUDE.md`
 - `bun load`: Load-test tic-tac-toe or Royalty Rooms on a running server (`--help`); see `apps/server/CLAUDE.md`
 - `bun preview` / `preview:delete`: Host the current branch as a Preview on Cloudflare, or remove it; see ADR-0011 and `apps/static/CLAUDE.md`
+- `bun run agent-evals --case <E3|E7>`: Agent evals: each trial runs a headless Claude session in a throwaway clone at a pinned commit, with a `gh` shim (canned GitHub, every call logged) and no GitHub token, then grades its verdict; `--runs` (default 5), `--trial`, `--compare <dir> <dir>`. Spends money: never in `check` or CI. Results in `.agent-evals/results/` (gitignored)
 - `bun pr-media` / `pr-media:delete`: Phone screenshots (light + dark) and GIFs of `@pr-media` e2e flows, posted inline on a PR; or remove a PR's media; see `apps/e2e/CLAUDE.md`
 - `bun issue:status <N> <status>`: Move an issue's card on the `Issues` board: `backlog`, `ready`, `in-progress`, `in-review`, `done` (`work-issue` runs it at the claim and the PR)
 - `bun analytics:royalty`: Royalty play KPIs from Workers Analytics Engine; see `apps/rooms-worker/CLAUDE.md`
