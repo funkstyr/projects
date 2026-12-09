@@ -9,12 +9,13 @@ import type { SimOptions } from "./sim/_run-sim";
 // sockets attach, detach, leave and send in concurrent rounds while time
 // jumps past the vacate grace and the TTL and the Room restarts from its
 // database, with every invariant checked after each round. A failure prints
-// its seed; SIM_SEED replays one (SIM_SAME_USER=1 for a same-user run), and
+// its seed; SIM_SEED replays one (SIM_DISTINCT_USERS=1 for a run whose
+// rounds touch each user once, as the pinned races' do), and
 // SIM_RUNS sets how many seeds the default run tries.
 const RUNS = Number(process.env["SIM_RUNS"] ?? 25);
 const ROUNDS = 30;
 const REPLAY_SEED = process.env["SIM_SEED"] === undefined ? null : Number(process.env["SIM_SEED"]);
-const SAME_USER = process.env["SIM_SAME_USER"] === "1";
+const SAME_USER = process.env["SIM_DISTINCT_USERS"] !== "1";
 
 // A run that tolerates the known races, so it fails only on a new one.
 function knownTolerated(seed: number, sameUserTogether: boolean): SimOptions {
@@ -49,11 +50,18 @@ describe("Room actor simulation", () => {
     async () => {
       for (let seed = 1; seed <= RUNS; seed += 1) {
         // eslint-disable-next-line no-await-in-loop -- one temp database at a time
-        expect(await failureText(knownTolerated(seed, false))).toBeNull();
+        expect(await failureText(knownTolerated(seed, true))).toBeNull();
       }
     },
     30_000 + RUNS * 2000,
   );
+
+  // The race #446 pinned: a Member attaching while their last socket closes
+  // was announced and stored offline. Presence changes now run one at a time
+  // per user.
+  it("keeps presence and last-seen straight when a Member attaches mid-detach (seed 173)", async () => {
+    expect(await failureText(knownTolerated(173, true))).toBeNull();
+  });
 
   // Expected failures: each known race's seed still breaks it. When a fix
   // lands, its test passes, fails here, and its entry leaves KNOWN_RACES.

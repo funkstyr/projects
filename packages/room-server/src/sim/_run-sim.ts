@@ -194,7 +194,7 @@ export async function runSim(options: SimOptions): Promise<SimFailure | null> {
 // rounds that led there.
 export function describeFailure(failure: SimFailure): string {
   const { seed, sameUserTogether } = failure.options;
-  const replay = `SIM_SEED=${seed}${sameUserTogether ? " SIM_SAME_USER=1" : ""}`;
+  const replay = `SIM_SEED=${seed}${sameUserTogether ? "" : " SIM_DISTINCT_USERS=1"}`;
 
   return [
     `seed=${seed} broke after round ${failure.round} (replay: ${replay} bun --filter @projects/room-server test room-actor.sim):`,

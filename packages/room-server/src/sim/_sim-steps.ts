@@ -20,7 +20,8 @@ export type SimRound = { round: "together"; steps: Array<SimStep> } | { round: "
 
 export type StepOptions = {
   // Lets one round touch a user more than once (an attach while their last
-  // socket closes). Off until the attach-during-detach race is fixed (#447).
+  // socket closes). On in the default run; the pinned races were found with
+  // it off, so their seeds replay that way.
   sameUserTogether: boolean;
 };
 
