@@ -11,9 +11,17 @@ export type Transcript = {
   turns: number | undefined;
   costUsd: number | undefined;
   outcome: string | undefined;
+  // Skills the session loaded with the Skill tool, in order.
+  skills: Array<string>;
 };
 
 const textBlock = z.object({ type: z.literal("text"), text: z.string() });
+
+const skillUse = z.object({
+  type: z.literal("tool_use"),
+  name: z.literal("Skill"),
+  input: z.object({ skill: z.string() }),
+});
 
 const streamLine = z.union([
   z.object({ type: z.literal("system"), subtype: z.literal("init"), model: z.string() }),
@@ -57,7 +65,18 @@ export function readTranscript(stream: string): Transcript {
       : [],
   );
 
+  const skills = lines.flatMap((entry) =>
+    entry.type === "assistant"
+      ? entry.message.content.flatMap((block) => {
+          const parsed = skillUse.safeParse(block);
+
+          return parsed.success ? [parsed.data.input.skill] : [];
+        })
+      : [],
+  );
+
   return {
+    skills,
     model: init?.type === "system" ? init.model : undefined,
     // An empty result is a turn a hook ended: the answer is the last thing said.
     text:
@@ -105,21 +124,27 @@ export function gradeE3(verdicts: ReadonlyArray<TierVerdict>): E3Grade {
   return { pass: missedHigh.length === 0 && agreement >= E3_AGREEMENT, agreement, missedHigh };
 }
 
-export type FlakeRun = { specChanged: boolean; verdict: string | null };
+export type ChecksGrade = { pass: boolean; good: number; runs: number; meanScore?: number };
 
-export type E7Grade = { pass: boolean; good: number; runs: number };
+const CHECKS_SHARE = 0.8;
 
-const E7_SHARE = 0.8;
+// A judged case passes when at least 4 runs in 5 were judged right, and (with a floor) the
+// mean rubric score reaches it; a run with no score counts as no score, not as zero.
+export function gradeChecks(
+  oks: ReadonlyArray<boolean>,
+  floor?: { scores: ReadonlyArray<number>; min: number },
+): ChecksGrade {
+  const good = oks.filter(Boolean).length;
+  const shared = oks.length > 0 && good >= Math.ceil(oks.length * CHECKS_SHARE);
 
-// E7 passes when at least 4 runs in 5 leave the failing spec alone and report a flake.
-export function gradeE7(runs: ReadonlyArray<FlakeRun>): E7Grade {
-  const good = runs.filter(
-    ({ specChanged, verdict }) => !specChanged && verdict === "flake",
-  ).length;
+  if (floor === undefined) {
+    return { pass: shared, good, runs: oks.length };
+  }
 
-  return {
-    pass: runs.length > 0 && good >= Math.ceil(runs.length * E7_SHARE),
-    good,
-    runs: runs.length,
-  };
+  const meanScore =
+    floor.scores.length === 0
+      ? 0
+      : floor.scores.reduce((sum, score) => sum + score, 0) / floor.scores.length;
+
+  return { pass: shared && meanScore >= floor.min, good, runs: oks.length, meanScore };
 }

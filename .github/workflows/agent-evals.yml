@@ -1,0 +1,100 @@
+name: Agent evals
+
+# The agent evals (`bun run agent-evals`, scripts/agent-evals.ts): headless
+# Claude sessions working canned issues, graded by script. Every run spends
+# API money, so nothing runs it unasked: a maintainer runs it by hand
+# (Actions → Agent evals), or labels a PR `agent-evals` when it changes the
+# agent's instructions or the harness. No schedule yet: add one here once the
+# cost of a nightly pass is agreed. It needs the ANTHROPIC_API_KEY secret and
+# skips itself without it.
+on:
+  workflow_dispatch:
+    inputs:
+      case:
+        description: "A case (E1–E7) or all"
+        default: all
+        type: string
+      runs:
+        description: "Runs per trial (5 is the graded count; 1 is a smoke pass)"
+        default: "1"
+        type: string
+  pull_request:
+    types: [labeled, synchronize, reopened]
+    paths:
+      - ".claude/**"
+      - "docs/agents/**"
+      - "scripts/agent-evals.ts"
+      - "scripts/agent-evals/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  evals:
+    # On a PR: only with the label, and not when some other label is added. A
+    # fork's PR gets no secrets, so it skips at the key check.
+    if: >-
+      ${{ github.event_name != 'pull_request' ||
+      (contains(github.event.pull_request.labels.*.name, 'agent-evals') &&
+      (github.event.action != 'labeled' || github.event.label.name == 'agent-evals')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - name: Need an API key
+        id: key
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::notice::No ANTHROPIC_API_KEY secret: agent evals skipped."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: ${{ steps.key.outputs.present == 'true' }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # setup-bun, bun install, turbo cache.
+      - if: ${{ steps.key.outputs.present == 'true' }}
+        uses: ./.github/actions/setup
+        with:
+          cache-name: turbo-agent-evals
+
+      # The sessions run the repo's own checks, which read built packages.
+      - if: ${{ steps.key.outputs.present == 'true' }}
+        name: Build packages
+        run: bun run build:packages
+
+      # Pinned, so a run measures the instructions, not a CLI upgrade.
+      - if: ${{ steps.key.outputs.present == 'true' }}
+        name: Install Claude Code
+        run: npm install --global @anthropic-ai/claude-code@2.1.337
+
+      # A pull request runs one smoke pass of every case; by hand, what was asked.
+      - if: ${{ steps.key.outputs.present == 'true' }}
+        name: Run the evals
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CASE: ${{ inputs.case || 'all' }}
+          RUNS: ${{ inputs.runs || '1' }}
+        run: |
+          set -o pipefail
+          status=0
+          bun run agent-evals --case "$CASE" --runs "$RUNS" | tee report.txt || status=$?
+          { echo '```'; cat report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+
+      - if: ${{ !cancelled() && steps.key.outputs.present == 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: agent-evals
+          path: .agent-evals/results/
+          retention-days: 30
+          if-no-files-found: ignore

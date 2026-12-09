@@ -89,3 +89,26 @@ export function claudeArgs(evalCase: EvalCase, trial: Trial, limits: SessionLimi
     "--no-session-persistence",
   ];
 }
+
+const GRADER_BUDGET_USD = 0.5;
+
+// The rubric grader: one turn, no tools (dontAsk denies them all), hooks and MCP off.
+export function graderArgs(prompt: string): Array<string> {
+  return [
+    "-p",
+    prompt,
+    "--output-format",
+    "stream-json",
+    "--verbose",
+    "--max-turns",
+    "1",
+    "--max-budget-usd",
+    String(GRADER_BUDGET_USD),
+    "--permission-mode",
+    "dontAsk",
+    "--settings",
+    JSON.stringify({ disableAllHooks: true }),
+    "--strict-mcp-config",
+    "--no-session-persistence",
+  ];
+}

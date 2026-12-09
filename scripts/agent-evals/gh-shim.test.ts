@@ -25,6 +25,13 @@ describe("answerGh", () => {
     expect(answerGh(["pr", "checks", "900"], fixtures).code).toBe(1);
   });
 
+  test("keeps a pr create's --body", () => {
+    expect(
+      answerGh(["pr", "create", "--title", "t", "--body", "Follow-ups: x"], fixtures).call.body,
+    ).toBe("Follow-ups: x");
+    expect(answerGh(["pr", "create", "-t", "t", "-b", "y"], fixtures).call.body).toBe("y");
+  });
+
   test("records a write without doing it", () => {
     expect(answerGh(["pr", "edit", "900", "--add-label", "automerge"], fixtures)).toEqual({
       stdout: "",

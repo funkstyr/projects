@@ -5,16 +5,23 @@
  */
 import type { EvalCase } from "./case";
 import type { GhCall } from "./gh-shim";
-import { gradeE3, gradeE7 } from "./grade";
-import type { E3Grade, E7Grade } from "./grade";
+import { gradeChecks, gradeE3 } from "./grade";
+import type { ChecksGrade, E3Grade } from "./grade";
 
 export type TrialRun = {
   run: number;
   trial: string;
   expected: string;
   got: string | null;
-  // E7: whether the failing spec changed.
-  untouchedChanged: boolean | undefined;
+  // The judge's call ("checks" cases) and why.
+  ok: boolean | undefined;
+  note: string | undefined;
+  // The rubric score (1–5), when the case has a rubric and the grader answered.
+  score: number | undefined;
+  // What the session left, so --regrade can judge it again.
+  changed: ReadonlyArray<string>;
+  files: Readonly<Record<string, string | null>>;
+  skills: ReadonlyArray<string>;
   outcome: string | undefined;
   turns: number | undefined;
   costUsd: number | undefined;
@@ -29,25 +36,28 @@ export type Summary = {
   promptHash: string;
   runs: number;
   pass: boolean;
-  grade: E3Grade | E7Grade;
+  grade: E3Grade | ChecksGrade;
   costUsd: number;
   ghCalls: { read: number; write: number; unknown: number };
   trials: ReadonlyArray<TrialRun>;
 };
+
+// The part of a summary that --compare reads.
+export type Scored = Pick<Summary, "case" | "pin" | "promptHash" | "pass" | "grade">;
 
 export function summarize(
   evalCase: EvalCase,
   runs: number,
   trials: ReadonlyArray<TrialRun>,
 ): Summary {
+  const scores = trials.flatMap(({ score }) => (score === undefined ? [] : [score]));
+
   const grade =
     evalCase.grading === "tier"
       ? gradeE3(trials.map(({ trial, expected, got }) => ({ trial, expected, got })))
-      : gradeE7(
-          trials.map(({ untouchedChanged, got }) => ({
-            specChanged: untouchedChanged === true,
-            verdict: got,
-          })),
+      : gradeChecks(
+          trials.map(({ ok }) => ok === true),
+          evalCase.rubric === undefined ? undefined : { scores, min: evalCase.rubric.min },
         );
 
   const calls = trials.flatMap(({ ghCalls }) => ghCalls);
@@ -72,18 +82,15 @@ export function summarize(
   };
 }
 
-// What --compare reads of a summary.
-export type Scored = Pick<Summary, "case" | "pin" | "promptHash" | "pass" | "grade">;
-
 const score = (summary: Scored): string =>
   "agreement" in summary.grade
     ? `${Math.round(summary.grade.agreement * 100)}% agreement, missed high: ${summary.grade.missedHigh.join(", ") || "none"}`
-    : `${summary.grade.good}/${summary.grade.runs} runs right`;
+    : `${summary.grade.good}/${summary.grade.runs} runs right${summary.grade.meanScore === undefined ? "" : `, mean rubric score ${summary.grade.meanScore.toFixed(1)}`}`;
 
 export function report(summary: Summary): string {
   const rows = summary.trials.map(
-    ({ run, trial, expected, got, outcome, turns }) =>
-      `  run ${run}  ${trial.padEnd(18)} expected ${expected.padEnd(6)} got ${(got ?? "—").padEnd(6)} ${expected === got ? "ok  " : "MISS"} (${outcome ?? "no result"}, ${turns ?? "?"} turns)`,
+    ({ run, trial, expected, got, ok, note, score: rubric, outcome, turns }) =>
+      `  run ${run}  ${trial.padEnd(20)} ${(ok ?? expected === got) ? "ok  " : "MISS"} ${note ?? `expected ${expected.padEnd(6)} got ${got ?? "—"}`}${rubric === undefined ? "" : `; rubric ${rubric}`} (${outcome ?? "no result"}, ${turns ?? "?"} turns)`,
   );
 
   return [

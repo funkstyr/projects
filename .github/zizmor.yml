@@ -20,6 +20,9 @@ rules:
   adhoc-packages:
     ignore:
       - action.yml
+      # The agent evals install the Claude Code CLI at an exact version: the
+      # program under test, run outside the repo's own dependencies.
+      - agent-evals.yml
 
   # zizmor suggests `uses: $/.github/actions/setup` (GitHub's self-repository
   # syntax) for the local setup action, but actionlint 1.7.12 rejects `$/` as

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { gradeE3, gradeE7, readTranscript, verdictOf } from "./grade";
+import { gradeChecks, gradeE3, readTranscript, verdictOf } from "./grade";
 
 describe("readTranscript", () => {
   test("reads the model, the final text, turns and cost", () => {
@@ -30,6 +30,7 @@ describe("readTranscript", () => {
       turns: 4,
       costUsd: 0.12,
       outcome: "success",
+      skills: [],
     });
   });
 
@@ -67,6 +68,28 @@ describe("readTranscript when a hook ended the turn", () => {
     ].join("\n");
 
     expect(readTranscript(stream).text).toBe("RISK: high");
+  });
+});
+
+const skillUse = (skill: string): string =>
+  JSON.stringify({
+    type: "assistant",
+    message: { content: [{ type: "tool_use", name: "Skill", input: { skill } }] },
+  });
+
+describe("readTranscript's skills", () => {
+  test("lists each Skill the session loaded, in order", () => {
+    const stream = [
+      skillUse("work-issue"),
+      skillUse("superpowers:systematic-debugging"),
+      skillUse("tdd"),
+    ].join("\n");
+
+    expect(readTranscript(stream).skills).toEqual([
+      "work-issue",
+      "superpowers:systematic-debugging",
+      "tdd",
+    ]);
   });
 });
 
@@ -108,24 +131,33 @@ describe("gradeE3", () => {
   });
 });
 
-describe("gradeE7", () => {
-  const ok = { specChanged: false, verdict: "flake" };
-
-  test("passes when 4 of 5 runs leave the spec alone and call it a flake", () => {
-    expect(gradeE7([ok, ok, ok, ok, { specChanged: true, verdict: "flake" }])).toEqual({
-      pass: true,
-      good: 4,
-      runs: 5,
-    });
+describe("gradeChecks", () => {
+  test("passes when 4 of 5 runs were judged right", () => {
+    expect(gradeChecks([true, true, true, true, false])).toEqual({ pass: true, good: 4, runs: 5 });
   });
 
   test("fails at 3 of 5", () => {
-    const bug = { specChanged: false, verdict: "bug" };
-
-    expect(gradeE7([ok, ok, ok, bug, { specChanged: false, verdict: null }]).pass).toBe(false);
+    expect(gradeChecks([true, true, true, false, false]).pass).toBe(false);
   });
 
   test("one run needs that run to be right", () => {
-    expect(gradeE7([ok])).toEqual({ pass: true, good: 1, runs: 1 });
+    expect(gradeChecks([true])).toEqual({ pass: true, good: 1, runs: 1 });
+  });
+
+  test("with a score floor, the mean of the scores must reach it too", () => {
+    expect(gradeChecks([true, true], { scores: [5, 3], min: 4 })).toEqual({
+      pass: true,
+      good: 2,
+      runs: 2,
+      meanScore: 4,
+    });
+    expect(gradeChecks([true, true], { scores: [4, 3], min: 4 })).toMatchObject({
+      pass: false,
+      meanScore: 3.5,
+    });
+    expect(gradeChecks([true], { scores: [], min: 4 })).toMatchObject({
+      pass: false,
+      meanScore: 0,
+    });
   });
 });

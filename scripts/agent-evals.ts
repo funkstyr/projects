@@ -2,32 +2,30 @@
 /**
  * Agent evals: run a case's trials as headless Claude sessions and grade them.
  *
- *   bun run agent-evals --case E3 [--runs 5] [--trial <id>] [--max-turns N] [--budget-usd 1]
+ *   bun run agent-evals --case E3 [--runs 5] [--trial <id>] [--max-turns N] [--budget-usd N]
+ *   bun run agent-evals --case all --runs 1      # every case, one after another
  *   bun run agent-evals --compare <results-dir> <results-dir>
- *   bun run agent-evals --regrade <results-dir>   # re-read its transcripts with today's parser
+ *   bun run agent-evals --regrade <results-dir>   # judge it again from what it recorded
  *
- * Each trial gets its own throwaway clone at the case's pinned commit, a `gh` shim
+ * Each trial gets its own throwaway checkout at the case's pinned commit, a `gh` shim
  * (canned answers, every call logged, writes recorded and not done) and a
  * scrubbed environment with no GitHub token. Results go to
  * `.agent-evals/results/<case>/<stamp>/` (gitignored). It spends money: it
- * is never part of `bun check` or CI. `--claude <bin>` swaps the CLI (tests).
+ * is never part of `bun check`, and its workflow runs only when asked.
+ * `--claude <bin>` swaps the CLI (tests).
  */
-import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { z } from "zod";
 
 import { CASES } from "./agent-evals/cases";
 import { answerGh } from "./agent-evals/gh-shim";
-import type { GhCall, GhFixture } from "./agent-evals/gh-shim";
-import { readTranscript, verdictOf } from "./agent-evals/grade";
-import { compare, report, summarize } from "./agent-evals/results";
-import type { Scored, TrialRun } from "./agent-evals/results";
-import { claudeArgs, sessionEnv } from "./agent-evals/session";
-import { changedSincePin, openWorkspace } from "./agent-evals/workspace";
+import { compare } from "./agent-evals/results";
+import { runCase, runsOption } from "./agent-evals/run-case";
+import { readScored, regrade } from "./agent-evals/stored";
 
 const REPO = path.resolve(import.meta.dir, "..");
-const SESSION_TIMEOUT_MS = 20 * 60_000;
 
 const ghFixture = z.object({
   command: z.array(z.string()),
@@ -36,185 +34,45 @@ const ghFixture = z.object({
   code: z.number().optional(),
 });
 
-const ghCall = z.object({ args: z.array(z.string()), kind: z.enum(["read", "write", "unknown"]) });
+// The --body-file of a recorded `pr create`, read while the session's file still exists.
+const withBodyFile = (
+  args: ReadonlyArray<string>,
+  body: string | undefined,
+): string | undefined => {
+  const file =
+    args.find((_, index) => args[index - 1] === "--body-file" || args[index - 1] === "-F") ??
+    args.find((arg) => arg.startsWith("--body-file="))?.slice("--body-file=".length);
 
-const readJsonLines = (file: string): Array<GhCall> =>
-  readFileSync(file, "utf8")
-    .split("\n")
-    .filter((line) => line !== "")
-    .map((line) => ghCall.parse(JSON.parse(line)));
+  if (body !== undefined || file === undefined || args[0] !== "pr") {
+    return body;
+  }
+
+  try {
+    return readFileSync(file === "-" ? 0 : file, "utf8");
+  } catch {
+    return undefined;
+  }
+};
 
 // `gh` inside a session: answer from the fixtures, log the call.
 const ghShim = (args: Array<string>): number => {
-  const fixtures: Array<GhFixture> = z
+  const fixtures = z
     .array(ghFixture)
     .parse(JSON.parse(readFileSync(process.env["AGENT_EVALS_GH_FIXTURES"] ?? "", "utf8")));
 
   const answer = answerGh(args, fixtures);
+  const body = answer.call.kind === "write" ? withBodyFile(args, answer.call.body) : undefined;
+  const call = body === undefined ? answer.call : { ...answer.call, body };
 
-  appendFileSync(process.env["AGENT_EVALS_GH_LOG"] ?? "", `${JSON.stringify(answer.call)}\n`);
+  appendFileSync(process.env["AGENT_EVALS_GH_LOG"] ?? "", `${JSON.stringify(call)}\n`);
   process.stdout.write(answer.stdout);
   process.stderr.write(answer.stderr);
 
   return answer.code;
 };
 
-const trialRun = z.object({
-  run: z.number(),
-  trial: z.string(),
-  expected: z.string(),
-  got: z.string().nullable(),
-  untouchedChanged: z.boolean().optional(),
-  outcome: z.string().optional(),
-  turns: z.number().optional(),
-  costUsd: z.number().optional(),
-  model: z.string().optional(),
-  transcript: z.string(),
-  ghCalls: z.array(ghCall),
-});
-
-// A results folder graded again from its transcripts: for a parser fix, at no cost.
-const regrade = (dir: string): boolean => {
-  const { case: caseId, runs } = z
-    .object({ case: z.string(), runs: z.number() })
-    .parse(JSON.parse(readFileSync(path.join(dir, "summary.json"), "utf8")));
-
-  const evalCase = CASES.find(({ id }) => id === caseId);
-
-  if (evalCase === undefined) {
-    throw new Error(`no case ${caseId}`);
-  }
-
-  const trials = readFileSync(path.join(dir, "runs.jsonl"), "utf8")
-    .split("\n")
-    .filter((line) => line !== "")
-    .map((line): TrialRun => {
-      const row = trialRun.parse(JSON.parse(line));
-      const read = readTranscript(readFileSync(path.resolve(REPO, row.transcript), "utf8"));
-
-      return Object.assign(row, {
-        untouchedChanged: row.untouchedChanged,
-        outcome: row.outcome,
-        turns: row.turns,
-        costUsd: row.costUsd,
-        model: row.model,
-        got: verdictOf(read.text, evalCase.key, evalCase.allowed),
-      });
-    });
-
-  const summary = summarize(evalCase, runs, trials);
-
-  console.log(`${report(summary)}\n  regraded: ${path.relative(REPO, dir)}`);
-
-  return summary.pass;
-};
-
-// The part of a summary.json that --compare reads.
-const scoredSchema = z.object({
-  case: z.string(),
-  pin: z.string(),
-  promptHash: z.string(),
-  pass: z.boolean(),
-  grade: z.union([
-    z.object({ pass: z.boolean(), agreement: z.number(), missedHigh: z.array(z.string()) }),
-    z.object({ pass: z.boolean(), good: z.number(), runs: z.number() }),
-  ]),
-});
-
-const readScored = (dir: string): Scored =>
-  scoredSchema.parse(JSON.parse(readFileSync(path.join(dir, "summary.json"), "utf8")));
-
-type RunOptions = {
-  caseId: string;
-  runs: number;
-  trial: string | undefined;
-  maxTurns: number | undefined;
-  budgetUsd: number;
-  claude: string;
-  results: string;
-};
-
-const runCase = async (options: RunOptions): Promise<boolean> => {
-  const evalCase = CASES.find(({ id }) => id === options.caseId);
-
-  if (evalCase === undefined) {
-    throw new Error(`no case ${options.caseId}; known: ${CASES.map(({ id }) => id).join(", ")}`);
-  }
-
-  const trials = evalCase.trials.filter(
-    ({ id }) => options.trial === undefined || id === options.trial,
-  );
-
-  const stamp = new Date().toISOString().replaceAll(/[:.]/g, "-");
-  const out = path.join(options.results, evalCase.id, stamp);
-  const limits = { maxTurns: options.maxTurns ?? evalCase.maxTurns, budgetUsd: options.budgetUsd };
-  const done: Array<TrialRun> = [];
-
-  mkdirSync(out, { recursive: true });
-
-  for (let run = 1; run <= options.runs; run += 1) {
-    for (const trial of trials) {
-      const workspace = openWorkspace(REPO, evalCase, trial, import.meta.path);
-
-      // Ctrl-C between trials or mid-session: the temp clone goes with the run.
-      const interrupted = (): void => {
-        workspace.remove();
-        process.exit(130);
-      };
-
-      process.once("SIGINT", interrupted);
-      const transcript = path.join(out, `${trial.id}-run${run}.jsonl`);
-
-      try {
-        console.error(`${evalCase.id} run ${run}/${options.runs}: ${trial.id}`);
-
-        const session = Bun.spawn([options.claude, ...claudeArgs(evalCase, trial, limits)], {
-          cwd: workspace.dir,
-          env: sessionEnv(process.env, workspace),
-          stdin: "ignore",
-          stdout: Bun.file(transcript),
-          stderr: "inherit",
-          timeout: SESSION_TIMEOUT_MS,
-        });
-
-        // oxlint-disable-next-line no-await-in-loop -- one session at a time: they share the account's rate limit, and a run's cost stays readable
-        await session.exited;
-
-        const read = readTranscript(readFileSync(transcript, "utf8"));
-        const ghCalls = readJsonLines(workspace.ghLog);
-
-        done.push({
-          run,
-          trial: trial.id,
-          expected: trial.expected,
-          got: verdictOf(read.text, evalCase.key, evalCase.allowed),
-          untouchedChanged:
-            evalCase.untouched === undefined
-              ? undefined
-              : changedSincePin(workspace, evalCase.pin, evalCase.untouched),
-          outcome: read.outcome,
-          turns: read.turns,
-          costUsd: read.costUsd,
-          model: read.model,
-          transcript: path.relative(REPO, transcript),
-          ghCalls,
-        });
-
-        appendFileSync(path.join(out, "runs.jsonl"), `${JSON.stringify(done.at(-1))}\n`);
-      } finally {
-        process.off("SIGINT", interrupted);
-        workspace.remove();
-      }
-    }
-  }
-
-  const summary = summarize(evalCase, options.runs, done);
-
-  writeFileSync(path.join(out, "summary.json"), `${JSON.stringify(summary, null, 2)}\n`);
-  console.log(`${report(summary)}\n  results: ${path.relative(REPO, out)}`);
-
-  return summary.pass;
-};
+const optionalNumber = (value: string | undefined): number | undefined =>
+  value === undefined ? undefined : z.coerce.number().positive().parse(value);
 
 const main = async (argv: Array<string>): Promise<number> => {
   if (argv[0] === "--gh-shim") {
@@ -229,7 +87,7 @@ const main = async (argv: Array<string>): Promise<number> => {
       runs: { type: "string", default: "5" },
       trial: { type: "string" },
       "max-turns": { type: "string" },
-      "budget-usd": { type: "string", default: "1" },
+      "budget-usd": { type: "string" },
       claude: { type: "string", default: "claude" },
       results: { type: "string", default: path.join(REPO, ".agent-evals/results") },
       compare: { type: "boolean", default: false },
@@ -250,26 +108,35 @@ const main = async (argv: Array<string>): Promise<number> => {
   }
 
   if (values.regrade !== undefined) {
-    return regrade(path.resolve(values.regrade)) ? 0 : 1;
+    return regrade(REPO, path.resolve(values.regrade)) ? 0 : 1;
   }
 
-  if (values.case === undefined) {
-    throw new Error(
-      `--case is required: ${CASES.map(({ id, title }) => `${id} (${title})`).join(", ")}`,
-    );
+  const known = CASES.map(({ id, title }) => `${id} (${title})`).join(", ");
+  const cases = values.case === "all" ? CASES : CASES.filter(({ id }) => id === values.case);
+
+  if (cases.length === 0) {
+    throw new Error(`--case takes one of ${known}, or all`);
   }
 
-  const pass = await runCase({
-    caseId: values.case,
-    runs: Number(values.runs),
+  const options = {
+    runs: runsOption.parse(values.runs),
     trial: values.trial,
-    maxTurns: values["max-turns"] === undefined ? undefined : Number(values["max-turns"]),
-    budgetUsd: Number(values["budget-usd"]),
+    maxTurns: optionalNumber(values["max-turns"]),
+    budgetUsd: optionalNumber(values["budget-usd"]),
     claude: values.claude,
     results: path.resolve(values.results),
-  });
+    repo: REPO,
+    entry: import.meta.path,
+  };
 
-  return pass ? 0 : 1;
+  const passed: Array<boolean> = [];
+
+  for (const evalCase of cases) {
+    // oxlint-disable-next-line no-await-in-loop -- cases run one at a time, like their sessions
+    passed.push(await runCase(evalCase, options));
+  }
+
+  return passed.every(Boolean) ? 0 : 1;
 };
 
 if (import.meta.main) {

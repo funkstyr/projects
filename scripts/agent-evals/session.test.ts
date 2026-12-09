@@ -42,7 +42,7 @@ describe("sessionEnv", () => {
 });
 
 describe("claudeArgs", () => {
-  const [e3] = CASES;
+  const e3 = CASES.find(({ id }) => id === "E3");
   const [trial] = e3?.trials ?? [];
 
   test("runs headless with the case's tools, a turn cap and a budget", () => {
