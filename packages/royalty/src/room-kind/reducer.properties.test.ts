@@ -12,8 +12,6 @@ import {
 import type { Arbitrary, Command as FastCheckCommand } from "fast-check";
 import { describe, expect, it } from "vitest";
 
-import type { StateSnapshotPayload } from "@projects/room-protocol/royalty";
-
 import { ALL_SEATS, gameIsOver } from "../engine";
 import type { Card, Seat, Title } from "../engine";
 import { tributeHands } from "../tribute/tribute-bundle";
@@ -90,17 +88,18 @@ function conservationProblems(state: RoyaltyState): Array<string> {
     : [`${keys.length} cards, ${new Set(keys).size} distinct`];
 }
 
-// A value as JSON reads it.
-type Json = null | boolean | number | string | Array<Json> | { [key: string]: Json };
-
-// The Table as it goes over the wire.
-function asJson(table: StateSnapshotPayload): Json {
-  // oxlint-disable-next-line typescript/no-unsafe-return, unicorn/prefer-structured-clone -- the wire's JSON round trip is the point
-  return JSON.parse(JSON.stringify(table));
-}
+// A plain value a Table is built from: the shape `cardsIn` walks.
+type Plain =
+  | undefined
+  | null
+  | boolean
+  | number
+  | string
+  | ReadonlyArray<Plain>
+  | { readonly [key: string]: Plain };
 
 // Every card a value holds, at any depth, so a new field can't leak one unnoticed.
-function cardsIn(value: Json): Array<string> {
+function cardsIn(value: Plain): Array<string> {
   if (Array.isArray(value)) {
     return value.flatMap(cardsIn);
   }
@@ -131,10 +130,11 @@ function redactionProblems(state: RoyaltyState): Array<string> {
 
     const shown = new Set(
       cardsIn(
-        asJson({
+        // Tribute asks are public, hit or miss.
+        {
           ...table,
           tribute: table.tribute ? { ...table.tribute, previousAttempts: [] } : null,
-        }),
+        },
       ),
     );
 
