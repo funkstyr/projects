@@ -76,3 +76,7 @@ temp
 
 .wrangler
 .playwright-mcp
+
+# Stryker (bun run mutation): sandboxes, reports, incremental files
+.stryker/
+**/.stryker-tmp/

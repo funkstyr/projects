@@ -31,4 +31,5 @@ rules:
       - ci.yml
       - deploy-rooms-worker.yml
       - deploy-static.yml
+      - mutation.yml
       - preview.yml

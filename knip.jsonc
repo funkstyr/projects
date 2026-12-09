@@ -12,6 +12,8 @@
   "workspaces": {
     ".": {
       "entry": ["scripts/*.ts"],
+      // scripts/mutation.ts runs `bunx stryker`, which loads the vitest runner by name.
+      "ignoreDependencies": ["@stryker-mutator/core", "@stryker-mutator/vitest-runner"],
     },
     "apps/e2e": {
       // `bun pr-media`'s Playwright config (scripts/pr-media.ts passes it with -c).
