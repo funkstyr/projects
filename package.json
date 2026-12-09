@@ -104,6 +104,7 @@
     "issue:status": "bun scripts/issue-status.ts",
     "preview": "bun scripts/preview.ts",
     "preview:delete": "bun scripts/preview.ts delete",
+    "agent-evals": "bun scripts/agent-evals.ts",
     "pr-media": "bun scripts/pr-media.ts",
     "pr-media:delete": "bun scripts/pr-media.ts delete",
     "check:spacetraders-gen": "bun --filter @projects/spacetraders-api check-gen",
