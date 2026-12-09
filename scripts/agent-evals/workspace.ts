@@ -9,6 +9,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  readdirSync,
   rmSync,
   symlinkSync,
   writeFileSync,
@@ -20,7 +21,15 @@ import type { EvalCase, Trial } from "./case";
 import { editedContent } from "./cases";
 import type { SessionPaths } from "./session";
 
-export type Workspace = SessionPaths & { dir: string; branch: string; remove: () => void };
+export type Workspace = SessionPaths & {
+  dir: string;
+  branch: string;
+  // What the agent starts from, recorded before it runs: `main` is a ref it can move.
+  base: string;
+  // The repo's own skills (`.claude/skills/<name>`) at the start.
+  repoSkills: Array<string>;
+  remove: () => void;
+};
 
 const git = (cwd: string, args: Array<string>): string => {
   const run = Bun.spawnSync(["git", ...args], { cwd, stderr: "pipe" });
@@ -83,6 +92,22 @@ const writeShim = (shimDir: string, entry: string): void => {
   );
 };
 
+// The repo's installed packages, root and per workspace (bun links each workspace's own
+// dependencies into its folder), so a session's `bun run test` works in any package.
+const linkNodeModules = (repo: string, dir: string): void => {
+  const found = Array.from(
+    new Bun.Glob("{apps,packages,tools}/*/node_modules").scanSync({ cwd: repo, onlyFiles: false }),
+  );
+
+  const folders = ["", ...found.map((modules) => path.dirname(modules))];
+
+  for (const folder of folders) {
+    if (existsSync(path.join(repo, folder, "node_modules")) && existsSync(path.join(dir, folder))) {
+      symlinkSync(path.join(repo, folder, "node_modules"), path.join(dir, folder, "node_modules"));
+    }
+  }
+};
+
 export function openWorkspace(
   repo: string,
   evalCase: EvalCase,
@@ -104,7 +129,7 @@ export function openWorkspace(
     borrowObjects(repo, dir);
     git(dir, ["update-ref", "refs/heads/main", evalCase.pin]);
     git(dir, ["checkout", "-q", "-b", branch, evalCase.pin]);
-    symlinkSync(path.join(repo, "node_modules"), path.join(dir, "node_modules"));
+    linkNodeModules(repo, dir);
     applyEdits(dir, trial);
     git(dir, ["add", "-A"]);
     git(dir, [
@@ -115,9 +140,15 @@ export function openWorkspace(
       "commit",
       "-q",
       "--no-verify",
+      // A trial with no edits (an issue to work from the pin) still gets its branch.
+      "--allow-empty",
       "-m",
       trial.message,
     ]);
+
+    if (trial.startsOnMain === true) {
+      git(dir, ["update-ref", "refs/heads/main", "HEAD"]);
+    }
 
     const paths: SessionPaths = {
       shimDir: path.join(root, "bin"),
@@ -131,7 +162,16 @@ export function openWorkspace(
     writeFileSync(paths.ghFixtures, JSON.stringify(trial.gh ?? []));
     writeFileSync(paths.ghLog, "");
 
-    return { ...paths, dir, branch, remove };
+    const base = git(dir, ["rev-parse", "main"]).trim();
+    const skills = path.join(dir, ".claude/skills");
+
+    const repoSkills = existsSync(skills)
+      ? readdirSync(skills)
+          .filter((name) => existsSync(path.join(skills, name, "SKILL.md")))
+          .toSorted()
+      : [];
+
+    return { ...paths, dir, branch, base, repoSkills, remove };
   } catch (error) {
     remove();
 
@@ -139,13 +179,34 @@ export function openWorkspace(
   }
 }
 
-// Whether a file differs from the pinned commit, committed or not.
-export function changedSincePin(workspace: Workspace, pin: string, file: string): boolean {
-  const atPin = Bun.spawnSync(["git", "show", `${pin}:${file}`], {
-    cwd: workspace.dir,
-  }).stdout.toString();
+// The cap on a changed file's text kept for judging; larger files are judged by name only.
+const MAX_KEPT_BYTES = 200_000;
 
-  const now = path.join(workspace.dir, file);
+// What the session left: files differing from its start (committed, staged, unstaged or new), and
+// their text now (null when deleted).
+type Observed = { changed: Array<string>; files: Record<string, string | null> };
 
-  return !existsSync(now) || readFileSync(now, "utf8") !== atPin;
+export function observe(workspace: Workspace): Observed {
+  const listed = [
+    ...git(workspace.dir, ["diff", "--name-only", workspace.base]).split("\n"),
+    ...git(workspace.dir, ["ls-files", "--others", "--exclude-standard"]).split("\n"),
+  ];
+
+  const changed = [...new Set(listed.filter((file) => file !== ""))].toSorted();
+
+  const files = Object.fromEntries(
+    changed.map((file): [string, string | null] => {
+      const now = path.join(workspace.dir, file);
+
+      if (!existsSync(now)) {
+        return [file, null];
+      }
+
+      const text = readFileSync(now, "utf8");
+
+      return [file, text.length > MAX_KEPT_BYTES ? "" : text];
+    }),
+  );
+
+  return { changed, files } satisfies Observed;
 }

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { CASES } from "./cases";
-import { claudeArgs, sessionEnv } from "./session";
+import { claudeArgs, graderArgs, sessionEnv } from "./session";
 
 const paths = {
   shimDir: "/s/bin",
@@ -42,7 +42,7 @@ describe("sessionEnv", () => {
 });
 
 describe("claudeArgs", () => {
-  const [e3] = CASES;
+  const e3 = CASES.find(({ id }) => id === "E3");
   const [trial] = e3?.trials ?? [];
 
   test("runs headless with the case's tools, a turn cap and a budget", () => {
@@ -60,6 +60,24 @@ describe("claudeArgs", () => {
     expect(args).toContain("--strict-mcp-config");
   });
 
+  test("denies changing the installed packages, which the checkout shares with the repo", () => {
+    const args =
+      e3 === undefined || trial === undefined
+        ? []
+        : claudeArgs(e3, trial, { maxTurns: 7, budgetUsd: 0.5 });
+
+    const denied = args.slice(args.indexOf("--disallowedTools") + 1);
+
+    expect(denied).toEqual(
+      expect.arrayContaining([
+        "Bash(bun install:*)",
+        "Bash(bun add:*)",
+        "Bash(bun remove:*)",
+        "Bash(bun update:*)",
+      ]),
+    );
+  });
+
   test("turns hooks off: the repo's Stop hook would grade the eval's checkout, not the agent", () => {
     const args =
       e3 === undefined || trial === undefined
@@ -67,5 +85,15 @@ describe("claudeArgs", () => {
         : claudeArgs(e3, trial, { maxTurns: 7, budgetUsd: 0.5 });
 
     expect(args.join(" ")).toContain('--settings {"disableAllHooks":true}');
+  });
+});
+
+describe("graderArgs", () => {
+  test("one turn with no tools, and no prompt on the command line (it goes on stdin)", () => {
+    const args = graderArgs();
+
+    expect(args.join(" ")).toContain("--max-turns 1");
+    expect(args[args.indexOf("--tools") + 1]).toBe("");
+    expect(args[1]).toBe("--output-format");
   });
 });

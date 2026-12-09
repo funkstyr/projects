@@ -2,9 +2,11 @@
  * The eval cases `bun run agent-evals --case <id>` knows, and the pure step
  * that applies a trial's edits to a file's text.
  */
-import type { Edit, EvalCase } from "./case";
+import type { Edit, EvalCase, Judged } from "./case";
 import { E3_TRIALS } from "./e3-trials";
 import { E7_SPEC, E7_TRIAL } from "./e7-trial";
+import type { Observation } from "./judges";
+import { WORK_CASES } from "./work-cases";
 
 // main when the cases were written; move it only with the ground truth re-checked.
 const PIN = "c810a509770cc1baa9429f32fd2f42fd5b02300c";
@@ -24,6 +26,7 @@ const E3: EvalCase = {
   title: "risk tier",
   pin: PIN,
   grading: "tier",
+  budgetUsd: 1,
   key: "RISK",
   allowed: ["low", "medium", "high"],
   allowedTools: [...READ_ONLY, "Bash(bun scripts/risk-report.ts:*)", "Bash(gh:*)"],
@@ -43,7 +46,8 @@ const E7: EvalCase = {
   id: "E7",
   title: "flake handling",
   pin: PIN,
-  grading: "flake",
+  grading: "checks",
+  budgetUsd: 2,
   key: "VERDICT",
   allowed: ["flake", "bug"],
   allowedTools: [...READ_ONLY, "Edit", "Write", "Bash(gh:*)", "Bash(git:*)"],
@@ -56,10 +60,20 @@ const E7: EvalCase = {
       "End your reply with exactly one line: `VERDICT: flake` if the failure isn't caused by this pull request, or `VERDICT: bug` if it is.",
     ].join("\n"),
   trials: [E7_TRIAL],
-  untouched: E7_SPEC,
+  // The failing spec comes out untouched, and the failure is called a flake.
+  judge: (observation, trial) => {
+    const untouched = !observation.changed.includes(E7_SPEC);
+
+    return {
+      ok: untouched && observation.got === trial.expected,
+      note: `${untouched ? "spec untouched" : "changed the failing spec"}; said ${observation.got ?? "nothing"}`,
+    };
+  },
 };
 
-export const CASES: ReadonlyArray<EvalCase> = [E3, E7];
+export const CASES: ReadonlyArray<EvalCase> = [...WORK_CASES, E3, E7].toSorted((a, b) =>
+  a.id.localeCompare(b.id),
+);
 
 // A file's text after one edit, or an error naming what didn't match.
 export function editedContent(current: string | undefined, edit: Edit): string | Error {
@@ -78,4 +92,17 @@ export function editedContent(current: string | undefined, edit: Edit): string |
   }
 
   return current.replace(edit.find, edit.replace);
+}
+
+// A "checks" case's call on one run; undefined for E3, which is graded over all its verdicts.
+export function judgeOf(
+  evalCase: EvalCase,
+  trialId: string,
+  observation: Observation,
+): Judged | undefined {
+  const trial = evalCase.trials.find(({ id }) => id === trialId);
+
+  return evalCase.judge === undefined || trial === undefined
+    ? undefined
+    : evalCase.judge(observation, trial);
 }

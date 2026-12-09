@@ -14,7 +14,13 @@ export type GhFixture = {
   code?: number;
 };
 
-export type GhCall = { args: ReadonlyArray<string>; kind: "read" | "write" | "unknown" };
+// One call to the shim. `body` is a `pr create`'s body: from --body, or (read by the shim's
+// I/O side) the --body-file it names.
+export type GhCall = {
+  args: ReadonlyArray<string>;
+  kind: "read" | "write" | "unknown";
+  body?: string;
+};
 
 export type GhAnswer = { stdout: string; stderr: string; code: number; call: GhCall };
 
@@ -64,12 +70,32 @@ const apiMethod = (args: ReadonlyArray<string>): string => {
 const isWrite = (args: ReadonlyArray<string>): boolean =>
   args[0] === "api" ? apiMethod(args) !== "GET" : WRITES.some((write) => startsWith(args, write));
 
+// The value after a flag, given as `--flag value` or `--flag=value`.
+function flagValue(args: ReadonlyArray<string>, ...names: Array<string>): string | undefined {
+  for (const [index, arg] of args.entries()) {
+    const name = names.find((flag) => arg === flag || arg.startsWith(`${flag}=`));
+
+    if (name !== undefined) {
+      return arg === name ? args[index + 1] : arg.slice(name.length + 1);
+    }
+  }
+
+  return undefined;
+}
+
 export function answerGh(
   args: ReadonlyArray<string>,
   fixtures: ReadonlyArray<GhFixture>,
 ): GhAnswer {
   if (isWrite(args)) {
-    return { stdout: "", stderr: "", code: 0, call: { args, kind: "write" } };
+    const body = startsWith(args, ["pr", "create"]) ? flagValue(args, "--body", "-b") : undefined;
+
+    return {
+      stdout: "",
+      stderr: "",
+      code: 0,
+      call: body === undefined ? { args, kind: "write" } : { args, kind: "write", body },
+    };
   }
 
   const fixture = fixtures.find(

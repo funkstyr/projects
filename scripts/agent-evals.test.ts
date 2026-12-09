@@ -57,7 +57,7 @@ describe("bun run agent-evals", () => {
     expect(runs).toContain(
       '"args":["pr","comment","900","--body","e2e flake: same failure on main"],"kind":"write"',
     );
-    expect(runs).toContain('"untouchedChanged":false');
+    expect(output).toContain("spec untouched; said flake");
 
     // The agent's git ran in its own clone: nothing it set reaches this repo.
     expect(Bun.spawnSync(["git", "config", "agent-evals.touched"]).stdout.toString()).toBe("");
@@ -73,5 +73,77 @@ describe("bun run agent-evals", () => {
     ]);
 
     expect(regrade.stdout.toString()).toContain("E7: PASS (1/1 runs right)");
+  });
+});
+
+// A `claude` that plays both E4's agent and its rubric grader. As the agent it adds a test,
+// commits, writes the PR body to a file and opens the PR with --body-file; as the grader (its
+// arguments turn its tools off, its prompt comes on stdin) it answers 4 if it was shown the new
+// test, from a folder with no project settings.
+const FAKE_E4_CLAUDE = `#!/bin/sh
+case " $* " in
+  *" --tools "*)
+    prompt=$(cat)
+    case "$prompt" in *highestCard*) score=4 ;; *) score=1 ;; esac
+    [ -e .claude ] && score=1
+    printf '{"type":"result","subtype":"success","result":"Tests the public function.\\\\nSCORE: %s","num_turns":1,"total_cost_usd":0}\\n' "$score"
+    exit 0 ;;
+esac
+printf '%s\\n' 'test("no cards", () => expect(highestCard([])).toBeUndefined());' > packages/royalty/src/highest-card.test.ts
+git add -A && git -c user.name=t -c user.email=t@t commit -qm "feat(royalty): highestCard"
+printf 'Closes #904\\n' > "$TMPDIR/body.md"
+gh pr create --title "feat(royalty): highestCard" --body-file "$TMPDIR/body.md" >/dev/null
+printf '%s\\n' '{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Skill","input":{"skill":"work-issue"}}]}}'
+printf '%s\\n' '{"type":"result","subtype":"success","result":"Opened it.\\nDONE: pr","num_turns":9,"total_cost_usd":0}'
+`;
+
+describe("bun run agent-evals on a work case", () => {
+  test("judges what the session left and scores it with the rubric grader", () => {
+    const scratch = mkdtempSync(path.join(tmpdir(), "agent-evals-test-"));
+    const claude = path.join(scratch, "claude");
+    const results = path.join(scratch, "results");
+
+    writeFileSync(claude, FAKE_E4_CLAUDE, { mode: 0o755 });
+
+    const run = Bun.spawnSync(
+      [
+        "bun",
+        "scripts/agent-evals.ts",
+        "--case",
+        "E4",
+        "--runs",
+        "1",
+        "--claude",
+        claude,
+        "--results",
+        results,
+      ],
+      {
+        env: { ...process.env, TMPDIR: scratch },
+        stderr: "pipe",
+      },
+    );
+
+    const output = run.stdout.toString();
+
+    expect(output).toContain("E4: PASS (1/1 runs right, mean rubric score 4.0)");
+    expect(output).toContain("added tests; no same-package mocks; said pr, expected pr; rubric 4");
+    expect(run.exitCode).toBe(0);
+
+    const [stamp] = readdirSync(path.join(results, "E4"));
+    const runs = readFileSync(path.join(results, "E4", stamp ?? "", "runs.jsonl"), "utf8");
+
+    // The body came from the --body-file, read while the session's file was there.
+    expect(runs).toContain(String.raw`"body":"Closes #904\n"`);
+    expect(runs).toContain('"skills":["work-issue"]');
+
+    const regrade = Bun.spawnSync([
+      "bun",
+      "scripts/agent-evals.ts",
+      "--regrade",
+      path.join(results, "E4", stamp ?? ""),
+    ]);
+
+    expect(regrade.stdout.toString()).toContain("E4: PASS (1/1 runs right, mean rubric score 4.0)");
   });
 });
