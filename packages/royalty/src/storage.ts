@@ -18,7 +18,10 @@ import type { StrategyName } from "./strategy";
 const LIFETIME_STORAGE_KEY = "royalty:lifetime";
 export const SESSION_STORAGE_KEY = "royalty:session";
 
-// The single blob written before the collections: read once on load, moved in, removed.
+/**
+ * @deprecated The single blob written before the collections: read once on load, moved in,
+ * removed. Not a key to write: Royalty saves under `royalty:lifetime` and `royalty:session`.
+ */
 export const STORAGE_KEY = "royalty:v1";
 
 const SCHEMA_VERSION = 1;

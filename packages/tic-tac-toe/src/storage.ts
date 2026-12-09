@@ -13,8 +13,16 @@ import { legacySide, legacyStats } from "./legacy-storage";
 export const SCORES_STORAGE_KEY = "tic-tac-toe:scores";
 const SETTINGS_STORAGE_KEY = "tic-tac-toe:settings";
 
-// Keys written before the collections: read once on load, moved in, removed.
+/**
+ * @deprecated A key written before the collections: read once on load, moved in, removed.
+ * Not a key to write: the side is saved in `tic-tac-toe:settings`.
+ */
 export const SIDE_STORAGE_KEY = "tic-tac-toe:side";
+
+/**
+ * @deprecated A key written before the collections: read once on load, moved in, removed.
+ * Not a key to write: scores are saved in `SCORES_STORAGE_KEY`.
+ */
 export const STATS_STORAGE_KEY = "tic-tac-toe:stats";
 
 const SIDE_ROW = "side";

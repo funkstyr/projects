@@ -1,5 +1,9 @@
 import type { StorageApi } from "@tanstack/db";
 
+/**
+ * @deprecated One-time migration of a save written before the collections, kept
+ * only for the games that had one (royalty, tic-tac-toe, workout-timer). New saves are TanStack DB row collections: `createRowCollection` (`@projects/local-store/row-collection`).
+ */
 // Moves a value saved before the collections existed (one blob under one key)
 // into them, once. `migrate` validates the raw text and writes what it keeps;
 // the key is removed only after it returns, so a write that throws (storage

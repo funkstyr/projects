@@ -60,7 +60,30 @@ const noZod: Restriction = {
   message: "Packages validate with arktype (ADR 0013): zod only in @projects/env.",
 };
 
-const restrict = (...patterns: Array<Restriction>) => ["error", { patterns }] as const;
+// The one-time migrations of saves written before the collections (deprecated,
+// ADR 0008): only each game's storage.ts imports them, and nothing new should.
+const noLegacyMigrations: Restriction = {
+  group: ["@projects/local-store/legacy-key", "**/legacy-storage"],
+  message:
+    "A one-time migration of a pre-collections save (deprecated): new saves use createRowCollection (@projects/local-store/row-collection).",
+};
+
+// Every set of restrictions refuses the legacy migrations too; `LEGACY_MIGRATION_CALLERS`
+// below are the only files that get `restrictKeepingLegacy` instead.
+const restrictKeepingLegacy = (...patterns: Array<Restriction>) => ["error", { patterns }] as const;
+
+const restrict = (...patterns: Array<Restriction>) =>
+  restrictKeepingLegacy(...patterns, noLegacyMigrations);
+
+// The current callers of the deprecated migrations: each game's store, its
+// reader, and the tests that seed old saves. Add none.
+const LEGACY_MIGRATION_CALLERS = [
+  "packages/local-store/src/legacy-key.test.ts",
+  "packages/{royalty,tic-tac-toe,workout-timer}/src/storage.ts",
+  "packages/{royalty,tic-tac-toe,workout-timer}/src/legacy-storage.ts",
+  "packages/{royalty,tic-tac-toe,workout-timer}/src/storage.test.ts",
+  "packages/tic-tac-toe/src/use-game.test.ts",
+];
 
 // Browser storage, read and written only through @projects/local-store
 // (TanStack DB collections, ADR 0008).
@@ -141,6 +164,8 @@ export default defineConfig({
     "import/no-cycle": "error",
     // calls to APIs their library marks @deprecated.
     "typescript/no-deprecated": "error",
+    // Apps too: no new caller of the legacy save migrations.
+    "no-restricted-imports": restrict(),
     // methods in types written as properties (`fn: (x: A) => B`), which tsc
     // checks contravariantly: a method's parameters are checked both ways,
     // so a Room kind's reducer for one state passed for another.
@@ -267,6 +292,15 @@ export default defineConfig({
     {
       files: [...SERVER_SAFE_MODULES.sdk],
       rules: { "no-restricted-imports": restrict(noApps, noZod, noGameShell, noUiInSdk) },
+    },
+    {
+      // The legacy migrations' current callers (see LEGACY_MIGRATION_CALLERS). The
+      // games' boundary is repeated, since an override replaces the rule's options.
+      files: LEGACY_MIGRATION_CALLERS,
+      rules: {
+        "no-restricted-imports": restrictKeepingLegacy(noApps, noZod, noGameShell),
+        "typescript/no-deprecated": "off",
+      },
     },
     {
       files: ["**/*.test.{ts,tsx}", "**/*.spec.{ts,tsx}", "**/test/**", "**/test-bun/**"],

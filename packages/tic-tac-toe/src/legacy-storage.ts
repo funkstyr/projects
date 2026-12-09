@@ -20,6 +20,7 @@ const statsBlob = type("string.json.parse").to({
 const legacyScore = type({ wins: count, losses: count, draws: count });
 
 // A Difficulty whose Score is missing or malformed is skipped; the rest are kept.
+/** @deprecated Reads the pre-collections `tic-tac-toe:stats` value for its one-time migration. New saves are TanStack DB row collections: `createRowCollection` (`@projects/local-store/row-collection`). */
 export function legacyStats(raw: string): ReadonlyArray<[Difficulty, Score]> {
   const blob = statsBlob(raw);
 
@@ -39,6 +40,7 @@ export function legacyStats(raw: string): ReadonlyArray<[Difficulty, Score]> {
 }
 
 // `tic-tac-toe:side`: the bare text "X" or "O" (not JSON). Anything else meant X.
+/** @deprecated Reads the pre-collections `tic-tac-toe:side` value for its one-time migration. New saves are TanStack DB row collections: `createRowCollection` (`@projects/local-store/row-collection`). */
 export function legacySide(raw: string): Side {
   return raw === "O" ? "O" : "X";
 }
