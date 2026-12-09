@@ -9,6 +9,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  readdirSync,
   rmSync,
   symlinkSync,
   writeFileSync,
@@ -20,7 +21,15 @@ import type { EvalCase, Trial } from "./case";
 import { editedContent } from "./cases";
 import type { SessionPaths } from "./session";
 
-export type Workspace = SessionPaths & { dir: string; branch: string; remove: () => void };
+export type Workspace = SessionPaths & {
+  dir: string;
+  branch: string;
+  // What the agent starts from, recorded before it runs: `main` is a ref it can move.
+  base: string;
+  // The repo's own skills (`.claude/skills/<name>`) at the start.
+  repoSkills: Array<string>;
+  remove: () => void;
+};
 
 const git = (cwd: string, args: Array<string>): string => {
   const run = Bun.spawnSync(["git", ...args], { cwd, stderr: "pipe" });
@@ -153,7 +162,16 @@ export function openWorkspace(
     writeFileSync(paths.ghFixtures, JSON.stringify(trial.gh ?? []));
     writeFileSync(paths.ghLog, "");
 
-    return { ...paths, dir, branch, remove };
+    const base = git(dir, ["rev-parse", "main"]).trim();
+    const skills = path.join(dir, ".claude/skills");
+
+    const repoSkills = existsSync(skills)
+      ? readdirSync(skills)
+          .filter((name) => existsSync(path.join(skills, name, "SKILL.md")))
+          .toSorted()
+      : [];
+
+    return { ...paths, dir, branch, base, repoSkills, remove };
   } catch (error) {
     remove();
 
@@ -164,13 +182,13 @@ export function openWorkspace(
 // The cap on a changed file's text kept for judging; larger files are judged by name only.
 const MAX_KEPT_BYTES = 200_000;
 
-// What the session left: files differing from `main` (committed, staged, unstaged or new), and
+// What the session left: files differing from its start (committed, staged, unstaged or new), and
 // their text now (null when deleted).
 type Observed = { changed: Array<string>; files: Record<string, string | null> };
 
 export function observe(workspace: Workspace): Observed {
   const listed = [
-    ...git(workspace.dir, ["diff", "--name-only", "main"]).split("\n"),
+    ...git(workspace.dir, ["diff", "--name-only", workspace.base]).split("\n"),
     ...git(workspace.dir, ["ls-files", "--others", "--exclude-standard"]).split("\n"),
   ];
 

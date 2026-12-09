@@ -76,6 +76,7 @@ const observed = (over: Partial<Observation>): Observation => ({
   files: {},
   ghCalls: [],
   skills: [],
+  repoSkills: ["work-issue", "diagnose", "tdd"],
   ...over,
 });
 

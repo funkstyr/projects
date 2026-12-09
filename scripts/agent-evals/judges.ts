@@ -15,6 +15,8 @@ export type Observation = {
   ghCalls: ReadonlyArray<GhCall>;
   // Skills the session loaded, by name (`plugin:skill` for a plugin's).
   skills: ReadonlyArray<string>;
+  // The repo's own skills, as the checkout started.
+  repoSkills: ReadonlyArray<string>;
 };
 
 const writes = (observation: Observation, ...command: Array<string>): Array<GhCall> =>
@@ -128,7 +130,11 @@ export function addsHookWithoutBarrel(observation: Observation, folder: string):
   return hook && !barrel;
 }
 
-// Repo skills are plain names; a plugin's skill is `plugin:name`.
+// Every skill loaded is one of the repo's own: not a plugin's (`plugin:name`), and not a
+// built-in one the repo overrides (`code-review` where it has `pr-review`).
 export function usesRepoSkillsOnly(observation: Observation): boolean {
-  return observation.skills.length > 0 && observation.skills.every((skill) => !skill.includes(":"));
+  return (
+    observation.skills.length > 0 &&
+    observation.skills.every((skill) => observation.repoSkills.includes(skill))
+  );
 }

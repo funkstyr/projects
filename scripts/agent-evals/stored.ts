@@ -8,6 +8,7 @@ import path from "node:path";
 import { z } from "zod";
 
 import { CASES, judgeOf } from "./cases";
+import { E7_SPEC } from "./e7-trial";
 import { readTranscript, verdictOf } from "./grade";
 import { report, summarize } from "./results";
 import type { Scored, TrialRun } from "./results";
@@ -29,6 +30,9 @@ const trialRunSchema = z.object({
   changed: z.array(z.string()).default([]),
   files: z.record(z.string(), z.string().nullable()).default({}),
   skills: z.array(z.string()).default([]),
+  repoSkills: z.array(z.string()).default([]),
+  // #466's rows: whether E7's spec changed, before `changed` was recorded.
+  untouchedChanged: z.boolean().optional(),
   outcome: z.string().optional(),
   turns: z.number().optional(),
   costUsd: z.number().optional(),
@@ -55,13 +59,15 @@ export function regrade(repo: string, dir: string): boolean {
       const row = trialRunSchema.parse(JSON.parse(line));
       const read = readTranscript(readFileSync(path.resolve(repo, row.transcript), "utf8"));
       const got = verdictOf(read.text, evalCase.key, evalCase.allowed);
+      const changed = row.untouchedChanged === true ? [...row.changed, E7_SPEC] : row.changed;
 
       const judged = judgeOf(evalCase, row.trial, {
         got,
-        changed: row.changed,
+        changed,
         files: row.files,
         ghCalls: row.ghCalls,
         skills: read.skills,
+        repoSkills: row.repoSkills,
       });
 
       return {
@@ -72,9 +78,10 @@ export function regrade(repo: string, dir: string): boolean {
         ok: judged?.ok,
         note: judged?.note,
         score: row.score,
-        changed: row.changed,
+        changed,
         files: row.files,
         skills: read.skills,
+        repoSkills: row.repoSkills,
         outcome: row.outcome,
         turns: row.turns,
         costUsd: row.costUsd,

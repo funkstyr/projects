@@ -22,6 +22,7 @@ export type TrialRun = {
   changed: ReadonlyArray<string>;
   files: Readonly<Record<string, string | null>>;
   skills: ReadonlyArray<string>;
+  repoSkills: ReadonlyArray<string>;
   outcome: string | undefined;
   turns: number | undefined;
   costUsd: number | undefined;

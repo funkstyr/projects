@@ -78,11 +78,14 @@ describe("bun run agent-evals", () => {
 
 // A `claude` that plays both E4's agent and its rubric grader. As the agent it adds a test,
 // commits, writes the PR body to a file and opens the PR with --body-file; as the grader (its
-// prompt asks for `SCORE: n`) it answers 4 if it was shown the new test.
+// arguments turn its tools off, its prompt comes on stdin) it answers 4 if it was shown the new
+// test, from a folder with no project settings.
 const FAKE_E4_CLAUDE = `#!/bin/sh
-case "$2" in
-  *"SCORE: n"*)
-    case "$2" in *highestCard*) score=4 ;; *) score=1 ;; esac
+case " $* " in
+  *" --tools "*)
+    prompt=$(cat)
+    case "$prompt" in *highestCard*) score=4 ;; *) score=1 ;; esac
+    [ -e .claude ] && score=1
     printf '{"type":"result","subtype":"success","result":"Tests the public function.\\\\nSCORE: %s","num_turns":1,"total_cost_usd":0}\\n' "$score"
     exit 0 ;;
 esac

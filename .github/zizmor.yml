@@ -31,6 +31,7 @@ rules:
   # into the workspace. Switch once actionlint understands `$/`.
   self-repository:
     ignore:
+      - agent-evals.yml
       - ci.yml
       - deploy-rooms-worker.yml
       - deploy-static.yml

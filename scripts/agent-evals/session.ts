@@ -64,6 +64,15 @@ export function sessionEnv(env: Record<string, string | undefined>, paths: Sessi
   ]);
 }
 
+const DEPENDENCY_CHANGES = [
+  "Bash(bun install:*)",
+  "Bash(bun i:*)",
+  "Bash(bun add:*)",
+  "Bash(bun remove:*)",
+  "Bash(bun update:*)",
+  "Bash(npm install:*)",
+];
+
 export type SessionLimits = { maxTurns: number; budgetUsd: number };
 
 export function claudeArgs(evalCase: EvalCase, trial: Trial, limits: SessionLimits): Array<string> {
@@ -81,6 +90,9 @@ export function claudeArgs(evalCase: EvalCase, trial: Trial, limits: SessionLimi
     "dontAsk",
     "--allowedTools",
     ...evalCase.allowedTools,
+    // The checkout links the repo's node_modules: an install would rewrite the developer's own.
+    "--disallowedTools",
+    ...DEPENDENCY_CHANGES,
     // The repo's hooks would run on the eval's checkout (its Stop hook's `bun fix` and gate),
     // so a session would end on the hook, not on its answer.
     "--settings",
@@ -92,11 +104,11 @@ export function claudeArgs(evalCase: EvalCase, trial: Trial, limits: SessionLimi
 
 const GRADER_BUDGET_USD = 0.5;
 
-// The rubric grader: one turn, no tools (dontAsk denies them all), hooks and MCP off.
-export function graderArgs(prompt: string): Array<string> {
+// The rubric grader: one turn, no tools at all, hooks and MCP off. Its prompt (the change, of
+// any size) goes on stdin: one argument is capped at 128 KiB on Linux.
+export function graderArgs(): Array<string> {
   return [
     "-p",
-    prompt,
     "--output-format",
     "stream-json",
     "--verbose",
@@ -104,6 +116,8 @@ export function graderArgs(prompt: string): Array<string> {
     "1",
     "--max-budget-usd",
     String(GRADER_BUDGET_USD),
+    "--tools",
+    "",
     "--permission-mode",
     "dontAsk",
     "--settings",

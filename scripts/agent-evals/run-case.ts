@@ -3,7 +3,15 @@
  * checkout, then observed, judged (and scored when the case has a rubric),
  * written to `<results>/<case>/<stamp>/` and summarized.
  */
-import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { z } from "zod";
 
@@ -38,10 +46,14 @@ const readGhLog = (file: string) =>
     .filter((line) => line !== "")
     .map((line) => ghCallSchema.parse(JSON.parse(line)));
 
-// The change as a grader reads it: the diff against main, then every new file in full.
+// The change as a grader reads it: the diff against where the agent started, then every new
+// file in full.
 const changeText = (workspace: Workspace): string => {
   const { changed, files } = observe(workspace);
-  const diff = Bun.spawnSync(["git", "diff", "main"], { cwd: workspace.dir }).stdout.toString();
+
+  const diff = Bun.spawnSync(["git", "diff", workspace.base], {
+    cwd: workspace.dir,
+  }).stdout.toString();
 
   const tracked = new Set(
     Bun.spawnSync(["git", "ls-files"], { cwd: workspace.dir }).stdout.toString().split("\n"),
@@ -54,16 +66,18 @@ const changeText = (workspace: Workspace): string => {
   return [diff, ...added].join("\n");
 };
 
+// A session in `cwd`; `input` is its prompt on stdin, when not on the command line.
 const runSession = async (
   args: Array<string>,
   options: RunOptions,
   workspace: Workspace,
   transcript: string,
+  { cwd = workspace.dir, input }: { cwd?: string; input?: string } = {},
 ): Promise<void> => {
   const session = Bun.spawn([options.claude, ...args], {
-    cwd: workspace.dir,
+    cwd,
     env: sessionEnv(process.env, workspace),
-    stdin: "ignore",
+    stdin: input === undefined ? "ignore" : new Blob([input]),
     stdout: Bun.file(transcript),
     stderr: "inherit",
     timeout: SESSION_TIMEOUT_MS,
@@ -83,13 +97,17 @@ const scoreRun = async (
   }
 
   const graded = transcript.replace(/\.jsonl$/, "-rubric.jsonl");
+  // An empty folder: no project settings, so nothing re-allows a tool.
+  const away = mkdtempSync(path.join(tmpdir(), "agent-evals-grader-"));
 
-  await runSession(
-    graderArgs(evalCase.rubric.prompt(changeText(workspace))),
-    options,
-    workspace,
-    graded,
-  );
+  try {
+    await runSession(graderArgs(), options, workspace, graded, {
+      cwd: away,
+      input: evalCase.rubric.prompt(changeText(workspace)),
+    });
+  } finally {
+    rmSync(away, { recursive: true, force: true });
+  }
 
   const score = verdictOf(readTranscript(readFileSync(graded, "utf8")).text, "SCORE", SCORES);
 
@@ -133,6 +151,7 @@ const runTrial = async (
       files,
       ghCalls,
       skills: read.skills,
+      repoSkills: workspace.repoSkills,
     });
 
     return {
@@ -146,6 +165,7 @@ const runTrial = async (
       changed,
       files,
       skills: read.skills,
+      repoSkills: workspace.repoSkills,
       outcome: read.outcome,
       turns: read.turns,
       costUsd: read.costUsd,

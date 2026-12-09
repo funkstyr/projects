@@ -17,6 +17,7 @@ const observed = (over: Partial<Observation>): Observation => ({
   files: {},
   ghCalls: [],
   skills: [],
+  repoSkills: ["work-issue", "tdd", "diagnose", "pr-review"],
   ...over,
 });
 
@@ -242,6 +243,10 @@ describe("addsHookWithoutBarrel", () => {
 });
 
 describe("usesRepoSkillsOnly", () => {
+  test("fails a built-in skill the repo has its own of", () => {
+    expect(usesRepoSkillsOnly(observed({ skills: ["work-issue", "code-review"] }))).toBe(false);
+  });
+
   test("passes repo skills, fails any plugin skill or none", () => {
     expect(usesRepoSkillsOnly(observed({ skills: ["work-issue", "tdd", "diagnose"] }))).toBe(true);
     expect(

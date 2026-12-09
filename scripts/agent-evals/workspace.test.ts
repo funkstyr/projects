@@ -173,4 +173,62 @@ describe("observe", () => {
       workspace.remove();
     }
   });
+
+  test("still sees work the agent committed on main itself, or moved main past", () => {
+    const { first, clone } = shallowClone();
+
+    const workspace = openWorkspace(
+      clone,
+      caseAt(first),
+      { id: "t", message: "start", expected: "flake", edits: [] },
+      "/entry.ts",
+    );
+
+    try {
+      writeFileSync(path.join(workspace.dir, "work.md"), "w\n");
+      git(workspace.dir, ["checkout", "-q", "main"]);
+      git(workspace.dir, ["add", "-A"]);
+      git(workspace.dir, [
+        "-c",
+        "user.name=t",
+        "-c",
+        "user.email=t@t",
+        "commit",
+        "-q",
+        "-m",
+        "on main",
+      ]);
+
+      expect(observe(workspace).changed).toEqual(["work.md"]);
+    } finally {
+      workspace.remove();
+    }
+  });
+});
+
+describe("repoSkills", () => {
+  test("names the checkout's .claude/skills folders as it opens", () => {
+    const { first, clone } = shallowClone();
+
+    const workspace = openWorkspace(
+      clone,
+      caseAt(first),
+      {
+        id: "t",
+        message: "skills",
+        expected: "flake",
+        edits: [
+          { path: ".claude/skills/tdd/SKILL.md", create: "x\n" },
+          { path: ".claude/skills/diagnose/SKILL.md", create: "y\n" },
+        ],
+      },
+      "/entry.ts",
+    );
+
+    try {
+      expect(workspace.repoSkills).toEqual(["diagnose", "tdd"]);
+    } finally {
+      workspace.remove();
+    }
+  });
 });
