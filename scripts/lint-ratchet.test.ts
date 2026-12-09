@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { measureOf, ratchetViolations, violationItem } from "./lint-ratchet";
+import { measureOf, ratchetViolations, violationItem, warnedMeasures } from "./lint-ratchet";
 import type { Measure } from "./lint-ratchet";
 
 const lines = (file: string, value: number): Measure => ({
@@ -93,6 +93,36 @@ describe("ratchetViolations", () => {
     expect(ratchetViolations(head, base)).toEqual([
       { ...fn("s.ts", "async function", 22), kind: "crossed", before: undefined },
     ]);
+  });
+});
+
+describe("warnedMeasures", () => {
+  test("keeps only the rule HEAD's lint warned on for each file, so a max-lines exemption holds", () => {
+    // engine.ts is exempt from max-lines but warns for complexity.
+    const measured = [
+      lines("engine.ts", 698),
+      fn("engine.ts", "function `plays`", 31),
+      lines("big.ts", 663),
+    ];
+
+    const warned = [
+      { file: "engine.ts", rule: "eslint(complexity)" },
+      { file: "big.ts", rule: "eslint(max-lines)" },
+    ];
+
+    expect(warnedMeasures(measured, warned)).toEqual([
+      fn("engine.ts", "function `plays`", 31),
+      lines("big.ts", 663),
+    ]);
+  });
+
+  test("so an exempt file growing past its merge base raises nothing for max-lines", () => {
+    const head = warnedMeasures(
+      [lines("engine.ts", 698)],
+      [{ file: "engine.ts", rule: "eslint(complexity)" }],
+    );
+
+    expect(ratchetViolations(head, [lines("engine.ts", 697)])).toEqual([]);
   });
 });
 

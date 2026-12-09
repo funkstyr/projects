@@ -45,6 +45,24 @@ export function measureOf(file: string, code: string, message: string): Measure 
   return undefined;
 }
 
+// The measures for a (file, rule) that HEAD's real lint warned on. Measuring
+// runs both rules on a file without the config's overrides, so this is what
+// keeps a file exempt from max-lines (but over on complexity) exempt.
+export function warnedMeasures(
+  measures: ReadonlyArray<Measure>,
+  warned: ReadonlyArray<{ readonly file: string; readonly rule: string }>,
+): Array<Measure> {
+  const keys = new Set(
+    warned.flatMap((w) =>
+      RATCHET_RULES.flatMap((rule) =>
+        w.rule.endsWith(`(${rule})`) ? [`${w.file}\u0000${rule}`] : [],
+      ),
+    ),
+  );
+
+  return measures.filter((m) => keys.has(`${m.file}\u0000${m.rule}`));
+}
+
 const groupKey = (m: Measure): string => `${m.file}\u0000${m.rule}\u0000${m.key}`;
 
 function grouped(measures: ReadonlyArray<Measure>): Map<string, Array<number>> {

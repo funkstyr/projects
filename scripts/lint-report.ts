@@ -20,7 +20,7 @@ import { z } from "zod";
 import { changedFiles, renamedFrom, textOnMergeBase } from "./changed-files";
 import { measureSources } from "./lint-measure";
 import type { Source } from "./lint-measure";
-import { RATCHET_RULES, ratchetViolations, violationItem } from "./lint-ratchet";
+import { RATCHET_RULES, ratchetViolations, violationItem, warnedMeasures } from "./lint-ratchet";
 import { renderLintSection, warningsInFiles } from "./lint-warnings";
 import type { LintWarning } from "./lint-warnings";
 import { writeQualityFile } from "./quality-section";
@@ -71,8 +71,13 @@ const baseSources: Array<Source> = overLimit.flatMap((file) => {
   return text === undefined ? [] : [{ file, text }];
 });
 
+// Violations come only from HEAD's measures: keeping those HEAD's real lint warned on
+// is enough for the config's per-file exemptions to hold.
 const violations = ratchetViolations(
-  measureSources(overLimit.map((file) => ({ file, text: readFileSync(file, "utf8") }))),
+  warnedMeasures(
+    measureSources(overLimit.map((file) => ({ file, text: readFileSync(file, "utf8") }))),
+    inChanged,
+  ),
   measureSources(baseSources),
 );
 
