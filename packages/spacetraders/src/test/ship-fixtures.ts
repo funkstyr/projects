@@ -84,6 +84,12 @@ export function atGasGiant(ship: Ship): Ship {
   return orbitingAt(ship, "X1-DG43-C40", "GAS_GIANT");
 }
 
+// The ship in orbit at X1-DG43-I58, the recorded system's jump gate (fixtures/jump-gate.json):
+// somewhere it can Jump.
+export function atGate(ship: Ship): Ship {
+  return orbitingAt(ship, "X1-DG43-I58", "JUMP_GATE");
+}
+
 // The ship with one more module fitted (the recorded ships carry no refinery).
 export function withModule(ship: Ship, symbol: ShipModule["symbol"]): Ship {
   return {

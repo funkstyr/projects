@@ -1,7 +1,7 @@
 import { type } from "arktype";
 
 import type { FixtureEntry } from "./fixture-match";
-import { AGENT_SYMBOL, fixtureBody } from "./replay";
+import { AGENT_SYMBOL, fixtureBody, loadFixture } from "./replay";
 import { waypointEntries } from "./waypoints";
 
 export const ASTEROID = "X1-DG43-BE5F";
@@ -61,6 +61,46 @@ function shipOrbiting(
 // it can Survey and Extract.
 export function shipAtAsteroid(): Array<FixtureEntry> {
   return shipOrbiting(ASTEROID, "ENGINEERED_ASTEROID");
+}
+
+// The system's jump gate (fixtures/jump-gate.json) and when the hand-built jump runs.
+export const GATE = "X1-DG43-I58";
+
+export const JUMP_TIME = new Date("2026-12-07T18:00:00Z");
+
+// The ship in orbit at the system's jump gate: somewhere it can Jump.
+export function shipAtGate(): Array<FixtureEntry> {
+  return shipOrbiting(GATE, "JUMP_GATE");
+}
+
+const systemWaypoints = type({ data: type({ symbol: "string" }).array() });
+
+// Where the jump lands, X1-KV7's gate, as the systems fixture lists it, and its one connection
+// (back to X1-DG43's gate): what the ship screen and the navigate dialog read after the jump.
+export function jumpArrival(): Array<FixtureEntry> {
+  const entry = loadFixture("systems").find(
+    ({ path: listed }) => listed === "/systems/X1-KV7/waypoints",
+  );
+
+  const arrival = systemWaypoints
+    .assert(entry?.body)
+    .data.find((waypoint) => waypoint.symbol === "X1-KV7-I52");
+
+  if (arrival === undefined) {
+    throw new Error("X1-KV7-I52 is not in the systems fixture");
+  }
+
+  const path = "/systems/X1-KV7/waypoints/X1-KV7-I52";
+
+  return [
+    { method: "GET", path, status: 200, body: { data: arrival } },
+    {
+      method: "GET",
+      path: `${path}/jump-gate`,
+      status: 200,
+      body: { data: { symbol: "X1-KV7-I52", connections: [GATE] } },
+    },
+  ];
 }
 
 // The ship at the system's gas giant: somewhere it can Siphon.

@@ -167,7 +167,11 @@ src/
 ├── fleet/ship-capabilities.ts       # shipCapabilities (survey, extract, siphon, refine from mounts and modules, typed by the generated symbols), refineProducts, CAPABILITY_LABELS, actionBlock(ship, action, coolingDown): In transit, Not in orbit, Not at an asteroid / a gas giant (the nav's waypoint type), Cooling down, Hold full
 ├── fleet/ship-capabilities.test.ts  # Each mount and module, every tier; each reason in order
 ├── fleet/action-button.tsx          # A ship action button with its reason (aria-describedby) and its error inline
-├── fleet/navigate-dialog.tsx        # Dialog: the flight mode (FlightModeSelect) and a waypoint in the ship's system, each with its estimated fuel and time (destinationItems), navigate; `label` (trigger text) and `preset` (a waypoint chosen each time it opens)
+├── fleet/navigate-dialog.tsx        # Dialog: the flight mode (FlightModeSelect) and a waypoint in the ship's system, each with its estimated fuel and time (destinationItems), navigate; `label` (trigger text) and `preset` (a waypoint chosen each time it opens); at a jump gate, also JumpSection
+├── fleet/jump-block.ts              # atJumpGate (the ship's waypoint is a JUMP_GATE); jumpBlock: why it can't jump now (In transit, Orbit first, Cooling down) or undefined
+├── fleet/jump-block.test.ts         # Gate detection and each reason
+├── fleet/jump-section.tsx           # JumpSection: the gate's connections (public, 1h stale; recorded as known systems, gate) as "<system> through <gate>", Jump through useShipMutation, disabled with jumpBlock's reason
+├── fleet/jump.test.tsx              # Jump offered only at a gate, its connections listed, the jump posted and the ship in its new system (known), Cooling down
 ├── fleet/destination-items.ts       # destinationItems(waypoints, ship): every other waypoint with "~N fuel · ~time (est.)" from the ship's waypoint in its flight mode, or disabled "Not enough fuel (~N)"; "no fuel" for a ship with no tank
 ├── fleet/destination-items.test.ts  # Own waypoint left out, a probe, origin from the route when unlisted
 ├── fleet/travel-estimate.ts         # FLIGHT_MODES (multiplier and fuel per mode, one block, source noted: CRUISE checked against fixtures/navigate.json, the others community constants), travelDistance, navigateEstimate (rounded distance, at least 1; round(distance × multiplier / speed + 15) s; throws when not finite), canAfford
@@ -187,7 +191,7 @@ src/
 ├── test/setup.ts                   # vitest setup file: DOM cleanup and an empty session store, price book, survey store and known systems after every test
 ├── test/fixture-fetch.ts            # fixtureFetch(...scenarios) serves recorded API responses (last match wins); loadFixture(name) reads fixtures/<name>.json
 ├── test/fixture-fetch.test.ts       # fixtureFetch behavior
-├── test/ship-fixtures.ts            # recordedShip / recordedShips (typed fixture data), shipFixture, withStatus, atAsteroid (in orbit at BE5F, the engineered asteroid), atGasGiant (in orbit at C40, the gas giant), withModule (one more module, e.g. a refinery), holding (only that good in the hold)
+├── test/ship-fixtures.ts            # recordedShip / recordedShips (typed fixture data), shipFixture, withStatus, atAsteroid (in orbit at BE5F, the engineered asteroid), atGasGiant (in orbit at C40, the gas giant), atGate (in orbit at I58, the jump gate), withModule (one more module, e.g. a refinery), holding (only that good in the hold)
 ├── test/spy-fetch.ts                # spyFetch(fetch): counts requests by method and path
 ├── test/post-bodies.ts              # postBodies(fetch): records each POST's JSON body (undefined when sent without one)
 ├── test/survey-fixtures.ts          # SURVEY_AGENT, SURVEY_NOW (the survey fixture's time), fixtureSurveys()
