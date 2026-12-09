@@ -1,9 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { env } from "@projects/env/web";
+import type { RoomKind } from "@projects/game-shell/room-backend";
 import { roomSlug } from "@projects/room-protocol/ids";
+import type { RoomSlug } from "@projects/room-protocol/ids";
 
-import { roomBackend, serverRoomSocketOptions } from "./room-endpoint";
+import { roomBackend, roomBackendFor, serverRoomSocketOptions } from "./room-endpoint";
 import { usesGuestRooms } from "./uses-guest-rooms";
 
 describe("serverRoomSocketOptions", () => {
@@ -33,5 +35,28 @@ describe("roomBackend", () => {
 
     expect(royalty.basePath).toBe("ws/room/abcd");
     expect(royalty.query?.["kind"]).toBe(env.VITE_ROOM_HOST === undefined ? undefined : "royalty");
+  });
+});
+
+describe("roomBackendFor", () => {
+  it("opens a Bun-server Room with its create call", async () => {
+    const createRoom = vi.fn<(input: { kind: RoomKind }) => Promise<{ slug: RoomSlug }>>(
+      async () => ({ slug: roomSlug.assert("newRoom1") }),
+    );
+
+    await expect(roomBackendFor(undefined, createRoom).openRoom("royalty")).resolves.toBe(
+      "newRoom1",
+    );
+    expect(createRoom).toHaveBeenCalledWith({ kind: "royalty" });
+  });
+
+  it("opens a guest Room by picking a fresh slug, with no create call", async () => {
+    const createRoom = vi.fn<(input: { kind: RoomKind }) => Promise<{ slug: RoomSlug }>>();
+
+    const backend = roomBackendFor("https://rooms.example", createRoom);
+
+    await expect(backend.openRoom("royalty")).resolves.toMatch(/^[A-Za-z0-9]{10}$/);
+    expect(createRoom).not.toHaveBeenCalled();
+    expect(backend.lobby).toEqual({ roomHost: "https://rooms.example" });
   });
 });
