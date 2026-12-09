@@ -78,7 +78,7 @@ test("opens the results with confetti when the viewer finishes a Game as King", 
 
   const sheet = results();
 
-  expect(within(sheet).getByText("You're King!")).toBeTruthy();
+  within(sheet).getByText("You're King!");
   expect(confetti()).not.toBeNull();
   expect(sparkle()).toBeNull();
 });
@@ -90,13 +90,13 @@ test("reveals the places King first and highlights the viewer's own row", () => 
 
   expect(places.textContent).toBe("NNorthKingSYouQueenEEast3rdWWestJoker");
   expect(places.querySelector('[aria-current="true"]')?.textContent).toBe("SYouQueen");
-  expect(within(results()).getByText("Next game: you ask East (3rd) for a card")).toBeTruthy();
+  within(results()).getByText("Next game: you ask East (3rd) for a card");
 });
 
 test("sparkles for a Queen, with no confetti", () => {
   render(<RoyaltyRoom table={decided("queen")} connection="open" {...noActions()} />);
 
-  expect(within(results()).getByText("Queen. Nicely done!")).toBeTruthy();
+  within(results()).getByText("Queen. Nicely done!");
   expect(sparkle()).not.toBeNull();
   expect(confetti()).toBeNull();
 });
@@ -104,7 +104,7 @@ test("sparkles for a Queen, with no confetti", () => {
 test("consoles a Joker with a calm line and no celebration", () => {
   render(<RoyaltyRoom table={decided("joker")} connection="open" {...noActions()} />);
 
-  expect(within(results()).getByText("Joker — better luck next round")).toBeTruthy();
+  within(results()).getByText("Joker — better luck next round");
   expect(confetti()).toBeNull();
   expect(sparkle()).toBeNull();
 });
@@ -117,7 +117,7 @@ test("shows a Spectator every Seat's place but no celebration and no row of thei
   expect(within(sheet).queryByText("You're King!")).toBeNull();
   expect(within(sheet).getAllByRole("listitem")).toHaveLength(4);
   expect(sheet.querySelector("[aria-current]")).toBeNull();
-  expect(within(sheet).getByText(/^Next game: South \(King\) asks /)).toBeTruthy();
+  within(sheet).getByText(/^Next game: South \(King\) asks /);
   expect(confetti()).toBeNull();
   expect(sparkle()).toBeNull();
 });
@@ -127,7 +127,7 @@ test("counts down to the next deal, and the deal closes the results", () => {
     <RoyaltyRoom table={decided("third")} connection="open" {...noActions()} />,
   );
 
-  expect(within(results()).getByRole("progressbar", { name: "Next Game starting…" })).toBeTruthy();
+  within(results()).getByRole("progressbar", { name: "Next Game starting…" });
 
   rerender(
     <RoyaltyRoom
@@ -146,7 +146,7 @@ test("closes early and comes back from Results while the next deal is on its way
   fireEvent.click(within(results()).getByRole("button", { name: "Close" }));
 
   expect(screen.queryByRole("dialog", { name: "Game over" })).toBeNull();
-  expect(screen.getByText("Next Game starting…")).toBeTruthy();
+  screen.getByText("Next Game starting…");
 
   fireEvent.click(screen.getByRole("button", { name: "Results" }));
 
@@ -173,7 +173,7 @@ test("offers no Close Room to anyone but the host", async () => {
 
   fireEvent.click(screen.getByRole("button", { name: "Game actions" }));
 
-  expect(await screen.findByRole("menuitem", { name: "Rules" })).toBeTruthy();
+  await screen.findByRole("menuitem", { name: "Rules" });
   expect(screen.queryByRole("menuitem", { name: "Close Room" })).toBeNull();
 });
 
@@ -189,10 +189,10 @@ test("shows every viewer their session summary once the Room is closed", async (
 
   expect(summary.textContent).toContain("Games played3");
   expect(summary.textContent).toContain("King2");
-  expect(screen.getByText("The host closed this Room.")).toBeTruthy();
+  screen.getByText("The host closed this Room.");
   fireEvent.click(screen.getByRole("button", { name: "Game actions" }));
 
-  expect(await screen.findByRole("menuitem", { name: "Rules" })).toBeTruthy();
+  await screen.findByRole("menuitem", { name: "Rules" });
   expect(screen.queryByRole("menuitem", { name: "Close Room" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Take a seat" })).toBeNull();
 });
@@ -209,5 +209,5 @@ test("brings the summary back after it is dismissed", async () => {
   fireEvent.click(within(summary).getByRole("button", { name: "Done" }));
   fireEvent.click(await screen.findByRole("button", { name: "Session summary" }));
 
-  expect(await screen.findByRole("dialog", { name: "Session summary" })).toBeTruthy();
+  await screen.findByRole("dialog", { name: "Session summary" });
 });

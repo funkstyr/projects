@@ -27,6 +27,7 @@ async function renderTimer(kind: TimerKind = "set") {
 
   await act(async () => {
     await new Promise((resolve) => {
+      // oxlint-disable-next-line local/no-test-sleep -- lets ui-sdk's parts finish registering after render, inside act; nothing signals when that's done
       setTimeout(resolve, 20);
     });
   });
@@ -122,6 +123,6 @@ test("an agent reads the running phase and pauses it", async () => {
   });
 
   expect(paused.error?.message).toBeUndefined();
-  expect(screen.getByText("Paused")).toBeTruthy();
-  expect(screen.getByText("Resume")).toBeTruthy();
+  screen.getByText("Paused");
+  screen.getByText("Resume");
 });

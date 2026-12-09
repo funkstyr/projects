@@ -19,7 +19,7 @@ const agent = { id: "PRJ-FX-XDKL258", token: "t", resetDate: "2026-12-06", wiped
 it("no agent shows the connect screen", () => {
   renderSt(<SessionGate>inside</SessionGate>, fixtureFetch(loadFixture("status")));
 
-  expect(screen.getByRole("button", { name: "Connect" })).toBeTruthy();
+  screen.getByRole("button", { name: "Connect" });
   expect(screen.queryByText("inside")).toBeNull();
 });
 
@@ -31,10 +31,8 @@ it("a wiped agent shows the wiped notice with a register button", async () => {
     fixtureFetch(loadFixture("status"), loadFixture("my-agent")),
   );
 
-  expect(
-    await screen.findByText("Your agent PRJ-FX-XDKL258 was wiped in the 2026-12-06 reset."),
-  ).toBeTruthy();
-  expect(screen.getByRole("button", { name: "Register a new agent" })).toBeTruthy();
+  await screen.findByText("Your agent PRJ-FX-XDKL258 was wiped in the 2026-12-06 reset.");
+  screen.getByRole("button", { name: "Register a new agent" });
 });
 
 it("an active agent renders the children", async () => {
@@ -45,7 +43,7 @@ it("an active agent renders the children", async () => {
     fixtureFetch(loadFixture("status"), loadFixture("my-agent")),
   );
 
-  expect(await screen.findByText("inside")).toBeTruthy();
+  await screen.findByText("inside");
 
   const silent = client
     .getQueryCache()
@@ -68,7 +66,7 @@ it("a mid-session 401 shows the wiped notice and asks /my/agent once", async () 
   // retryDelay 0: a retry, if the 401 guard let one through, lands within a few ticks.
   renderSt(<SessionGate>inside</SessionGate>, spy, { retryDelay: 0 });
 
-  expect(await screen.findByText(/Your agent PRJ-FX-XDKL258 was wiped/)).toBeTruthy();
+  await screen.findByText(/Your agent PRJ-FX-XDKL258 was wiped/);
 
   for (let tick = 0; tick < 5; tick += 1) {
     // oxlint-disable-next-line eslint/no-await-in-loop -- each tick lets a pending retry run
@@ -101,10 +99,8 @@ it("a 401 on a ship query shows the wiped notice for the last reset", async () =
     fixtureFetch(loadFixture("status"), loadFixture("my-agent"), rejected("GET", SHIP_PATH)),
   );
 
-  expect(
-    await screen.findByText("Your agent PRJ-FX-XDKL258 was wiped in the last reset."),
-  ).toBeTruthy();
-  expect(screen.getByRole("button", { name: "Register a new agent" })).toBeTruthy();
+  await screen.findByText("Your agent PRJ-FX-XDKL258 was wiped in the last reset.");
+  screen.getByRole("button", { name: "Register a new agent" });
 });
 
 it("a 401 on a ship action shows the wiped notice", async () => {
@@ -124,8 +120,8 @@ it("a 401 on a ship action shows the wiped notice", async () => {
 
   fireEvent.click(await screen.findByRole("button", { name: "Orbit" }));
 
-  expect(await screen.findByText(/Your agent PRJ-FX-XDKL258 was wiped/)).toBeTruthy();
-  expect(screen.getByRole("button", { name: "Register a new agent" })).toBeTruthy();
+  await screen.findByText(/Your agent PRJ-FX-XDKL258 was wiped/);
+  screen.getByRole("button", { name: "Register a new agent" });
 });
 
 it("a 401 for another token (connecting a new agent) leaves the active agent alone", async () => {
@@ -136,13 +132,13 @@ it("a 401 for another token (connecting a new agent) leaves the active agent alo
     fixtureFetch(loadFixture("status"), loadFixture("my-agent"), rejected("GET", "/my/ships")),
   );
 
-  expect(await screen.findByText("inside")).toBeTruthy();
+  await screen.findByText("inside");
 
   await expect(getMyShips({ auth: "someone-else" })).rejects.toThrow(
     "Token reset date does not match.",
   );
 
-  expect(screen.getByText("inside")).toBeTruthy();
+  screen.getByText("inside");
   expect(defaultSessionStore().agents.get(agent.id)?.wiped).toBe(false);
 });
 
@@ -158,7 +154,7 @@ it("the wiped notice offers a switch when another usable agent is saved", async 
 
   renderSt(<SessionGate>inside</SessionGate>, fixtureFetch(loadFixture("status")));
 
-  expect(await screen.findByText(/Your agent PRJ-FX-XDKL258 was wiped/)).toBeTruthy();
+  await screen.findByText(/Your agent PRJ-FX-XDKL258 was wiped/);
   expect(screen.getByRole("link", { name: "Switch agent" }).getAttribute("href")).toBe(
     "/spacetraders/account",
   );
@@ -172,7 +168,7 @@ it("the wiped notice offers no switch when every other agent is wiped too", asyn
 
   renderSt(<SessionGate>inside</SessionGate>, fixtureFetch(loadFixture("status")));
 
-  expect(await screen.findByText(/Your agent PRJ-FX-XDKL258 was wiped/)).toBeTruthy();
+  await screen.findByText(/Your agent PRJ-FX-XDKL258 was wiped/);
   expect(screen.queryByRole("link", { name: "Switch agent" })).toBeNull();
 });
 
@@ -184,8 +180,8 @@ it("no active agent with saved agents offers a switch beside Connect", () => {
 
   renderSt(<SessionGate>inside</SessionGate>, fixtureFetch(loadFixture("status")));
 
-  expect(screen.getByRole("button", { name: "Connect" })).toBeTruthy();
-  expect(screen.getByRole("link", { name: "Switch agent" })).toBeTruthy();
+  screen.getByRole("button", { name: "Connect" });
+  screen.getByRole("link", { name: "Switch agent" });
 });
 
 it("ungated content replaces the connect screen when no agent is active", () => {
@@ -194,7 +190,7 @@ it("ungated content replaces the connect screen when no agent is active", () => 
     fixtureFetch(loadFixture("status")),
   );
 
-  expect(screen.getByText("account")).toBeTruthy();
+  screen.getByText("account");
   expect(screen.queryByRole("button", { name: "Connect" })).toBeNull();
   expect(screen.queryByText("inside")).toBeNull();
 });
@@ -206,7 +202,7 @@ it("a wiped agent shows the ungated content without asking /my/agent", async () 
 
   renderSt(<SessionGate ungated={accountPage}>inside</SessionGate>, spy.fetch);
 
-  expect(screen.getByText("account")).toBeTruthy();
+  screen.getByText("account");
 
   await waitFor(() => {
     expect(spy.count("GET", "/")).toBe(1);
@@ -223,7 +219,7 @@ it("an active agent renders the children even with ungated content", async () =>
     fixtureFetch(loadFixture("status"), loadFixture("my-agent")),
   );
 
-  expect(await screen.findByText("inside")).toBeTruthy();
+  await screen.findByText("inside");
   expect(screen.queryByText("account")).toBeNull();
 });
 
@@ -247,9 +243,10 @@ it("an agent older than the server's reset asks nothing of /my/agent", async () 
     spy.fetch,
   );
 
-  expect(await screen.findByText(/Your agent PRJ-FX-XDKL258 was wiped/)).toBeTruthy();
+  await screen.findByText(/Your agent PRJ-FX-XDKL258 was wiped/);
 
   await new Promise((resolve) => {
+    // oxlint-disable-next-line local/no-test-sleep -- proves no further request follows: a stray refetch would land within this wait
     setTimeout(resolve, 20);
   });
 

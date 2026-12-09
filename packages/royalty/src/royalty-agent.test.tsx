@@ -57,6 +57,7 @@ test("an agent reads every seat from the table", async () => {
   expect(hand().items).toHaveLength(13);
 });
 
+// oxlint-disable-next-line local/no-test-timeout-override -- renders the whole Royalty app in jsdom and plays until the agent's turn comes round
 test("an agent plays a legal single on its turn", { timeout: 20_000 }, async () => {
   render(<RoyaltyApp />);
 

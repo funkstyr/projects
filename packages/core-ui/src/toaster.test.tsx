@@ -40,7 +40,7 @@ test("on a phone toasts drop from the top, clear of a game's hand at the bottom"
     toast("Ready to use offline.");
   });
 
-  expect(screen.getByText("Ready to use offline.")).toBeTruthy();
+  screen.getByText("Ready to use offline.");
   expect(document.querySelector<HTMLElement>(REGION)?.dataset["side"]).toBe("top");
 });
 
@@ -52,6 +52,6 @@ test("on a wider screen they stack at the bottom right", () => {
     toast("Saved.");
   });
 
-  expect(screen.getByText("Saved.")).toBeTruthy();
+  screen.getByText("Saved.");
   expect(document.querySelector<HTMLElement>(REGION)?.dataset["side"]).toBe("bottom");
 });

@@ -1,7 +1,7 @@
 import { ORPCError } from "@orpc/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, test, vi } from "vitest";
 
 import { PasswordSection } from "./password-section";
 import { ProfileSection } from "./profile-section";
@@ -60,7 +60,7 @@ test("a taken username shows under the Username field", async () => {
   type("Username", "grace");
   submit("Save profile");
 
-  expect(await screen.findByText("That username is already taken")).toBeTruthy();
+  await screen.findByText("That username is already taken");
 });
 
 test("a username the server refuses shows that reason's message", async () => {
@@ -75,7 +75,7 @@ test("a username the server refuses shows that reason's message", async () => {
   type("Username", "grace");
   submit("Save profile");
 
-  expect(await screen.findByText("That username is reserved")).toBeTruthy();
+  await screen.findByText("That username is reserved");
 });
 
 test("a wrong current password shows under the Current password field", async () => {
@@ -92,5 +92,5 @@ test("a wrong current password shows under the Current password field", async ()
   type("Confirm password", "a-new-password");
   submit("Update password");
 
-  expect(await screen.findByText("Current password is incorrect")).toBeTruthy();
+  await screen.findByText("Current password is incorrect");
 });

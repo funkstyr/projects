@@ -45,7 +45,7 @@ test("names any card in two taps: a rank, then a suit", () => {
   fireEvent.click(screen.getByRole("button", { name: "Ask for A♥" }));
 
   expect(onAsk).toHaveBeenCalledExactlyOnceWith({ rank: "A", suit: "H" });
-  expect(screen.getByRole("group", { name: "Rank to ask for" })).toBeTruthy();
+  screen.getByRole("group", { name: "Rank to ask for" });
 });
 
 test("crosses out the suits you hold or missed", () => {
@@ -75,13 +75,13 @@ test("crosses out a rank with no suit left to ask for", () => {
 test("counts the King's asks left and the cards received", () => {
   renderPicker();
 
-  expect(screen.getByText("4 asks left · 0 of 2 received")).toBeTruthy();
+  screen.getByText("4 asks left · 0 of 2 received");
 });
 
 test("counts the Queen's asks, and stops asking once they're used up", () => {
   const onAsk = renderPicker({ ...KING_ASKS, cardsToReceive: 1, capRemaining: 0 });
 
-  expect(screen.getByText("0 asks left · 0 of 1 received")).toBeTruthy();
+  screen.getByText("0 asks left · 0 of 1 received");
 
   fireEvent.click(screen.getByRole("button", { name: "A" }));
 
@@ -95,5 +95,5 @@ test("Change rank goes back to the ranks", () => {
   fireEvent.click(screen.getByRole("button", { name: "Q" }));
   fireEvent.click(screen.getByRole("button", { name: "Change rank" }));
 
-  expect(screen.getByRole("group", { name: "Rank to ask for" })).toBeTruthy();
+  screen.getByRole("group", { name: "Rank to ask for" });
 });

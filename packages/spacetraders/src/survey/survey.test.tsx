@@ -47,9 +47,7 @@ it("Survey at an asteroid saves the returned surveys and lists them, soonest to 
     fixtureFetch(shipFixture(atAsteroid(recordedShip())), loadFixture("survey")),
   );
 
-  expect(
-    within(await screen.findByRole("region", { name: "Surveys" })).getByText("No surveys yet."),
-  ).toBeTruthy();
+  within(await screen.findByRole("region", { name: "Surveys" })).getByText("No surveys yet.");
 
   fireEvent.click(screen.getByRole("button", { name: "Survey" }));
 
@@ -111,7 +109,7 @@ it("Survey is hidden without a surveyor, and disabled with its reason away from 
     fixtureFetch(shipFixture(withStatus(satellite, "IN_ORBIT"))),
   );
 
-  expect(await screen.findByRole("button", { name: "Dock" })).toBeTruthy();
+  await screen.findByRole("button", { name: "Dock" });
   expect(screen.queryByRole("button", { name: /^Survey/ })).toBeNull();
   expect(screen.queryByRole("region", { name: "Surveys" })).toBeNull();
 

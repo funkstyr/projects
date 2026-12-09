@@ -45,7 +45,7 @@ test("renders its children and puts the browser chrome on the saved theme's back
     </ThemeProvider>,
   );
 
-  expect(screen.getByText("Table")).toBeTruthy();
+  screen.getByText("Table");
   await vi.waitFor(() => {
     expect(themeColors()).toEqual(["oklch(0.22 0 0)"]);
   });

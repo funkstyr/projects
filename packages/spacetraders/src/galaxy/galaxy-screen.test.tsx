@@ -138,7 +138,7 @@ it("looking up a system already listed says so", async () => {
   await screen.findByRole("link", { name: "X1-DG43" });
   await lookUp("X1-DG43");
 
-  expect(await screen.findByText("X1-DG43 is already listed.")).toBeTruthy();
+  await screen.findByText("X1-DG43 is already listed.");
   expect(rows()[0]?.[7]).toBe("HQ, Ship, Looked up");
 });
 

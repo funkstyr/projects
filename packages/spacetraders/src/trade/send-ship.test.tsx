@@ -99,6 +99,6 @@ it("Send ship is disabled with the reason when the ship can't go", async () => {
   const send = await screen.findByRole("button", { name: "Send ship" });
 
   expect(send.hasAttribute("disabled") || send.getAttribute("aria-disabled") === "true").toBe(true);
-  expect(screen.getByText("Docked: orbit first")).toBeTruthy();
+  screen.getByText("Docked: orbit first");
   expect(send.getAttribute("aria-describedby")).toBe(screen.getByText("Docked: orbit first").id);
 });

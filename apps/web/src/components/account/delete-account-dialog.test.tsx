@@ -114,7 +114,7 @@ test("a deleted account signs out and goes home", async () => {
   typeConfirmation("ada");
   fireEvent.click(confirmButton());
 
-  expect(await screen.findByText("Home")).toBeTruthy();
+  await screen.findByText("Home");
   expect(server.paths).toEqual(
     expect.arrayContaining([
       expect.stringMatching(/\/rpc\/account\/deleteAccount$/),
@@ -135,7 +135,7 @@ test("a refused deletion keeps the dialog open", async () => {
 
   await waitFor(() => expect(confirmButton().disabled).toBe(false));
 
-  expect(screen.getByRole("alertdialog")).toBeTruthy();
+  screen.getByRole("alertdialog");
   expect(screen.queryByText("Home")).toBeNull();
   expect(server.paths.some((path) => path.endsWith("/sign-out"))).toBe(false);
 });

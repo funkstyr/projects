@@ -76,7 +76,7 @@ it("ranks routes from the saved prices for the ship with the most free cargo", a
 
   renderSt(<TradeRoutesScreen />, fleet());
 
-  expect(await screen.findByText("PRJ-FX-XDKL258-1 · 40 free")).toBeTruthy();
+  await screen.findByText("PRJ-FX-XDKL258-1 · 40 free");
 
   expect(routeRows()).toEqual([
     [
@@ -163,7 +163,7 @@ it("prices seen under another reset don't make routes", async () => {
 
   renderSt(<TradeRoutesScreen />, fleet());
 
-  expect(await screen.findByText(/No market prices yet/)).toBeTruthy();
+  await screen.findByText(/No market prices yet/);
   expect(screen.getByRole("link", { name: "Go to your fleet" }).getAttribute("href")).toBe(
     "/spacetraders/fleet",
   );
@@ -180,5 +180,5 @@ it("prices with no profitable route say so", async () => {
 
   renderSt(<TradeRoutesScreen />, fleet());
 
-  expect(await screen.findByText("No profitable routes in the saved prices")).toBeTruthy();
+  await screen.findByText("No profitable routes in the saved prices");
 });

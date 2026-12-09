@@ -100,7 +100,7 @@ test("takes everyone else to the host's next Room with Join the next game", asyn
 test("shows the host who comes back the next Room, not Play again", async () => {
   render(<RoyaltyRoom table={closedTable(true, NEXT)} connection="open" {...actions()} />);
 
-  expect(within(await summary()).getByRole("button", { name: "Join the next game" })).toBeTruthy();
+  within(await summary()).getByRole("button", { name: "Join the next game" });
   expect(screen.queryByRole("button", { name: "Play again" })).toBeNull();
 });
 

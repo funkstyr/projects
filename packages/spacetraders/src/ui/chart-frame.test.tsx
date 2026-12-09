@@ -41,5 +41,5 @@ test("ChartFrame exposes its title as the accessible name", () => {
   const figure = screen.getByRole("figure", { name: "Credits by ship" });
 
   expect(figure.textContent).toContain("Credits by ship");
-  expect(screen.getByLabelText("Credits by ship", { selector: "svg, [role]" })).toBeTruthy();
+  screen.getByLabelText("Credits by ship", { selector: "svg, [role]" });
 });

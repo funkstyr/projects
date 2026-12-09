@@ -89,12 +89,12 @@ test("a Player closes the results early and brings them back", () => {
   advance(500);
 
   expect(screen.queryByRole("dialog", { name: "Game over" })).toBeNull();
-  expect(screen.getByText("Next Game starting…")).toBeTruthy();
+  screen.getByText("Next Game starting…");
 
   fireEvent.click(screen.getByRole("button", { name: "Results" }));
   advance(500);
 
-  expect(screen.getByRole("dialog", { name: "Game over" })).toBeTruthy();
+  screen.getByRole("dialog", { name: "Game over" });
 });
 
 test("the deal closes the results", () => {

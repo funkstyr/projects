@@ -53,7 +53,7 @@ test("on a phone the Rules open as a bottom sheet, with the same names as the di
 
   await openRules("button");
 
-  expect(screen.getByRole("dialog", { name: "How to play Royalty" })).toBeTruthy();
+  screen.getByRole("dialog", { name: "How to play Royalty" });
   expect(rulesKind()).toBe("drawer");
 
   await act(async () => {
@@ -70,7 +70,7 @@ test("at 640px and wider the Rules stay a centred dialog", async () => {
 
   await openRules("menuitem");
 
-  expect(screen.getByRole("dialog", { name: "How to play Royalty" })).toBeTruthy();
+  screen.getByRole("dialog", { name: "How to play Royalty" });
   expect(rulesKind()).toBe("dialog");
 });
 

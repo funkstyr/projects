@@ -11,9 +11,9 @@ test("shows what finished and how long it took, then repeats or returns", () => 
 
   render(<CompleteView elapsedMs={754_400} heading="Tabata" onRepeat={onRepeat} onDone={onDone} />);
 
-  expect(screen.getByText("DONE")).toBeTruthy();
-  expect(screen.getByText("Tabata")).toBeTruthy();
-  expect(screen.getByText("12:34")).toBeTruthy();
+  screen.getByText("DONE");
+  screen.getByText("Tabata");
+  screen.getByText("12:34");
 
   fireEvent.click(screen.getByRole("button", { name: "Repeat" }));
   fireEvent.click(screen.getByRole("button", { name: "Done" }));

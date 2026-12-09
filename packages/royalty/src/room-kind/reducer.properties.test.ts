@@ -382,6 +382,7 @@ function replayProblems(table: RoyaltyTable): Array<string> {
 }
 
 describe("a Royalty Room over random Sessions", () => {
+  // oxlint-disable-next-line local/no-test-timeout-override -- fast-check plays whole Games through the reducer in every run: a work budget, not a flake fix
   it("keeps its cards, secrets, Tribute, tally, seating and log right", () => {
     assert(
       property(commands([roomCommands], { maxCommands: MAX_COMMANDS, size: "max" }), (sequence) => {

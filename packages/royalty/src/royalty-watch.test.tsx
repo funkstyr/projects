@@ -28,7 +28,7 @@ afterEach(() => {
 test("watching deals a Game at once: four bot Seats, each named by position", () => {
   render(<RoyaltyWatch />);
 
-  expect(screen.getByText("Game 1")).toBeTruthy();
+  screen.getByText("Game 1");
 
   const seats = agent
     .snapshot()
@@ -36,7 +36,7 @@ test("watching deals a Game at once: four bot Seats, each named by position", ()
     .map((entry) => entry.label?.split(",")[0]);
 
   expect(seats).toEqual(["North", "East", "South", "West"]);
-  expect(screen.getByRole("button", { name: /^Play log/ })).toBeTruthy();
+  screen.getByRole("button", { name: /^Play log/ });
 });
 
 test("the Table sits in the phone layout: a dock with only the ticker, the log beside", () => {
@@ -48,7 +48,7 @@ test("the Table sits in the phone layout: a dock with only the ticker, the log b
   expect(dock?.querySelector("[role=listbox]")).toBeNull();
   expect(dock?.querySelectorAll("button")).toHaveLength(1);
   expect(dock?.textContent).toMatch(/^Log/);
-  expect(screen.getByRole("complementary")).toBeTruthy();
+  screen.getByRole("complementary");
 });
 
 // The dock's ticker: the newest play, or "No plays yet" on an empty log.
@@ -78,7 +78,7 @@ test("Restart is a Game action and deals a new watch session", async () => {
 
   // A new deal: the log starts over at Game 1.
   expect(ticker().textContent).toMatch(/No plays yet/);
-  expect(screen.getByText("Game 1")).toBeTruthy();
+  screen.getByText("Game 1");
 });
 
 test("?sim swaps the table for the simulation panel", () => {

@@ -22,7 +22,7 @@ test("the trigger shows and hides the panel, reporting its state", () => {
   fireEvent.click(trigger);
 
   expect(trigger.getAttribute("aria-expanded")).toBe("true");
-  expect(screen.getByText("Kings score three.")).toBeTruthy();
+  screen.getByText("Kings score three.");
 
   fireEvent.click(trigger);
 

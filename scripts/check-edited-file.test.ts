@@ -69,6 +69,7 @@ describe("check-edited-file hook", () => {
     return { code: proc.exitCode, stderr: proc.stderr.toString() };
   };
 
+  // oxlint-disable-next-line local/no-test-timeout-override -- runs oxlint and tsc over a temp checkout
   test("reports a lint error an edit introduces", () => {
     writeFileSync(probe, "export function probe(value: any): number {\n  return value;\n}\n");
 
@@ -78,6 +79,7 @@ describe("check-edited-file hook", () => {
     expect(stderr).toContain("no-explicit-any");
   }, 30_000);
 
+  // oxlint-disable-next-line local/no-test-timeout-override -- runs oxlint and tsc over a temp checkout
   test("reports a type error an edit introduces", () => {
     writeFileSync(probe, 'export const probe: number = "not a number";\n');
 
@@ -87,6 +89,7 @@ describe("check-edited-file hook", () => {
     expect(stderr).toContain("TS2322");
   }, 30_000);
 
+  // oxlint-disable-next-line local/no-test-timeout-override -- runs oxlint and tsc over a temp checkout
   test("passes a clean edit", () => {
     writeFileSync(probe, "export const probe = 1;\n");
 

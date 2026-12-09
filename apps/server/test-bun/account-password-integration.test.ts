@@ -48,6 +48,7 @@ let server: ReturnType<typeof Bun.serve> | null = null;
 // package's tests at once).
 const SETUP_TIMEOUT_MS = 30_000;
 
+// oxlint-disable-next-line local/no-test-timeout-override -- migrations plus a cold import of the server can pass bun's 5s default on a loaded runner (apps/server/CLAUDE.md)
 beforeAll(async () => {
   rmSync(tmpDir, { recursive: true, force: true });
   mkdirSync(tmpDir, { recursive: true });
@@ -76,6 +77,7 @@ function signIn(email: string, withPassword: string): Promise<Device> {
 }
 
 describe("account.changePassword", () => {
+  // oxlint-disable-next-line local/no-test-timeout-override -- signs devices up and in through the real server, hashing a password each time: past bun's 5s default on a loaded runner
   it(
     "keeps this device signed in and signs every other device out",
     async () => {
@@ -109,6 +111,7 @@ describe("account.changePassword", () => {
     hashHeavyTimeoutMs,
   );
 
+  // oxlint-disable-next-line local/no-test-timeout-override -- signs devices up and in through the real server, hashing a password each time: past bun's 5s default on a loaded runner
   it(
     "refuses a wrong current password with the currentPassword field error",
     async () => {

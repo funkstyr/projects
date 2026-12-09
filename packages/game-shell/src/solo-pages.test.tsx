@@ -89,7 +89,7 @@ describe("RoyaltyPage", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Game actions" }));
 
-    expect(await screen.findByRole("menuitem", { name: "Rules" })).toBeTruthy();
+    await screen.findByRole("menuitem", { name: "Rules" });
     expect(screen.queryByRole("menuitem", { name: "Play with friends online" })).toBeNull();
   });
 });

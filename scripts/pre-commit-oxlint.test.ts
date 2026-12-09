@@ -34,6 +34,7 @@ function commitHook(agent: boolean): HookRun {
 }
 
 describe("pre-commit oxlint", () => {
+  // oxlint-disable-next-line local/no-test-timeout-override -- runs the commit hook's oxlint over a temp checkout
   test("blocks an agent's commit with a lint error", () => {
     const run = commitHook(true);
 
@@ -41,6 +42,7 @@ describe("pre-commit oxlint", () => {
     expect(run.output).toContain("no-explicit-any");
   }, 30_000);
 
+  // oxlint-disable-next-line local/no-test-timeout-override -- runs the commit hook's oxlint over a temp checkout
   test("lets a person's commit through, still showing the error", () => {
     const run = commitHook(false);
 

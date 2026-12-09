@@ -97,7 +97,7 @@ it("a chosen destination that turns unaffordable disables Go with the reason", a
   const go = within(dialog).getByRole("button", { name: "Go" });
 
   expect(go.hasAttribute("disabled")).toBe(false);
-  expect(within(dialog).getByText("Flight mode")).toBeTruthy();
+  within(dialog).getByText("Flight mode");
 
   fireEvent.click(within(dialog).getByRole("combobox", { name: "Flight mode" }));
   fireEvent.click(await screen.findByRole("option", { name: "Burn" }));

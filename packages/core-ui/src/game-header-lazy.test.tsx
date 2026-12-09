@@ -97,7 +97,7 @@ test("the first tap opens the phone's sheet once it has loaded", async () => {
 
   const sheet = await screen.findByRole("dialog", { name: "Game actions" });
 
-  expect(within(sheet).getByRole("button", { name: "Restart" })).toBeTruthy();
+  within(sheet).getByRole("button", { name: "Restart" });
 });
 
 test("it loads once the browser is idle, before anyone presses it", async () => {

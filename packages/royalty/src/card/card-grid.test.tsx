@@ -33,9 +33,9 @@ test("names received, missed and the asker's own cards, and offers the rest", ()
   renderGrid();
 
   expect(screen.getAllByRole("button")).toHaveLength(52);
-  expect(screen.getByRole("button", { name: /^A.*received$/ })).toBeTruthy();
-  expect(screen.getByRole("button", { name: /^K.*missed$/ })).toBeTruthy();
-  expect(screen.getByRole("button", { name: /^2.*in the asker's hand$/ })).toBeTruthy();
+  screen.getByRole("button", { name: /^A.*received$/ });
+  screen.getByRole("button", { name: /^K.*missed$/ });
+  screen.getByRole("button", { name: /^2.*in the asker's hand$/ });
 });
 
 test("asking picks an open card; received, missed and held cards can't be asked for", () => {

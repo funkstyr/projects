@@ -80,8 +80,8 @@ describe("AgentsScreen", () => {
 
     fireEvent.click(button("Next"));
 
-    expect(await screen.findByText("Page 2")).toBeTruthy();
-    expect(screen.getByText("7YLER")).toBeTruthy();
+    await screen.findByText("Page 2");
+    screen.getByText("7YLER");
     expect(button("Next").disabled).toBe(true);
     expect(button("Previous").disabled).toBe(true);
   });
@@ -100,8 +100,8 @@ describe("AgentsScreen", () => {
 
     const alert = await screen.findByRole("alert");
 
-    expect(within(alert).getByText("Could not load the agents.")).toBeTruthy();
-    expect(within(alert).getByRole("button", { name: "Retry" })).toBeTruthy();
+    within(alert).getByText("Could not load the agents.");
+    within(alert).getByRole("button", { name: "Retry" });
   });
 
   it("disables Next on the last page", async () => {
@@ -146,7 +146,7 @@ describe("AgentScreen", () => {
 
     await screen.findByText("176,457");
 
-    expect(screen.getByText("COSMIC")).toBeTruthy();
+    screen.getByText("COSMIC");
     expect(screen.getByRole("link", { name: "X1-DG43-A1" }).getAttribute("href")).toBe(
       "/spacetraders/systems/X1-DG43/X1-DG43-A1",
     );
@@ -167,7 +167,7 @@ describe("AgentScreen errors", () => {
 
     const client = renderSt(<AgentScreen agentSymbol="NOPE" />, fixtureFetch(missing));
 
-    expect(await screen.findByText("No agent named NOPE")).toBeTruthy();
+    await screen.findByText("No agent named NOPE");
     expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
 
     const queries = client.getQueryCache().getAll();
@@ -192,7 +192,7 @@ describe("AgentScreen errors", () => {
 
     const alert = await screen.findByRole("alert");
 
-    expect(within(alert).getByText("Could not load BROKEN.")).toBeTruthy();
-    expect(within(alert).getByRole("button", { name: "Retry" })).toBeTruthy();
+    within(alert).getByText("Could not load BROKEN.");
+    within(alert).getByRole("button", { name: "Retry" });
   });
 });

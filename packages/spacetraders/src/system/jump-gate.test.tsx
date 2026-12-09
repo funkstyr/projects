@@ -60,13 +60,13 @@ it("an unfinished gate shows each material's progress and the total", async () =
 
   const construction = await screen.findByRole("region", { name: "Construction" });
 
-  expect(await within(construction).findByText("1 of 3 materials delivered")).toBeTruthy();
+  await within(construction).findByText("1 of 3 materials delivered");
 
   const fabMats = within(construction).getByRole("meter", { name: "FAB_MATS" });
 
   expect(fabMats.getAttribute("aria-valuenow")).toBe("1200");
   expect(fabMats.getAttribute("aria-valuemax")).toBe("4000");
-  expect(within(construction).getByText("1200/4000")).toBeTruthy();
+  within(construction).getByText("1200/4000");
 });
 
 it("a finished gate shows no construction", async () => {
@@ -87,5 +87,5 @@ it("a gate whose connections fail to load says so", async () => {
     gateFetch([{ method: "GET", path: `${GATE}/jump-gate`, status: 500, body: { error: {} } }]),
   );
 
-  expect(await screen.findByText("Connections unavailable")).toBeTruthy();
+  await screen.findByText("Connections unavailable");
 });

@@ -88,10 +88,10 @@ it("lists the starting contract", async () => {
   );
 
   // Cells, not the filter chips of the same names.
-  expect(await screen.findByRole("cell", { name: "COSMIC" })).toBeTruthy();
-  expect(screen.getByRole("cell", { name: "PROCUREMENT" })).toBeTruthy();
-  expect(screen.getByRole("cell", { name: "1531 / 9698" })).toBeTruthy();
-  expect(screen.getByRole("cell", { name: "Open" })).toBeTruthy();
+  await screen.findByRole("cell", { name: "COSMIC" });
+  screen.getByRole("cell", { name: "PROCUREMENT" });
+  screen.getByRole("cell", { name: "1531 / 9698" });
+  screen.getByRole("cell", { name: "Open" });
 
   const row = screen.getByRole("link", { name: /COSMIC/ });
 
@@ -166,7 +166,7 @@ it("accept updates status and credits", async () => {
 
   fireEvent.click(await screen.findByRole("button", { name: "Accept" }));
 
-  expect(await screen.findByText("Accepted")).toBeTruthy();
+  await screen.findByText("Accepted");
   expect(screen.queryByRole("button", { name: "Accept" })).toBeNull();
 
   const cached = client.getQueryData<GetMyAgentResponse>(getMyAgentQueryKey());
@@ -191,8 +191,8 @@ it("a failed accept shows the API message and keeps the contract open", async ()
 
   fireEvent.click(await screen.findByRole("button", { name: "Accept" }));
 
-  expect(await screen.findByText("Contract expired.")).toBeTruthy();
-  expect(screen.getByRole("button", { name: "Accept" })).toBeTruthy();
+  await screen.findByText("Contract expired.");
+  screen.getByRole("button", { name: "Accept" });
 });
 
 function shipAt(base: Ship, symbol: string, waypoint: string, status: "DOCKED" | "IN_ORBIT") {
@@ -242,7 +242,7 @@ it("deliver lists only ships docked at the destination holding the good", async 
     ]),
   );
 
-  expect(await screen.findByRole("button", { name: /SHIP-OK/ })).toBeTruthy();
+  await screen.findByRole("button", { name: /SHIP-OK/ });
   expect(screen.queryByRole("button", { name: /SHIP-EMPTY/ })).toBeNull();
   expect(screen.queryByRole("button", { name: /SHIP-ORBIT/ })).toBeNull();
   expect(screen.queryByRole("button", { name: /SHIP-ELSEWHERE/ })).toBeNull();
@@ -396,7 +396,7 @@ it("a failed deliver shows the API message and leaves the caches untouched", asy
 
   const before = client.getQueryData<GetContractResponse>(contractKey);
 
-  expect(await screen.findByText("Ship is not at the destination.")).toBeTruthy();
+  await screen.findByText("Ship is not at the destination.");
   expect(client.getQueryData<GetMyShipResponse>(shipKey)).toBe(shipData);
   expect(client.getQueryData<GetContractResponse>(contractKey)).toBe(before);
 });
@@ -421,7 +421,7 @@ it("a failed fulfil shows the API message and leaves the contract cache untouche
 
   const before = client.getQueryData<GetContractResponse>(contractKey);
 
-  expect(await screen.findByText("Contract terms not met.")).toBeTruthy();
+  await screen.findByText("Contract terms not met.");
   expect(client.getQueryData<GetContractResponse>(contractKey)).toBe(before);
   expect(client.getQueryData<GetMyAgentResponse>(getMyAgentQueryKey())).toBeUndefined();
 });
@@ -459,7 +459,7 @@ it("deliver then fulfil pays out", async () => {
 
   fireEvent.click(await screen.findByRole("button", { name: "Fulfil" }));
 
-  expect(await screen.findByText("Fulfilled")).toBeTruthy();
+  await screen.findByText("Fulfilled");
   expect(client.getQueryData<GetMyAgentResponse>(getMyAgentQueryKey())?.data.credits).toBe(200_000);
 });
 
@@ -495,7 +495,7 @@ describe("deadlines in the user's zone", () => {
       ]),
     );
 
-    expect(await screen.findByText("Dec 13, 2026")).toBeTruthy();
+    await screen.findByText("Dec 13, 2026");
   });
 
   it("the contract shows the local date and time", async () => {
@@ -504,6 +504,6 @@ describe("deadlines in the user's zone", () => {
 
     renderSt(<ContractScreen contractId={CONTRACT_ID} />, fixtureFetch(contractFixture(lateNight)));
 
-    expect(await screen.findByText(/Deadline Dec 13, 2026, 9:00 PM,/)).toBeTruthy();
+    await screen.findByText(/Deadline Dec 13, 2026, 9:00 PM,/);
   });
 });

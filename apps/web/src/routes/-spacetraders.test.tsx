@@ -8,7 +8,7 @@ import {
 } from "@tanstack/react-router";
 import type { AnyRoute } from "@tanstack/react-router";
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, it, vi } from "vitest";
 
 import { Route as Layout } from "./spacetraders";
 import { Route as Account } from "./spacetraders.account";
@@ -148,7 +148,7 @@ it.each([
 ])("%s renders its screen with the path's params", async (path, text) => {
   await connectAt(path);
 
-  expect(await screen.findByText(text)).toBeTruthy();
+  await screen.findByText(text);
 });
 
 it("/spacetraders/account renders the Account screen with no agent connected", async () => {
@@ -167,6 +167,6 @@ it("/spacetraders/account renders the Account screen with no agent connected", a
     await router.load();
   });
 
-  expect(await screen.findByRole("heading", { name: "Account" })).toBeTruthy();
-  expect(screen.getByText("No agents saved yet.")).toBeTruthy();
+  await screen.findByRole("heading", { name: "Account" });
+  screen.getByText("No agents saved yet.");
 });

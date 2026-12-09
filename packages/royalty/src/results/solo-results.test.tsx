@@ -20,14 +20,14 @@ test("opens at the end of a Game with every place and the next Tribute", () => {
   expect(within(sheet).getByRole("list", { name: "Places" }).textContent).toBe(
     "SYouKingNNorthQueenWWest3rdEEastJoker",
   );
-  expect(within(sheet).getByText("Next game: you ask East (Joker) for 2 cards")).toBeTruthy();
+  within(sheet).getByText("Next game: you ask East (Joker) for 2 cards");
   expect(screen.queryByTestId("king-confetti")).not.toBeNull();
 });
 
 test("celebrates only the viewer's own King finish", () => {
   render(<SoloResults titles={TITLES} humanSeat={3} decided onNextGame={vi.fn<() => void>()} />);
 
-  expect(within(results()).getByText("You finished 3rd. On to the next one.")).toBeTruthy();
+  within(results()).getByText("You finished 3rd. On to the next one.");
   expect(screen.queryByTestId("king-confetti")).toBeNull();
   expect(screen.queryByTestId("queen-sparkle")).toBeNull();
 });

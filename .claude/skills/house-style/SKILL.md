@@ -281,6 +281,8 @@ Forcing it anyway means duplicating the schema in a type annotation — defeats 
 - **Prefer pure-function tests over component tests.** `engine.test.ts` (1315 lines, no React) is the right shape — drives most of the codebase's behavior coverage cheaply. Component tests are for genuine interaction wiring, not logic.
 - **One behavior per test name.** `"king receives a card when ask hits"`, not `"works correctly"`.
 - **Reach for `vitest-playwright` only when the test genuinely needs a real browser.** A DOM render to assert a className is the wrong tool — extract the logic and test it directly.
+- **Fix a flake by waiting for the thing, not for time.** No raised timeouts (`test(name, fn, 30_000)`, `{ timeout }`, `vi.setConfig`, `setDefaultTimeout`) and no sleeps (a promise a timer resolves, `Bun.sleep`): await the work, poll a condition (`vi.waitFor`, `expect.poll`), or drive a fake clock. Lint enforces both in unit and integration tests (`local/no-test-timeout-override`, `local/no-test-sleep`); a zero-delay `setTimeout` (one event-loop yield) is allowed. Work that really is slow (a property test's runs, a spawned server) disables the line with that reason.
+- **A `getBy*` / `findBy*` query is the assertion.** It throws when nothing matches, so `expect(screen.getByText("Saved")).toBeTruthy()` can't fail: write `screen.getByText("Saved");` (lint: `local/no-get-by-truthiness`, which autofixes; `vitest/expect-expect` counts the bare query). Check absence with `queryBy*` and `.toBeNull()`.
 - **Avoid mocks of internal collaborators.** If you need to mock something inside the same package to make a test pass, the seam is probably wrong.
 
 See `packages/royalty/src/engine.test.ts` for the target shape: data in, behavior out, no fixtures, no setup.

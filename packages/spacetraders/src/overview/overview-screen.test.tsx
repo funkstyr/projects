@@ -70,13 +70,13 @@ it("shows credits and HQ link", async () => {
 
   renderSt(<OverviewScreen />, scenario(activeContracts));
 
-  expect(await screen.findByText("PRJ-FX-XDKL258")).toBeTruthy();
-  expect(await screen.findByText("175,000")).toBeTruthy();
+  await screen.findByText("PRJ-FX-XDKL258");
+  await screen.findByText("175,000");
 
   const hq = screen.getByRole("link", { name: "X1-DG43-A1" });
 
   expect(hq.getAttribute("href")).toBe("/spacetraders/systems/X1-DG43/X1-DG43-A1");
-  expect(screen.getByText("Credits history starts now")).toBeTruthy();
+  screen.getByText("Credits history starts now");
 
   const contract = await screen.findByRole("link", { name: /PROCUREMENT/ });
 
@@ -117,13 +117,11 @@ it("shows the credits chart once there are two samples", async () => {
 
   renderSt(<OverviewScreen />, scenario());
 
-  expect(await screen.findByRole("figure", { name: "Credits over time" })).toBeTruthy();
+  await screen.findByRole("figure", { name: "Credits over time" });
   expect(screen.queryByText("Credits history starts now")).toBeNull();
 
   // The line itself arrives with the lazily loaded charts chunk.
-  expect(
-    await screen.findByLabelText("Credits over time", { selector: "svg" }, { timeout: 5000 }),
-  ).toBeTruthy();
+  await screen.findByLabelText("Credits over time", { selector: "svg" }, { timeout: 5000 });
 });
 
 it("shows the reset countdown", async () => {
@@ -131,7 +129,7 @@ it("shows the reset countdown", async () => {
 
   renderSt(<OverviewScreen />, scenario());
 
-  expect(await screen.findByText(/^Next reset in \d+h \d{2}m$/)).toBeTruthy();
+  await screen.findByText(/^Next reset in \d+h \d{2}m$/);
 });
 
 it("ending the reset countdown refetches SpaceTraders queries and leaves others alone", async () => {
@@ -194,9 +192,7 @@ it("a failed contracts fetch says so with the API message, not 'No active contra
 
   const section = await screen.findByRole("region", { name: "Active contracts" });
 
-  expect(
-    await within(section).findByText("Could not load your contracts: Contracts are down."),
-  ).toBeTruthy();
+  await within(section).findByText("Could not load your contracts: Contracts are down.");
   expect(within(section).queryByText("No active contracts")).toBeNull();
 });
 
@@ -218,7 +214,7 @@ it("a failed agent fetch shows its error and Retry", async () => {
   const alert = await screen.findByRole("alert");
 
   expect(alert.textContent).toContain("Could not load your agent: Agent service unavailable.");
-  expect(within(alert).getByRole("button", { name: "Retry" })).toBeTruthy();
+  within(alert).getByRole("button", { name: "Retry" });
 });
 
 it("a failed background refetch keeps the loaded contracts", async () => {
@@ -248,7 +244,7 @@ it("a failed background refetch keeps the loaded contracts", async () => {
     { retryDelay: 0 },
   );
 
-  expect(await screen.findByRole("link", { name: /PROCUREMENT/ })).toBeTruthy();
+  await screen.findByRole("link", { name: /PROCUREMENT/ });
 
   failing = true;
   await client.refetchQueries({ queryKey: ALL_CONTRACTS_KEY });
@@ -259,5 +255,5 @@ it("a failed background refetch keeps the loaded contracts", async () => {
     expect(screen.queryByText(/Could not load your contracts/)).toBeNull();
   });
 
-  expect(screen.getByRole("link", { name: /PROCUREMENT/ })).toBeTruthy();
+  screen.getByRole("link", { name: /PROCUREMENT/ });
 });

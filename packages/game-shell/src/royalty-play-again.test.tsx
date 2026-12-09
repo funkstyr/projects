@@ -193,7 +193,7 @@ describe("RoyaltyRoomPage — Play again", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: "Play again" }));
 
-    expect(await screen.findByText("Leave one first.")).toBeTruthy();
+    await screen.findByText("Leave one first.");
     expect(sentIntents()).toEqual([]);
   });
 

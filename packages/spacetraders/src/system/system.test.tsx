@@ -96,7 +96,7 @@ describe("SystemScreen", () => {
 
     // 20 rows a page.
     expect(tableSymbols()).toHaveLength(20);
-    expect(screen.getByText("Page 1 of 3")).toBeTruthy();
+    screen.getByText("Page 1 of 3");
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
@@ -111,7 +111,7 @@ describe("SystemScreen", () => {
 
     const types = await screen.findByRole("group", { name: "Type" });
 
-    expect(within(types).getByRole("button", { name: "PLANET 30" })).toBeTruthy();
+    within(types).getByRole("button", { name: "PLANET 30" });
 
     fireEvent.click(within(types).getByRole("button", { name: "MOON 15" }));
 
@@ -134,10 +134,10 @@ describe("SystemScreen", () => {
       { search: { "wp.type": "MOON,PLANET", "wp.page": 3 } },
     );
 
-    expect(await screen.findByText("Page 3 of 3")).toBeTruthy();
+    await screen.findByText("Page 3 of 3");
     expect(tableSymbols()).toHaveLength(5);
-    expect(screen.getByRole("button", { name: "Remove Type: MOON" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Remove Type: PLANET" })).toBeTruthy();
+    screen.getByRole("button", { name: "Remove Type: MOON" });
+    screen.getByRole("button", { name: "Remove Type: PLANET" });
   });
 
   it("waypoint rows link to the waypoint and count ships here", async () => {
@@ -222,11 +222,11 @@ describe("WaypointScreen", () => {
       ),
     );
 
-    expect(await screen.findByText("175,000")).toBeTruthy();
+    await screen.findByText("175,000");
 
     fireEvent.click(await screen.findByRole("button", { name: "Sell 2 FOOD" }));
 
-    expect(await screen.findByText("179,262")).toBeTruthy();
+    await screen.findByText("179,262");
     expect(screen.queryByRole("alert")).toBeNull();
 
     const seller = client
@@ -253,8 +253,8 @@ describe("WaypointScreen", () => {
 
     const trade = screen.getByRole("group", { name: "Trade type" });
 
-    expect(within(trade).getByRole("button", { name: "Import 4" })).toBeTruthy();
-    expect(within(trade).getByRole("button", { name: "Exchange 0" })).toBeTruthy();
+    within(trade).getByRole("button", { name: "Import 4" });
+    within(trade).getByRole("button", { name: "Exchange 0" });
     expect(screen.getByRole("status").textContent).toBe("4 of 7");
     expect(onSearch).toHaveBeenLastCalledWith({ "goods.supply": "SCARCE" }, { replace: false });
   });
@@ -318,7 +318,7 @@ describe("WaypointScreen", () => {
       ),
     );
 
-    expect(await screen.findByRole("region", { name: "Market" })).toBeTruthy();
+    await screen.findByRole("region", { name: "Market" });
     expect(screen.queryByRole("region", { name: "Shipyard" })).toBeNull();
 
     cleanup();
@@ -335,7 +335,7 @@ describe("WaypointScreen", () => {
 
     const shipyard = await screen.findByRole("region", { name: "Shipyard" });
 
-    expect(await within(shipyard).findByText("SHIP_PROBE")).toBeTruthy();
+    await within(shipyard).findByText("SHIP_PROBE");
     expect(screen.queryByRole("region", { name: "Market" })).toBeNull();
   });
 });
@@ -448,7 +448,7 @@ describe("MarketPanel trades", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Sell 2 FOOD" }));
 
-    expect(await screen.findByText("179,262", {}, { timeout: 5000 })).toBeTruthy();
+    await screen.findByText("179,262", {}, { timeout: 5000 });
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
@@ -483,7 +483,7 @@ describe("MarketPanel trades", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: "Sell 2 FOOD" }));
 
-    expect(await within(goodRow("Sell 2 FOOD")).findByRole("alert")).toBeTruthy();
+    await within(goodRow("Sell 2 FOOD")).findByRole("alert");
 
     fireEvent.click(screen.getByRole("combobox", { name: "Trading ship" }));
     fireEvent.click(await screen.findByRole("option", { name: shipB.symbol }));
@@ -492,7 +492,7 @@ describe("MarketPanel trades", () => {
       expect(screen.queryByRole("alert")).toBeNull();
     });
 
-    expect(screen.getByRole("button", { name: "Sell 2 FOOD" })).toBeTruthy();
+    screen.getByRole("button", { name: "Sell 2 FOOD" });
   });
 
   it("Buy writes the ship's cargo and the agent's credits, and refetches the market", async () => {
@@ -518,7 +518,7 @@ describe("MarketPanel trades", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: "Buy 38 FOOD" }));
 
-    expect(await screen.findByText("6,204", {}, { timeout: 5000 })).toBeTruthy();
+    await screen.findByText("6,204", {}, { timeout: 5000 });
 
     const buyer = client
       .getQueryData<Array<Ship>>(ALL_SHIPS_KEY)

@@ -61,6 +61,7 @@ async function startServer(): Promise<void> {
 // package's tests at once).
 const SETUP_TIMEOUT_MS = 30_000;
 
+// oxlint-disable-next-line local/no-test-timeout-override -- migrations plus a cold import of the server can pass bun's 5s default on a loaded runner (apps/server/CLAUDE.md)
 beforeAll(async () => {
   await resetDb();
   await startServer();

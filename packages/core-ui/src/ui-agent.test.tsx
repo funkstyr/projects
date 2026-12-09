@@ -87,7 +87,7 @@ test("the bridge refuses a step on a control that needs a person", async () => {
 
   expect(result?.error).toBeDefined();
   expect(onClick).not.toHaveBeenCalled();
-  expect(screen.getByRole("button", { name: "Delete save" })).toBeTruthy();
+  screen.getByRole("button", { name: "Delete save" });
 
   stop();
 });

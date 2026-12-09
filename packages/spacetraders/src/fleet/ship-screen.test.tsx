@@ -41,13 +41,13 @@ it("shows nav status, fuel and cargo meters, and the cargo hold", async () => {
 
   renderSt(<ShipScreen shipSymbol={SHIP_SYMBOL} />, fixtureFetch(loadFixture("ship-with-food")));
 
-  expect(await screen.findByText("Docked")).toBeTruthy();
+  await screen.findByText("Docked");
 
   const fuel = screen.getByRole("meter", { name: "Fuel" });
 
   expect(fuel.getAttribute("aria-valuenow")).toBe("400");
   expect(screen.getByRole("meter", { name: "Cargo" }).getAttribute("aria-valuenow")).toBe("2");
-  expect(screen.getByRole("cell", { name: "FOOD" })).toBeTruthy();
+  screen.getByRole("cell", { name: "FOOD" });
 
   const waypoint = screen.getByRole("link", { name: "X1-DG43-A1" });
 
@@ -92,11 +92,9 @@ it("a cached in-transit ship past its arrival shows Arrived and refetches once",
 
   renderSt(<ShipScreen shipSymbol={SHIP_SYMBOL} />, spy.fetch);
 
-  expect(await screen.findByText("Arrived")).toBeTruthy();
+  await screen.findByText("Arrived");
   expect(screen.queryByText(/Arrives in/)).toBeNull();
-  expect(
-    within(screen.getByRole("region", { name: "Navigation" })).getByText("In transit"),
-  ).toBeTruthy();
+  within(screen.getByRole("region", { name: "Navigation" })).getByText("In transit");
   expect(screen.getByRole("button", { name: "Dock" }).hasAttribute("disabled")).toBe(true);
 
   await waitFor(() => {
@@ -105,10 +103,11 @@ it("a cached in-transit ship past its arrival shows Arrived and refetches once",
 
   openGate();
 
-  expect(await screen.findByText("In orbit")).toBeTruthy();
+  await screen.findByText("In orbit");
   expect(screen.queryByText("Arrived")).toBeNull();
 
   await new Promise((resolve) => {
+    // oxlint-disable-next-line local/no-test-sleep -- proves no further request follows: a stray refetch would land within this wait
     setTimeout(resolve, 50);
   });
 
@@ -134,7 +133,7 @@ it("an action's error clears once another action succeeds", async () => {
 
   fireEvent.click(await screen.findByRole("button", { name: "Orbit" }));
 
-  expect(await screen.findByText("Orbit refused.")).toBeTruthy();
+  await screen.findByText("Orbit refused.");
 
   fireEvent.click(screen.getByRole("button", { name: "Refuel" }));
 
@@ -142,7 +141,7 @@ it("an action's error clears once another action succeeds", async () => {
     expect(screen.queryByText("Orbit refused.")).toBeNull();
   });
 
-  expect(screen.getByText("313/400")).toBeTruthy();
+  screen.getByText("313/400");
 });
 
 describe("ship actions", () => {
@@ -192,7 +191,7 @@ describe("ship actions", () => {
       vi.advanceTimersByTime(2000);
     });
 
-    expect(await screen.findByText("In orbit")).toBeTruthy();
+    await screen.findByText("In orbit");
     expect(spy.count("GET", SHIP_PATH)).toBe(3);
 
     act(() => {
@@ -237,6 +236,7 @@ describe("ship actions", () => {
     });
 
     await new Promise((resolve) => {
+      // oxlint-disable-next-line local/no-test-sleep -- proves no further request follows: a stray refetch would land within this wait
       setTimeout(resolve, 20);
     });
 
@@ -282,17 +282,15 @@ describe("ship actions", () => {
     fireEvent.click(await screen.findByRole("option", { name: /X1-DG43-BE5F/ }));
     fireEvent.click(screen.getByRole("button", { name: "Go" }));
 
-    expect(await screen.findByText(/^Arrives in \d+s$/)).toBeTruthy();
-    expect(
-      within(screen.getByRole("region", { name: "Navigation" })).getByText("In transit"),
-    ).toBeTruthy();
+    await screen.findByText(/^Arrives in \d+s$/);
+    within(screen.getByRole("region", { name: "Navigation" })).getByText("In transit");
     expect(spy.count("GET", SHIP_PATH)).toBe(1);
 
     act(() => {
       vi.advanceTimersByTime(45_000);
     });
 
-    expect(await screen.findByText("In orbit")).toBeTruthy();
+    await screen.findByText("In orbit");
     expect(screen.queryByText(/Arrives in/)).toBeNull();
 
     act(() => {
@@ -319,7 +317,7 @@ describe("ship actions", () => {
 
     expect(cooling.hasAttribute("disabled")).toBe(true);
     expect(reasonOf(cooling)).toBe("Cooling down");
-    expect(screen.getByRole("cell", { name: "COPPER_ORE" })).toBeTruthy();
+    screen.getByRole("cell", { name: "COPPER_ORE" });
 
     act(() => {
       vi.advanceTimersByTime(80_000);
@@ -344,7 +342,7 @@ describe("ship actions", () => {
       fixtureFetch(shipFixture(withStatus(satellite, "IN_ORBIT"))),
     );
 
-    expect(await screen.findByRole("button", { name: "Dock" })).toBeTruthy();
+    await screen.findByRole("button", { name: "Dock" });
     expect(screen.queryByRole("button", { name: /^Extract/ })).toBeNull();
   });
 
@@ -388,11 +386,11 @@ describe("ship actions", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: "Sell 2 FOOD" }));
 
-    expect(await screen.findByText(/Ship is not currently docked/)).toBeTruthy();
+    await screen.findByText(/Ship is not currently docked/);
     expect(client.getQueryData(shipKey)).toMatchObject({
       data: { cargo: { units: 2 }, nav: { status: "DOCKED" } },
     });
-    expect(screen.getByRole("cell", { name: "FOOD" })).toBeTruthy();
+    screen.getByRole("cell", { name: "FOOD" });
   });
 });
 
@@ -437,7 +435,7 @@ describe("cargo sell", () => {
       fixtureFetch(holding("IRON_ORE", 5), loadFixture("market")),
     );
 
-    expect(await screen.findByText("Not traded here")).toBeTruthy();
+    await screen.findByText("Not traded here");
     expect(screen.getByRole("button", { name: "Sell IRON_ORE" }).hasAttribute("disabled")).toBe(
       true,
     );
@@ -459,7 +457,7 @@ describe("cargo sell", () => {
     // The host's default retries: a 404 is an answer, not a failure to retry.
     renderSt(<ShipScreen shipSymbol={SHIP_SYMBOL} />, spy.fetch, { retry: 3, retryDelay: 0 });
 
-    expect(await screen.findByText("No market here")).toBeTruthy();
+    await screen.findByText("No market here");
     expect(screen.getByRole("button", { name: "Sell FOOD" }).hasAttribute("disabled")).toBe(true);
     expect(spy.count("GET", MARKET_PATH)).toBe(1);
   });
@@ -473,7 +471,7 @@ describe("cargo sell", () => {
       { retryDelay: 0 },
     );
 
-    expect(await screen.findByText("Market unavailable")).toBeTruthy();
+    await screen.findByText("Market unavailable");
     expect(screen.queryByText("No market here")).toBeNull();
     expect(screen.getByRole("button", { name: "Sell FOOD" }).hasAttribute("disabled")).toBe(true);
   });

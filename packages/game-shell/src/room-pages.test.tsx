@@ -69,7 +69,7 @@ describe("TicTacToeRoomPage", () => {
       <TicTacToeRoomPage slug="ttt-1" search={NO_SEARCH} backend={undefined} />
     ));
 
-    expect(screen.getByRole("link", { name: "Play the bot instead" })).toBeTruthy();
+    screen.getByRole("link", { name: "Play the bot instead" });
   });
 });
 
@@ -186,7 +186,7 @@ describe("RoyaltyRoomPage", () => {
     ));
     await openTable();
 
-    expect(screen.getByRole("region", { name: "Room chat" })).toBeTruthy();
+    screen.getByRole("region", { name: "Room chat" });
 
     await createAgent().act({
       steps: [
@@ -237,7 +237,7 @@ describe("RoyaltyRoomPage", () => {
     act(() => latestSocket().deliver(anonymousSnapshot));
     act(() => latestSocket().deliver(waitingTable));
 
-    expect(screen.getByText("Sign in to chat.")).toBeTruthy();
+    screen.getByText("Sign in to chat.");
     expect(screen.queryByLabelText("Message")).toBeNull();
   });
 
@@ -253,7 +253,7 @@ describe("RoyaltyRoomPage", () => {
     act(() => latestSocket().deliver(fullRoomSnapshot));
     act(() => latestSocket().deliver(waitingTable));
 
-    expect(screen.getByText("The Room is full: you can read along.")).toBeTruthy();
+    screen.getByText("The Room is full: you can read along.");
   });
 
   it("lets a seated guest chat beside the Table, never typing to themselves", async () => {
@@ -282,7 +282,7 @@ describe("RoyaltyRoomPage", () => {
     act(() => latestSocket().deliver(guestTable(null)));
 
     expect(screen.getByLabelText<HTMLTextAreaElement>("Message").disabled).toBe(true);
-    expect(screen.getByText(/Take a Seat to chat/)).toBeTruthy();
+    screen.getByText(/Take a Seat to chat/);
   });
 
   it("shows a guest no chat on a backend without it", async () => {
@@ -302,6 +302,6 @@ describe("RoyaltyRoomPage", () => {
       <RoyaltyRoomPage slug="roy-1" search={NO_SEARCH} backend={undefined} />
     ));
 
-    expect(screen.getByRole("link", { name: "Play the bots instead" })).toBeTruthy();
+    screen.getByRole("link", { name: "Play the bots instead" });
   });
 });

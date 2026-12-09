@@ -29,8 +29,8 @@ test("says who asks whom and how many cards came in, as a meter of cards receive
 
   const sentence = "North (King) asks West (Joker) for a card — 1 of 2 received";
 
-  expect(screen.getByText("King tribute")).toBeTruthy();
-  expect(screen.getByText(sentence)).toBeTruthy();
+  screen.getByText("King tribute");
+  screen.getByText(sentence);
 
   const meter = screen.getByRole("meter");
 
@@ -41,7 +41,7 @@ test("says who asks whom and how many cards came in, as a meter of cards receive
 test("says how the latest ask went", () => {
   render(<TributeStatus tribute={VIEW} humanSeat={3} last={HIT} />);
 
-  expect(screen.getByText("Hit: you hand over 2♥")).toBeTruthy();
+  screen.getByText("Hit: you hand over 2♥");
 });
 
 // A meter's children are presentational in WAI-ARIA: the outcome has to be in

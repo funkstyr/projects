@@ -36,9 +36,9 @@ it("lists every page of ships", async () => {
 
   renderSt(<FleetScreen />, fixtureFetch(myShips));
 
-  expect(await screen.findByText("PRJ-FX-XDKL258-2")).toBeTruthy();
+  await screen.findByText("PRJ-FX-XDKL258-2");
   expect(shipSymbols()).toEqual(["PRJ-FX-XDKL258-1", "PRJ-FX-XDKL258-2"]);
-  expect(screen.getByText("400/400")).toBeTruthy();
+  screen.getByText("400/400");
   expect(screen.getAllByText("0/40")).toHaveLength(1);
 });
 
@@ -54,7 +54,7 @@ it("fleet filters by a status chip, with counts and the result count", async () 
   const status = screen.getByRole("group", { name: "Status" });
   const inOrbit = within(status).getByRole("button", { name: "In orbit 1" });
 
-  expect(within(status).getByRole("button", { name: "Docked 1" })).toBeTruthy();
+  within(status).getByRole("button", { name: "Docked 1" });
 
   fireEvent.click(inOrbit);
 
@@ -77,8 +77,8 @@ it("fleet filters by capability: the ships that can extract, kept in the URL", a
 
   const capability = screen.getByRole("group", { name: "Capability" });
 
-  expect(within(capability).getByRole("button", { name: "Survey 1" })).toBeTruthy();
-  expect(within(capability).getByRole("button", { name: "Siphon 1" })).toBeTruthy();
+  within(capability).getByRole("button", { name: "Survey 1" });
+  within(capability).getByRole("button", { name: "Siphon 1" });
 
   fireEvent.click(within(capability).getByRole("button", { name: "Extract 1" }));
 
@@ -96,7 +96,7 @@ it("a fleet URL with a role filter renders filtered", async () => {
   await screen.findByText("PRJ-FX-XDKL258-2");
 
   expect(shipSymbols()).toEqual(["PRJ-FX-XDKL258-2"]);
-  expect(screen.getByRole("button", { name: "Remove Role: SATELLITE" })).toBeTruthy();
+  screen.getByRole("button", { name: "Remove Role: SATELLITE" });
 });
 
 it("the fleet search matches a ship's role", async () => {

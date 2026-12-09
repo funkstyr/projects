@@ -174,7 +174,7 @@ describe("useRoomSocket", () => {
       ),
     );
 
-    expect(await screen.findByText("It isn't your turn yet.")).toBeTruthy();
+    await screen.findByText("It isn't your turn yet.");
   });
 
   it("shows no toast for a repeat the Room refused: its first copy was applied", async () => {
