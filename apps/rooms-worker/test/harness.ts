@@ -105,6 +105,10 @@ type Guest = {
   latest: (kind: string, matches?: (payload: Message["payload"]) => boolean) => Promise<Message>;
   // Every message of `kind` received so far.
   all: (kind: string) => ReadonlyArray<Message>;
+  // Every message received so far, in order.
+  heard: () => ReadonlyArray<Message>;
+  // Whether the socket has closed, now.
+  closed: () => boolean;
   // The close code once the Worker has closed the socket, waiting for it.
   closedBy: () => Promise<number>;
   close: () => void;
@@ -160,8 +164,10 @@ export async function connectGuest(
     },
     // The newest message of `kind` (whose payload `matches`), waiting for one.
     all: (kind) => received.filter((m) => m.kind === kind),
+    heard: () => received,
     latest: (kind, matches = () => true) =>
       eventually(async () => received.findLast((m) => m.kind === kind && matches(m.payload))),
+    closed: () => closeCode !== undefined,
     closedBy: () => eventually(async () => closeCode),
     close: () => {
       socket.close(1000, "done");

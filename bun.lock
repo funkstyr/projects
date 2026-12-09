@@ -46,9 +46,12 @@
       "devDependencies": {
         "@ark/aot": "catalog:",
         "@cloudflare/workers-types": "^5.20261203.1",
+        "@libsql/client": "catalog:",
         "@projects/config": "workspace:*",
+        "@projects/db": "workspace:*",
         "@types/bun": "catalog:",
         "@vitest/coverage-v8": "catalog:",
+        "drizzle-orm": "^0.45.2",
         "esbuild": "^0.28.2",
         "typescript": "catalog:",
         "vitest": "catalog:",
