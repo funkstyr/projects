@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { userId } from "@projects/room-protocol/ids";
+import { intentId, userId } from "@projects/room-protocol/ids";
 
 import { iid, slugOf, uid } from "./_ids-test-utils";
 import {
   afterStep,
   createIntentMemory,
+  freshIntentId,
   guestIntentRejection,
   guestPlayerId,
   isGuestSecret,
@@ -17,6 +18,15 @@ import {
   slugFor,
 } from "./room-session";
 import type { ListingFacts } from "./room-session";
+
+describe("freshIntentId", () => {
+  it("mints a new intent id each time, one the wire schema takes", () => {
+    const first = freshIntentId();
+
+    expect(intentId(first)).toBe(first);
+    expect(freshIntentId()).not.toBe(first);
+  });
+});
 
 describe("guest identity", () => {
   it("accepts a UUID-shaped secret and rejects junk", () => {

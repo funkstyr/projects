@@ -22,7 +22,7 @@ src/
 ├── room-timers.ts   # Pure: which timer the one alarm wakes for, what's due, VACATE_GRACE_MS (unit-tested)
 ├── lobby-object.ts  # LobbyObject Durable Object (one, named "lobby"): Listings in SQLite, RPC list/delist/open, prune alarm
 ├── lobby-directory.ts # Pure: the Lobby's rules — list, delist, open oldest first, TTL, prune, cap, quick match (unit-tested)
-├── room-session.ts  # Pure: guest identity, listing status + lobbyCall, the intent check (guestIntentRejection), afterStep, Play again's next-Room founding (nextRoomRefusal) (unit-tested); the reducer step and envelopes are `@projects/room-server/room-step`, shared with the Bun actor
+├── room-session.ts  # Pure: guest identity, freshIntentId (the Room's own intents), listing status + lobbyCall, the intent check (guestIntentRejection), afterStep, Play again's next-Room founding (nextRoomRefusal) (unit-tested); the reducer step and envelopes are `@projects/room-server/room-step`, shared with the Bun actor
 ├── log.ts           # logEvent: one structured Workers Logs object per line (room_founded, guest_attached/detached, seat_vacated, Lobby and analytics failures)
 ├── analytics-writer.ts # Royalty play signals → Analytics Engine data points (`royalty_play`) and Game archives → R2 (unit-tested)
 ├── room-kinds.ts    # The kinds this Worker hosts (`hosted`), each one's RoomKindModule from its game package (`@projects/<game>/room`), with chat in Royalty (room-server's `hostedModule`)

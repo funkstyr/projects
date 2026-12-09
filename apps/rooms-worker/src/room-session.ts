@@ -1,6 +1,6 @@
 import type { EventEnvelope } from "@projects/room-protocol/envelope";
-import { userId as userIdSchema } from "@projects/room-protocol/ids";
-import type { RoomSlug, UserId } from "@projects/room-protocol/ids";
+import { intentId, userId as userIdSchema } from "@projects/room-protocol/ids";
+import type { IntentId, RoomSlug, UserId } from "@projects/room-protocol/ids";
 import type { RejectionReason } from "@projects/room-protocol/rejections";
 import type { ActorIntent, RateLimit, SeatFill } from "@projects/room-protocol/room-kind";
 import { createSeenIntents, repeatedIntent } from "@projects/room-server/intent-dedupe";
@@ -42,6 +42,11 @@ export async function guestPlayerId(secret: string): Promise<UserId> {
   const hex = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
 
   return userIdSchema.assert(`g-${hex.slice(0, 16)}`);
+}
+
+// An id for an intent the Room makes itself: a vacate, or one its driver feeds it.
+export function freshIntentId(): IntentId {
+  return intentId.assert(crypto.randomUUID());
 }
 
 // The Room's name in analytics: its slug, or (for a Room founded before slugs

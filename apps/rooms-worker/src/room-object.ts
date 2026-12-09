@@ -2,11 +2,7 @@ import { type } from "arktype";
 import { DurableObject } from "cloudflare:workers";
 
 import type { EventEnvelope } from "@projects/room-protocol/envelope";
-import {
-  eventPosition,
-  intentId as intentIdSchema,
-  userId as userIdSchema,
-} from "@projects/room-protocol/ids";
+import { eventPosition, userId as userIdSchema } from "@projects/room-protocol/ids";
 import type { UserId } from "@projects/room-protocol/ids";
 import { decodeIntent, systemOnlyIntent } from "@projects/room-protocol/kinds";
 import type { RejectionReason } from "@projects/room-protocol/rejections";
@@ -43,6 +39,7 @@ import type { LoadedRoom } from "./room-loader";
 import {
   afterStep,
   createIntentMemory,
+  freshIntentId,
   guestIntentRejection,
   guestPlayerId,
   isGuestSecret,
@@ -65,9 +62,6 @@ function roleOf(viewerId: UserId | null): "guest" | "spectator" {
 const attachment = type({ viewerId: userIdSchema.or("null") });
 
 type Attachment = typeof attachment.infer;
-
-// The `fromUserId` of intents the Room feeds itself (bot moves, vacates).
-const SYSTEM = SYSTEM_USER_ID;
 
 const clock: EventClock = { now: () => Date.now(), nextEventId: () => crypto.randomUUID() };
 
@@ -263,14 +257,11 @@ export class RoomObject extends DurableObject<Env> {
     for (const due of dueVacates(this.store.vacates(), now)) {
       this.store.cancelVacate(due.userId);
 
-      const intent = this.room?.kindModule.vacate?.(
-        due.userId,
-        intentIdSchema.assert(crypto.randomUUID()),
-      );
+      const intent = this.room?.kindModule.vacate?.(due.userId, freshIntentId());
 
       // A rejection (they'd already left their Seat) needs nothing more.
       if (intent !== undefined) {
-        const step = this.apply(intent, SYSTEM);
+        const step = this.apply(intent, SYSTEM_USER_ID);
 
         if (step?.ok === true) {
           logEvent("seat_vacated", { slug: this.slug() });
@@ -416,7 +407,7 @@ export class RoomObject extends DurableObject<Env> {
     const tick = driver.next(this.room.state, driverContext());
 
     if (tick !== null) {
-      this.apply(tick.intent, SYSTEM);
+      this.apply(tick.intent, SYSTEM_USER_ID);
     }
   }
 
@@ -543,7 +534,7 @@ export class RoomObject extends DurableObject<Env> {
 }
 
 function driverContext(): DriverContext {
-  return { random: Math.random, nextIntentId: () => intentIdSchema.assert(crypto.randomUUID()) };
+  return { random: Math.random, nextIntentId: freshIntentId };
 }
 
 // The Players holding Seats now; none before the Room is founded or in a
