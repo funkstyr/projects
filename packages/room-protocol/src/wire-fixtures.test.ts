@@ -7,7 +7,8 @@ import { durable, systemOnlyIntent } from "./kinds";
 // Frames recorded from every protocol version still in use. Deployed clients
 // and the rooms-worker update separately, and the rooms-worker replays its
 // stored event log on every load, so a frame that decoded once must always
-// decode. Add a fixture when a message changes; never edit or delete one.
+// decode. Add a fixture when a message changes; never edit or delete one
+// (`bun check:wire-fixtures` fails if you do).
 const FIXTURES = new URL("../fixtures/", import.meta.url);
 
 type Fixture = { kind: string; file: string; raw: string };
