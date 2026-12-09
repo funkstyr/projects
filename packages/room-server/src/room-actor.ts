@@ -4,6 +4,7 @@ import { Clock, Effect, Semaphore } from "effect";
 import { customAlphabet } from "nanoid";
 
 import type { EventEnvelope } from "@projects/room-protocol/envelope";
+import type { ConnectionId, EventPosition, UserId } from "@projects/room-protocol/ids";
 import {
   broadcastToSpectators,
   isEventKind,
@@ -49,6 +50,7 @@ import {
   insertMemberRow,
   loadDisplayName,
   loadStaleMembers,
+  memberId,
   setMemberLastSeen,
 } from "./member-presence";
 import type { MemberInfo } from "./member-presence";
@@ -61,6 +63,8 @@ import type { IntentOutcome, RoomMetrics } from "./room-metrics";
 import {
   closesRoom,
   finishesRoom,
+  FIRST_POSITION,
+  positionAfter,
   rejectionEnvelope,
   replayLog,
   serverEvent,
@@ -99,8 +103,8 @@ export type SignalSink = (signal: RoomSignal, room: { slug: string }) => void;
 
 export type ActorInspection = {
   state: unknown;
-  members: ReadonlyMap<string, MemberInfo>;
-  online: ReadonlySet<string>;
+  members: ReadonlyMap<UserId, MemberInfo>;
+  online: ReadonlySet<UserId>;
 };
 
 type PromoteResult = { ok: true } | { ok: false; reason: "room_full" | SpectatorReason };
@@ -125,11 +129,11 @@ export class RoomActor {
   private readonly now: () => number;
   private readonly nextEventId: () => string;
   private readonly eventClock: EventClock;
-  private readonly connections = new Map<string, Connection>();
-  private readonly connectionsByUser = new Map<string, Set<string>>();
-  private readonly members = new Map<string, MemberInfo>();
+  private readonly connections = new Map<ConnectionId, Connection>();
+  private readonly connectionsByUser = new Map<UserId, Set<ConnectionId>>();
+  private readonly members = new Map<UserId, MemberInfo>();
   // Connection ids attached without a slot — anonymous Spectators and authenticated joiners who found the Room full.
-  private readonly spectators = new Set<string>();
+  private readonly spectators = new Set<ConnectionId>();
   // Last broadcast of the kind's debounced event per Member (chat typing).
   private readonly lastDebouncedAt = createDebounceState();
   private readonly sessions = new SessionRevalidator();
@@ -147,12 +151,12 @@ export class RoomActor {
   private readonly driverLoop: DriverLoop<unknown, ActorIntent> | null;
   private readonly schedule: ScheduleFn;
   // Cancels for the grace of each Player whose last connection closed.
-  private readonly vacateTimers = new Map<string, () => void>();
+  private readonly vacateTimers = new Map<UserId, () => void>();
   private readonly metrics: RoomMetrics;
   private readonly signalSink: SignalSink | undefined;
   private state: unknown;
   private readonly recentDurableEvents = new RecentEvents(SNAPSHOT_EVENTS_PER_KIND);
-  private nextPosition = 0;
+  private nextPosition: EventPosition = FIRST_POSITION;
   private rehydrated = false;
   // Set once `room.closed` is out (a Royalty host closed the Room): every
   // later intent but the host's Play again is refused.
@@ -162,7 +166,7 @@ export class RoomActor {
   private finished = false;
   private readonly rehydrateLock = Semaphore.makeUnsafe(1);
   // One presence change at a time per user (`asUser`).
-  private readonly userLocks = new Map<string, Semaphore.Semaphore>();
+  private readonly userLocks = new Map<UserId, Semaphore.Semaphore>();
 
   constructor(room: RoomRow, kindModule: RoomKindModule, deps: RoomActorDeps) {
     this.room = room;
@@ -204,7 +208,7 @@ export class RoomActor {
   // What the actor holds in memory, for the simulation test's invariants:
   // the kind's state, the Members and which of them are online.
   inspectForTests(): ActorInspection {
-    const online = new Set<string>();
+    const online = new Set<UserId>();
 
     for (const userId of this.connectionsByUser.keys()) {
       if (this.isUserOnline(userId)) {
@@ -235,7 +239,7 @@ export class RoomActor {
     await this.asUser(userId, () => this.attachUser(conn, userId));
   }
 
-  private async attachUser(conn: Connection, userId: string): Promise<void> {
+  private async attachUser(conn: Connection, userId: UserId): Promise<void> {
     // A returning Member may have renamed themselves while away. Read their
     // name before anything below, which runs without yielding until the
     // presence update, so a leave can't slip in between.
@@ -307,7 +311,7 @@ export class RoomActor {
   // hears the new name (rosters and old messages re-render) and later
   // snapshots carry it. Nothing for a non-Member or an unchanged name; a Room
   // loaded later reads the name afresh.
-  renameMember(userId: string, displayName: string): void {
+  renameMember(userId: UserId, displayName: string): void {
     const info = this.members.get(userId);
 
     if (info === undefined || info.displayName === displayName) {
@@ -384,7 +388,7 @@ export class RoomActor {
   // A Player gone past the grace has their Seat or queue spot freed, through
   // the reducer like any other intent. Reconnecting first cancels it. A
   // Player with neither is refused (`not_seated`) and nothing happens.
-  private startVacateGrace(userId: string): void {
+  private startVacateGrace(userId: UserId): void {
     if (this.kindModule.vacate === undefined) {
       return;
     }
@@ -454,13 +458,16 @@ export class RoomActor {
   }
 
   // Shared handler for WS `room.leave` and the orpc procedure. Returns false if `userId` isn't a Member; on success demotes the User's connections to Spectator (kept open for reading) and emits a durable member_left.
+  // `userId` stays plain: packages/api calls this with the session's id (#454 moves it).
   async leaveAsMember(userId: string): Promise<boolean> {
+    const member = memberId(userId);
+
     await this.ensureRehydrated();
 
-    return this.asUser(userId, () => this.leaveUnlocked(userId));
+    return this.asUser(member, () => this.leaveUnlocked(member));
   }
 
-  private async leaveUnlocked(userId: string): Promise<boolean> {
+  private async leaveUnlocked(userId: UserId): Promise<boolean> {
     const info = this.members.get(userId);
 
     if (info === undefined) {
@@ -494,7 +501,7 @@ export class RoomActor {
   // A Member who left holds no Seat or queue spot: free it now, through the
   // reducer, and drop any pending grace (it would never run once they're no
   // longer a Member, so the Game would wait on their Seat for good).
-  private async vacateNow(userId: string): Promise<void> {
+  private async vacateNow(userId: UserId): Promise<void> {
     this.vacateTimers.get(userId)?.();
     this.vacateTimers.delete(userId);
 
@@ -503,7 +510,7 @@ export class RoomActor {
 
   // The kind's system intent freeing `userId`'s Seat or queue spot, if the
   // kind has Seats.
-  private async dispatchVacate(userId: string): Promise<void> {
+  private async dispatchVacate(userId: UserId): Promise<void> {
     const intent = this.kindModule.vacate?.(userId, this.nextEventId());
 
     if (intent !== undefined) {
@@ -669,7 +676,7 @@ export class RoomActor {
       // The position moves before the write, so a failed write never hands
       // its slot to the next step.
       if (ev.durable) {
-        this.nextPosition = ev.position + 1;
+        this.nextPosition = positionAfter(ev.position);
         // eslint-disable-next-line no-await-in-loop -- monotonic position assignment requires sequential persistence
         await this.persistAndPrune(ev);
         this.recentDurableEvents.record(ev);
@@ -790,7 +797,7 @@ export class RoomActor {
     await this.asUser(userId, () => this.demoteUnlocked(conn, userId));
   }
 
-  private async demoteUnlocked(conn: Connection, userId: string): Promise<void> {
+  private async demoteUnlocked(conn: Connection, userId: UserId): Promise<void> {
     const userConns = this.connectionsByUser.get(userId);
 
     if (userConns !== undefined) {
@@ -827,7 +834,7 @@ export class RoomActor {
     });
   }
 
-  private ensureAdmitted(userId: string): Promise<MemberInfo | null> {
+  private ensureAdmitted(userId: UserId): Promise<MemberInfo | null> {
     // Serialize admissions across all users. Two concurrent first-attaches
     // (same or different users) would otherwise both read an empty / stale
     // `members.values()` between awaits — same user races into a PK
@@ -850,7 +857,7 @@ export class RoomActor {
     return this.run(Semaphore.withPermit(this.admissionLock, admit));
   }
 
-  private async admitNewMember(userId: string): Promise<MemberInfo | null> {
+  private async admitNewMember(userId: UserId): Promise<MemberInfo | null> {
     const takenSlots = new Set<number>();
 
     for (const info of this.members.values()) {
@@ -884,7 +891,7 @@ export class RoomActor {
   // member_online carries to everyone in the Room. Null for anyone else
   // (a newcomer's join already carries a fresh name), and for an unreadable
   // or empty name, so the one the Room knows stands.
-  private async nameIfComingOnline(userId: string): Promise<string | null> {
+  private async nameIfComingOnline(userId: UserId): Promise<string | null> {
     if (!this.members.has(userId) || this.isUserOnline(userId)) {
       return null;
     }
@@ -895,7 +902,7 @@ export class RoomActor {
   }
 
   // Short-circuits before the DB count: an existing Member of this Room isn't acquiring a new Membership.
-  private async isUnderMembershipCap(userId: string): Promise<boolean> {
+  private async isUnderMembershipCap(userId: UserId): Promise<boolean> {
     if (this.members.has(userId)) {
       return true;
     }
@@ -905,13 +912,13 @@ export class RoomActor {
     return count < MEMBERSHIP_CAP;
   }
 
-  private isUserOnline(userId: string): boolean {
+  private isUserOnline(userId: UserId): boolean {
     const set = this.connectionsByUser.get(userId);
 
     return set !== undefined && set.size > 0;
   }
 
-  private trackConnectionForUser(conn: Connection, userId: string): void {
+  private trackConnectionForUser(conn: Connection, userId: UserId): void {
     this.vacateTimers.get(userId)?.();
     this.vacateTimers.delete(userId);
 
@@ -928,7 +935,7 @@ export class RoomActor {
   // The userId to forward into the reducer, or why the connection can't act. Anonymous Spectator → `spectator_cannot_act`; authenticated Spectator → try to promote; Member → pass-through.
   private async resolveSubmittingMember(
     conn: Connection,
-  ): Promise<{ ok: true; userId: string } | { ok: false; reason: RejectionReason }> {
+  ): Promise<{ ok: true; userId: UserId } | { ok: false; reason: RejectionReason }> {
     if (this.spectators.has(conn.connectionId)) {
       if (conn.userId === null) {
         return { ok: false, reason: "spectator_cannot_act" };
@@ -952,11 +959,11 @@ export class RoomActor {
   }
 
   // Cap re-check matters: a cap-downgrade Spectator who left another Room in a different tab gets promoted here on their next action.
-  private tryPromoteSpectator(conn: Connection, userId: string): Promise<PromoteResult> {
+  private tryPromoteSpectator(conn: Connection, userId: UserId): Promise<PromoteResult> {
     return this.asUser(userId, () => this.promoteUnlocked(conn, userId));
   }
 
-  private async promoteUnlocked(conn: Connection, userId: string): Promise<PromoteResult> {
+  private async promoteUnlocked(conn: Connection, userId: UserId): Promise<PromoteResult> {
     const underCap = await this.isUnderMembershipCap(userId);
 
     if (!underCap) {
@@ -1031,7 +1038,7 @@ export class RoomActor {
   ): Promise<void> {
     const event = serverEvent({ kind, payload, durable: true }, this.nextPosition, this.eventClock);
 
-    this.nextPosition += 1;
+    this.nextPosition = positionAfter(this.nextPosition);
 
     await this.persistAndPrune(event);
     this.recentDurableEvents.record(event);
@@ -1054,7 +1061,7 @@ export class RoomActor {
   // theirs starts. Each one reads whether they are online, writes their
   // last-seen and announces it across awaits; two interleaved could announce
   // and store them offline while a socket of theirs is open.
-  private asUser<A>(userId: string, change: () => Promise<A>): Promise<A> {
+  private asUser<A>(userId: UserId, change: () => Promise<A>): Promise<A> {
     let lock = this.userLocks.get(userId);
 
     if (lock === undefined) {

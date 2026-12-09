@@ -24,6 +24,8 @@ import {
 } from "@projects/db/schema/room";
 import { applyMigrations } from "@projects/db/test-migrate";
 import type { EventEnvelope } from "@projects/room-protocol/envelope";
+import { userId } from "@projects/room-protocol/ids";
+import type { ConnectionId } from "@projects/room-protocol/ids";
 import { decodeIntent } from "@projects/room-protocol/kinds";
 import { VACATE_GRACE_MS } from "@projects/room-protocol/limits";
 import type { RoomRow } from "@projects/room-protocol/room-kind";
@@ -39,6 +41,15 @@ import type { HeardMessage, HeardSocket, HostRun, Scenario, Step, Viewer } from 
 type Timer = { run: () => Promise<void>; delayMs: number; live: boolean };
 
 const USERS: ReadonlyArray<Viewer> = ["host", "bob", "carol"];
+
+// A socket's id on the Bun host. ws-upgrade mints real ones; this harness
+// attaches its own straight to the actor.
+function connectionIdOf(value: string): ConnectionId {
+  // SAFETY: unique per socket in this run (who plus a running count), which is
+  // all a ConnectionId promises; it never crosses the wire.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the harness's only ConnectionId constructor (see SAFETY)
+  return value as ConnectionId;
+}
 
 const ROYALTY = hostedModule(royaltyRoomKind, { chat: true });
 
@@ -123,8 +134,8 @@ export async function playOnBun(scenario: Scenario, slug: string): Promise<HostR
     sockets.push({ who, heard: messages });
 
     const conn: Connection = {
-      connectionId: `${who}-${sockets.length}`,
-      userId: who === "watcher" ? null : who,
+      connectionId: connectionIdOf(`${who}-${sockets.length}`),
+      userId: who === "watcher" ? null : userId.assert(who),
       send: (event: EventEnvelope) => {
         messages.push(event);
       },

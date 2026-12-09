@@ -2,12 +2,14 @@ import { type } from "arktype";
 import { DurableObject } from "cloudflare:workers";
 
 import type { EventEnvelope } from "@projects/room-protocol/envelope";
+import { eventPosition, userId as userIdSchema } from "@projects/room-protocol/ids";
 import { decodeIntent, systemOnlyIntent } from "@projects/room-protocol/kinds";
 import type { RejectionReason } from "@projects/room-protocol/rejections";
 import type { ActorIntent, DriverContext, SeatHolder } from "@projects/room-protocol/room-kind";
 import { createDebounceState } from "@projects/room-server/debounce";
 import type { NextRoomFacts } from "@projects/room-server/next-room";
 import {
+  FIRST_POSITION,
   rejectionEnvelope,
   serverEvent,
   stepRoom,
@@ -54,7 +56,7 @@ function roleOf(viewerId: string | null): "guest" | "spectator" {
 
 // What each hibernatable socket remembers about its viewer. Null is a
 // Spectator (no guest secret on the handshake).
-const attachment = type({ viewerId: "string | null" });
+const attachment = type({ viewerId: userIdSchema.or("null") });
 
 type Attachment = typeof attachment.infer;
 
@@ -334,7 +336,7 @@ export class RoomObject extends DurableObject<Env> {
 
     if (durable.length > 0) {
       const stored = durable.map((event) => ({
-        position: event.position,
+        position: eventPosition.assert(event.position),
         kind: event.kind,
         body: JSON.stringify(event),
       }));
@@ -494,7 +496,7 @@ export class RoomObject extends DurableObject<Env> {
     sockets: ReadonlyArray<WebSocket>,
     holders: ReadonlyArray<SeatHolder>,
   ): void {
-    const position = this.room?.nextPosition ?? 0;
+    const position = this.room?.nextPosition ?? FIRST_POSITION;
 
     for (const { userId, seat, name } of holders) {
       const payload = { userId, slot: seat, displayName: name };
@@ -525,7 +527,7 @@ export class RoomObject extends DurableObject<Env> {
   }
 
   private reject(ws: WebSocket, intentId: string, reason: RejectionReason, detail?: string): void {
-    const position = this.room?.nextPosition ?? 0;
+    const position = this.room?.nextPosition ?? FIRST_POSITION;
 
     ws.send(JSON.stringify(rejectionEnvelope(intentId, reason, position, clock, detail)));
   }

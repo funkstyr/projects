@@ -2,6 +2,8 @@ import { and, eq, inArray } from "drizzle-orm";
 
 import { roomEvent } from "@projects/db/schema/room";
 import type { EventEnvelope } from "@projects/room-protocol/envelope";
+import { eventPosition } from "@projects/room-protocol/ids";
+import type { UserId } from "@projects/room-protocol/ids";
 import { durable, parseKnownEvent } from "@projects/room-protocol/kinds";
 import type { KnownEvent } from "@projects/room-protocol/kinds";
 import type { RoomRow } from "@projects/room-protocol/room-kind";
@@ -16,7 +18,7 @@ type RoomEventRow = typeof roomEvent.$inferSelect;
 
 export type RehydratedRoom = {
   log: Array<LoggedEvent>;
-  members: ReadonlyMap<string, MemberInfo>;
+  members: ReadonlyMap<UserId, MemberInfo>;
 };
 
 // Loads the Room's whole event log, oldest first, plus the current member
@@ -28,7 +30,11 @@ export async function rehydrateRoom(db: RoomServerDb, room: RoomRow): Promise<Re
     .where(eq(roomEvent.roomId, room.id))
     .orderBy(roomEvent.position);
 
-  const log = rows.map((row) => ({ position: row.position, event: rowToDurableEvent(row) }));
+  const log = rows.map((row) => ({
+    position: eventPosition.assert(row.position),
+    event: rowToDurableEvent(row),
+  }));
+
   const members = await loadMembers(db, room.id);
 
   return { log, members };
@@ -59,7 +65,10 @@ export async function persistAndPruneEvent(
       .from(roomEvent)
       .where(eq(roomEvent.roomId, roomId));
 
-    const pruned = prunedPositions(log, primary);
+    const pruned = prunedPositions(
+      log.map((row) => ({ position: eventPosition.assert(row.position), kind: row.kind })),
+      primary,
+    );
 
     if (pruned.length > 0) {
       await tx

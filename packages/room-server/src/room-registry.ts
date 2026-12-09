@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { room as roomTable } from "@projects/db/schema/room";
 import type { RoomRow } from "@projects/room-protocol/room-kind";
 
+import { memberId } from "./member-presence";
 import { RoomActor } from "./room-actor";
 import type { RoomActorDeps, SignalSink } from "./room-actor";
 import { roomKindModule } from "./room-kinds";
@@ -107,9 +108,12 @@ export function iterateActors(): Iterable<RoomActor> {
 // A User renamed themselves (`account.updateProfile`): each Room in memory
 // that they're a Member of announces it. Rooms not in memory read the new
 // name when they next load. In-process only, as the registry is.
+// `userId` stays plain: packages/api calls this with the session's id (#454 moves it).
 export function renameMemberEverywhere(userId: string, displayName: string): void {
+  const member = memberId(userId);
+
   for (const actor of actors.values()) {
-    actor.renameMember(userId, displayName);
+    actor.renameMember(member, displayName);
   }
 }
 

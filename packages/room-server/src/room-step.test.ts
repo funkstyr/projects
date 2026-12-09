@@ -4,6 +4,7 @@ import type { EventEnvelope } from "@projects/room-protocol/envelope";
 import type { KnownEvent } from "@projects/room-protocol/kinds";
 import type { ActorIntent, KindReducer, RoomRow } from "@projects/room-protocol/room-kind";
 
+import { pos } from "./_ids-test-utils";
 import {
   closesRoom,
   finishesRoom,
@@ -71,7 +72,7 @@ function send(text: string): ActorIntent {
 
 describe("stepRoom", () => {
   it("positions each durable event from the Room's next position", () => {
-    const step = stepRoom(counter, counter.initialState(room), send("hi"), "alice", 7, clock);
+    const step = stepRoom(counter, counter.initialState(room), send("hi"), "alice", pos(7), clock);
 
     expect(step).toMatchObject({
       ok: true,
@@ -86,20 +87,27 @@ describe("stepRoom", () => {
 
   it("returns the next state without touching the old one", () => {
     const before = counter.initialState(room);
-    const step = stepRoom(counter, before, send("hi"), "alice", 0, clock);
+    const step = stepRoom(counter, before, send("hi"), "alice", pos(0), clock);
 
     expect(step).toMatchObject({ ok: true, state: { messages: 1 } });
     expect(before.messages).toBe(0);
   });
 
   it("passes the reducer's game signals through", () => {
-    const step = stepRoom(counter, counter.initialState(room), send("hi"), "alice", 0, clock);
+    const step = stepRoom(counter, counter.initialState(room), send("hi"), "alice", pos(0), clock);
 
     expect(step).toMatchObject({ ok: true, signals: [{ kind: "game_started" }] });
   });
 
   it("reports a reducer refusal with its reason", () => {
-    const step = stepRoom(counter, counter.initialState(room), send("boom"), "alice", 3, clock);
+    const step = stepRoom(
+      counter,
+      counter.initialState(room),
+      send("boom"),
+      "alice",
+      pos(3),
+      clock,
+    );
 
     expect(step).toEqual({ ok: false, reason: "not_your_turn" });
   });
@@ -107,7 +115,7 @@ describe("stepRoom", () => {
 
 describe("rejectionEnvelope", () => {
   it("is a transient room.intent_rejected for the sender at the current position", () => {
-    expect(rejectionEnvelope("i-9", "not_your_turn", 4, clock)).toEqual({
+    expect(rejectionEnvelope("i-9", "not_your_turn", pos(4), clock)).toEqual({
       kind: "room.intent_rejected",
       payload: { intentId: "i-9", reason: "not_your_turn" },
       id: "e-1",
@@ -123,7 +131,7 @@ describe("viewEnvelope", () => {
   it("wraps the viewer's view in a transient event", () => {
     const state = { messages: 2, mine: { bob: 2 } };
 
-    expect(viewEnvelope(counter, state, "bob", 5, clock)).toEqual({
+    expect(viewEnvelope(counter, state, "bob", pos(5), clock)).toEqual({
       kind: "chat.count",
       payload: 2,
       id: "e-1",
@@ -135,7 +143,7 @@ describe("viewEnvelope", () => {
   });
 
   it("is null when the kind has no view for this viewer", () => {
-    expect(viewEnvelope(counter, counter.initialState(room), null, 0, clock)).toBeNull();
+    expect(viewEnvelope(counter, counter.initialState(room), null, pos(0), clock)).toBeNull();
   });
 });
 
@@ -153,7 +161,7 @@ function sent(position: number): KnownEvent {
 
 describe("replayLog", () => {
   it("rebuilds the state from the logged events, oldest first", () => {
-    const log = [0, 1, 2].map((position) => ({ position, event: sent(position) }));
+    const log = [0, 1, 2].map((position) => ({ position: pos(position), event: sent(position) }));
     const replayed = replayLog(counter, counter.initialState(room), log);
 
     expect(replayed.state.messages).toBe(3);
@@ -162,8 +170,8 @@ describe("replayLog", () => {
 
   it("skips unreadable rows but still counts their position", () => {
     const log = [
-      { position: 0, event: sent(0) },
-      { position: 1, event: null },
+      { position: pos(0), event: sent(0) },
+      { position: pos(1), event: null },
     ];
 
     const replayed = replayLog(counter, counter.initialState(room), log);
@@ -190,8 +198,8 @@ describe("closesRoom", () => {
 
   it("marks a replayed log that holds room.closed as closed", () => {
     const log = [
-      { position: 0, event: sent(0) },
-      { position: 1, event: closed },
+      { position: pos(0), event: sent(0) },
+      { position: pos(1), event: closed },
     ];
 
     expect(replayLog(counter, counter.initialState(room), log).closed).toBe(true);
@@ -213,8 +221,8 @@ describe("finishesRoom", () => {
 
   it("marks a replayed log that holds room.next as finished", () => {
     const log = [
-      { position: 0, event: closed },
-      { position: 1, event: next },
+      { position: pos(0), event: closed },
+      { position: pos(1), event: next },
     ];
 
     expect(replayLog(counter, counter.initialState(room), log).finished).toBe(true);
@@ -224,7 +232,7 @@ describe("finishesRoom", () => {
 
 // `count` entries of `kind` from `start` on, one position each.
 function entries(kind: string, start: number, count: number): Array<LogEntry> {
-  return Array.from({ length: count }, (_, i) => ({ position: start + i, kind }));
+  return Array.from({ length: count }, (_, i) => ({ position: pos(start + i), kind }));
 }
 
 describe("prunedPositions", () => {
@@ -245,7 +253,7 @@ describe("prunedPositions", () => {
 
   it("caps each kind on its own, interleaved or not", () => {
     const log = Array.from({ length: 8 }, (_, i) => ({
-      position: i,
+      position: pos(i),
       kind: i % 2 === 0 ? "royalty.passed" : "chat.message_sent",
     }));
 
@@ -254,8 +262,8 @@ describe("prunedPositions", () => {
 
   it("counts the host's room.* events against the Room's own kind", () => {
     const log = [
-      { position: 0, kind: "room.member_joined" },
-      { position: 1, kind: "chat.message_sent" },
+      { position: pos(0), kind: "room.member_joined" },
+      { position: pos(1), kind: "chat.message_sent" },
       ...entries("royalty.passed", 2, 3),
     ];
 
@@ -264,7 +272,7 @@ describe("prunedPositions", () => {
 
   it("caps a Chat Room's membership and messages together, as one log", () => {
     const log = [
-      { position: 0, kind: "room.member_joined" },
+      { position: pos(0), kind: "room.member_joined" },
       ...entries("chat.message_sent", 1, 3),
     ];
 
@@ -274,7 +282,7 @@ describe("prunedPositions", () => {
   it("never prunes room.closed, so a closed Room stays closed", () => {
     const log = [
       ...entries("royalty.passed", 0, 2),
-      { position: 2, kind: "room.closed" },
+      { position: pos(2), kind: "room.closed" },
       ...entries("room.member_left", 3, 3),
     ];
 
@@ -284,8 +292,8 @@ describe("prunedPositions", () => {
   it("never prunes room.next, so a reconnecting viewer still learns the next Room", () => {
     const log = [
       ...entries("royalty.passed", 0, 2),
-      { position: 2, kind: "room.closed" },
-      { position: 3, kind: "room.next" },
+      { position: pos(2), kind: "room.closed" },
+      { position: pos(3), kind: "room.next" },
       ...entries("room.member_left", 4, 3),
     ];
 

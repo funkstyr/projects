@@ -1,10 +1,12 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
+import type { UserId } from "@projects/room-protocol/ids";
 import { eraseState } from "@projects/room-protocol/room-kind";
 import type { RoomRow } from "@projects/room-protocol/room-kind";
 import { stateSnapshotPayload } from "@projects/room-protocol/royalty";
 import { royaltyRoomKind } from "@projects/royalty/room";
 
+import { uid } from "./_ids-test-utils";
 import {
   eventsOfKind,
   makeConnection,
@@ -133,8 +135,8 @@ describe("RoomActor — an intent caught mid-flight by the close", () => {
     const actor = makeActor();
     const alice = makeConnection("c-alice", "alice");
 
-    const { promise: held, resolve } = Promise.withResolvers<{ userId: string }>();
-    const release = (): void => resolve({ userId: "bob" });
+    const { promise: held, resolve } = Promise.withResolvers<{ userId: UserId }>();
+    const release = (): void => resolve({ userId: uid("bob") });
 
     const bob = makeConnection("c-bob", "bob", () => held);
 

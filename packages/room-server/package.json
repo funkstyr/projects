@@ -101,6 +101,7 @@
     "vitest": "catalog:"
   },
   "unexported": [
+    "src/_ids-test-utils.ts",
     "src/_metrics-test-utils.ts",
     "src/_room-actor-test-utils.ts",
     "src/_test-utils.ts",

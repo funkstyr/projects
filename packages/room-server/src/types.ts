@@ -3,6 +3,7 @@ import type { LibSQLDatabase } from "drizzle-orm/libsql";
 import type * as authSchema from "@projects/db/schema/auth";
 import type * as roomSchema from "@projects/db/schema/room";
 import type { EventEnvelope } from "@projects/room-protocol/envelope";
+import type { ConnectionId, UserId } from "@projects/room-protocol/ids";
 import type { KindReducer } from "@projects/room-protocol/room-kind";
 
 // What a kind is (reducer, driver, rules) lives in
@@ -20,11 +21,11 @@ export type RoomServerDb = LibSQLDatabase<typeof authSchema & typeof roomSchema>
 // connection (set it to `null`) without closing the WS — the connection
 // keeps reading messages as a Spectator until the User re-authenticates on
 // a fresh WS handshake.
-export type AuthRevalidator = () => Promise<{ userId: string } | null>;
+export type AuthRevalidator = () => Promise<{ userId: UserId } | null>;
 
 export type Connection = {
-  readonly connectionId: string;
-  userId: string | null;
+  readonly connectionId: ConnectionId;
+  userId: UserId | null;
   readonly send: (event: EventEnvelope) => void;
   readonly close: (code: number, reason: string) => void;
   // Re-checks the original handshake cookie against better-auth on every

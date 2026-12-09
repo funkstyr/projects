@@ -1,4 +1,6 @@
 import type { EventEnvelope } from "@projects/room-protocol/envelope";
+import { userId as userIdSchema } from "@projects/room-protocol/ids";
+import type { UserId } from "@projects/room-protocol/ids";
 import type { RejectionReason } from "@projects/room-protocol/rejections";
 import type { ActorIntent, RateLimit, SeatFill } from "@projects/room-protocol/room-kind";
 import { createSeenIntents, repeatedIntent } from "@projects/room-server/intent-dedupe";
@@ -35,11 +37,11 @@ export function isGuestSecret(value: string): boolean {
 
 // The public player id for a guest: a short SHA-256 of their secret. Other
 // players see this id in snapshots, and can't turn it back into the secret.
-export async function guestPlayerId(secret: string): Promise<string> {
+export async function guestPlayerId(secret: string): Promise<UserId> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(secret));
   const hex = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
 
-  return `g-${hex.slice(0, 16)}`;
+  return userIdSchema.assert(`g-${hex.slice(0, 16)}`);
 }
 
 // The Room's name in analytics: its slug, or (for a Room founded before slugs
@@ -143,7 +145,7 @@ export function guestIntentRejection(
   room: IntentGate,
   memory: IntentMemory,
   intent: ActorIntent,
-  guestId: string,
+  guestId: UserId,
   now: number,
 ): RejectionReason | null {
   return (

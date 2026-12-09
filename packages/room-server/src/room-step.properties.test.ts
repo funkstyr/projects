@@ -30,6 +30,7 @@ import { gameIsOver } from "@projects/royalty/engine";
 import { royaltyRoomKind } from "@projects/royalty/room";
 import { tictactoeRoomKind } from "@projects/tic-tac-toe/room";
 
+import { pos } from "./_ids-test-utils";
 import { closedRoomRejection } from "./next-room";
 import { kindOf, prunedPositions, replayLog, stepRoom } from "./room-step";
 import type { LoggedEvent } from "./room-step";
@@ -166,7 +167,7 @@ class Host<TState> {
     // One instant per step, as a host's clock reads within one dispatch.
     const now = (this.now += 1000);
 
-    const step = stepRoom(this.module.reducer, this.state, intent, from, position, {
+    const step = stepRoom(this.module.reducer, this.state, intent, from, pos(position), {
       now: () => now,
       nextEventId: () => `e-${(this.ids += 1)}`,
     });
@@ -216,7 +217,7 @@ class Host<TState> {
     return rows.map(({ position, event }) => {
       const read = decodeEvent(JSON.stringify(event));
 
-      return { position, event: read.ok ? read.value : null };
+      return { position: pos(position), event: read.ok ? read.value : null };
     });
   }
 }
@@ -244,7 +245,7 @@ function checkLog<TState>(host: Host<TState>): void {
   // room.* counting with the Room's own kind, and room.closed / room.next always stay.
   const dropped = new Set(
     prunedPositions(
-      host.log.map(({ position, event }) => ({ position, kind: event.kind })),
+      host.log.map(({ position, event }) => ({ position: pos(position), kind: event.kind })),
       host.room.kind,
       PRUNE_CAP,
     ),

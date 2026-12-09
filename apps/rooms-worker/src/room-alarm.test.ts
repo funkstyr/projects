@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { userId } from "@projects/room-protocol/ids";
+
 import { RoomAlarm } from "./room-alarm";
 import type { AlarmStorage, StoredTimers } from "./room-alarm";
 
@@ -47,7 +49,7 @@ describe("RoomAlarm", () => {
     const timers = new RoomAlarm(store);
 
     timers.setDriver(900);
-    await timers.arm({ refreshAt: 60_000, vacates: [{ userId: "g-1", at: 400 }] });
+    await timers.arm({ refreshAt: 60_000, vacates: [{ userId: userId.assert("g-1"), at: 400 }] });
 
     timers.setDriver(null);
     await timers.arm(NONE);

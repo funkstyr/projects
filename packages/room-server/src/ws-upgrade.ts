@@ -1,5 +1,7 @@
 import { customAlphabet } from "nanoid";
 
+import { userId as userIdSchema } from "@projects/room-protocol/ids";
+import type { ConnectionId, UserId } from "@projects/room-protocol/ids";
 import { decodeIntent } from "@projects/room-protocol/kinds";
 import type { RejectionReason } from "@projects/room-protocol/rejections";
 
@@ -10,6 +12,15 @@ import type { AuthRevalidator, Connection } from "./types";
 const connectionIdAlphabet = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ0123456789";
 const generateConnectionId = customAlphabet(connectionIdAlphabet, 16);
 
+// The one place a ConnectionId is made: a fresh id for one socket on this host.
+// It's never on the wire, so it has no schema to check it with.
+function newConnectionId(): ConnectionId {
+  // SAFETY: nanoid's fresh 16-character id, made here for this socket alone; a
+  // ConnectionId is exactly that, and no other string becomes one.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the brand's only constructor (see SAFETY)
+  return generateConnectionId() as ConnectionId;
+}
+
 const eventIdAlphabet = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ0123456789";
 const generateRejectionId = customAlphabet(eventIdAlphabet, 21);
 
@@ -18,10 +29,10 @@ const generateRejectionId = customAlphabet(eventIdAlphabet, 21);
 // WS connection (i.e. the client must reconnect after sign-in) — the
 // upgrade request's headers are not re-evaluated mid-connection.
 export type RoomUpgradeContext = {
-  userId: string | null;
+  userId: UserId | null;
   slug: string;
   roomId: string;
-  connectionId: string;
+  connectionId: ConnectionId;
 };
 
 export type AuthoriseSuccess = { ok: true; ctx: RoomUpgradeContext };
@@ -32,7 +43,7 @@ export type AuthoriseResult = AuthoriseSuccess | AuthoriseFailure;
 
 // Resolves the better-auth session carried by a request's headers to its
 // `userId`, or `null` when there is no valid session.
-export type SessionLookup = (headers: Headers) => Promise<string | null>;
+export type SessionLookup = (headers: Headers) => Promise<UserId | null>;
 
 export type UpgradeDeps = RegistryDeps & { lookupSession?: SessionLookup };
 
@@ -43,7 +54,7 @@ const lookupBetterAuthSession: SessionLookup = async (headers) => {
   const { auth } = await import("@projects/auth");
   const session = await auth.api.getSession({ headers });
 
-  return session?.user.id ?? null;
+  return session ? userIdSchema.assert(session.user.id) : null;
 };
 
 export async function authoriseRoomUpgrade(
@@ -66,7 +77,7 @@ export async function authoriseRoomUpgrade(
       userId,
       slug,
       roomId: found.row.id,
-      connectionId: generateConnectionId(),
+      connectionId: newConnectionId(),
     },
   };
 }
@@ -93,7 +104,7 @@ export type WsClose = (code: number, reason: string) => void;
 
 type ConnEntry = { conn: Connection; slug: string };
 
-const connByConnectionId = new Map<string, ConnEntry>();
+const connByConnectionId = new Map<ConnectionId, ConnEntry>();
 
 export async function onRoomOpen(
   ctx: RoomUpgradeContext,

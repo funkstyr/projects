@@ -1,4 +1,6 @@
 import type { EventEnvelope } from "@projects/room-protocol/envelope";
+import { eventPosition } from "@projects/room-protocol/ids";
+import type { EventPosition } from "@projects/room-protocol/ids";
 import type { KnownEvent } from "@projects/room-protocol/kinds";
 import type { RejectionReason } from "@projects/room-protocol/rejections";
 import type { ActorIntent, RoomSignal, KindReducer } from "@projects/room-protocol/room-kind";
@@ -17,6 +19,16 @@ export function kindOf(name: string): string {
 }
 
 // Where a host's event ids and timestamps come from.
+// The first position a Room's log takes, and the one after `position` (a
+// counted one, or an emitted event's): the only places a position is counted
+// rather than decoded or read from a log. The schema checks the result, so no
+// cast is needed.
+export const FIRST_POSITION: EventPosition = eventPosition.assert(0);
+
+export function positionAfter(position: number): EventPosition {
+  return eventPosition.assert(position + 1);
+}
+
 export type EventClock = { now: () => number; nextEventId: () => string };
 
 export type RoomStep<TState> =
@@ -26,7 +38,7 @@ export type RoomStep<TState> =
       // In emit order, each stamped with its position; transient events
       // carry the position the next durable event will take.
       events: Array<EventEnvelope>;
-      nextPosition: number;
+      nextPosition: EventPosition;
       signals: Array<RoomSignal>;
     }
   | { ok: false; reason: RejectionReason };
@@ -39,7 +51,7 @@ export function stepRoom<TState>(
   state: TState,
   intent: ActorIntent,
   fromUserId: string,
-  nextPosition: number,
+  nextPosition: EventPosition,
   clock: EventClock,
 ): RoomStep<TState> {
   const result = reducer.handle(state, intent, { ...clock, fromUserId });
@@ -55,7 +67,7 @@ export function stepRoom<TState>(
     events.push({ ...event, position });
 
     if (event.durable) {
-      position += 1;
+      position = positionAfter(position);
     }
   }
 
@@ -75,7 +87,7 @@ export type ServerEventBody = Pick<EventEnvelope, "kind" | "payload" | "durable"
 // from nobody, at `position`.
 export function serverEvent(
   body: ServerEventBody,
-  position: number,
+  position: EventPosition,
   clock: EventClock,
 ): EventEnvelope {
   return {
@@ -92,7 +104,7 @@ export function serverEvent(
 export function rejectionEnvelope(
   intentId: string,
   reason: RejectionReason,
-  position: number,
+  position: EventPosition,
   clock: EventClock,
   detail?: string,
 ): EventEnvelope {
@@ -107,7 +119,7 @@ export function viewEnvelope<TState>(
   reducer: KindReducer<TState>,
   state: TState,
   viewerId: string | null,
-  position: number,
+  position: EventPosition,
   clock: EventClock,
 ): EventEnvelope | null {
   const view = reducer.view?.(state, viewerId);
@@ -122,12 +134,12 @@ export function viewEnvelope<TState>(
 // One row of a Room's stored event log. `event` is null when the row no
 // longer reads as a known durable event (legacy or malformed): it is skipped,
 // but still holds its position.
-export type LoggedEvent = { position: number; event: KnownEvent | null };
+export type LoggedEvent = { position: EventPosition; event: KnownEvent | null };
 
 export type ReplayedLog<TState> = {
   state: TState;
   durableEvents: Array<KnownEvent>;
-  nextPosition: number;
+  nextPosition: EventPosition;
   // Whether the log holds `room.closed`: the Room was closed for good.
   closed: boolean;
   // Whether the log holds `room.next`: its host has sent everyone on.
@@ -156,14 +168,14 @@ export function replayLog<TState>(
   log: Iterable<LoggedEvent>,
 ): ReplayedLog<TState> {
   const durableEvents: Array<KnownEvent> = [];
-  let nextPosition = 0;
+  let nextPosition = FIRST_POSITION;
 
   for (const row of log) {
     if (row.event !== null) {
       durableEvents.push(row.event);
     }
 
-    nextPosition = row.position + 1;
+    nextPosition = positionAfter(row.position);
   }
 
   return {
@@ -179,7 +191,7 @@ export function replayLog<TState>(
 export const EVENT_LOG_CAP = 500;
 
 // What pruning reads of one stored event.
-export type LogEntry = { position: number; kind: string };
+export type LogEntry = { position: EventPosition; kind: string };
 
 // Which of the Room's per-kind logs an event counts against, or null for one
 // that is never pruned. The host's `room.*` events count against the Room's
