@@ -6,6 +6,7 @@ import type { createAgent } from "./ui-agent";
 import { startUiAgent } from "./ui-agent";
 
 declare global {
+  // oxlint-disable-next-line typescript/consistent-type-definitions -- augments the DOM's Window: only an interface merges
   interface Window {
     uiAgent?: ReturnType<typeof createAgent>;
   }

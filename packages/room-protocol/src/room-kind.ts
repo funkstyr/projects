@@ -64,7 +64,7 @@ export type ReducerResult<TState, TEvent, TReason extends RejectionReason = Reje
 // state change. `viewerUserId` is null for an anonymous Spectator.
 export type RoomView = { kind: string; payload: unknown };
 
-export interface RoomReducer<TIntent extends IntentEnvelope, TEvent extends EventEnvelope, TState> {
+export type RoomReducer<TIntent extends IntentEnvelope, TEvent extends EventEnvelope, TState> = {
   readonly kind: RoomKind;
   readonly initialState: (room: RoomRow) => TState;
   // Durable events arrive validated against the protocol, oldest first.
@@ -78,7 +78,7 @@ export interface RoomReducer<TIntent extends IntentEnvelope, TEvent extends Even
   // Strips server-only fields from an event before any client sees it. The
   // persisted copy keeps them, so rehydration still has them.
   readonly redact?: (event: EventEnvelope) => EventEnvelope;
-}
+};
 
 export type DriverContext = { random: () => number; nextIntentId: () => string };
 

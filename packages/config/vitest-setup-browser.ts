@@ -1,6 +1,7 @@
 import { beforeEach } from "vitest";
 
 declare global {
+  // oxlint-disable-next-line typescript/consistent-type-definitions -- augments the DOM's Window: only an interface merges
   interface Window {
     localStorage: Storage;
   }

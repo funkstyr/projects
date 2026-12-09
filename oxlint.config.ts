@@ -53,7 +53,32 @@ const noUiInSdk: Restriction = {
     "Part of @projects/spacetraders-api's server-safe ./sdk entry: no React, DOM or UI modules.",
 };
 
+// Validation in packages is arktype (precompiled, ADR 0013); zod stays in
+// @projects/env (t3-env's schemas) and the root scripts.
+const noZod: Restriction = {
+  group: ["zod", "zod/*"],
+  message: "Packages validate with arktype (ADR 0013): zod only in @projects/env.",
+};
+
 const restrict = (...patterns: Array<Restriction>) => ["error", { patterns }] as const;
+
+// Browser storage, read and written only through @projects/local-store
+// (TanStack DB collections, ADR 0008).
+const storageMessage =
+  "Browser storage goes through @projects/local-store (ADR 0008), not localStorage/sessionStorage directly.";
+
+const storageGlobals = ["localStorage", "sessionStorage"].map((name) => ({
+  name,
+  message: storageMessage,
+}));
+
+const storageProperties = ["window", "globalThis", "self"].flatMap((object) =>
+  ["localStorage", "sessionStorage"].map((property) => ({
+    object,
+    property,
+    message: storageMessage,
+  })),
+);
 
 // Base: @cloudflare/oxlint-config (nkzw + type-aware safety rules, including
 // the `quality/*` rules it adopted from anti-slop).
@@ -127,6 +152,15 @@ export default defineConfig({
     "typescript/prefer-nullish-coalescing": ["error", { ignorePrimitives: { string: true } }],
     // `a && a.b` chains that `a?.b` says in one step.
     "typescript/prefer-optional-chain": "error",
+    // House style (.claude/skills/house-style/SKILL.md), as lint:
+    // object shapes as `type`, never `interface` (declaration merging aside).
+    "typescript/consistent-type-definitions": ["error", "type"],
+    // no barrel files: import each module by its own path (package entry
+    // points are exempt below).
+    "oxc/no-barrel-file": ["error", { threshold: 0 }],
+    // browser storage goes through @projects/local-store (ADR 0008).
+    "no-restricted-globals": ["error", ...storageGlobals],
+    "no-restricted-properties": ["error", ...storageProperties],
     // functions with too many paths to follow: a split candidate, not a gate.
     complexity: ["warn", { max: 20 }],
 
@@ -173,6 +207,10 @@ export default defineConfig({
     // Package boundaries, broadest first (see `restrict` above).
     {
       files: ["packages/**"],
+      rules: { "no-restricted-imports": restrict(noApps, noZod) },
+    },
+    {
+      files: ["packages/env/**"],
       rules: { "no-restricted-imports": restrict(noApps) },
     },
     {
@@ -182,21 +220,21 @@ export default defineConfig({
         "packages/idle-rpg/**",
         "packages/workout-timer/**",
       ],
-      rules: { "no-restricted-imports": restrict(noApps, noGameShell) },
+      rules: { "no-restricted-imports": restrict(noApps, noZod, noGameShell) },
     },
     {
       // Bundled into the rooms-worker, with everything they import. The list
       // is checked to hold every module its modules import (server-safe-modules.ts).
       files: [...SERVER_SAFE_MODULES.worker],
-      rules: { "no-restricted-imports": restrict(noApps, noGameShell, noUiInWorker) },
+      rules: { "no-restricted-imports": restrict(noApps, noZod, noGameShell, noUiInWorker) },
     },
     {
       files: [...SERVER_SAFE_MODULES.engine],
-      rules: { "no-restricted-imports": restrict(noApps, noGameShell, noUiInEngine) },
+      rules: { "no-restricted-imports": restrict(noApps, noZod, noGameShell, noUiInEngine) },
     },
     {
       files: [...SERVER_SAFE_MODULES.sdk],
-      rules: { "no-restricted-imports": restrict(noApps, noGameShell, noUiInSdk) },
+      rules: { "no-restricted-imports": restrict(noApps, noZod, noGameShell, noUiInSdk) },
     },
     {
       files: ["**/*.test.{ts,tsx}", "**/*.spec.{ts,tsx}", "**/test/**", "**/test-bun/**"],
@@ -223,6 +261,36 @@ export default defineConfig({
     {
       files: ["apps/e2e/**"],
       rules: { "no-await-in-loop": "off" },
+    },
+    {
+      // Raw browser storage: local-store itself, and tests and e2e specs,
+      // which seed and read back the saved bytes the stores are tested against.
+      files: [
+        "packages/local-store/**",
+        "**/*.test.{ts,tsx}",
+        "**/*.spec.{ts,tsx}",
+        "apps/e2e/**",
+        "packages/config/vitest-setup*.ts",
+      ],
+      rules: { "no-restricted-globals": "off", "no-restricted-properties": "off" },
+    },
+    {
+      // Raw browser storage, allowed with a reason. Neither is a game save:
+      // - the guest's Room credential (room-client), one string read before
+      //   any store exists, on pages without local-store;
+      // - static's "offline notice shown" flag, an app-shell bit outside the
+      //   packages' stores.
+      files: [
+        "packages/room-client/src/room-endpoint.ts",
+        "apps/static/src/components/pwa-update.tsx",
+      ],
+      rules: { "no-restricted-globals": "off", "no-restricted-properties": "off" },
+    },
+    {
+      // Package entry points: every top-level src file is a subpath export
+      // (bun check:exports), and an entry may gather its subpath's modules.
+      files: ["packages/*/src/*.{ts,tsx}"],
+      rules: { "oxc/no-barrel-file": "off" },
     },
     {
       // CLIs print to stdout.
