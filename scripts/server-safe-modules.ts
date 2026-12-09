@@ -24,7 +24,7 @@ export const SERVER_SAFE_MODULES = {
     // The Room runtime the Worker bundles (its bundle's inputs, which
     // apps/rooms-worker/scripts/check-bundle.ts reads, name them).
     "packages/room-protocol/src/{chat,envelope,kinds,limits,member-events,room-intents,royalty,system,tictactoe}.ts",
-    "packages/room-server/src/{chat-kind,chat-reducer,client-error-beacon,debounce,kind-dispatch,next-room,origin,room-kinds,room-step,send-rate-limit}.ts",
+    "packages/room-server/src/{chat-kind,chat-reducer,client-error-beacon,debounce,intent-dedupe,kind-dispatch,next-room,origin,room-kinds,room-step,send-rate-limit}.ts",
     // The Worker itself.
     "apps/rooms-worker/src/**",
   ],

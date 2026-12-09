@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { createSendRateLimitState } from "@projects/room-server/send-rate-limit";
-
 import {
   afterStep,
+  createIntentMemory,
   guestIntentRejection,
   guestPlayerId,
   isGuestSecret,
@@ -132,7 +131,7 @@ describe("guestIntentRejection", () => {
   } as const;
 
   it("refuses every intent in a closed Room", () => {
-    const limits = createSendRateLimitState();
+    const limits = createIntentMemory();
 
     expect(
       guestIntentRejection(
@@ -146,7 +145,7 @@ describe("guestIntentRejection", () => {
   });
 
   it("lets Play again into a closed Room, within the game-action budget", () => {
-    const limits = createSendRateLimitState();
+    const limits = createIntentMemory();
 
     const again = {
       kind: "royalty.play_again",
@@ -161,17 +160,32 @@ describe("guestIntentRejection", () => {
     };
 
     expect(guestIntentRejection(room, limits, again, "g-1", 0)).toBeNull();
-    expect(guestIntentRejection(room, limits, again, "g-1", 1)).toBe("rate_limit_game_action");
+    expect(guestIntentRejection(room, limits, { ...again, intentId: "j" }, "g-1", 1)).toBe(
+      "rate_limit_game_action",
+    );
   });
 
   it("refuses an intent past the kind's send budget", () => {
     const room = { closed: false, rateLimits: [budget], holdsSeat: true };
-    const limits = createSendRateLimitState();
+    const limits = createIntentMemory();
 
     const pass = { kind: "royalty.pass", payload: {}, intentId: "i" } as const;
 
     expect(guestIntentRejection(room, limits, pass, "g-1", 0)).toBeNull();
-    expect(guestIntentRejection(room, limits, pass, "g-1", 1)).toBe("rate_limit_game_action");
+    expect(guestIntentRejection(room, limits, { ...pass, intentId: "j" }, "g-1", 1)).toBe(
+      "rate_limit_game_action",
+    );
+  });
+
+  it("refuses an envelope it has taken as duplicate_intent, before it spends the budget", () => {
+    const room = { closed: false, rateLimits: [{ ...budget, count: 2 }], holdsSeat: true };
+    const memory = createIntentMemory();
+    const pass = { kind: "royalty.pass", payload: {}, intentId: "i" } as const;
+
+    expect(guestIntentRejection(room, memory, pass, "g-1", 0)).toBeNull();
+    expect(guestIntentRejection(room, memory, pass, "g-1", 1)).toBe("duplicate_intent");
+    // The repeat spent nothing: a budget of two still has room for a new one.
+    expect(guestIntentRejection(room, memory, { ...pass, intentId: "j" }, "g-1", 2)).toBeNull();
   });
 
   it("refuses chat from a guest without a Seat before it spends their budget", () => {
@@ -181,7 +195,7 @@ describe("guestIntentRejection", () => {
       reason: "rate_limit_send_message",
     } as const;
 
-    const limits = createSendRateLimitState();
+    const limits = createIntentMemory();
     const unseated = { closed: false, rateLimits: [chatBudget], holdsSeat: false };
     const seated = { ...unseated, holdsSeat: true };
 
@@ -192,7 +206,7 @@ describe("guestIntentRejection", () => {
   it("refuses chat in a closed Room as room_closed, Seat or not", () => {
     const room = { closed: true, rateLimits: [], holdsSeat: true };
 
-    expect(guestIntentRejection(room, createSendRateLimitState(), chatMessage, "g-1", 0)).toBe(
+    expect(guestIntentRejection(room, createIntentMemory(), chatMessage, "g-1", 0)).toBe(
       "room_closed",
     );
   });

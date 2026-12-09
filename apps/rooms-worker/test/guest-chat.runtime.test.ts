@@ -334,3 +334,21 @@ it("hands a late arrival the newest 100 chat messages, whatever the Game wrote s
     guest.close();
   }
 });
+
+it("applies an envelope sent twice once, refusing the repeat as duplicate_intent", async () => {
+  const north = await seatedGuest("roydupe");
+  const intentId = crypto.randomUUID();
+
+  // As PartySocket does on reconnect: the queued envelope again, same id.
+  north.send("chat.send_message", { text: "once" }, intentId);
+  north.send("chat.send_message", { text: "once" }, intentId);
+
+  await expect(rejection(north, "duplicate_intent")).resolves.toMatchObject({
+    payload: { intentId, reason: "duplicate_intent" },
+  });
+  expect(north.all("chat.message_sent").filter((m) => m.payload?.["text"] === "once")).toHaveLength(
+    1,
+  );
+
+  north.close();
+});
