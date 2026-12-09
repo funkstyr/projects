@@ -189,9 +189,16 @@ export type EventKind = keyof typeof eventSchemas;
 
 // Unions of every kind's parsed shape. Types only: no union schema is built,
 // since every decode looks up its kind's own schema.
-export type KnownIntent = (typeof intentSchemas)[IntentKind]["infer"];
+export type KnownIntent = (typeof intentSchemas)[IntentKind]["inferIn"];
 
-export type KnownEvent = (typeof eventSchemas)[EventKind]["infer"];
+export type KnownEvent = (typeof eventSchemas)[EventKind]["inferIn"];
+
+// A registered intent or event as the decoders return it: its ids and
+// position branded (`ids.ts`), so a decoded `userId` can't pass for an
+// intent id. Each is still a `KnownIntent` / `KnownEvent`.
+export type DecodedIntent = (typeof intentSchemas)[IntentKind]["infer"];
+
+export type DecodedEvent = (typeof eventSchemas)[EventKind]["infer"];
 
 export const durable: Record<EventKind, boolean> = {
   "chat.message_sent": true,
@@ -290,7 +297,7 @@ export type ParseResult<T> = { ok: true; value: T } | { ok: false; error: string
 // A refused frame's `reason` is one of three; `detail` says what was wrong
 // (the schema's summary, or the kind nobody registered).
 export type IntentDecodeResult =
-  | { ok: true; value: KnownIntent }
+  | { ok: true; value: DecodedIntent }
   | {
       ok: false;
       reason: "invalid_json" | "invalid_intent" | "unknown_intent_kind";
@@ -345,7 +352,7 @@ export function decodeIntent(raw: string): IntentDecodeResult {
 // Narrows an event envelope to a registered kind with a valid payload. The
 // envelope's own shape is already checked (by `decodeEvent`, or by the caller
 // building it from trusted columns); only `kind` and `payload` are open here.
-export function parseKnownEvent(envelope: EventEnvelope): ParseResult<KnownEvent> {
+export function parseKnownEvent(envelope: EventEnvelope): ParseResult<DecodedEvent> {
   if (!isEventKind(envelope.kind)) {
     return { ok: false, error: `unknown_event_kind:${envelope.kind}` };
   }
@@ -361,7 +368,7 @@ export function parseKnownEvent(envelope: EventEnvelope): ParseResult<KnownEvent
 
 // Decodes one raw WebSocket frame into a registered event (client side of
 // the same wire boundary as `decodeIntent`).
-export function decodeEvent(raw: string): ParseResult<KnownEvent> {
+export function decodeEvent(raw: string): ParseResult<DecodedEvent> {
   const json = wireJson(raw);
 
   if (json instanceof type.errors) {
