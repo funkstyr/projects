@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { MEMBERSHIP_CAP } from "@projects/room-protocol/limits";
+import { eraseState } from "@projects/room-protocol/room-kind";
 import type { RoomRow } from "@projects/room-protocol/room-kind";
 import { royaltyRoomKind } from "@projects/royalty/room";
 
@@ -50,7 +51,7 @@ describe("RoomActor — 10-Membership soft cap on WS attach", () => {
   it("downgrades a User already at the cap to Spectator with reason='membership_cap' on a new Room", async () => {
     await fillCapForAlice();
 
-    const actor = new RoomActor(room, chatRoomKind, {
+    const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
       now: () => 1000,
       nextEventId: makeIdCounter(),
@@ -88,7 +89,7 @@ describe("RoomActor — 10-Membership soft cap on WS attach", () => {
       `);
     }
 
-    const actor = new RoomActor(room, chatRoomKind, {
+    const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
       now: () => 1000,
       nextEventId: makeIdCounter(),
@@ -107,7 +108,7 @@ describe("RoomActor — 10-Membership soft cap on WS attach", () => {
   it("rejects a chat.send_message from a cap-downgraded Spectator with reason='membership_cap'", async () => {
     await fillCapForAlice();
 
-    const actor = new RoomActor(room, chatRoomKind, {
+    const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
       now: () => 1000,
       nextEventId: makeIdCounter(),
@@ -157,7 +158,7 @@ async function fillCapWithHostedRoyaltyRoom(): Promise<RoomRow> {
 }
 
 async function hostClosesRoom(royaltyRoom: RoomRow): Promise<void> {
-  registerRoomKinds([royaltyRoomKind]);
+  registerRoomKinds([eraseState(royaltyRoomKind)]);
 
   const actor = new RoomActor(royaltyRoom, roomKindModule("royalty"), {
     db: testDb,
@@ -188,7 +189,7 @@ describe("RoomActor — a closed Room frees its Members' cap slot", () => {
     const royaltyRoom = await fillCapWithHostedRoyaltyRoom();
     await hostClosesRoom(royaltyRoom);
 
-    const actor = new RoomActor(room, chatRoomKind, {
+    const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
       now: () => 1000,
       nextEventId: makeIdCounter(),

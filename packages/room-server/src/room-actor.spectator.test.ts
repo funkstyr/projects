@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { roomEvent, roomMember } from "@projects/db/schema/room";
+import { eraseState } from "@projects/room-protocol/room-kind";
 import type { RoomRow } from "@projects/room-protocol/room-kind";
 
 import {
@@ -27,7 +28,7 @@ beforeEach(async () => {
 
 describe("RoomActor — spectator attach", () => {
   it("attaches an anonymous (userId=null) connection without consuming a slot, emitting only a spectator snapshot", async () => {
-    const actor = new RoomActor(room, chatRoomKind, {
+    const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
       now: () => 1000,
       nextEventId: makeIdCounter(),
@@ -51,7 +52,7 @@ describe("RoomActor — spectator attach", () => {
   });
 
   it("snapshot.spectatorCount reflects every currently attached spectator", async () => {
-    const actor = new RoomActor(room, chatRoomKind, {
+    const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
       now: () => 1000,
       nextEventId: makeIdCounter(),
@@ -67,7 +68,7 @@ describe("RoomActor — spectator attach", () => {
   });
 
   it("broadcasts chat.message_sent to attached spectators (they read along with members)", async () => {
-    const actor = new RoomActor(room, chatRoomKind, {
+    const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
       now: () => 1000,
       nextEventId: makeIdCounter(),
@@ -90,7 +91,7 @@ describe("RoomActor — spectator attach", () => {
 
 describe("RoomActor — spectator submit", () => {
   it("rejects an anonymous spectator intent with reason=spectator_cannot_act and no reducer state change", async () => {
-    const actor = new RoomActor(room, chatRoomKind, {
+    const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
       now: () => 1000,
       nextEventId: makeIdCounter(),
@@ -116,7 +117,7 @@ describe("RoomActor — spectator submit", () => {
     await seedUser(testDb, "dave", "Dave");
     await seedUser(testDb, "eve", "Eve");
 
-    const actor = new RoomActor(room, chatRoomKind, {
+    const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
       now: () => 1000,
       nextEventId: makeIdCounter(),
@@ -146,7 +147,7 @@ describe("RoomActor — spectator submit", () => {
     // Controllable clock so we can detach Alice, advance past the TTL, and let the sweep free her slot.
     let clock = 1000;
 
-    const actor = new RoomActor(room, chatRoomKind, {
+    const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
       now: () => clock,
       nextEventId: makeIdCounter(),
@@ -197,7 +198,7 @@ describe("RoomActor — spectator submit", () => {
 
 describe("RoomActor — spectator detach", () => {
   it("removes a spectator from the tracking set without emitting member_left or member_offline", async () => {
-    const actor = new RoomActor(room, chatRoomKind, {
+    const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
       now: () => 1000,
       nextEventId: makeIdCounter(),

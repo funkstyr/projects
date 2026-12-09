@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
+import { eraseState } from "@projects/room-protocol/room-kind";
 import type { RoomRow } from "@projects/room-protocol/room-kind";
 import { stateSnapshotPayload } from "@projects/room-protocol/royalty";
 import { royaltyRoomKind } from "@projects/royalty/room";
@@ -38,7 +39,7 @@ beforeEach(async () => {
   await seedRoom(testDb, "room-next", "aliceNext", "alice", "royalty");
   await seedRoom(testDb, "room-bob", "bobsRoom", "bob", "royalty");
   await seedRoom(testDb, "room-chat", "aliceChat", "alice", "chat");
-  registerRoomKinds([royaltyRoomKind]);
+  registerRoomKinds([eraseState(royaltyRoomKind)]);
 });
 
 function makeActor(): RoomActor {

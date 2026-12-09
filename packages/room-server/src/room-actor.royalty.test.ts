@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { roomEvent } from "@projects/db/schema/room";
 import { VACATE_GRACE_MS } from "@projects/room-protocol/limits";
+import { eraseState } from "@projects/room-protocol/room-kind";
 import type { RoomRow } from "@projects/room-protocol/room-kind";
 import { stateSnapshotPayload } from "@projects/room-protocol/royalty";
 import type { StateSnapshotPayload } from "@projects/room-protocol/royalty";
@@ -45,7 +46,7 @@ beforeEach(async () => {
 });
 
 function makeActor(scheduler: ManualScheduler): RoomActor {
-  return new RoomActor(room, royaltyRoomKind, {
+  return new RoomActor(room, eraseState(royaltyRoomKind), {
     db: testDb,
     now: () => 1000,
     nextEventId: makeIdCounter(),

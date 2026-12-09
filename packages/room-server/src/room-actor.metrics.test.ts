@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
+import { eraseState } from "@projects/room-protocol/room-kind";
 import type { RoomRow } from "@projects/room-protocol/room-kind";
 import type { ActorIntent } from "@projects/room-protocol/room-kind";
 import { tictactoeRoomKind } from "@projects/tic-tac-toe/room";
@@ -32,7 +33,7 @@ beforeEach(async () => {
 });
 
 function makeActor(): RoomActor {
-  return new RoomActor(room, tictactoeRoomKind, {
+  return new RoomActor(room, eraseState(tictactoeRoomKind), {
     db: testDb,
     now: () => 1000,
     nextEventId: makeIdCounter(),
@@ -146,7 +147,7 @@ describe("active Rooms gauge", () => {
     const { observeActiveRooms } = await import("./room-registry");
     const busy = makeActor();
 
-    const idle = new RoomActor({ ...room, id: "room-idle" }, tictactoeRoomKind, {
+    const idle = new RoomActor({ ...room, id: "room-idle" }, eraseState(tictactoeRoomKind), {
       db: testDb,
       meter: telemetry.meter,
     });
@@ -164,7 +165,7 @@ describe("game metrics", () => {
   it("counts games started and finished, with outcome, moves and duration", async () => {
     let clock = 0;
 
-    const actor = new RoomActor(room, tictactoeRoomKind, {
+    const actor = new RoomActor(room, eraseState(tictactoeRoomKind), {
       db: testDb,
       now: () => clock,
       nextEventId: makeIdCounter(),

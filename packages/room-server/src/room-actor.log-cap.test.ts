@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { roomEvent } from "@projects/db/schema/room";
+import { eraseState } from "@projects/room-protocol/room-kind";
 import type { RoomRow } from "@projects/room-protocol/room-kind";
 import { gameEndedPayload, stateSnapshotPayload } from "@projects/room-protocol/royalty";
 import type { StateSnapshotPayload } from "@projects/room-protocol/royalty";
@@ -47,7 +48,7 @@ beforeEach(async () => {
   testDb = await createTestDb();
   await seedUser(testDb, "alice", "Alice");
   await seedRoom(testDb, room.id, room.slug, "alice", "royalty");
-  registerRoomKinds([royaltyRoomKind]);
+  registerRoomKinds([eraseState(royaltyRoomKind)]);
 });
 
 // A Royalty Room as the app runs it: Royalty's module with chat beside it.

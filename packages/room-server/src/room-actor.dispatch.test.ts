@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { SEND_RATE_LIMIT_COUNT } from "@projects/room-protocol/limits";
+import { eraseState } from "@projects/room-protocol/room-kind";
 import type { ActorIntent, RoomRow } from "@projects/room-protocol/room-kind";
 import { stateSnapshotPayload } from "@projects/room-protocol/royalty";
 import type { StateSnapshotPayload } from "@projects/room-protocol/royalty";
@@ -47,7 +48,7 @@ beforeEach(async () => {
   await seedUser(testDb, "bob", "Bob");
   await seedRoom(testDb, royaltyRoom.id, royaltyRoom.slug, "alice", "royalty");
   await seedRoom(testDb, chatRoom.id, chatRoom.slug, "alice");
-  registerRoomKinds([royaltyRoomKind]);
+  registerRoomKinds([eraseState(royaltyRoomKind)]);
 });
 
 // The module the app's registry hands a Room of `room.kind`, as in production.

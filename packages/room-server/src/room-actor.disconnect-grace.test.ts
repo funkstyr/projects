@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { VACATE_GRACE_MS } from "@projects/room-protocol/limits";
+import { eraseState } from "@projects/room-protocol/room-kind";
 import type { RoomRow } from "@projects/room-protocol/room-kind";
 import { stateSnapshotPayload } from "@projects/room-protocol/royalty";
 import type { StateSnapshotPayload } from "@projects/room-protocol/royalty";
@@ -47,7 +48,7 @@ beforeEach(async () => {
 });
 
 function makeActor(): RoomActor {
-  return new RoomActor(room, royaltyRoomKind, {
+  return new RoomActor(room, eraseState(royaltyRoomKind), {
     db: testDb,
     now: () => 1000,
     nextEventId: makeIdCounter(),
@@ -146,7 +147,7 @@ describe("RoomActor — disconnect grace for a Royalty Room", () => {
     const chatRoom: RoomRow = { ...room, id: "room-c", slug: "slug-c", kind: "chat" };
     await seedRoom(testDb, chatRoom.id, chatRoom.slug, chatRoom.createdBy, "chat");
 
-    const actor = new RoomActor(chatRoom, chatRoomKind, {
+    const actor = new RoomActor(chatRoom, eraseState(chatRoomKind), {
       db: testDb,
       now: () => 1000,
       schedule: scheduler.schedule,

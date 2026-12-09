@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { roomMember } from "@projects/db/schema/room";
+import { eraseState } from "@projects/room-protocol/room-kind";
 import type { RoomRow } from "@projects/room-protocol/room-kind";
 
 import {
@@ -30,7 +31,7 @@ describe("RoomActor — session-loss demotion on intent", () => {
     let clock = 1000;
     const revalidator = vi.fn<AuthRevalidator>(async () => ({ userId: "alice" }));
 
-    const actor = new RoomActor(room, chatRoomKind, {
+    const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
       now: () => clock,
       nextEventId: makeIdCounter(),
@@ -60,7 +61,7 @@ describe("RoomActor — session-loss demotion on intent", () => {
       sessionValid ? { userId: "alice" } : null,
     );
 
-    const actor = new RoomActor(room, chatRoomKind, {
+    const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
       now: () => 1000,
       nextEventId: makeIdCounter(),
@@ -86,7 +87,7 @@ describe("RoomActor — session-loss demotion on intent", () => {
     let sessionValid = true;
     const revalidator: AuthRevalidator = async () => (sessionValid ? { userId: "alice" } : null);
 
-    const actor = new RoomActor(room, chatRoomKind, {
+    const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
       now: () => 1000,
       nextEventId: makeIdCounter(),
@@ -110,7 +111,7 @@ describe("RoomActor — session-loss demotion on intent", () => {
     let sessionValid = true;
     const revalidator: AuthRevalidator = async () => (sessionValid ? { userId: "alice" } : null);
 
-    const actor = new RoomActor(room, chatRoomKind, {
+    const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
       now: () => 1000,
       nextEventId: makeIdCounter(),
@@ -131,7 +132,7 @@ describe("RoomActor — session-loss demotion on intent", () => {
     let sessionValid = true;
     const revalidator: AuthRevalidator = async () => (sessionValid ? { userId: "alice" } : null);
 
-    const actor = new RoomActor(room, chatRoomKind, {
+    const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
       now: () => 1000,
       nextEventId: makeIdCounter(),
@@ -155,7 +156,7 @@ describe("RoomActor — session-loss demotion on intent", () => {
     let sessionValid = true;
     const revalidator: AuthRevalidator = async () => (sessionValid ? { userId: "alice" } : null);
 
-    const actor = new RoomActor(room, chatRoomKind, {
+    const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
       now: () => 1000,
       nextEventId: makeIdCounter(),
@@ -188,7 +189,7 @@ describe("RoomActor — session-loss demotion on intent", () => {
     let sessionValid = true;
     const revalidator: AuthRevalidator = async () => (sessionValid ? { userId: "alice" } : null);
 
-    const actor = new RoomActor(room, chatRoomKind, {
+    const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
       now: () => 1000,
       nextEventId: makeIdCounter(),
@@ -226,7 +227,7 @@ describe("RoomActor — session-loss demotion on intent", () => {
   it("does not run the revalidator on Spectator intents", async () => {
     const revalidator = vi.fn<AuthRevalidator>(async () => ({ userId: "alice" }));
 
-    const actor = new RoomActor(room, chatRoomKind, {
+    const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
       now: () => 1000,
       nextEventId: makeIdCounter(),

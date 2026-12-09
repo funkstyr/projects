@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
+import { eraseState } from "@projects/room-protocol/room-kind";
 import type { RoomRow } from "@projects/room-protocol/room-kind";
 import { stateSnapshotPayload } from "@projects/room-protocol/royalty";
 import { royaltyRoomKind } from "@projects/royalty/room";
@@ -67,7 +68,7 @@ const lastHundred = Array.from({ length: 100 }, (_, i) => `m-${CHAT_MESSAGES - 1
 
 beforeEach(() => {
   now = 1000;
-  registerRoomKinds([royaltyRoomKind, chatRoomKind]);
+  registerRoomKinds([eraseState(royaltyRoomKind), eraseState(chatRoomKind)]);
 });
 
 describe("RoomActor — a late joiner's recent events", () => {

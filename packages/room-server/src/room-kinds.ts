@@ -1,3 +1,4 @@
+import { eraseState } from "@projects/room-protocol/room-kind";
 import type { RoomKind, RoomKindModule } from "@projects/room-protocol/room-kind";
 
 import { chatRoomKind } from "./chat-kind";
@@ -6,7 +7,9 @@ import { dispatchByKind } from "./kind-dispatch";
 // The Room kinds this server hosts. Chat is the primitive's own kind; the
 // game kinds live in their game packages (`@projects/<game>/room`) and the
 // app registers them at startup, so this package never imports a game.
-const modules = new Map<RoomKind, RoomKindModule>([[chatRoomKind.kind, chatRoomKind]]);
+const chat = eraseState(chatRoomKind);
+
+const modules = new Map<RoomKind, RoomKindModule>([[chat.kind, chat]]);
 
 // Each kind's module as Rooms run it, dispatching intents by kind.
 const dispatched = new Map<RoomKind, RoomKindModule>();
@@ -19,13 +22,13 @@ const TAKES_CHAT: ReadonlySet<RoomKind> = new Set(["royalty"]);
 // The module a Room of this kind runs on either host: the kind's own, plus
 // chat where the kind takes it and the host allows it (the rooms-worker's
 // `GUEST_ROOM_CHAT` var), dispatching intents by kind.
-export function hostedModule(
-  kindModule: RoomKindModule,
-  { chat = true }: { chat?: boolean } = {},
+export function hostedModule<TState>(
+  kindModule: RoomKindModule<TState>,
+  { chat: takesChat = true }: { chat?: boolean } = {},
 ): RoomKindModule {
-  const companions = chat && TAKES_CHAT.has(kindModule.kind) ? [chatRoomKind] : [];
+  const companions = takesChat && TAKES_CHAT.has(kindModule.kind) ? [chat] : [];
 
-  return dispatchByKind(kindModule, companions);
+  return eraseState(dispatchByKind(kindModule, companions));
 }
 
 export function registerRoomKinds(kinds: ReadonlyArray<RoomKindModule>): void {

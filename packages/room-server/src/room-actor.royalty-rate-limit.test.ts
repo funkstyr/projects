@@ -4,6 +4,7 @@ import {
   ROYALTY_GAME_ACTION_RATE_LIMIT_COUNT,
   ROYALTY_TRIBUTE_RATE_LIMIT_COUNT,
 } from "@projects/room-protocol/limits";
+import { eraseState } from "@projects/room-protocol/room-kind";
 import type { ActorIntent, RoomRow } from "@projects/room-protocol/room-kind";
 import { royaltyRoomKind } from "@projects/royalty/room";
 
@@ -36,7 +37,7 @@ beforeEach(async () => {
     createdAt: 0,
   };
   await seedRoom(testDb, room.id, room.slug, room.createdBy, "royalty");
-  registerRoomKinds([royaltyRoomKind]);
+  registerRoomKinds([eraseState(royaltyRoomKind)]);
 });
 
 // The Room as the Bun server runs it: Royalty plus chat. The clock stands

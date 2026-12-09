@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { roomEvent } from "@projects/db/schema/room";
+import { eraseState } from "@projects/room-protocol/room-kind";
 import type { RoomRow } from "@projects/room-protocol/room-kind";
 
 import {
@@ -25,7 +26,7 @@ beforeEach(async () => {
 
 describe("RoomActor.submit — broadcast", () => {
   it("broadcasts a valid chat.message_sent to every attached connection", async () => {
-    const actor = new RoomActor(room, chatRoomKind, {
+    const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
       now: () => 2000,
       nextEventId: makeIdCounter(),
@@ -50,7 +51,7 @@ describe("RoomActor.submit — broadcast", () => {
 
 describe("RoomActor.submit — rejection", () => {
   it("sends room.intent_rejected only to the sender for empty text", async () => {
-    const actor = new RoomActor(room, chatRoomKind, {
+    const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
       now: () => 3000,
       nextEventId: makeIdCounter(),
@@ -80,7 +81,7 @@ describe("RoomActor.submit — event-log cap of 500", () => {
     // 500-burst lands without tripping the per-Member 5-per-10s limit.
     let clock = 1;
 
-    const actor = new RoomActor(room, chatRoomKind, {
+    const actor = new RoomActor(room, eraseState(chatRoomKind), {
       db: testDb,
       now: () => clock,
       nextEventId: makeIdCounter(),

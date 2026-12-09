@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { messageSentPayload } from "@projects/room-protocol/chat";
 import type { EventEnvelope } from "@projects/room-protocol/envelope";
 import type { KnownEvent } from "@projects/room-protocol/kinds";
+import { eraseState } from "@projects/room-protocol/room-kind";
 import type { ActorIntent, ReducerContext, RoomRow } from "@projects/room-protocol/room-kind";
 import { royaltyRoomKind } from "@projects/royalty/room";
 
@@ -24,7 +25,7 @@ const room: RoomRow = {
 
 const ctx: ReducerContext = { now: () => 1000, nextEventId: () => "e-1", fromUserId: "alice" };
 
-const royaltyWithChat = dispatchByKind(royaltyRoomKind, [chatRoomKind]);
+const royaltyWithChat = dispatchByKind(royaltyRoomKind, [eraseState(chatRoomKind)]);
 
 const chatOnly = dispatchByKind(chatRoomKind);
 
@@ -193,9 +194,9 @@ describe("dispatchByKind — a Royalty Room that also takes chat", () => {
   });
 
   it("refuses to combine two kinds that both rate-limit an intent", () => {
-    expect(() => dispatchByKind(chatRoomKind, [{ ...chatRoomKind, kind: "royalty" }])).toThrow(
-      /chat.send_message/,
-    );
+    expect(() =>
+      dispatchByKind(chatRoomKind, [eraseState({ ...chatRoomKind, kind: "royalty" })]),
+    ).toThrow(/chat.send_message/);
   });
 
   it("refuses to combine two budgets that share a reason", () => {
@@ -208,7 +209,7 @@ describe("dispatchByKind — a Royalty Room that also takes chat", () => {
 
     expect(() =>
       dispatchByKind({ ...royaltyRoomKind, intentPolicy: { rateLimits: [budget] } }, [
-        chatRoomKind,
+        eraseState(chatRoomKind),
       ]),
     ).toThrow(/rate_limit_send_message/);
   });
@@ -217,7 +218,7 @@ describe("dispatchByKind — a Royalty Room that also takes chat", () => {
     const typing = { debounced: { eventKind: "chat.typing", ms: 1 } };
 
     expect(() =>
-      dispatchByKind({ ...royaltyRoomKind, intentPolicy: typing }, [chatRoomKind]),
+      dispatchByKind({ ...royaltyRoomKind, intentPolicy: typing }, [eraseState(chatRoomKind)]),
     ).toThrow(/debounced/);
   });
 });

@@ -3,7 +3,7 @@ import { type } from "arktype";
 import type { EventEnvelope } from "@projects/room-protocol/envelope";
 import type { KnownEvent } from "@projects/room-protocol/kinds";
 import type { HostRejection } from "@projects/room-protocol/rejections";
-import type { ReducerContext, RoomReducer } from "@projects/room-protocol/room-kind";
+import type { ActorIntent, ReducerContext, RoomReducer } from "@projects/room-protocol/room-kind";
 import {
   gameStartedPayload,
   tributeReturnedPayload,
@@ -38,7 +38,7 @@ import type {
 
 export type { RoyaltyEvent, RoyaltyIntent, RoyaltyState } from "./types";
 
-export const royaltyReducer: RoomReducer<RoyaltyIntent, RoyaltyEvent, RoyaltyState> = {
+export const royaltyReducer: RoomReducer<ActorIntent, RoyaltyEvent, RoyaltyState> = {
   kind: "royalty",
 
   initialState(room): RoyaltyState {
@@ -123,7 +123,7 @@ function withoutSeed(
   return { ...event, payload: wire };
 }
 
-function dispatch(state: RoyaltyState, intent: RoyaltyIntent, ctx: ReducerContext): RoyaltyResult {
+function dispatch(state: RoyaltyState, intent: ActorIntent, ctx: ReducerContext): RoyaltyResult {
   // Play again is the one thing a closed Room still takes.
   if (intent.kind === "royalty.play_again") {
     return playAgain(state, intent.payload.nextSlug, ctx);
@@ -364,7 +364,8 @@ function replayMove(
   return state.game === null ? state : { ...state, game: applyPlay(state.game, seat, action) };
 }
 
-// Another kind's intent routed here (the actor is kind-agnostic).
-function unsupported(_intent: never): HostRejection {
+// Another kind's intent routed here (the actor is kind-agnostic). One of
+// Royalty's own that no case takes fails tsc here.
+function unsupported(_intent: Exclude<ActorIntent, RoyaltyIntent>): HostRejection {
   return "unsupported_intent";
 }
