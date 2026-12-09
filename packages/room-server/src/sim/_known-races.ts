@@ -14,18 +14,6 @@ export type KnownRace = {
 
 export const KNOWN_RACES: ReadonlyArray<KnownRace> = [
   {
-    // Detach writes last-seen and emits offline after an await; an attach of
-    // the same user in between goes online first, then the detach lands.
-    name: "attach during detach leaves an online Member announced and stored offline (#447)",
-    signs: [
-      { rule: "presence", detail: /last presence event says offline, but they are online/ },
-      { rule: "last-seen", detail: /while online/ },
-      { rule: "rebuild", detail: /^members: live .*"lastSeenAt":null.*, rebuilt / },
-    ],
-    seed: 173,
-    sameUserTogether: true,
-  },
-  {
     // Member joins and leaves take their position, then broadcast after the
     // write, outside the dispatch lock: two at once can go out in reverse.
     name: "concurrent joins and leaves broadcast out of position order",

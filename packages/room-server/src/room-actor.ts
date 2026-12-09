@@ -156,6 +156,8 @@ export class RoomActor {
   // Room, so Play again is refused without a lookup.
   private finished = false;
   private readonly rehydrateLock = Semaphore.makeUnsafe(1);
+  // One presence change at a time per user (`asUser`).
+  private readonly userLocks = new Map<string, Semaphore.Semaphore>();
 
   constructor(room: RoomRow, kindModule: RoomKindModule, deps: RoomActorDeps) {
     this.room = room;
@@ -217,22 +219,28 @@ export class RoomActor {
     // there are no stale rows: a single indexed query that returns nothing.
     await this.sweepStaleMembers();
 
-    if (conn.userId === null) {
+    const userId = conn.userId;
+
+    if (userId === null) {
       this.attachAsSpectator(conn);
 
       return;
     }
 
+    await this.asUser(userId, () => this.attachUser(conn, userId));
+  }
+
+  private async attachUser(conn: Connection, userId: string): Promise<void> {
     // A returning Member may have renamed themselves while away. Read their
     // name before anything below, which runs without yielding until the
     // presence update, so a leave can't slip in between.
-    const currentName = await this.nameIfComingOnline(conn.userId);
+    const currentName = await this.nameIfComingOnline(userId);
 
-    let existing = this.members.get(conn.userId);
+    let existing = this.members.get(userId);
 
     if (existing === undefined) {
       // Snapshot reason lets the client prompt "leave one first" instead of sitting silently as a read-only Spectator.
-      const underCap = await this.isUnderMembershipCap(conn.userId);
+      const underCap = await this.isUnderMembershipCap(userId);
 
       if (!underCap) {
         this.attachAsSpectator(conn, "membership_cap");
@@ -240,7 +248,7 @@ export class RoomActor {
         return;
       }
 
-      const allocated = await this.ensureAdmitted(conn.userId);
+      const allocated = await this.ensureAdmitted(userId);
 
       if (allocated === null) {
         // Full Room: downgrade to Spectator rather than close so the client can read along and wait for a slot.
@@ -252,19 +260,19 @@ export class RoomActor {
       existing = allocated;
     }
 
-    const wasOnline = this.isUserOnline(conn.userId);
+    const wasOnline = this.isUserOnline(userId);
 
     this.connections.set(conn.connectionId, conn);
-    this.trackConnectionForUser(conn, conn.userId);
+    this.trackConnectionForUser(conn, userId);
 
     if (!wasOnline) {
       const displayName = currentName ?? existing.displayName;
-      this.members.set(conn.userId, { ...existing, displayName, lastSeenAt: null });
+      this.members.set(userId, { ...existing, displayName, lastSeenAt: null });
       // Persist lastSeenAt=null so a future cold-start reads "currently
       // online" correctly until the next detach overwrites it.
-      await setMemberLastSeen(this.db, this.room.id, conn.userId, null);
+      await setMemberLastSeen(this.db, this.room.id, userId, null);
       this.emitTransient("room.member_online", {
-        userId: conn.userId,
+        userId,
         slot: existing.slot,
         displayName,
       });
@@ -306,6 +314,14 @@ export class RoomActor {
   }
 
   async detach(conn: Connection): Promise<void> {
+    const userId = conn.userId;
+
+    await (userId === null
+      ? this.detachUnlocked(conn)
+      : this.asUser(userId, () => this.detachUnlocked(conn)));
+  }
+
+  private async detachUnlocked(conn: Connection): Promise<void> {
     if (this.connections.delete(conn.connectionId)) {
       this.metrics.connectionClosed();
     }
@@ -436,6 +452,10 @@ export class RoomActor {
   async leaveAsMember(userId: string): Promise<boolean> {
     await this.ensureRehydrated();
 
+    return this.asUser(userId, () => this.leaveUnlocked(userId));
+  }
+
+  private async leaveUnlocked(userId: string): Promise<boolean> {
     const info = this.members.get(userId);
 
     if (info === undefined) {
@@ -751,6 +771,10 @@ export class RoomActor {
       return;
     }
 
+    await this.asUser(userId, () => this.demoteUnlocked(conn, userId));
+  }
+
+  private async demoteUnlocked(conn: Connection, userId: string): Promise<void> {
     const userConns = this.connectionsByUser.get(userId);
 
     if (userConns !== undefined) {
@@ -912,7 +936,11 @@ export class RoomActor {
   }
 
   // Cap re-check matters: a cap-downgrade Spectator who left another Room in a different tab gets promoted here on their next action.
-  private async tryPromoteSpectator(conn: Connection, userId: string): Promise<PromoteResult> {
+  private tryPromoteSpectator(conn: Connection, userId: string): Promise<PromoteResult> {
+    return this.asUser(userId, () => this.promoteUnlocked(conn, userId));
+  }
+
+  private async promoteUnlocked(conn: Connection, userId: string): Promise<PromoteResult> {
     const underCap = await this.isUnderMembershipCap(userId);
 
     if (!underCap) {
@@ -1003,6 +1031,24 @@ export class RoomActor {
     this.broadcast(
       serverEvent({ kind, payload, durable: false }, this.nextPosition, this.eventClock),
     );
+  }
+
+  // Runs one presence change for `userId` (an attach, a detach of their
+  // socket, a leave, a promotion or a demotion) to its end before the next of
+  // theirs starts. Each one reads whether they are online, writes their
+  // last-seen and announces it across awaits; two interleaved could announce
+  // and store them offline while a socket of theirs is open.
+  private asUser<A>(userId: string, change: () => Promise<A>): Promise<A> {
+    let lock = this.userLocks.get(userId);
+
+    if (lock === undefined) {
+      lock = Semaphore.makeUnsafe(1);
+      this.userLocks.set(userId, lock);
+    }
+
+    const step = Effect.tryPromise({ try: change, catch: (cause) => cause });
+
+    return this.run(Semaphore.withPermit(lock, step));
   }
 
   // A lock rather than `Effect.cached`: a failed rehydrate must be retried
