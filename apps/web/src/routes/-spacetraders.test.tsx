@@ -8,8 +8,10 @@ import {
 } from "@tanstack/react-router";
 import type { AnyRoute } from "@tanstack/react-router";
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import { type } from "arktype";
 import { afterEach, beforeEach, it, vi } from "vitest";
 
+import statusFixture from "../../../../packages/spacetraders/fixtures/status.json" with { type: "json" };
 import { Route as Layout } from "./spacetraders";
 import { Route as Account } from "./spacetraders.account";
 import { Route as Agent } from "./spacetraders.agents.$agentSymbol";
@@ -22,13 +24,10 @@ import { Route as Overview } from "./spacetraders.index";
 import { Route as Waypoint } from "./spacetraders.systems.$systemSymbol.$waypointSymbol";
 import { Route as System } from "./spacetraders.systems.$systemSymbol.index";
 
-const STATUS = {
-  status: "online",
-  version: "v2",
-  resetDate: "2026-12-06",
-  serverResets: { next: "2026-12-20T00:00:00.000Z", frequency: "weekly" },
-  leaderboards: { mostCredits: [], mostSubmittedCharts: [] },
-};
+// The recorded server status: the API validates every response against the spec, so a
+// hand-built body would have to carry every required field.
+const [statusEntry] = type({ body: "object" }).array().assert(statusFixture);
+const STATUS = statusEntry?.body;
 
 const AGENT = {
   data: {
@@ -41,7 +40,7 @@ const AGENT = {
   },
 };
 
-function bodyFor(pathname: string): typeof STATUS | typeof AGENT | undefined {
+function bodyFor(pathname: string): object | undefined {
   if (pathname === "/v2/") {
     return STATUS;
   }

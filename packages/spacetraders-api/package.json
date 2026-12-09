@@ -29,7 +29,8 @@
   },
   "dependencies": {
     "@tanstack/react-query": "catalog:",
-    "arktype": "catalog:"
+    "arktype": "catalog:",
+    "valibot": "catalog:"
   },
   "devDependencies": {
     "@hey-api/openapi-ts": "catalog:",

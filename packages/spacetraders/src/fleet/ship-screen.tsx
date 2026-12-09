@@ -2,13 +2,13 @@ import { useCallback } from "react";
 import type { ReactElement } from "react";
 import { useQuery } from "@tanstack/react-query";
 
-import { Button } from "@projects/core-ui/button";
 import { getMyShipOptions } from "@projects/spacetraders-api/query";
 import type { Ship } from "@projects/spacetraders-api/query";
 
 import { useKnowSystems } from "../galaxy/use-know-systems";
 import { myQuery } from "../session/reset";
 import { SurveyList } from "../survey/survey-list";
+import { LoadError } from "../ui/load-error";
 import { CargoTable } from "./cargo-table";
 import { NavPanel } from "./nav-panel";
 import { ShipActions } from "./ship-actions";
@@ -40,15 +40,7 @@ export function ShipScreen({ shipSymbol }: { shipSymbol: string }): ReactElement
 
   if (ship === undefined) {
     if (shipQuery.isError) {
-      return (
-        <div role="alert" className="flex flex-col items-start gap-2 text-sm">
-          <p>Could not load ship {shipSymbol}.</p>
-
-          <Button type="button" size="sm" onClick={retry}>
-            Retry
-          </Button>
-        </div>
-      );
+      return <LoadError what={`ship ${shipSymbol}`} error={shipQuery.error} onRetry={retry} />;
     }
 
     return <p className="text-muted-foreground text-sm">Loading ship...</p>;

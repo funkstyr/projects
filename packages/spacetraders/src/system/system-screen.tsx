@@ -2,7 +2,6 @@ import { useCallback, useMemo } from "react";
 import type { ReactElement } from "react";
 import { useQuery } from "@tanstack/react-query";
 
-import { Button } from "@projects/core-ui/button";
 import type { Ship, Waypoint } from "@projects/spacetraders-api/query";
 
 import { allShipsQuery } from "../fleet/all-ships-query";
@@ -10,6 +9,7 @@ import { fetchWaypointsPage, systemWaypointsKey } from "../fleet/system-waypoint
 import { useKnowSystems } from "../galaxy/use-know-systems";
 import { href } from "../nav/paths";
 import { DataTable } from "../ui/data-table";
+import { LoadError } from "../ui/load-error";
 import { STATIC_STALE_MS } from "../ui/public-query";
 import { columnHelper } from "../ui/table-features";
 import { useAllPages } from "../ui/use-all-pages";
@@ -79,13 +79,7 @@ export function SystemScreen({ systemSymbol }: { systemSymbol: string }): ReactE
   if (waypoints === undefined) {
     if (all.isError) {
       return (
-        <div role="alert" className="flex flex-col items-start gap-2 text-sm">
-          <p>Could not load the waypoints of {systemSymbol}.</p>
-
-          <Button type="button" size="sm" onClick={retry}>
-            Retry
-          </Button>
-        </div>
+        <LoadError what={`the waypoints of ${systemSymbol}`} error={all.error} onRetry={retry} />
       );
     }
 

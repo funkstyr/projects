@@ -2,11 +2,11 @@ import { useCallback, useMemo } from "react";
 import type { ReactElement } from "react";
 import { useQuery } from "@tanstack/react-query";
 
-import { Button } from "@projects/core-ui/button";
 import { getWaypointOptions } from "@projects/spacetraders-api/query";
 
 import { StLink } from "../nav/link-context";
 import type { StPath } from "../nav/paths";
+import { LoadError } from "../ui/load-error";
 import { STATIC_STALE_MS, publicQuery } from "../ui/public-query";
 import { ChartedBy } from "./charted-by";
 import { ConstructionPanel } from "./construction-panel";
@@ -39,15 +39,7 @@ export function WaypointScreen({
 
   if (waypoint === undefined) {
     if (waypointQuery.isError) {
-      return (
-        <div role="alert" className="flex flex-col items-start gap-2 text-sm">
-          <p>Could not load {waypointSymbol}.</p>
-
-          <Button type="button" size="sm" onClick={retry}>
-            Retry
-          </Button>
-        </div>
-      );
+      return <LoadError what={waypointSymbol} error={waypointQuery.error} onRetry={retry} />;
     }
 
     return <p className="text-muted-foreground text-sm">Loading {waypointSymbol}...</p>;

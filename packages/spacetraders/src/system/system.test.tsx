@@ -534,6 +534,25 @@ describe("MarketPanel trades", () => {
 
 const SHIPYARD_PATH = `/systems/${shipyardWaypoint.systemSymbol}/waypoints/${shipyardWaypoint.symbol}/shipyard`;
 
+// A probe offer as the API lists it, its parts taken from the recorded ship.
+function probeForSale() {
+  const { frame, reactor, engine, modules, mounts, crew } = recordedShip("ship");
+
+  return {
+    type: "SHIP_PROBE",
+    name: "Probe",
+    description: "A small, unmanned ship.",
+    supply: "MODERATE",
+    purchasePrice: 25_000,
+    frame,
+    reactor,
+    engine,
+    modules,
+    mounts,
+    crew: { required: crew.required, capacity: crew.capacity },
+  };
+}
+
 // The recorded shipyard with a probe for sale (prices show while one of your ships is there).
 const shipyardWithPrices: Fixture = [
   {
@@ -544,7 +563,7 @@ const shipyardWithPrices: Fixture = [
       data: {
         symbol: shipyardWaypoint.symbol,
         shipTypes: [{ type: "SHIP_PROBE" }],
-        ships: [{ type: "SHIP_PROBE", name: "Probe", purchasePrice: 25_000 }],
+        ships: [probeForSale()],
         modificationsFee: 100,
       },
     },
@@ -560,7 +579,14 @@ const shipPurchase: Fixture = [
       data: {
         agent: agentWith(150_000),
         ship: recordedShip("ship"),
-        transaction: {},
+        transaction: {
+          waypointSymbol: shipyardWaypoint.symbol,
+          shipSymbol: recordedShip("ship").symbol,
+          shipType: "SHIP_PROBE",
+          price: 25_000,
+          agentSymbol: "PRJ-FX-XDKL258",
+          timestamp: "2026-12-06T12:00:00.000Z",
+        },
       },
     },
   },

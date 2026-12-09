@@ -1,7 +1,10 @@
+import { isValiError } from "valibot";
+
 import { client } from "../gen/client.gen";
 import { isErrorBody, isErrorText } from "./error-body";
 import type { ErrorBody } from "./error-body";
 import { rateLimitedFetch } from "./rate-limit";
+import { responseErrorOf } from "./response-error";
 
 export const SPACETRADERS_BASE_URL = "https://api.spacetraders.io/v2";
 
@@ -50,6 +53,10 @@ export function configureSpaceTraders(options: ConfigureOptions): void {
   // from a 4xxx game code and error toasts get a message. Registered once: the client is a
   // module singleton.
   errorInterceptorId ??= client.interceptors.error.use((error, response, request) => {
+    if (isValiError(error)) {
+      return responseErrorOf(error);
+    }
+
     if (response === undefined) {
       return error;
     }

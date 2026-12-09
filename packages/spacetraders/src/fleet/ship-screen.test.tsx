@@ -54,6 +54,25 @@ it("shows nav status, fuel and cargo meters, and the cargo hold", async () => {
   expect(waypoint.getAttribute("href")).toBe("/spacetraders/systems/X1-DG43/X1-DG43-A1");
 });
 
+it("a ship the API sends without fuel.current shows a schema error, not a crash", async () => {
+  saveAgent(defaultSessionStore(), agent);
+
+  const ship = recordedShip();
+  const { current: _dropped, ...fuel } = ship.fuel;
+  const body = { data: { ...ship, fuel } };
+
+  renderSt(
+    <ShipScreen shipSymbol={SHIP_SYMBOL} />,
+    fixtureFetch([{ method: "GET", path: SHIP_PATH, status: 200, body }]),
+  );
+
+  const alert = await screen.findByRole("alert");
+
+  expect(alert.textContent).toContain(`Could not load ship ${SHIP_SYMBOL}.`);
+  expect(alert.textContent).toContain("data.fuel.current");
+  expect(screen.queryByRole("meter", { name: "Fuel" })).toBeNull();
+});
+
 it("a cached in-transit ship past its arrival shows Arrived and refetches once", async () => {
   saveAgent(defaultSessionStore(), agent);
 

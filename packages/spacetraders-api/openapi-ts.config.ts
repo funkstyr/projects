@@ -5,7 +5,8 @@ export default defineConfig({
   output: "./src/gen",
   plugins: [
     "@hey-api/typescript",
-    "@hey-api/sdk",
+    "valibot",
+    { name: "@hey-api/sdk", validator: { response: "valibot" } },
     { name: "@hey-api/client-fetch", throwOnError: true },
     "@tanstack/react-query",
   ],

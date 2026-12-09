@@ -108,7 +108,7 @@ export function ShipyardPanel({ systemSymbol, waypointSymbol }: ShipyardPanelPro
 
       {shipyard.isError ? (
         <p role="alert" className="text-destructive text-xs">
-          Could not load the shipyard.
+          Could not load the shipyard. {apiErrorMessage(shipyard.error)}
         </p>
       ) : null}
 
