@@ -71,7 +71,9 @@ export function unitRuns(
       cwd,
       command: vitest
         ? ["bunx", "vitest", "run", "--retry=0", ...files]
-        : ["bun", "test", ...files],
+        : // Each file in its own module registry, as `bun test --parallel` (apps/server's
+          // `test:bun`) gives it: test-bun files import the server with their own env.
+          ["bun", "test", "--isolate", ...files],
     }));
 }
 

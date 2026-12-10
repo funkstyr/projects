@@ -18,8 +18,9 @@ import { RPCLink } from "@orpc/client/fetch";
 import type { RouterClient } from "@orpc/server";
 import { type } from "arktype";
 import { afterAll, describe, expect, it, spyOn } from "bun:test";
-import { mkdirSync, rmSync } from "node:fs";
-import { resolve as resolvePath } from "node:path";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 import type { AppRouter } from "@projects/api/routers/index";
 import { applyMigrations } from "@projects/db/test-migrate";
@@ -29,12 +30,10 @@ import { slowBeforeAll } from "./slow-test";
 
 const TEST_PORT = await freePort();
 
-const here = import.meta.dirname;
-
-// Its own directory: vitest's global setup wipes `.vitest-tmp`, and turbo runs
-// `test` and `test:bun` at the same time.
-const tmpDir = resolvePath(here, "..", ".vitest-tmp-ws");
-const dbFile = resolvePath(tmpDir, "test.db");
+// Its own directory per run, outside `.vitest-tmp` (vitest's global setup wipes it while turbo
+// runs `test` beside `test:bun`), since the flake gate runs copies of this file at once.
+const tmpDir = mkdtempSync(join(tmpdir(), "server-test-ws-"));
+const dbFile = join(tmpDir, "test.db");
 
 // Set env BEFORE importing ../src/index — `@projects/env/server` reads
 // process.env at module init and `@projects/db` opens libsql in the same tick.
@@ -53,8 +52,6 @@ process.env["NODE_ENV"] = "test";
 let server: ReturnType<typeof Bun.serve> | null = null;
 
 async function resetDb(): Promise<void> {
-  rmSync(tmpDir, { recursive: true, force: true });
-  mkdirSync(tmpDir, { recursive: true });
   const client = createClient({ url: `file:${dbFile}` });
   await applyMigrations(client);
   client.close();
@@ -81,6 +78,7 @@ slowBeforeAll("serverStartup", async () => {
 
 afterAll(async () => {
   await server?.stop(true);
+  rmSync(tmpDir, { recursive: true, force: true });
 });
 
 const signupResponse = type({ user: { id: "string" } });

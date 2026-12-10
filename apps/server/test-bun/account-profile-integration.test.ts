@@ -12,8 +12,9 @@ import { ORPCError, safe } from "@orpc/client";
 import { type } from "arktype";
 import { betterAuth } from "better-auth";
 import { afterAll, beforeAll, describe, expect } from "bun:test";
-import { mkdirSync, rmSync } from "node:fs";
-import { resolve as resolvePath } from "node:path";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 import { updateProfileKeepingSession } from "@projects/api/lib/update-profile";
 import { applyMigrations } from "@projects/db/test-migrate";
@@ -26,9 +27,9 @@ import { slowBeforeAll, slowIt } from "./slow-test";
 const TEST_PORT = await freePort();
 const BASE_URL = `http://localhost:${TEST_PORT}`;
 
-const here = import.meta.dirname;
-const tmpDir = resolvePath(here, "..", ".vitest-tmp-profile");
-const dbFile = resolvePath(tmpDir, "test.db");
+// Its own directory per run: the flake gate runs copies of this file at once.
+const tmpDir = mkdtempSync(join(tmpdir(), "server-test-profile-"));
+const dbFile = join(tmpDir, "test.db");
 
 // Env BEFORE importing ../src/index — see ws-integration.test.ts for context.
 process.env["DATABASE_URL"] = `file:${dbFile}`;
@@ -44,8 +45,6 @@ process.env["NODE_ENV"] = "test";
 let server: ReturnType<typeof Bun.serve> | null = null;
 
 slowBeforeAll("serverStartup", async () => {
-  rmSync(tmpDir, { recursive: true, force: true });
-  mkdirSync(tmpDir, { recursive: true });
   const client = createClient({ url: `file:${dbFile}` });
   await applyMigrations(client);
   client.close();
@@ -60,6 +59,7 @@ slowBeforeAll("serverStartup", async () => {
 
 afterAll(async () => {
   await server?.stop(true);
+  rmSync(tmpDir, { recursive: true, force: true });
 });
 
 const sessionBody = type({ user: { name: "string" } }).or("null");

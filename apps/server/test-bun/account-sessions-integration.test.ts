@@ -10,8 +10,9 @@
 import { createClient } from "@libsql/client";
 import { betterAuth } from "better-auth";
 import { afterAll, beforeAll, describe, expect } from "bun:test";
-import { mkdirSync, rmSync } from "node:fs";
-import { resolve as resolvePath } from "node:path";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 import {
   revokeOtherSessionsKeepingCookies,
@@ -26,9 +27,9 @@ import { slowBeforeAll, slowIt } from "./slow-test";
 const TEST_PORT = await freePort();
 const BASE_URL = `http://localhost:${TEST_PORT}`;
 
-const testDir = import.meta.dirname;
-const tmpDir = resolvePath(testDir, "..", ".vitest-tmp-sessions");
-const dbFile = resolvePath(tmpDir, "test.db");
+// Its own directory per run: the flake gate runs copies of this file at once.
+const tmpDir = mkdtempSync(join(tmpdir(), "server-test-sessions-"));
+const dbFile = join(tmpDir, "test.db");
 
 // Env BEFORE importing ../src/index — see ws-integration.test.ts for context.
 process.env["DATABASE_URL"] = `file:${dbFile}`;
@@ -44,8 +45,6 @@ process.env["NODE_ENV"] = "test";
 let server: ReturnType<typeof Bun.serve> | null = null;
 
 slowBeforeAll("serverStartup", async () => {
-  rmSync(tmpDir, { recursive: true, force: true });
-  mkdirSync(tmpDir, { recursive: true });
   const client = createClient({ url: `file:${dbFile}` });
   await applyMigrations(client);
   client.close();
@@ -60,6 +59,7 @@ slowBeforeAll("serverStartup", async () => {
 
 afterAll(async () => {
   await server?.stop(true);
+  rmSync(tmpDir, { recursive: true, force: true });
 });
 
 describe("account.deleteAccount", () => {
