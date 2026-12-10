@@ -6,10 +6,12 @@ import type { Ship } from "@projects/spacetraders-api/query";
 import { defaultKnownSystems, knowSystems } from "../galaxy/known-systems";
 import { defaultSessionStore, saveAgent } from "../session/session-store";
 import { fixtureFetch, loadFixture } from "../test/fixture-fetch";
+import type { Fixture } from "../test/fixture-fetch";
 import { postBodies } from "../test/post-bodies";
 import { renderSt } from "../test/render-st";
 import {
   recordedShip,
+  SHIP_PATH,
   SHIP_SYMBOL,
   shipFixture,
   withModule,
@@ -35,7 +37,7 @@ function warpShip(fuel: number): Ship {
 
 // The ship, its system's waypoints, the three systems (X1-KV7's waypoints as the first page the
 // picker asks for) and the warp.
-function warpFetch(ship: Ship) {
+function warpFetch(ship: Ship, ...more: Array<Fixture>) {
   const systems = loadFixture("systems");
   const kv7 = systems.find(({ path }) => path === "/systems/X1-KV7/waypoints");
   const firstPage = kv7 === undefined ? [] : [{ ...kv7, path: `${kv7.path}?page=1&limit=20` }];
@@ -45,6 +47,7 @@ function warpFetch(ship: Ship) {
     loadFixture("system-waypoints"),
     [...systems, ...firstPage],
     loadFixture("warp"),
+    ...more,
   );
 }
 
@@ -129,4 +132,64 @@ it("offers no warp to a ship without a warp drive", async () => {
   const dialog = await screen.findByRole("dialog");
 
   expect(within(dialog).queryByRole("combobox", { name: "Warp to" })).toBeNull();
+});
+
+it("disables Warp with Not enough fuel when a flight-mode change puts the chosen system out of range", async () => {
+  const ship = warpShip(600);
+
+  const burn: Fixture = [
+    {
+      method: "PATCH",
+      path: `${SHIP_PATH}/nav`,
+      status: 200,
+      body: { data: { nav: { ...ship.nav, flightMode: "BURN" }, fuel: ship.fuel, events: [] } },
+    },
+  ];
+
+  renderSt(<ShipScreen shipSymbol={SHIP_SYMBOL} />, warpFetch(ship, burn));
+
+  const dialog = await openWarpTo();
+
+  fireEvent.click(await screen.findByRole("option", { name: /^X1-KV7 ·/ }));
+
+  await waitFor(() => {
+    expect(screen.queryByRole("listbox")).toBeNull();
+  });
+
+  fireEvent.click(await within(dialog).findByRole("combobox", { name: "Arrive at" }));
+  fireEvent.click(await screen.findByRole("option", { name: /^X1-KV7-A1/ }));
+
+  await waitFor(() => {
+    expect(within(dialog).getByRole("button", { name: "Warp" })).toHaveProperty("disabled", false);
+  });
+
+  // BURN doubles the fuel: 1000 for X1-KV7, more than the 600 tank.
+  fireEvent.click(within(dialog).getByRole("combobox", { name: "Flight mode" }));
+  fireEvent.click(await screen.findByRole("option", { name: "Burn" }));
+
+  await waitFor(() => {
+    expect(within(dialog).getByRole("button", { name: "Warp" })).toHaveProperty("disabled", true);
+  });
+
+  const warp = within(dialog).getByRole("button", { name: "Warp" });
+
+  expect(within(dialog).getByText("Not enough fuel").id).toBe(
+    warp.getAttribute("aria-describedby"),
+  );
+});
+
+it("says there's nothing to warp to when the ship's system is the only one known", async () => {
+  defaultKnownSystems().systems.delete(["X1-KV7", "X1-QZ2"]);
+
+  renderSt(<ShipScreen shipSymbol={SHIP_SYMBOL} />, warpFetch(warpShip(600)));
+
+  fireEvent.click(await screen.findByRole("button", { name: "Navigate" }));
+
+  const dialog = await screen.findByRole("dialog");
+
+  await waitFor(() => {
+    expect(within(dialog).getByRole("combobox", { name: "Warp to" }).textContent).toBe(
+      "No known systems",
+    );
+  });
 });

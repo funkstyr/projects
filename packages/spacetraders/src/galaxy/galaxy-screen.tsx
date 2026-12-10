@@ -1,16 +1,12 @@
 import { useMemo } from "react";
 import type { ReactElement } from "react";
 import { useLiveQuery } from "@tanstack/react-db";
-import { useQueries, useQuery } from "@tanstack/react-query";
-
-import { getSystemOptions } from "@projects/spacetraders-api/query";
-import type { System } from "@projects/spacetraders-api/query";
+import { useQuery } from "@tanstack/react-query";
 
 import { allShipsQuery } from "../fleet/all-ships-query";
 import { useHqSystem } from "../nav/use-hq-system";
 import { useSession } from "../session/use-session";
 import { DataTable } from "../ui/data-table";
-import { publicQuery, STATIC_STALE_MS } from "../ui/public-query";
 import { columnHelper } from "../ui/table-features";
 import { GALAXY_FACETS, galaxySearch, REASON_LABELS, systemHref } from "./galaxy-filters";
 import { GalaxyMap } from "./galaxy-map";
@@ -20,6 +16,7 @@ import { defaultKnownSystems, systemsUnder } from "./known-systems";
 import { shipSystems } from "./ship-systems";
 import { SystemLookup } from "./system-lookup";
 import { useKnowSystems } from "./use-know-systems";
+import { useSystems } from "./use-systems";
 
 const helper = columnHelper<GalaxyRow>();
 
@@ -54,25 +51,6 @@ const COLUMNS = [
   }),
 ];
 
-// A system's details: public, cached for the hour, never paged through the whole galaxy.
-function systemQuery(systemSymbol: string) {
-  return {
-    ...publicQuery(getSystemOptions({ path: { systemSymbol } })),
-    staleTime: STATIC_STALE_MS,
-  };
-}
-
-type SystemResult = { data?: { data: System } | undefined };
-
-// The loaded systems by symbol; module-level, so useQueries keeps the result while none change.
-function loadedSystems(results: ReadonlyArray<SystemResult>): ReadonlyMap<string, System> {
-  return new Map(
-    results.flatMap((result): Array<[string, System]> =>
-      result.data === undefined ? [] : [[result.data.data.symbol, result.data.data]],
-    ),
-  );
-}
-
 // The systems you know of (your HQ, your ships', the ones you opened or looked up), with each
 // one's type, sector, coordinates, waypoints and distance from HQ; the same systems on a map.
 export function GalaxyScreen(): ReactElement {
@@ -95,10 +73,9 @@ export function GalaxyScreen(): ReactElement {
     [saved, resetDate],
   );
 
-  const loaded = useQueries({
-    queries: known.map((row) => systemQuery(row.id)),
-    combine: loadedSystems,
-  });
+  const knownSymbols = useMemo(() => known.map((row) => row.id), [known]);
+
+  const { systems: loaded } = useSystems(knownSymbols);
 
   const rows = useMemo(
     () => galaxyRows(known, loaded, hqSymbol, new Set(withShips)),

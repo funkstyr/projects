@@ -1,7 +1,7 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useId, useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useLiveQuery } from "@tanstack/react-db";
-import { useQueries, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 
 import { Button } from "@projects/core-ui/button";
 import {
@@ -11,16 +11,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@projects/core-ui/select";
-import {
-  apiErrorMessage,
-  getSystemOptions,
-  warpShipMutation,
-} from "@projects/spacetraders-api/query";
-import type { Ship, System } from "@projects/spacetraders-api/query";
+import { apiErrorMessage, warpShipMutation } from "@projects/spacetraders-api/query";
+import type { Ship } from "@projects/spacetraders-api/query";
 
 import { defaultKnownSystems, systemsUnder } from "../galaxy/known-systems";
+import { useSystems } from "../galaxy/use-systems";
 import { useSession } from "../session/use-session";
-import { publicQuery, STATIC_STALE_MS } from "../ui/public-query";
 import { systemWaypointsQuery } from "./system-waypoints-query";
 import { useShipMutation } from "./use-ship-mutation";
 import { warpItems } from "./warp-items";
@@ -31,22 +27,6 @@ type WarpSectionProps = {
   open: boolean;
   onWarped: () => void;
 };
-
-// A system's details: public, cached for the hour; loaded once the dialog opens.
-function systemQuery(systemSymbol: string, enabled: boolean) {
-  return {
-    ...publicQuery(getSystemOptions({ path: { systemSymbol } })),
-    staleTime: STATIC_STALE_MS,
-    enabled,
-  };
-}
-
-type SystemResult = { data?: { data: System } | undefined };
-
-// The loaded systems; module-level, so useQueries keeps the result while none change.
-function loadedSystems(results: ReadonlyArray<SystemResult>): Array<System> {
-  return results.flatMap((result) => (result.data === undefined ? [] : [result.data.data]));
-}
 
 // The navigate dialog's warp, for a ship with a warp drive: a known system (the Galaxy's, each
 // with its estimated fuel and time; out of fuel range disabled), then the waypoint there to
@@ -68,15 +48,20 @@ export function WarpSection({ ship, open, onWarped }: WarpSectionProps): ReactEl
     return [...new Set([systemSymbol, ...known])];
   }, [resetDate, saved, systemSymbol]);
 
-  const systems = useQueries({
-    queries: symbols.map((symbol) => systemQuery(symbol, open)),
-    combine: loadedSystems,
-  });
+  const { systems: loaded, pending } = useSystems(symbols, open);
+
+  const systems = useMemo(() => [...loaded.values()], [loaded]);
 
   const items = useMemo(
     () => warpItems(systems, systemSymbol, ship),
     [systems, systemSymbol, ship],
   );
+
+  const placeholder = pending
+    ? "Loading..."
+    : items.length === 0
+      ? "No known systems"
+      : "Pick a system";
 
   const [target, setTarget] = useState<string | null>(null);
 
@@ -98,6 +83,11 @@ export function WarpSection({ ship, open, onWarped }: WarpSectionProps): ReactEl
     [waypointsQuery.data],
   );
 
+  // The chosen system went out of range (a costlier flight mode, say): Warp waits, with why.
+  const unaffordable = items.some((item) => item.value === target && item.disabled);
+
+  const reasonId = useId();
+
   const { mutate, isPending, errorMessage } = useShipMutation(shipSymbol, warpShipMutation());
 
   const warp = useCallback(() => {
@@ -116,7 +106,7 @@ export function WarpSection({ ship, open, onWarped }: WarpSectionProps): ReactEl
 
       <Select items={items} value={target} onValueChange={chooseSystem}>
         <SelectTrigger aria-label="Warp to">
-          <SelectValue placeholder={items.length === 0 ? "Loading..." : "Pick a system"} />
+          <SelectValue placeholder={placeholder} />
         </SelectTrigger>
 
         <SelectContent>
@@ -156,15 +146,22 @@ export function WarpSection({ ship, open, onWarped }: WarpSectionProps): ReactEl
         </p>
       )}
 
-      <div>
+      <div className="flex items-center gap-2">
         <Button
           type="button"
           variant="outline"
-          disabled={arrival === null || isPending}
+          disabled={arrival === null || unaffordable || isPending}
+          aria-describedby={unaffordable ? reasonId : undefined}
           onClick={warp}
         >
           Warp
         </Button>
+
+        {unaffordable ? (
+          <p id={reasonId} className="text-muted-foreground text-xs">
+            Not enough fuel
+          </p>
+        ) : null}
       </div>
     </section>
   );
