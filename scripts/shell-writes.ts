@@ -1,9 +1,11 @@
 /**
  * The files a shell command writes, read the way a person would: redirects (`>`, `>>`), `tee`,
  * in-place `sed` / `perl`, the destination of `cp` / `mv` / `install` / `ln` / `rsync`,
- * `truncate` and `dd of=`. A heuristic for a guard hook, not a shell parser: quoting is
- * honoured, expansions are not.
+ * `truncate`, `dd of=`, and the paths `git checkout` / `git restore` overwrite. A `cd` earlier
+ * in the command moves where later relative paths point. A heuristic for a guard hook, not a
+ * shell parser: quoting is honoured, expansions are not.
  */
+import path from "node:path";
 
 const SEPARATORS: ReadonlySet<string> = new Set(["&&", "||", ";", "|", "&", "\n"]);
 
@@ -99,6 +101,44 @@ const editsInPlace = (program: string, flags: ReadonlyArray<string>): boolean =>
     ? flags.some((flag) => flag.startsWith("-i") || flag.startsWith("--in-place"))
     : program === "perl" && flags.some((flag) => /^-[a-zA-Z]*i/.test(flag));
 
+// Operands, leaving out the value that follows each of `valued` (`-s HEAD~1`).
+function operandsSkipping(args: ReadonlyArray<string>, valued: ReadonlySet<string>) {
+  return args.filter((word, index) => !isFlag(word) && !valued.has(args[index - 1] ?? ""));
+}
+
+const RESTORE_VALUED: ReadonlySet<string> = new Set(["-s", "--source"]);
+
+// The paths `git checkout <rev> [--] <path>…` and `git restore <path>…` overwrite, under `-C`.
+function gitTargets(args: ReadonlyArray<string>): Array<string> {
+  let index = 0;
+  let dir = "";
+
+  while (index < args.length && isFlag(args[index] ?? "")) {
+    if (args[index] === "-C") {
+      dir = args[index + 1] ?? "";
+    }
+
+    index += args[index] === "-C" || args[index] === "-c" ? 2 : 1;
+  }
+
+  const rest = args.slice(index + 1);
+  const dash = rest.indexOf("--");
+  const afterDash = dash === -1 ? undefined : rest.slice(dash + 1);
+
+  const under = (paths: ReadonlyArray<string>) => paths.map((file) => path.join(dir, file));
+
+  if (args[index] === "checkout") {
+    // Without `--`, the first operand is the revision (or a branch, writing nothing).
+    return under(afterDash ?? rest.filter((word) => !isFlag(word)).slice(1));
+  }
+
+  if (args[index] === "restore") {
+    return under(afterDash ?? operandsSkipping(rest, RESTORE_VALUED));
+  }
+
+  return [];
+}
+
 function commandTargets(words: ReadonlyArray<string>): Array<string> {
   // Skip leading `NAME=value` assignments and a `sudo`.
   const start = words.findIndex(
@@ -125,6 +165,10 @@ function commandTargets(words: ReadonlyArray<string>): Array<string> {
     return operands.slice(-1);
   }
 
+  if (program === "git") {
+    return gitTargets(args);
+  }
+
   if (program === "dd") {
     return args.flatMap((word) => (word.startsWith("of=") ? [word.slice(3)] : []));
   }
@@ -132,11 +176,22 @@ function commandTargets(words: ReadonlyArray<string>): Array<string> {
   return [];
 }
 
-// Every file `command` writes, as written in the command (`./` stripped).
+// Every file `command` writes, relative to where the command starts (or absolute), with each
+// `cd` before it applied.
 export function shellWrites(command: string): Array<string> {
+  let dir = "";
+
   return segments(tokenize(command)).flatMap((segment) => {
     const { words, targets } = splitRedirects(segment);
 
-    return [...targets, ...commandTargets(words)].map((path) => path.replace(/^(?:\.\/)+/, ""));
+    if (words[0] === "cd" && words[1] !== undefined) {
+      dir = path.isAbsolute(words[1]) ? words[1] : path.join(dir, words[1]);
+
+      return [];
+    }
+
+    return [...targets, ...commandTargets(words)].map((file) =>
+      path.isAbsolute(file) ? path.normalize(file) : path.join(dir, file),
+    );
   });
 }

@@ -5,12 +5,15 @@
  * by its path; a Bash command by the files it writes (`shell-writes.ts`). Exit 2 blocks the
  * call and shows stderr to Claude.
  */
+import path from "node:path";
 import { z } from "zod";
 
 import { protectedReason } from "./protected-paths";
 import { shellWrites } from "./shell-writes";
 
 const inputSchema = z.object({
+  // Where the tool runs: a relative path in a Bash command is read against it.
+  cwd: z.string().optional(),
   tool_input: z
     .object({
       file_path: z.string().optional(),
@@ -22,13 +25,17 @@ const inputSchema = z.object({
 
 function writtenPaths(input: z.infer<typeof inputSchema>): Array<string> {
   const toolInput = input.tool_input ?? {};
-  const path = toolInput.file_path ?? toolInput.notebook_path;
+  const edited = toolInput.file_path ?? toolInput.notebook_path;
 
-  if (path !== undefined) {
-    return [path];
+  if (edited !== undefined) {
+    return [edited];
   }
 
-  return toolInput.command === undefined ? [] : shellWrites(toolInput.command);
+  const cwd = input.cwd ?? "";
+
+  return toolInput.command === undefined
+    ? []
+    : shellWrites(toolInput.command).map((file) => path.resolve(cwd, file));
 }
 
 const main = async () => {
@@ -38,11 +45,11 @@ const main = async () => {
     return;
   }
 
-  for (const path of writtenPaths(parsed.data)) {
-    const reason = protectedReason(path);
+  for (const file of writtenPaths(parsed.data)) {
+    const reason = protectedReason(file);
 
     if (reason !== undefined) {
-      console.error(`Blocked: ${path} is protected. ${reason}`);
+      console.error(`Blocked: ${file} is protected. ${reason}`);
       process.exit(2);
     }
   }
