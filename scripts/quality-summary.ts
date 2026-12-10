@@ -27,7 +27,7 @@ const LABELS = {
 
 const ORDER = ["coverage", "lint", "bundle"] as const;
 
-// Sections only some runs have (mutation runs on a PR labelled `mutation`):
+// Sections only some runs have (mutation runs on a PR that touches a listed module):
 // shown when present, never as "not run".
 const OPTIONAL = ["mutation"] as const;
 

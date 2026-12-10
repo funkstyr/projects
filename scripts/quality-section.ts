@@ -1,6 +1,6 @@
 // The machine-readable files the PR quality report is built from. Each report
 // step in CI (coverage, bundle, lint, risk, one e2e file per group, and mutation
-// on a PR labelled `mutation`) writes
+// on a PR that touches a listed module) writes
 // one into quality-report/; scripts/quality-report.ts reads them all and
 // renders the comment. Also the marks the sections share.
 import { z } from "zod";

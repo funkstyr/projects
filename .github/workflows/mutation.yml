@@ -125,11 +125,13 @@ jobs:
           if-no-files-found: ignore
 
   # Posts the rendered section on the PR, updated in place. Runs no PR code.
+  # When a push leaves the PR touching no listed module, an earlier comment is
+  # marked out of date instead of standing as if its scores still applied.
   mutation-comment:
-    needs: [mutation]
+    needs: [plan, mutation]
     if: >-
       ${{ !cancelled() && github.event_name == 'pull_request' &&
-      needs.mutation.result != 'skipped' &&
+      needs.plan.result == 'success' &&
       github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -147,17 +149,27 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          MUTATION_RESULT: ${{ needs.mutation.result }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
+          id=$(gh api --paginate "repos/$REPO/issues/$PR_NUMBER/comments" \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | contains("<!-- mutation-report -->"))) | .id' \
+            | head -n 1)
+
+          if [ "$MUTATION_RESULT" = "skipped" ]; then
+            if [ -n "$id" ]; then
+              printf '<!-- mutation-report -->\n### Mutation\n\nAs of %s this PR changes no listed module, so mutation testing no longer runs on it; the earlier scores no longer apply.\n' "${HEAD_SHA:0:7}" > comment.md
+              gh api --method PATCH "repos/$REPO/issues/comments/$id" -F body=@comment.md > /dev/null
+            fi
+            exit 0
+          fi
+
           if [ ! -s mutation-comment/comment.md ]; then
             echo "Nothing rendered: the mutation job failed before scoring."
             exit 0
           fi
 
           { echo "<!-- mutation-report -->"; cat mutation-comment/comment.md; } > comment.md
-
-          id=$(gh api --paginate "repos/$REPO/issues/$PR_NUMBER/comments" \
-            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | contains("<!-- mutation-report -->"))) | .id' \
-            | head -n 1)
 
           if [ -n "$id" ]; then
             gh api --method PATCH "repos/$REPO/issues/comments/$id" -F body=@comment.md > /dev/null

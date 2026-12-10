@@ -52,4 +52,12 @@ describe("mutation.yml on a pull request", () => {
     expect(workflow.jobs["mutation"]?.needs).toBe("plan");
     expect(workflow.jobs["mutation"]?.if).toContain("needs.plan.outputs.modules != ''");
   });
+
+  // A push that drops the PR's last listed-module change must not leave old scores standing.
+  test("still runs the comment job when mutation skips, to mark an old comment out of date", () => {
+    const comment = workflow.jobs["mutation-comment"];
+
+    expect(comment?.needs).toEqual(["plan", "mutation"]);
+    expect(comment?.if).not.toContain("needs.mutation.result != 'skipped'");
+  });
 });
