@@ -111,6 +111,7 @@
     "check:spacetraders-gen": "bun --filter @projects/spacetraders-api check-gen",
     "check:exports": "bun scripts/check-exports.ts",
     "lint:budget": "bun scripts/lint-suppression-budget.ts",
+    "lint:ratchet": "bun scripts/lint-report.ts",
     "lint:budget:update": "bun scripts/lint-suppression-budget.ts --update",
     "check:wire-fixtures": "bun scripts/check-wire-fixtures.ts",
     "check:claude-md": "bun scripts/check-claude-md.ts",

@@ -31,6 +31,7 @@ describe("the gate manifest", () => {
       "bun check-types",
       "bun lint",
       "bun lint:budget",
+      "bun lint:ratchet",
       "bun format",
       "bun run knip",
       "bun run sherif",
@@ -57,6 +58,7 @@ describe("the gate manifest", () => {
       [
         "lint",
         "lint:budget",
+        "lint:ratchet",
         "format",
         "check-types",
         "test",

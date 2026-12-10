@@ -1,6 +1,7 @@
 import cloudflare from "@cloudflare/oxlint-config";
 import { defineConfig } from "oxlint";
 
+import { MAX_LINES_CEILINGS } from "./scripts/max-lines-ceilings.ts";
 import { SERVER_SAFE_MODULES } from "./scripts/server-safe-modules.ts";
 
 // Package boundaries (no-restricted-imports). An override replaces the rule's
@@ -205,7 +206,7 @@ export default defineConfig({
 
     // House style's file-size rule (.claude/skills/house-style/SKILL.md).
     // A warning, not an error: it flags a split candidate, and `bun lint`
-    // doesn't pass --deny-warnings. Cohesive modules are exempt below.
+    // doesn't pass --deny-warnings. Cohesive modules get a hard ceiling below.
     "max-lines": ["warn", { max: 400, skipBlankLines: true, skipComments: true }],
 
     // A <label> wrapping core-ui's Switch names it (the ui-sdk switch pattern).
@@ -324,20 +325,13 @@ export default defineConfig({
         "vitest/no-standalone-expect": ["error", { additionalTestBlockFunctions: ["it.effect"] }],
       },
     },
-    {
-      // max-lines exemptions: cohesion beats size (house-style skill). Each
-      // entry is one concern whose contents would all move together.
-      files: [
-        // Tests: one behaviour per case; long suites are data, not tangles.
-        "**/*.test.{ts,tsx}",
-        "**/*.spec.{ts,tsx}",
-        // Pure card-game engine: ~30 small related functions, no I/O.
-        "packages/royalty/src/engine.ts",
-        // One Room actor class: attach/submit/detach plus its private helpers.
-        "packages/room-server/src/room-actor.ts",
-      ],
-      rules: { "max-lines": "off" },
-    },
+    // Past the 400-line warning, a hard ceiling per file (scripts/max-lines-ceilings.ts).
+    ...Object.entries(MAX_LINES_CEILINGS).map(([file, max]) => ({
+      files: [file],
+      rules: {
+        "max-lines": ["error", { max, skipBlankLines: true, skipComments: true }],
+      },
+    })),
     {
       files: ["apps/e2e/**"],
       rules: { "no-await-in-loop": "off" },

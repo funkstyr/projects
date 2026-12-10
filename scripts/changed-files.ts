@@ -1,22 +1,25 @@
-// Files a branch changed since its merge base with `base` (e.g. origin/main):
-// added, copied, modified or renamed, as repo-relative paths.
-export function changedFiles(base: string): Array<string> {
-  const diff = Bun.spawnSync([
-    "git",
-    "diff",
-    "--name-only",
-    "--diff-filter=ACMR",
-    `${base}...HEAD`,
-  ]);
+const gitIn = (cwd: string | undefined, args: ReadonlyArray<string>): string => {
+  const run = Bun.spawnSync(["git", ...args], { cwd, stderr: "pipe" });
 
-  if (diff.exitCode !== 0) {
-    throw new Error(`git diff against ${base} failed: ${diff.stderr.toString().trim()}`);
+  if (run.exitCode !== 0) {
+    throw new Error(`git ${args.join(" ")} failed: ${run.stderr.toString().trim()}`);
   }
 
-  return diff.stdout
-    .toString()
-    .split("\n")
-    .filter((line) => line !== "");
+  return run.stdout.toString();
+};
+
+const lines = (text: string): Array<string> => text.split("\n").filter((line) => line !== "");
+
+// Files a branch changed since its merge base with `base` (e.g. origin/main): added, copied,
+// modified or renamed, as repo-relative paths. The working tree's, not just HEAD's: edits not
+// yet committed and new untracked files count, so a check run before a commit (the Stop hook,
+// `bun check`) sees them. In CI the working tree is HEAD.
+export function changedFiles(base: string, cwd?: string): Array<string> {
+  const mergeBase = gitIn(cwd, ["merge-base", base, "HEAD"]).trim();
+  const tracked = lines(gitIn(cwd, ["diff", "--name-only", "--diff-filter=ACMR", mergeBase]));
+  const added = lines(gitIn(cwd, ["ls-files", "--others", "--exclude-standard"]));
+
+  return [...new Set([...tracked, ...added])];
 }
 
 // Where each file the branch renamed since its merge base with `base` came from: new path → old path.

@@ -40,6 +40,13 @@ export const GATE: ReadonlyArray<GateStep> = [
     check: true,
     ci: "ci.yml",
   },
+  {
+    name: "bun lint:ratchet (size and complexity of changed files vs origin/main)",
+    command: ["lint:ratchet"],
+    hook: 30,
+    check: true,
+    ci: "ci.yml",
+  },
   { name: "bun format (oxfmt --check)", command: ["format"], hook: 30, check: true, ci: "ci.yml" },
   {
     name: "bun knip (unused code + deps)",
