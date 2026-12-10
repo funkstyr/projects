@@ -110,7 +110,8 @@ describe("the ai-review workflow", () => {
     expect(workflow).not.toContain("head.ref");
   });
 
-  // With no install, a package import would make Bun fetch it from npm at run time.
+  // With no install, a package import would make Bun fetch it from npm at run time. Every
+  // specifier counts: wrapped imports, `export … from` and side-effect `import "x"` too.
   test("its script reaches no package: only relative modules and node: built-ins", () => {
     const seen = new Set<string>();
     const bare: Array<string> = [];
@@ -124,7 +125,7 @@ describe("the ai-review workflow", () => {
 
       const source = readFileSync(file, "utf8");
 
-      for (const [, specifier = ""] of source.matchAll(/^import .*from "([^"]+)";$/gm)) {
+      for (const [, specifier = ""] of source.matchAll(/(?:from|import)\s*["']([^"']+)["']/g)) {
         if (specifier.startsWith(".")) {
           walk(path.join(path.dirname(file), `${specifier}.ts`));
         } else if (!specifier.startsWith("node:")) {
