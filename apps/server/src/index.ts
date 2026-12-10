@@ -34,6 +34,7 @@ import { auth } from "@projects/auth";
 import { env } from "@projects/env/server";
 import { roomSlug } from "@projects/room-protocol/ids";
 import { CLIENT_ERROR_PATH, clientErrorBeacon } from "@projects/room-server/client-error-beacon";
+import { applyInvariantMode } from "@projects/room-server/invariant-mode";
 import { isAllowedOrigin } from "@projects/room-server/origin";
 import { registerRoomKinds } from "@projects/room-server/room-kinds";
 import {
@@ -57,6 +58,9 @@ import { logClientError } from "./client-errors";
 import { gameRoomKinds } from "./room-kinds";
 import { royaltyArchiveSink } from "./royalty-archive-sink";
 import { shutdownTelemetry, telemetryEnabled } from "./telemetry";
+
+// Production logs a broken invariant; development and tests throw.
+applyInvariantMode(env.NODE_ENV);
 
 registerRoomKinds(Object.values(gameRoomKinds));
 

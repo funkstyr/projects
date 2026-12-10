@@ -17,6 +17,7 @@ import { ALL_SEATS, gameIsOver } from "../engine";
 import type { Card, GameState, Seat, Title } from "../engine";
 import { tributeHands } from "../tribute/tribute-bundle";
 import { RoyaltyTable } from "./_table-harness";
+import { conservationProblems, handsOf, playersOf, seatingProblems } from "./invariants";
 import { royaltyReducer } from "./reducer";
 import { royaltyTable } from "./table";
 import type { RoyaltyEvent, RoyaltyState } from "./types";
@@ -53,41 +54,6 @@ type Run = {
 
 // One card, as both a hand and a Table's JSON name it.
 const keyOf = (card: Card) => JSON.stringify([card.rank, card.suit]);
-
-// Every Seat's cards right now: the Game's, or the next Game's while a Tribute runs.
-function handsOf(state: RoyaltyState): Record<Seat, ReadonlyArray<Card>> | null {
-  if (state.tribute !== null) {
-    return tributeHands(state.tribute.bundle);
-  }
-
-  if (state.game === null) {
-    return null;
-  }
-
-  const { players } = state.game;
-
-  return { 0: players[0].hand, 1: players[1].hand, 2: players[2].hand, 3: players[3].hand };
-}
-
-// The 52 cards, each once: in a Seat's hand, or played this Game.
-function conservationProblems(state: RoyaltyState): Array<string> {
-  const hands = handsOf(state);
-
-  if (hands === null) {
-    return [];
-  }
-
-  const played =
-    state.tribute === null && state.game !== null
-      ? state.game.log.flatMap((entry) => (entry.action === "play" ? entry.hand.cards : []))
-      : [];
-
-  const keys = [...ALL_SEATS.flatMap((seat) => hands[seat]), ...played].map(keyOf);
-
-  return keys.length === 52 && new Set(keys).size === 52
-    ? []
-    : [`${keys.length} cards, ${new Set(keys).size} distinct`];
-}
 
 // A plain value a Table is built from: the shape `cardsIn` walks.
 type Plain =
@@ -226,21 +192,6 @@ function tallyProblems(run: Run): Array<string> {
   }
 
   return problems;
-}
-
-// Everyone at the table, in a Seat or the queue.
-function playersOf(state: RoyaltyState): Array<string> {
-  const seated = state.occupancy.flatMap((slot) => (slot.kind === "human" ? [slot.userId] : []));
-
-  return [...seated, ...state.queue];
-}
-
-function seatingProblems(state: RoyaltyState): Array<string> {
-  const players = playersOf(state);
-
-  return new Set(players).size === players.length
-    ? []
-    : [`a Player sits twice: ${players.join(", ")}`];
 }
 
 // Runs one step and checks everything the step can break.

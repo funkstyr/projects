@@ -1,6 +1,10 @@
+import { type } from "arktype";
+
 import { eventPosition, userId as userIdSchema } from "@projects/room-protocol/ids";
 import type { EventPosition, RoomSlug, UserId } from "@projects/room-protocol/ids";
+import { invariant } from "@projects/room-protocol/invariant";
 import type { SeatHolder } from "@projects/room-protocol/room-kind";
+import { checkAppendOrder } from "@projects/room-server/room-step";
 
 import { eventsToPrune } from "./event-log";
 import type { StoredEventKind } from "./event-log";
@@ -28,6 +32,28 @@ export type AuthorNames = { holders: ReadonlyArray<SeatHolder>; kind: string; li
 const NO_AUTHORS: AuthorNames = { holders: [], kind: "", limit: 0 };
 
 type Row = Record<string, SqlStorageValue>;
+
+// An integer the `meta` table stores as text. A literal, so the build precompiles it (ADR 0013).
+const storedInteger = type("string.integer.parse");
+
+// A number read back from `meta`, or null when the key is absent. Anything else is corrupt, which
+// `Number()` let through as NaN (as far as `setAlarm`): an invariant failure, and absent in
+// production.
+export function metaNumber(key: string, value: string | undefined): number | null {
+  if (value === undefined) {
+    return null;
+  }
+
+  const parsed = storedInteger(value);
+
+  if (parsed instanceof type.errors) {
+    invariant(false, "meta_number", { key, value });
+
+    return null;
+  }
+
+  return parsed;
+}
 
 // The SQLite tables behind one RoomObject. `meta` holds the founding facts
 // (`creator`, `kind`, `slug`, `visibility`), what the Lobby was last told
@@ -141,10 +167,14 @@ export class RoomStore {
     primary: string,
     authors: AuthorNames = NO_AUTHORS,
   ): void {
-    const appended = [
-      ...this.loggedKinds(),
-      ...events.map(({ position, kind }) => ({ position, kind })),
-    ];
+    const logged = this.loggedKinds();
+
+    checkAppendOrder(
+      logged.at(-1)?.position ?? null,
+      events.map(({ position }) => position),
+    );
+
+    const appended = [...logged, ...events.map(({ position, kind }) => ({ position, kind }))];
 
     const pruned = new Set(eventsToPrune(appended.length, () => appended, primary));
 
@@ -167,13 +197,9 @@ export class RoomStore {
   listing(): ListingState {
     const meta = this.meta();
     const status = meta.get("listing") === "listed" ? "listed" : "delisted";
-    const seats = meta.get("listing_seats");
-    const queued = meta.get("listing_queued");
-
-    const fill =
-      seats === undefined || queued === undefined
-        ? null
-        : { humanSeats: Number(seats), queued: Number(queued) };
+    const seats = metaNumber("listing_seats", meta.get("listing_seats"));
+    const queued = metaNumber("listing_queued", meta.get("listing_queued"));
+    const fill = seats === null || queued === null ? null : { humanSeats: seats, queued };
 
     return { status, fill };
   }
@@ -195,9 +221,7 @@ export class RoomStore {
   }
 
   timer(key: "refresh_at"): number | null {
-    const value = this.meta().get(key);
-
-    return value === undefined ? null : Number(value);
+    return metaNumber(key, this.meta().get(key));
   }
 
   setTimer(key: "refresh_at", at: number | null): void {

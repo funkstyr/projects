@@ -9,6 +9,7 @@ import { applyPlay, classifyHand, dealGame, gameIsOver } from "../engine";
 import type { Seat } from "../engine";
 import { royaltySignals } from "../room-signals";
 import { allBotOccupancy } from "../seat-occupancy";
+import { checkRoyaltyStep } from "./invariants";
 import { botMove, humanMove } from "./moves";
 import { emptyPlayLog, foldPlayLog } from "./play-log";
 import { redactRoyaltyEvent } from "./redaction";
@@ -61,6 +62,9 @@ export const royaltyReducer: RoomReducer<ActorIntent, RoyaltyEvent, RoyaltyState
       next = logged(next, replay(next, event), [event]);
     }
 
+    // Once, on the Room as loaded: each state on the way was checked when it was live.
+    checkRoyaltyStep(next);
+
     return next;
   },
 
@@ -72,6 +76,8 @@ export const royaltyReducer: RoomReducer<ActorIntent, RoyaltyEvent, RoyaltyState
     }
 
     const next = logged(state, result.state, result.emit);
+
+    checkRoyaltyStep(next);
 
     return { ...result, state: next, signals: royaltySignals(state, next) };
   },

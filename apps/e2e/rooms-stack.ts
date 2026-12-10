@@ -17,7 +17,7 @@ const inspectorFlag =
 
 export const roomsStack = [
   {
-    command: `bun --cwd=../rooms-worker x wrangler dev --port ${e2ePorts.roomsWorker}${inspectorFlag} --var ALLOWED_ORIGINS:${ROOMS_SITE_ORIGIN} --var GUEST_ROOM_CHAT:on`,
+    command: `bun --cwd=../rooms-worker x wrangler dev --port ${e2ePorts.roomsWorker}${inspectorFlag} --var ALLOWED_ORIGINS:${ROOMS_SITE_ORIGIN} --var GUEST_ROOM_CHAT:on --var INVARIANTS:throw`,
     url: `${ROOMS_WORKER_URL}/lobby?kind=royalty`,
     // Without an allowed Origin the Lobby answers 403, which Playwright
     // still counts as the server being up.

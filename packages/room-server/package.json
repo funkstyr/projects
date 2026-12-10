@@ -60,6 +60,10 @@
       "types": "./dist/ttl.d.ts",
       "import": "./dist/ttl.js"
     },
+    "./invariant-mode": {
+      "types": "./dist/invariant-mode.d.ts",
+      "import": "./dist/invariant-mode.js"
+    },
     "./origin": {
       "types": "./dist/origin.d.ts",
       "import": "./dist/origin.js"

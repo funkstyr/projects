@@ -19,6 +19,7 @@ src/
 ├── driver-loop.ts             # One pending driver tick per Room; ScheduleFn (setTimeout or a test's manual scheduler)
 ├── room-metrics.ts            # OpenTelemetry instruments (connections, joins, intents, latency, events, games) labelled by Room kind
 ├── member-presence.ts         # Member rows, online/offline, slot allocation
+├── invariant-mode.ts          # applyInvariantMode(NODE_ENV): the Bun server's runtime invariants log `invariant_failed` in production, throw otherwise
 ├── next-room.ts               # Pure, shared with the rooms-worker: Play again's gates (closedRoomRejection, nextRoomToCheck, nextRoomRejection)
 ├── next-room-lookup.ts        # loadNextRoomFacts: the Room a Play again names, from the `room` table
 ├── auth-revalidate.ts         # Per-connection better-auth session re-check cache

@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import type { EventEnvelope } from "@projects/room-protocol/envelope";
+import { InvariantError } from "@projects/room-protocol/invariant";
 import type { KnownEvent } from "@projects/room-protocol/kinds";
 import type { ActorIntent, KindReducer, RoomRow } from "@projects/room-protocol/room-kind";
 
 import { iid, pos, slugOf, uid } from "./_ids-test-utils";
 import {
+  checkAppendOrder,
   closesRoom,
   finishesRoom,
   EVENT_LOG_CAP,
@@ -254,6 +256,24 @@ describe("finishesRoom", () => {
 function entries(kind: string, start: number, count: number): Array<LogEntry> {
   return Array.from({ length: count }, (_, i) => ({ position: pos(start + i), kind }));
 }
+
+// Durable positions run one after another: what a step appends follows the log's newest.
+describe("checkAppendOrder", () => {
+  it("passes positions that follow the log's newest, one by one", () => {
+    expect(checkAppendOrder(4, [pos(5), pos(6), pos(7)])).toBe(true);
+    expect(checkAppendOrder(null, [pos(0), pos(1)])).toBe(true);
+    expect(checkAppendOrder(4, [])).toBe(true);
+  });
+
+  it.each([
+    ["a gap after the log", 4, [6]],
+    ["a gap inside the step", 4, [5, 7]],
+    ["a position the log already holds", 4, [4]],
+    ["positions out of order", null, [1, 0]],
+  ])("throws on %s", (_, newest, positions) => {
+    expect(() => checkAppendOrder(newest, positions.map(pos))).toThrow(InvariantError);
+  });
+});
 
 describe("prunedPositions", () => {
   it("keeps every event while each kind is within the cap", () => {
