@@ -135,7 +135,8 @@ export function dispatchByKind<TState>(
     redact(event) {
       const owner = byKind.get(kindOf(event.kind))?.reducer ?? primary.reducer;
 
-      return owner.redact?.(event) ?? event;
+      // Null means send nothing: never fall back to the unredacted event.
+      return owner.redact === undefined ? event : owner.redact(event);
     },
   };
 

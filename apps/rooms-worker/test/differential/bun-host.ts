@@ -232,7 +232,7 @@ export async function playOnBun(scenario: Scenario, slug: string): Promise<HostR
         return undefined;
       }
 
-      default:
+      case "seedLog":
         await seed(step.kind, step.count);
 
         return restart();

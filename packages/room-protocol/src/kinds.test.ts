@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 
 import { eventPosition, intentId, roomSlug, userId } from "./ids";
 import {
@@ -6,11 +6,19 @@ import {
   decodeEvent,
   decodeIntent,
   durable,
+  inNamespace,
   nextRoomSlugOf,
   parseKnownEvent,
   systemOnlyIntent,
 } from "./kinds";
-import type { EventKind, IntentDecodeResult, KnownEvent, KnownIntent, ParseResult } from "./kinds";
+import type {
+  EventKind,
+  InNamespace,
+  IntentDecodeResult,
+  KnownEvent,
+  KnownIntent,
+  ParseResult,
+} from "./kinds";
 import { SNAPSHOT_EVENT_LIMIT } from "./limits";
 
 function validSendMessageIntent() {
@@ -623,5 +631,26 @@ describe("Play again", () => {
     expect(
       nextRoomSlugOf({ kind: "royalty.close_room", payload: {}, intentId: intentId.assert("i") }),
     ).toBeNull();
+  });
+});
+
+const intentIn = (kind: string) => ({ kind, payload: {} });
+
+describe("inNamespace", () => {
+  it("keeps a kind in one of the namespaces named, by its prefix up to the dot", () => {
+    expect(inNamespace(intentIn("royalty.pass"), "royalty")).toBe(true);
+    expect(inNamespace(intentIn("room.closed"), "royalty", "room")).toBe(true);
+  });
+
+  it("refuses another namespace's kind, and a name that only starts the same", () => {
+    expect(inNamespace(intentIn("chat.send_message"), "royalty")).toBe(false);
+    expect(inNamespace(intentIn("royaltyx.pass"), "royalty")).toBe(false);
+    expect(inNamespace(intentIn("royalty"), "royalty")).toBe(false);
+  });
+
+  it("narrows a protocol union to the namespaces' kinds", () => {
+    expectTypeOf<InNamespace<KnownIntent, "tictactoe">["kind"]>().toEqualTypeOf<
+      "tictactoe.move" | "tictactoe.rematch"
+    >();
   });
 });

@@ -6,6 +6,7 @@ import type {
 } from "@projects/room-protocol/chat";
 import type { EventEnvelope, IntentEnvelope } from "@projects/room-protocol/envelope";
 import { UNPLACED_POSITION } from "@projects/room-protocol/ids";
+import { inNamespace } from "@projects/room-protocol/kinds";
 import type {
   ActorIntent,
   ReducerContext,
@@ -64,14 +65,21 @@ export const chatReducer: RoomReducer<ActorIntent, ChatEvent, ChatState> = {
     intent: ActorIntent,
     ctx: ReducerContext,
   ): ReducerResult<ChatState, ChatEvent> {
+    // Another kind's intent routed here (the actor is kind-agnostic).
+    if (!inNamespace(intent, "chat")) {
+      return { ok: false, reason: "unsupported_intent" };
+    }
+
     switch (intent.kind) {
       case "chat.send_message":
         return handleSendMessage(state, intent, ctx);
       case "chat.typing_ping":
         return handleTypingPing(state, ctx);
-      default:
-        // Another kind's intent routed here (the actor is kind-agnostic).
-        return { ok: false, reason: "unsupported_intent" };
+      default: {
+        const unknownIntent: never = intent;
+
+        throw new Error(`unhandled chat intent: ${JSON.stringify(unknownIntent)}`);
+      }
     }
   },
 };

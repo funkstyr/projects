@@ -38,7 +38,12 @@ export function href(path: StPath): string {
       return `${ROOT}/agents`;
     case "agent":
       return `${ROOT}/agents/${encodeURIComponent(path.agentSymbol)}`;
-    default:
+    case "account":
       return `${ROOT}/account`;
+    default: {
+      const unknownPath: never = path;
+
+      throw new Error(`unknown SpaceTraders path: ${JSON.stringify(unknownPath)}`);
+    }
   }
 }

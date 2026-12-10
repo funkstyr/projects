@@ -477,8 +477,10 @@ export class RoomObject extends DurableObject<Env> {
       const canChat = this.room !== null && holdsSeat(this.room, viewerId) === true;
 
       for (const event of events) {
-        if (receivesEvent(event.kind, canChat)) {
-          socket.send(JSON.stringify(redactFor(this.room, event)));
+        const wire = receivesEvent(event.kind, canChat) ? redactFor(this.room, event) : null;
+
+        if (wire !== null) {
+          socket.send(JSON.stringify(wire));
         }
       }
 

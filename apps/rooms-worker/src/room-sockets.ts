@@ -41,8 +41,12 @@ export function holdsSeat(room: LoadedRoom, viewerId: UserId | null): boolean | 
   return seatHolders(room).some((holder) => holder.userId === viewerId);
 }
 
-export function redactFor(room: LoadedRoom | null, event: EventEnvelope): EventEnvelope {
-  return room?.kindModule.reducer.redact?.(event) ?? event;
+// What clients may see of `event`, or null to send it nobody. Never falls back
+// to the unredacted event when the kind's redaction says null.
+export function redactFor(room: LoadedRoom | null, event: EventEnvelope): EventEnvelope | null {
+  const redact = room?.kindModule.reducer.redact;
+
+  return redact === undefined ? event : redact(event);
 }
 
 // What the intent check reads of `room` for an intent from `viewerId`.

@@ -92,6 +92,17 @@ export type RoomRejection<K extends RoomKind> =
 // Every reason on the wire.
 export type RejectionReason = RoomRejection<RoomKind>;
 
+// Whether a reason is one of `kind`'s own (not the host's): each game's copy
+// words its own reasons in a table keyed by them, so a new one fails tsc there.
+export function isKindRejection<K extends RoomKind>(
+  kind: K,
+  reason: RejectionReason,
+): reason is KindRejection<K> {
+  const own: ReadonlyArray<string> = KIND_REJECTIONS[kind];
+
+  return own.includes(reason);
+}
+
 export const REJECTION_REASONS: ReadonlyArray<RejectionReason> = [
   ...new Set([
     ...HOST_REJECTIONS,

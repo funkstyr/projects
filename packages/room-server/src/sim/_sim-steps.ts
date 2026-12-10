@@ -103,8 +103,13 @@ function describeStep(step: SimStep): string {
       return `leave ${step.connectionId}`;
     case "submit":
       return `submit ${step.label} ${step.connectionId}`;
-    default:
+    case "advance":
       return `advance ${step.ms}ms`;
+    default: {
+      const unknownStep: never = step;
+
+      throw new Error(`unknown sim step: ${JSON.stringify(unknownStep)}`);
+    }
   }
 }
 
@@ -128,8 +133,13 @@ function nextStep(rng: Rng, model: StepModel): SimStep {
       return { step: "leave", connectionId: rng.pick(open), intentId: iid(freshId(model, "i")) };
     case "submit":
       return submitStep(rng, model, rng.pick(open));
-    default:
+    case "advance":
       return { step: "advance", ms: rng.pick(ADVANCES) };
+    default: {
+      const unknownKind: never = kind;
+
+      throw new Error(`unknown sim step: ${JSON.stringify(unknownKind)}`);
+    }
   }
 }
 
@@ -180,8 +190,15 @@ function ownerOf(step: SimStep, model: StepModel): string | null {
       return step.userId;
     case "advance":
       return null;
-    default:
+    case "detach":
+    case "leave":
+    case "submit":
       return model.live.get(step.connectionId) ?? null;
+    default: {
+      const unknownStep: never = step;
+
+      throw new Error(`unknown sim step: ${JSON.stringify(unknownStep)}`);
+    }
   }
 }
 

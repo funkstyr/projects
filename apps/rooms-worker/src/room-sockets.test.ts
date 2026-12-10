@@ -124,4 +124,14 @@ describe("redactFor", () => {
 
     expect(redactFor(null, online)).toBe(online);
   });
+
+  it("sends nothing of an event the Room's kind redacts to nothing", () => {
+    const garbled = serverEvent(
+      { kind: "royalty.tribute_returned", payload: { seat: 9 }, durable: true },
+      FIRST_POSITION,
+      clock,
+    );
+
+    expect(redactFor(freshRoom("royalty"), garbled)).toBeNull();
+  });
 });

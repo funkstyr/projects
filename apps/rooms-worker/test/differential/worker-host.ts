@@ -159,7 +159,7 @@ export async function playOnWorker(
         return undefined;
       }
 
-      default:
+      case "seedLog":
         await seed(step.kind, step.count);
 
         return restart();

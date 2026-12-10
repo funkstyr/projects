@@ -170,6 +170,20 @@ export default defineConfig({
     // checks contravariantly: a method's parameters are checked both ways,
     // so a Room kind's reducer for one state passed for another.
     "typescript/method-signature-style": ["error", "property"],
+    // a switch over a union that misses a member, even behind a `default:`:
+    // the preset counts `default:` as exhaustive, so a new event, intent or
+    // rejection reason fell into it unnoticed (Royalty redaction passed an
+    // unknown event through unredacted). A switch that handles every member
+    // may still end in `default:` with the value as `never` (engine.ts), which
+    // consistent-return needs; a switch over a plain string needs a default.
+    "typescript/switch-exhaustiveness-check": [
+      "error",
+      {
+        allowDefaultCaseForExhaustiveSwitch: true,
+        considerDefaultExhaustiveForUnions: false,
+        requireDefaultForNonUnion: true,
+      },
+    ],
     // conditions the types prove always true or false: dead branches.
     "typescript/no-unnecessary-condition": "error",
     // `||` that also swallows 0 and false. Strings are exempt: `||` on a

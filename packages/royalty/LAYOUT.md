@@ -44,8 +44,8 @@ src/
 ├── room-signals.ts                       # RoyaltySignal + royaltySignals(before, after) + isRoyaltySignal: play analytics signals
 ├── game-archive.ts                       # GameArchive (v2: + the tribute it was dealt after; v1 still reads): one finished Game, its arktype
 │                                         #   validator, archivedDeal (its starting hands) + archivePath (YYYY/MM/DD/<slug>-<game>.json)
-├── room-kind/                            # Server-side Room kind: reducer (intent dispatch, deal, replay, seed redaction), types,
-│                                         #   play-log, moves, seating, tribute (ask/return/finish + replay), table (per-recipient
+├── room-kind/                            # Server-side Room kind: reducer (intent dispatch, deal, replay), redaction (what
+│                                         #   clients see of each event kind; fails closed), types, play-log, moves, seating, tribute (ask/return/finish + replay), table (per-recipient
 │                                         #   snapshot), session-tally (titles per Player, for the summary),
 │                                         #   bot-driver, metrics (OTel),
 │                                         #   plus test harnesses (_table-harness, _room-test-utils, _metrics-test-utils);

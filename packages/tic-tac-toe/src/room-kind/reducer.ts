@@ -1,6 +1,7 @@
 import type { EventEnvelope, IntentEnvelope } from "@projects/room-protocol/envelope";
 import { UNPLACED_POSITION } from "@projects/room-protocol/ids";
 import type { IntentId, UserId } from "@projects/room-protocol/ids";
+import { inNamespace } from "@projects/room-protocol/kinds";
 import type { KnownEvent } from "@projects/room-protocol/kinds";
 import type {
   ActorIntent,
@@ -78,14 +79,21 @@ export const tictactoeReducer: RoomReducer<ActorIntent, TicTacToeEvent, TicTacTo
   },
 
   handle(state, intent, ctx): Result {
+    // Another kind's intent routed here (the actor is kind-agnostic).
+    if (!inNamespace(intent, "tictactoe")) {
+      return { ok: false, reason: "unsupported_intent" };
+    }
+
     switch (intent.kind) {
       case "tictactoe.move":
         return handleMove(state, intent.payload.cell, intent.intentId, ctx);
       case "tictactoe.rematch":
         return handleRematch(state, intent.intentId, ctx);
-      default:
-        // Another kind's intent routed here (the actor is kind-agnostic).
-        return { ok: false, reason: "unsupported_intent" };
+      default: {
+        const unknownIntent: never = intent;
+
+        throw new Error(`unhandled tic-tac-toe intent: ${JSON.stringify(unknownIntent)}`);
+      }
     }
   },
 

@@ -1,15 +1,8 @@
-import { type } from "arktype";
-
-import type { EventEnvelope } from "@projects/room-protocol/envelope";
 import type { RoomSlug } from "@projects/room-protocol/ids";
+import { inNamespace } from "@projects/room-protocol/kinds";
 import type { KnownEvent } from "@projects/room-protocol/kinds";
 import type { HostRejection } from "@projects/room-protocol/rejections";
 import type { ActorIntent, ReducerContext, RoomReducer } from "@projects/room-protocol/room-kind";
-import {
-  gameStartedPayload,
-  tributeReturnedPayload,
-  tributeStartedPayload,
-} from "@projects/room-protocol/royalty";
 
 import { applyPlay, classifyHand, dealGame, gameIsOver } from "../engine";
 import type { Seat } from "../engine";
@@ -17,6 +10,7 @@ import { royaltySignals } from "../room-signals";
 import { allBotOccupancy } from "../seat-occupancy";
 import { botMove, humanMove } from "./moves";
 import { emptyPlayLog, foldPlayLog } from "./play-log";
+import { redactRoyaltyEvent } from "./redaction";
 import { claim, release, seatAtNextDeal, start } from "./seating";
 import { EMPTY_TALLY, tallyGame } from "./session-tally";
 import { royaltyTable } from "./table";
@@ -85,49 +79,20 @@ export const royaltyReducer: RoomReducer<ActorIntent, RoyaltyEvent, RoyaltyState
     return { kind: "royalty.state_snapshot", payload: royaltyTable(state, viewerUserId) };
   },
 
-  // Server-only fields never leave: deal seeds, and which cards a tribute
-  // returned (only the two Seats involved see those, in their hands).
-  redact(event): EventEnvelope {
-    switch (event.kind) {
-      case "royalty.game_started":
-        return withoutSeed(event, gameStartedPayload(event.payload));
-      case "royalty.tribute_started":
-        return withoutSeed(event, tributeStartedPayload(event.payload));
-      case "royalty.tribute_returned": {
-        const returned = tributeReturnedPayload(event.payload);
-
-        if (returned instanceof type.errors) {
-          return event;
-        }
-
-        const { cards: _cards, ...wire } = returned;
-
-        return { ...event, payload: wire };
-      }
-
-      default:
-        return event;
-    }
-  },
+  // Server-only fields never leave, and what can't be read isn't sent
+  // (`redaction.ts`).
+  redact: redactRoyaltyEvent,
 };
-
-function withoutSeed(
-  event: EventEnvelope,
-  payload: { seed?: number } | InstanceType<typeof type.errors>,
-): EventEnvelope {
-  if (payload instanceof type.errors) {
-    return event;
-  }
-
-  const { seed: _seed, ...wire } = payload;
-
-  return { ...event, payload: wire };
-}
 
 function dispatch(state: RoyaltyState, intent: ActorIntent, ctx: ReducerContext): RoyaltyResult {
   // Play again is the one thing a closed Room still takes.
   if (intent.kind === "royalty.play_again") {
     return playAgain(state, intent.payload.nextSlug, ctx);
+  }
+
+  // Another kind's intent routed here (hosts are kind-agnostic).
+  if (!inNamespace(intent, "royalty")) {
+    return { ok: false, reason: unsupported(intent) };
   }
 
   // A closed Room plays nothing more, and nobody sits down in it.
@@ -166,8 +131,11 @@ function dispatch(state: RoyaltyState, intent: ActorIntent, ctx: ReducerContext)
       return start(state, ctx);
     case "royalty.close_room":
       return closeRoom(state, ctx);
-    default:
-      return { ok: false, reason: unsupported(intent) };
+    default: {
+      const unknownIntent: never = intent;
+
+      throw new Error(`unhandled Royalty intent: ${JSON.stringify(unknownIntent)}`);
+    }
   }
 }
 
@@ -271,6 +239,11 @@ function playAgain(state: RoyaltyState, nextSlug: RoomSlug, ctx: ReducerContext)
 // Rebuilds state from the durable log. Moves go back through the engine, so a
 // tampered or stale log can't put an illegal Hand on the table either.
 function replay(state: RoyaltyState, event: KnownEvent): RoyaltyState {
+  // Chat in the Room is chat's to replay.
+  if (!inNamespace(event, "royalty", "room")) {
+    return state;
+  }
+
   switch (event.kind) {
     case "room.closed":
       return { ...state, closed: true };
@@ -352,8 +325,25 @@ function replay(state: RoyaltyState, event: KnownEvent): RoyaltyState {
 
     case "royalty.passed":
       return replayMove(state, event.payload.seat, { kind: "pass" });
-    default:
+
+    // The play log's alone (a hit or miss is the ask it follows), or never
+    // stored: none moves the Table.
+    case "royalty.tribute_hit":
+    case "royalty.tribute_miss":
+    case "royalty.state_snapshot":
+    case "room.snapshot":
+    case "room.intent_rejected":
+    case "room.member_joined":
+    case "room.member_left":
+    case "room.member_online":
+    case "room.member_offline":
+    case "room.member_renamed":
       return state;
+    default: {
+      const unknownEvent: never = event;
+
+      throw new Error(`unhandled Royalty event: ${JSON.stringify(unknownEvent)}`);
+    }
   }
 }
 

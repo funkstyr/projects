@@ -193,6 +193,23 @@ export type KnownIntent = (typeof intentSchemas)[IntentKind]["infer"];
 
 export type KnownEvent = (typeof eventSchemas)[EventKind]["infer"];
 
+// The members of a protocol union (`KnownIntent`, `KnownEvent`) in the named
+// namespaces: `royalty.*`, `room.*`. A reducer takes every kind's intents and
+// a replay every kind's events, so each narrows to its own first and then
+// switches over that without a `default:`; a new kind in its namespace fails
+// lint there until it's handled.
+export type InNamespace<T extends { readonly kind: string }, N extends string> = Extract<
+  T,
+  { readonly kind: `${N}.${string}` }
+>;
+
+export function inNamespace<T extends { readonly kind: string }, N extends string>(
+  value: T,
+  ...namespaces: ReadonlyArray<N>
+): value is InNamespace<T, N> {
+  return namespaces.some((namespace) => value.kind.startsWith(`${namespace}.`));
+}
+
 // A registered intent or event as the decoders return it: its ids and
 // position branded (`ids.ts`), so a decoded `userId` can't pass for an
 // intent id. Each is still a `KnownIntent` / `KnownEvent`.
