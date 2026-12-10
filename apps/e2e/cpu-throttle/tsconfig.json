@@ -1,0 +1,9 @@
+{
+  // The flake gate's runs (scripts/flake-gate.ts pass it with --tsconfig): specs
+  // import @playwright/test as always and get ./playwright-test.ts, which
+  // throttles each page's CPU.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "paths": { "@playwright/test": ["./playwright-test.ts"] }
+  }
+}

@@ -146,6 +146,14 @@ export const GATE: ReadonlyArray<GateStep> = [
     why: "hook and check: actionlint and zizmor are installed in CI; locally it skips a missing tool",
   },
   {
+    name: "bun flake-gate",
+    command: ["flake-gate"],
+    hook: false,
+    check: false,
+    ci: "ci.yml",
+    why: "hook and check: it repeats a branch's changed specs and tests 5 times; run it before a PR that changes one",
+  },
+  {
     name: "bun e2e",
     command: ["e2e"],
     hook: false,

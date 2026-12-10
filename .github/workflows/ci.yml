@@ -403,6 +403,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       e2e: ${{ steps.diff.outputs.e2e }}
+      flake: ${{ steps.diff.outputs.flake }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -416,6 +417,7 @@ jobs:
         run: |
           if [ "$EVENT" != "pull_request" ]; then
             echo "e2e=true" >> "$GITHUB_OUTPUT"
+            echo "flake=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
@@ -431,6 +433,55 @@ jobs:
             echo "::notice::Only docs, agent config or scripts changed: e2e skipped."
             echo "e2e=false" >> "$GITHUB_OUTPUT"
           fi
+
+          # The flake gate runs only for a PR that changes an e2e spec or a
+          # unit-test file (scripts/flake-targets.ts picks the same files).
+          tests=$(printf '%s\n' "$files" |
+            grep -E '(^apps/e2e/.*\.spec\.ts$|\.test\.tsx?$)' | grep -v '^apps/e2e/tests/pr-media/' || true)
+
+          if [ -n "$tests" ]; then
+            echo "flake=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "flake=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  # The flake gate (scripts/flake-gate.ts): the e2e specs and unit-test files
+  # a PR changed, each run 5 times with retries off, e2e pages CPU-throttled
+  # 6x (apps/e2e/cpu-throttle) and unit runs side by side. One failure fails
+  # it, where the e2e jobs' retries would pass a flaky spec. Skipped when the
+  # PR changes no spec or test. Not a required check yet.
+  flake-gate:
+    needs: changes
+    if: needs.changes.outputs.flake == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Trust the checkout
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - uses: ./.github/actions/setup
+        with:
+          bun-from-npm: "true"
+          cache-name: turbo-flake-gate
+
+      - name: Check chromium
+        run: bunx playwright install chromium
+
+      # Vitest reads workspace packages from their dist/.
+      - name: Build packages
+        run: bun build:packages
+
+      - name: Repeat changed specs and tests
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: bun flake-gate --base "$BASE"
 
   # Runs beside `check`, not after it: it uses nothing `check` produces. Three
   # jobs in parallel, one per group of Playwright projects, balanced by test
