@@ -68,6 +68,7 @@ All run from the repo root. They fan out via Turbo.
 - `bun check:skills`: Report skills that moved upstream: hashes each `skills-vendored.json` / `skills-lock.json` folder at HEAD (`gh api`). Exits 0; not in `check`
 - `bun lint:workflows`: actionlint + zizmor over `.github/` (accepted findings: `.github/zizmor.yml`). Skips a tool not installed; CI installs both
 - `bun check:alerts`: promtool `check rules` + `test rules` on `infra/observability/prometheus/rules` (promtool or Docker); CI's `alert-rules` job
+- `bun flake-gate`: repeat the e2e specs and unit-test files the branch changed (5×, retries off, e2e pages CPU-throttled 6×); fails on one failure. CI's `flake-gate` job on a PR that changes one; see `apps/e2e/CLAUDE.md`
 - `bun check:spacetraders-gen`: Regenerate `packages/spacetraders-api/src/gen` from the bundled spec and fail on any diff
 - `bun check:exports`: Fail if a package's `exports` and its build disagree (`house-style`)
 - `bun knip`: Unused files, exports, and dependencies (`knip.jsonc`)

@@ -42,4 +42,6 @@ project-filter.ts   # projectFilter: which projects E2E_PROJECTS picks; throws o
 project-filter.test.ts # bun:test unit tests for it (`test:bun`)
 ci-groups.test.ts   # bun:test (`test:bun`): ci.yml's e2e-shard groups run every Playwright project exactly once, under distinct group names
 fixture-match.test.ts # bun:test unit tests for tests/spacetraders/fixture-match.ts (`test:bun`): a query-less fixture answers page 1 only
+cpu-throttle/       # The flake gate's @playwright/test: tsconfig.json maps the import to playwright-test.ts, the same API with every page CPU-throttled through CDP (E2E_CPU_THROTTLE, default 6)
+cpu-throttle.test.ts # bun:test (`test:bun`): cpu-throttle/playwright-test.ts exports every value apps/e2e imports from @playwright/test
 ```

@@ -117,6 +117,7 @@
     "check:worker-bundle": "bun apps/rooms-worker/scripts/check-bundle.ts",
     "check:skills": "bun scripts/check-skills.ts",
     "check:alerts": "bun scripts/check-alerts.ts",
+    "flake-gate": "bun scripts/flake-gate.ts",
     "lint:workflows": "bun scripts/lint-workflows.ts",
     "deps:audit": "bun scripts/audit.ts",
     "doctor": "react-doctor -y --no-supply-chain --no-score --blocking warning",
