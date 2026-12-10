@@ -41,7 +41,22 @@
       "Bash(gh repo delete*)",
       "Bash(gh repo archive*)",
       "Bash(gh secret *)",
-      "Bash(gh release delete*)"
+      "Bash(gh release delete*)",
+      "Bash(gh api -X DELETE*)",
+      "Bash(git push*main*)",
+      "Read(**/.env)",
+      "Read(**/.env.local)",
+      "Read(**/.dev.vars)"
+    ],
+    "ask": [
+      "Bash(bun --filter * deploy*)",
+      "Bash(*wrangler deploy*)",
+      "Bash(*db:push*)",
+      "Bash(*drizzle-kit push*)",
+      "Bash(*db:migrate*)",
+      "Bash(gh pr merge*)",
+      "Bash(gh stack merge*)",
+      "Bash(gh workflow run*)"
     ]
   },
   "hooks": {
@@ -88,6 +103,8 @@
     "playwright@claude-plugins-official": true,
     "claude-md-management@claude-plugins-official": true,
     "pr-review-toolkit@claude-plugins-official": true,
-    "context7@claude-plugins-official": true
+    "context7@claude-plugins-official": true,
+    "superpowers@claude-plugins-official": false,
+    "feature-dev@claude-plugins-official": false
   }
 }
