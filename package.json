@@ -110,6 +110,8 @@
     "pr-media:delete": "bun scripts/pr-media.ts delete",
     "check:spacetraders-gen": "bun --filter @projects/spacetraders-api check-gen",
     "check:exports": "bun scripts/check-exports.ts",
+    "lint:budget": "bun scripts/lint-suppression-budget.ts",
+    "lint:budget:update": "bun scripts/lint-suppression-budget.ts --update",
     "check:wire-fixtures": "bun scripts/check-wire-fixtures.ts",
     "check:claude-md": "bun scripts/check-claude-md.ts",
     "check:route-parity": "bun scripts/check-route-parity.ts",

@@ -66,6 +66,10 @@ jobs:
       - name: Knip
         run: bun run knip
 
+      # Disable directives per rule vs. lint-suppression-budget.json (no build needed).
+      - name: Lint suppression budget
+        run: bun lint:budget
+
       # Source-only: exports vs. what tsdown and tsc would emit, no build needed.
       - name: Package exports
         run: bun check:exports

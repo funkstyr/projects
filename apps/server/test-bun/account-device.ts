@@ -16,10 +16,6 @@ export type Device = {
 
 export const password = "password123";
 
-// Each sign-up, sign-in and password change hashes a password (~1 s apiece on CI), so these tests
-// run past bun's 5 s default.
-export const hashHeavyTimeoutMs = 20_000;
-
 export function storeCookies(cookies: Map<string, string>, headers: Headers): void {
   for (const header of headers.getSetCookie()) {
     const [pair = ""] = header.split(";");

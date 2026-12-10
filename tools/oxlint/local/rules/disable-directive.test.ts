@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { lacksReason } from "./disable-directive.ts";
+import { disabledRules, lacksReason } from "./disable-directive.ts";
 
 describe("lacksReason", () => {
   test.each([
@@ -22,5 +22,35 @@ describe("lacksReason", () => {
     " TODO: remove",
   ])("accepts %p", (comment) => {
     expect(lacksReason(comment)).toBe(false);
+  });
+});
+
+describe("disabledRules", () => {
+  test.each([
+    [" oxlint-disable-next-line no-console -- a CLI", ["no-console"]],
+    [
+      " eslint-disable-next-line local/no-test-sleep, typescript/no-explicit-any -- polls a socket",
+      ["local/no-test-sleep", "typescript/no-explicit-any"],
+    ],
+    [
+      "\n * oxlint-disable typescript/no-unsafe-call -- generated bindings\n ",
+      ["typescript/no-unsafe-call"],
+    ],
+    [
+      " oxlint-disable-line no-await-in-loop no-console -- in order",
+      ["no-await-in-loop", "no-console"],
+    ],
+    [" eslint-disable -- the whole file is generated", ["(all)"]],
+    [" oxlint-disable-next-line", ["(all)"]],
+  ])("reads %p", (comment, rules) => {
+    expect(disabledRules(comment)).toEqual(rules);
+  });
+
+  test.each([
+    " eslint-enable no-console",
+    " a comment that mentions oxlint-disable-next-line no-console in passing",
+    " TODO: remove",
+  ])("is undefined for %p", (comment) => {
+    expect(disabledRules(comment)).toBeUndefined();
   });
 });

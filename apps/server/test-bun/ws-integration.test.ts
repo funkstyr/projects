@@ -17,7 +17,7 @@ import { createORPCClient } from "@orpc/client";
 import { RPCLink } from "@orpc/client/fetch";
 import type { RouterClient } from "@orpc/server";
 import { type } from "arktype";
-import { afterAll, beforeAll, describe, expect, it, spyOn } from "bun:test";
+import { afterAll, describe, expect, it, spyOn } from "bun:test";
 import { mkdirSync, rmSync } from "node:fs";
 import { resolve as resolvePath } from "node:path";
 
@@ -25,6 +25,7 @@ import type { AppRouter } from "@projects/api/routers/index";
 import { applyMigrations } from "@projects/db/test-migrate";
 
 import { freePort } from "./free-port";
+import { slowBeforeAll } from "./slow-test";
 
 const TEST_PORT = await freePort();
 
@@ -69,20 +70,14 @@ async function startServer(): Promise<void> {
   });
 }
 
-// Setup migrates a fresh DB and cold-imports the whole server, which can
-// pass bun's 5 s hook default on a loaded CI runner (turbo runs every
-// package's tests at once).
-const SETUP_TIMEOUT_MS = 30_000;
-
-// oxlint-disable-next-line local/no-test-timeout-override -- migrations plus a cold import of the server can pass bun's 5s default on a loaded runner (apps/server/CLAUDE.md)
-beforeAll(async () => {
+slowBeforeAll("serverStartup", async () => {
   // Fresh DB once per file. We can't reset between tests — the libsql client
   // inside `@projects/db` caches its connection at module load, so moving the
   // backing file mid-run yields SQLITE_READONLY_DBMOVED. Each test uses a
   // distinct test user to avoid email-uniqueness collisions.
   await resetDb();
   await startServer();
-}, SETUP_TIMEOUT_MS);
+});
 
 afterAll(async () => {
   await server?.stop(true);

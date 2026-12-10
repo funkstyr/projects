@@ -20,3 +20,18 @@ export function lacksReason(comment: string): boolean {
 
   return reason === null || (reason[1] ?? "").trim() === "";
 }
+
+// Every rule a disable comment turns off (`(all)` for one naming none), or undefined if the
+// comment isn't a disable directive. The rule list ends at the reason's ` --`.
+export function disabledRules(comment: string): ReadonlyArray<string> | undefined {
+  const directive = DIRECTIVE.exec(comment);
+
+  if (directive === null) {
+    return undefined;
+  }
+
+  const list = (directive[1] ?? "").split(/\s--/)[0] ?? "";
+  const rules = list.split(/[\s,]+/).filter((rule) => rule !== "");
+
+  return rules.length === 0 ? ["(all)"] : rules;
+}

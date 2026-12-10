@@ -10,7 +10,7 @@ import { createORPCClient, isDefinedError, ORPCError, safe } from "@orpc/client"
 import { RPCLink } from "@orpc/client/fetch";
 import type { RouterClient } from "@orpc/server";
 import { type } from "arktype";
-import { afterAll, beforeAll, describe, expect, it } from "bun:test";
+import { afterAll, describe, expect, it } from "bun:test";
 import { mkdirSync, rmSync } from "node:fs";
 import { resolve as resolvePath } from "node:path";
 
@@ -19,6 +19,7 @@ import { applyMigrations } from "@projects/db/test-migrate";
 import { MEMBERSHIP_CAP } from "@projects/room-protocol/limits";
 
 import { freePort } from "./free-port";
+import { slowBeforeAll } from "./slow-test";
 
 const TEST_PORT = await freePort();
 
@@ -56,16 +57,10 @@ async function startServer(): Promise<void> {
   });
 }
 
-// Setup migrates a fresh DB and cold-imports the whole server, which can
-// pass bun's 5 s hook default on a loaded CI runner (turbo runs every
-// package's tests at once).
-const SETUP_TIMEOUT_MS = 30_000;
-
-// oxlint-disable-next-line local/no-test-timeout-override -- migrations plus a cold import of the server can pass bun's 5s default on a loaded runner (apps/server/CLAUDE.md)
-beforeAll(async () => {
+slowBeforeAll("serverStartup", async () => {
   await resetDb();
   await startServer();
-}, SETUP_TIMEOUT_MS);
+});
 
 afterAll(async () => {
   await server?.stop(true);
