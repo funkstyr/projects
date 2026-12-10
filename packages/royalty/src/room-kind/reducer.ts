@@ -1,8 +1,9 @@
 import type { RoomSlug } from "@projects/room-protocol/ids";
 import { inNamespace } from "@projects/room-protocol/kinds";
-import type { KnownEvent } from "@projects/room-protocol/kinds";
+import type { InNamespace, KnownEvent } from "@projects/room-protocol/kinds";
 import type { HostRejection } from "@projects/room-protocol/rejections";
 import type { ActorIntent, ReducerContext, RoomReducer } from "@projects/room-protocol/room-kind";
+import type { GameStartedPayload, SeatChangedPayload } from "@projects/room-protocol/royalty";
 
 import { applyPlay, classifyHand, dealGame, gameIsOver } from "../engine";
 import type { Seat } from "../engine";
@@ -239,16 +240,43 @@ function playAgain(state: RoyaltyState, nextSlug: RoomSlug, ctx: ReducerContext)
 // Rebuilds state from the durable log. Moves go back through the engine, so a
 // tampered or stale log can't put an illegal Hand on the table either.
 function replay(state: RoyaltyState, event: KnownEvent): RoyaltyState {
-  // Chat in the Room is chat's to replay.
-  if (!inNamespace(event, "royalty", "room")) {
-    return state;
+  if (inNamespace(event, "room")) {
+    return replayRoom(state, event);
   }
 
+  // Chat in the Room is chat's to replay.
+  return inNamespace(event, "royalty") ? replayRoyalty(state, event) : state;
+}
+
+function replayRoom(state: RoyaltyState, event: InNamespace<KnownEvent, "room">): RoyaltyState {
   switch (event.kind) {
     case "room.closed":
       return { ...state, closed: true };
     case "room.next":
       return { ...state, nextRoom: event.payload.slug };
+
+    // Presence and snapshots: never stored, and none moves the Table.
+    case "room.snapshot":
+    case "room.intent_rejected":
+    case "room.member_joined":
+    case "room.member_left":
+    case "room.member_online":
+    case "room.member_offline":
+    case "room.member_renamed":
+      return state;
+    default: {
+      const unknownEvent: never = event;
+
+      throw new Error(`unhandled Room event: ${JSON.stringify(unknownEvent)}`);
+    }
+  }
+}
+
+function replayRoyalty(
+  state: RoyaltyState,
+  event: InNamespace<KnownEvent, "royalty">,
+): RoyaltyState {
+  switch (event.kind) {
     case "royalty.started":
       return { ...state, started: true };
     case "royalty.game_ended": {
@@ -259,27 +287,8 @@ function replay(state: RoyaltyState, event: KnownEvent): RoyaltyState {
       return { ...state, session: session ?? tallyGame(state.session, state.occupancy, titles) };
     }
 
-    case "royalty.seat_changed": {
-      const [a, b, c, d] = event.payload.occupancy;
-
-      if (a === undefined || b === undefined || c === undefined || d === undefined) {
-        return state;
-      }
-
-      // A Rotation is only ever made at a deal, for the Game about to start.
-      const { rotation } = event.payload;
-
-      return {
-        ...state,
-        occupancy: [a, b, c, d],
-        queue: event.payload.queue,
-        rotation:
-          rotation === undefined
-            ? state.rotation
-            : { ...rotation, gameNumber: state.gameNumber + 1 },
-      };
-    }
-
+    case "royalty.seat_changed":
+      return replaySeatChanged(state, event.payload);
     case "royalty.tribute_started": {
       const { seed } = event.payload;
       const game = state.game;
@@ -303,20 +312,8 @@ function replay(state: RoyaltyState, event: KnownEvent): RoyaltyState {
         : replayTributeMove(state, role, seat, { kind: "return", cards });
     }
 
-    case "royalty.game_started": {
-      const { gameNumber, opener, seed, afterTribute } = event.payload;
-
-      // The Game a tribute led into: deal it with the cards as exchanged.
-      if (state.tribute !== null && state.game !== null) {
-        return { ...finishTribute(state, state.game, state.tribute), started: true, gameNumber };
-      }
-
-      // Its tribute was pruned from the log: dealing it plain would be wrong.
-      return seed === undefined || afterTribute === true
-        ? state
-        : { ...state, started: true, gameNumber, game: dealGame(seed, opener) };
-    }
-
+    case "royalty.game_started":
+      return replayGameStarted(state, event.payload);
     case "royalty.hand_played": {
       const hand = classifyHand(event.payload.hand.cards);
 
@@ -331,13 +328,6 @@ function replay(state: RoyaltyState, event: KnownEvent): RoyaltyState {
     case "royalty.tribute_hit":
     case "royalty.tribute_miss":
     case "royalty.state_snapshot":
-    case "room.snapshot":
-    case "room.intent_rejected":
-    case "room.member_joined":
-    case "room.member_left":
-    case "room.member_online":
-    case "room.member_offline":
-    case "room.member_renamed":
       return state;
     default: {
       const unknownEvent: never = event;
@@ -345,6 +335,39 @@ function replay(state: RoyaltyState, event: KnownEvent): RoyaltyState {
       throw new Error(`unhandled Royalty event: ${JSON.stringify(unknownEvent)}`);
     }
   }
+}
+
+function replaySeatChanged(state: RoyaltyState, payload: SeatChangedPayload): RoyaltyState {
+  const [a, b, c, d] = payload.occupancy;
+
+  if (a === undefined || b === undefined || c === undefined || d === undefined) {
+    return state;
+  }
+
+  // A Rotation is only ever made at a deal, for the Game about to start.
+  const { rotation } = payload;
+
+  return {
+    ...state,
+    occupancy: [a, b, c, d],
+    queue: payload.queue,
+    rotation:
+      rotation === undefined ? state.rotation : { ...rotation, gameNumber: state.gameNumber + 1 },
+  };
+}
+
+function replayGameStarted(state: RoyaltyState, payload: GameStartedPayload): RoyaltyState {
+  const { gameNumber, opener, seed, afterTribute } = payload;
+
+  // The Game a tribute led into: deal it with the cards as exchanged.
+  if (state.tribute !== null && state.game !== null) {
+    return { ...finishTribute(state, state.game, state.tribute), started: true, gameNumber };
+  }
+
+  // Its tribute was pruned from the log: dealing it plain would be wrong.
+  return seed === undefined || afterTribute === true
+    ? state
+    : { ...state, started: true, gameNumber, game: dealGame(seed, opener) };
 }
 
 function replayMove(
