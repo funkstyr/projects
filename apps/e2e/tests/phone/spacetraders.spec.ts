@@ -1,7 +1,13 @@
 import { expect } from "@playwright/test";
 
 import { expectNoSeriousA11yViolations } from "../a11y";
-import { ASTEROID, shipAtAsteroid, SURVEY_TIME } from "../spacetraders/asteroid";
+import {
+  ASTEROID,
+  JUMP_TIME,
+  shipAtAsteroid,
+  shipAtGate,
+  SURVEY_TIME,
+} from "../spacetraders/asteroid";
 import { AGENT_SYMBOL, replayFixtures, test } from "../spacetraders/replay";
 import { OTHER_MARKET, visitTwoMarkets } from "../spacetraders/two-markets";
 import { expectNoHorizontalOverflow, expectTapTargets, THEMES } from "./layout";
@@ -28,6 +34,29 @@ for (const theme of THEMES) {
 
     await expectNoHorizontalOverflow(page, "ship");
     await expectTapTargets(page.getByRole("region", { name: "Actions" }), "ship actions");
+  });
+}
+
+// The navigate dialog at a jump gate, at 375px: its destination and jump pickers and buttons fit
+// the width, full-size.
+for (const theme of THEMES) {
+  test(`SpaceTraders' jump dialog fits a phone (${theme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: theme });
+    await page.clock.install({ time: JUMP_TIME });
+    await replayFixtures(page, ["status", "my-agent", "jump-gate", "system-waypoints"], {
+      extra: shipAtGate(),
+    });
+
+    await page.goto(`spacetraders/fleet/${SHIP}`);
+    await page.getByRole("button", { name: "Navigate" }).click();
+
+    const jump = page.getByRole("dialog").getByRole("region", { name: "Jump" });
+
+    await expect(jump.getByRole("combobox", { name: "Jump to" })).toBeVisible();
+
+    await expectNoHorizontalOverflow(page, "jump dialog");
+    await expectTapTargets(jump, "jump controls");
+    await expectNoSeriousA11yViolations(page, `SpaceTraders jump dialog (${theme})`);
   });
 }
 

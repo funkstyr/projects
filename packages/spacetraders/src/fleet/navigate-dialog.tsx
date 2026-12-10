@@ -24,6 +24,8 @@ import type { Ship } from "@projects/spacetraders-api/query";
 
 import { destinationItems } from "./destination-items";
 import { FlightModeSelect } from "./flight-mode-select";
+import { atJumpGate } from "./jump-block";
+import { JumpSection } from "./jump-section";
 import { systemWaypointsQuery } from "./system-waypoints-query";
 import { useShipMutation } from "./use-ship-mutation";
 
@@ -37,7 +39,8 @@ type NavigateDialogProps = {
 };
 
 // Pick a waypoint in the ship's current system and fly there, each with its estimated fuel and
-// time in the ship's flight mode (changeable here); one the tank can't cover is disabled.
+// time in the ship's flight mode (changeable here); one the tank can't cover is disabled. At a
+// jump gate, it also offers a jump to the systems the gate connects to.
 export function NavigateDialog({
   ship,
   disabled,
@@ -82,6 +85,8 @@ export function NavigateDialog({
     },
     [preset, reset],
   );
+
+  const close = useCallback(() => setOpen(false), []);
 
   const go = useCallback(() => {
     if (destination === null) {
@@ -162,6 +167,8 @@ export function NavigateDialog({
             </p>
           ) : null}
         </DialogFooter>
+
+        {atJumpGate(ship) ? <JumpSection ship={ship} open={open} onJumped={close} /> : null}
       </DialogContent>
     </Dialog>
   );
