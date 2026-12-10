@@ -2,10 +2,9 @@ import { fileURLToPath } from "node:url";
 
 import { nodePreset } from "@projects/config/vitest";
 
-const globalSetupFile = fileURLToPath(new URL("./src/__tests__/_global-setup.ts", import.meta.url));
+import { testDbFile } from "./src/__tests__/_test-db";
 
-// Path passed to the DB layer. Must match what `_global-setup.ts` populates with DDL.
-const testDbPath = fileURLToPath(new URL("./.vitest-tmp/test.db", import.meta.url));
+const globalSetupFile = fileURLToPath(new URL("./src/__tests__/_global-setup.ts", import.meta.url));
 
 export default nodePreset({
   // `test-bun/` runs under `bun test` via the `test:bun` script. Exclude it from
@@ -15,7 +14,8 @@ export default nodePreset({
   // Inject env BEFORE any test module loads — `@projects/env/server` reads
   // `process.env` at module init, and `@projects/db` opens libsql in the same tick.
   env: {
-    DATABASE_URL: `file:${testDbPath}`,
+    // This run's own database, which `_global-setup.ts` creates and removes.
+    DATABASE_URL: `file:${testDbFile}`,
     BETTER_AUTH_SECRET: "test-secret-32-chars-long-1234567",
     BETTER_AUTH_URL: "http://localhost:3987",
     CORS_ORIGIN: "http://localhost:3987",
