@@ -1,7 +1,8 @@
 // A PR's risk tier, as docs/agents/automerge.md defines it, from the files it
 // changes and their line counts (`git diff --numstat`). The quality report
-// shows it beside the result; it fails nothing. This file is the one list of
-// high-risk paths: the doc links here instead of repeating it.
+// shows it, and the `risk` check (scripts/risk-gate.ts) fails a high-risk PR
+// labelled `automerge` until a person approves it. This file is the one list of
+// high-risk paths: the doc's list is checked against it by scripts/risk-tier.test.ts.
 
 export type Tier = "low" | "medium" | "high";
 
@@ -10,21 +11,51 @@ export type FileChange = { file: string; lines: number };
 export type RiskTier = { tier: Tier; reason: string };
 
 /**
- * The gates themselves: an edit here changes what every later PR is checked against.
- * Markdown counts too (`.claude/**` instructions are config), so these skip the
- * tests-and-docs exception below.
+ * Every script the quality gate runs: what each gate-manifest step, hook, lefthook
+ * and the gate workflows call, and every local module those import
+ * (scripts/gate-closure.ts). scripts/risk-tier.test.ts fails when one is missing.
+ * Their tests aren't listed, so a test-only change keeps its tier.
+ */
+export const GATE_SCRIPTS: ReadonlyArray<string> = [
+  "apps/rooms-worker/scripts/check-bundle.ts",
+  "scripts/{audit,bun-coverage,bundle-report,bundle-size,changed-files}.ts",
+  "scripts/{check-alerts,check-ark,check-claude-md,check-edited-file,check-exports}.ts",
+  "scripts/{check-route-parity,check-wire-fixtures,claude-md-listings,doc-commands}.ts",
+  "scripts/{coverage,coverage-floor,coverage-ratchet,coverage-report,doc-references}.ts",
+  "scripts/{e2e-report,e2e-results,flake-gate,flake-targets,flaky-ledger}.ts",
+  "scripts/{gate,gate-closure,gate-manifest,guard-protected-files,import-closure}.ts",
+  "scripts/{initial-load,lint-measure,lint-ratchet,lint-report,lint-warnings}.ts",
+  "scripts/{lint-workflows,mutation,mutation-modules,mutation-ratchet,package-exports}.ts",
+  "scripts/{protected-paths,quality-report,quality-section,quality-summary}.ts",
+  "scripts/{risk-gate,risk-report,risk-tier,route-parity,server-safe-modules,shell-writes}.ts",
+  "scripts/pre-commit-oxlint.sh",
+];
+
+/**
+ * The gates themselves, and the instructions and policy agents are judged by: an edit
+ * here changes what every later PR is checked against. Markdown counts too, so these
+ * skip the tests-and-docs exception below.
  */
 export const GATE_CONFIG: ReadonlyArray<string> = [
-  "{coverage-policy,coverage-baseline,audit-ignore}.json",
+  "{coverage-policy,coverage-baseline,mutation-baseline,audit-ignore,doctor.config}.json",
   "oxlint.config.ts",
+  ".oxfmtrc.json",
   "tools/oxlint/**",
   "knip.jsonc",
   "lefthook.yml",
   "turbo.json",
-  ".claude/**",
-  "scripts/risk-tier.ts",
-  "scripts/risk-gate.ts",
+  "package.json",
+  "tsconfig.json",
+  "vitest.config.ts",
+  "packages/config/**",
   ".github/zizmor.yml",
+  ...GATE_SCRIPTS,
+  ".claude/**",
+  ".agents/**",
+  "skills-{lock,vendored}.json",
+  "**/CLAUDE.md",
+  "AGENTS.md",
+  "docs/agents/**",
 ];
 
 /** Changes to any of these make a PR high risk (test files under them don't). */
@@ -69,6 +100,7 @@ export const HIGH_RISK_PATHS: ReadonlyArray<{ area: string; patterns: ReadonlyAr
       ".github/workflows/**",
       ".github/actions/**",
       "packages/env/**",
+      "apps/rooms-worker/src/worker-env.ts",
     ],
   },
   {

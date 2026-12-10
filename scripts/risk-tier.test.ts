@@ -20,7 +20,8 @@ describe("riskTier", () => {
         change("packages/royalty/src/engine.test.ts", 300),
         change("apps/e2e/tests/royalty.spec.ts"),
         change("docs/adr/0014-x.md"),
-        change("scripts/bundle-size.ts"),
+        change("scripts/next-issue.ts"),
+        change("scripts/coverage-floor.test.ts"),
         change(".github/ISSUE_TEMPLATE/bug.yml"),
       ]),
     ).toEqual({ tier: "low", reason: "only tests, docs or tooling" });
@@ -45,6 +46,51 @@ describe("riskTier", () => {
     expect(gates.map((file) => riskTier([change(file, 1)]).tier)).toEqual(gates.map(() => "high"));
     expect(riskTier([change("coverage-policy.json", 4)]).reason).toBe(
       "gate config: coverage-policy.json",
+    );
+  });
+
+  // PRD #524: a PR could weaken a gate, or rewrite the rules it is judged by, and automerge.
+  test("is high for the gate scripts, their configs, and agent instructions and policy", () => {
+    const gates = [
+      "scripts/gate-manifest.ts",
+      "scripts/coverage-floor.ts",
+      "scripts/lint-ratchet.ts",
+      "scripts/flake-gate.ts",
+      "scripts/protected-paths.ts",
+      "scripts/shell-writes.ts",
+      "apps/rooms-worker/scripts/check-bundle.ts",
+      ".oxfmtrc.json",
+      "mutation-baseline.json",
+      "package.json",
+      "packages/config/vitest.js",
+      "packages/config/tsconfig.base.json",
+      "CLAUDE.md",
+      "packages/royalty/CLAUDE.md",
+      "AGENTS.md",
+      "docs/agents/automerge.md",
+      ".agents/skills/tdd/SKILL.md",
+      "skills-lock.json",
+    ];
+
+    expect(gates.filter((file) => riskTier([change(file, 1)]).tier !== "high")).toEqual([]);
+  });
+
+  test("keeps a gate script's tests, a package's own package.json and other docs at their tier", () => {
+    const low = [
+      "scripts/coverage-floor.test.ts",
+      "scripts/gate-manifest.test.ts",
+      "packages/royalty/CONTEXT.md",
+      "docs/adr/0013-precompile-arktype.md",
+      "scripts/next-issue.ts",
+    ];
+
+    expect(low.filter((file) => riskTier([change(file, 1)]).tier !== "low")).toEqual([]);
+    expect(riskTier([change("packages/royalty/package.json", 1)]).tier).toBe("medium");
+  });
+
+  test("is high for the rooms-worker env schema", () => {
+    expect(riskTier([change("apps/rooms-worker/src/worker-env.ts", 1)]).reason).toBe(
+      "deploy, hosting or env config: apps/rooms-worker/src/worker-env.ts",
     );
   });
 
@@ -81,7 +127,7 @@ describe("riskTier", () => {
         change("packages/royalty/src/hand/fan-hand.tsx", 400),
         change("packages/royalty/src/hand/fan-layout.ts", 52),
         change("packages/royalty/src/hand/fan-layout.test.ts", 200),
-        change("packages/royalty/CLAUDE.md", 5),
+        change("packages/royalty/CONTEXT.md", 5),
       ]),
     ).toEqual({ tier: "medium", reason: "UI, 452 non-test lines" });
 
@@ -94,7 +140,7 @@ describe("riskTier", () => {
   test("is high when it touches a high-risk path, naming the area and the file", () => {
     expect(
       riskTier([
-        change("scripts/quality-summary.ts"),
+        change("scripts/next-issue.ts"),
         change(".github/workflows/ci.yml"),
         change("apps/web/Dockerfile"),
       ]),
