@@ -19,7 +19,7 @@ export type RiskTier = { tier: Tier; reason: string };
 export const GATE_SCRIPTS: ReadonlyArray<string> = [
   "apps/rooms-worker/scripts/check-bundle.ts",
   "scripts/{ai-review-gate,audit,bun-coverage,bundle-report,bundle-size,changed-files}.ts",
-  "scripts/{check-alerts,check-ark,check-claude-md,check-edited-file,check-exports}.ts",
+  "scripts/{check-alerts,check-ark,check-claude-md,check-edited-file,check-exports,check-pr-title}.ts",
   "scripts/{check-route-parity,check-wire-fixtures,claude-md-listings,doc-commands}.ts",
   "scripts/{coverage,coverage-floor,coverage-ratchet,coverage-report,doc-references}.ts",
   "scripts/{e2e-report,e2e-results,flake-gate,flake-targets,flaky-ledger}.ts",

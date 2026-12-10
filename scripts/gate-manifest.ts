@@ -237,6 +237,7 @@ export const CI_NOT_GATES = {
   "scripts/risk-report.ts": "report: the risk section of the PR quality report; risk-gate.ts gates",
   "scripts/e2e-report.ts": "report: summarizes e2e failures; the e2e step gates",
   "scripts/quality-report.ts": "report: renders the PR quality report from the gates' sections",
+  deploy: "deploy: the rooms-worker Worker (`bun --filter rooms-worker deploy`), after CI passes",
   "preview:deploy": "deploy: hosts a branch as a Preview",
   "preview:delete": "deploy: removes a Preview",
   "scripts/preview-name.ts": "deploy: names a branch's Preview",
@@ -286,10 +287,11 @@ export function ciDrift(
   });
 }
 
-// A `bun` command at the start of a shell command (after `&&`, `;`, `then`, env assignments…),
-// and the script it runs: `bun run x` and `bun x` both give `x`.
+// A `bun` command at the start of a shell command (a line, after `&&` / `;` / `|` / `(`, after
+// `if` / `then` / `while` / `!`…), past env assignments, and the script it runs: `bun run x`,
+// `bun x` and `bun --filter web x` all give `x`.
 const BUN_COMMAND =
-  /(?:^|[;&|(]\s*|\b(?:then|do|else)\s+)(?:[A-Za-z_]\w*=\S*\s+)*bun\s+(?:run\s+)?([^\s;&|)]+)/gm;
+  /(?:^\s*|[;&|(]\s*|\b(?:if|then|elif|else|do|while|until)\s+|!\s+)(?:[A-Za-z_]\w*=(?:"[^"]*"|'[^']*'|\S*)\s+)*bun\s+(?:--?[\w-]+(?:[= ](?!run\b)[^\s-]\S*)?\s+)*(?:run\s+)?([^\s;&|)-][^\s;&|)]*)/gm;
 
 /** The scripts the `bun` commands in a step's `run:` text run, in order. */
 export function ciInvocations(run: string): Array<string> {

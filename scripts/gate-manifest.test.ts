@@ -164,6 +164,27 @@ describe("ciInvocations", () => {
     ]);
   });
 
+  test("reads bun in a condition, negated, indented, after a quoted env value, or with flags", () => {
+    const run = [
+      "if bun check:a; then",
+      "  bun check:b",
+      "fi",
+      "! bun check:c",
+      'FOO="a b" bun check:d',
+      "while bun check:e; do sleep 1; done",
+      "if bun --filter rooms-worker deploy 2>&1 | tee deploy.log; then exit 0; fi",
+    ].join("\n");
+
+    expect(ciInvocations(run)).toEqual([
+      "check:a",
+      "check:b",
+      "check:c",
+      "check:d",
+      "check:e",
+      "deploy",
+    ]);
+  });
+
   test("ignores bun in prose: an echo, a comment", () => {
     expect(ciInvocations('echo "the bun needs a cache"\n# bun only: on push')).toEqual([]);
   });
