@@ -53,6 +53,10 @@ const issuesSchema = z.array(
       .string()
       .nullish()
       .transform((reason) => reason ?? null),
+    closedAt: z
+      .string()
+      .nullish()
+      .transform((at) => (at === "" || at === undefined ? null : at)),
     body: z.string(),
   }),
 );
@@ -179,7 +183,7 @@ const main = async (): Promise<void> => {
           "--limit",
           "500",
           "--json",
-          "number,state,stateReason,body",
+          "number,state,stateReason,closedAt,body",
         ]),
       ),
     );

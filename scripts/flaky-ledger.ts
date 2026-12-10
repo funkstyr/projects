@@ -17,7 +17,11 @@ export const ledgerSchema = z.object({
   version: z.literal(1),
   sha: z.string(),
   runId: z.number(),
-  /** When the run started, ISO 8601. */
+  /**
+   * When the run's report step wrote this, ISO 8601: near the end of the e2e
+   * job, not the run's start. A run on a commit from before a fix can finish
+   * after the fix's issue closed and count as flaking since.
+   */
   date: z.string(),
   group: z.string(),
   flaky: z.array(flakySpecSchema),

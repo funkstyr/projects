@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import type { FlakyLedger, FlakySpec } from "./flaky-ledger";
-import { flakeKey, issueBody, keyInBody, repeatFlakes, triagePlan } from "./flaky-triage";
+import { flakeKey, issueBody, keyInBody, repeatFlakes, specPath, triagePlan } from "./flaky-triage";
 import type { RepeatFlake, TriageIssue } from "./flaky-triage";
 
 const PHONE: FlakySpec = {
@@ -86,11 +86,16 @@ describe("repeatFlakes", () => {
   });
 });
 
+// Run n reported at 10:00 UTC on 2026-12-0n.
 function flakeOf(spec: FlakySpec, runIds: Array<number>): RepeatFlake {
   return {
     key: flakeKey(spec),
     spec,
-    runs: runIds.map((runId) => ({ runId, sha: `sha${runId}`, date: "2026-12-09T10:00:00.000Z" })),
+    runs: runIds.map((runId) => ({
+      runId,
+      sha: `sha${runId}`,
+      date: `2026-12-0${runId}T10:00:00.000Z`,
+    })),
   };
 }
 
@@ -102,7 +107,17 @@ describe("issueBody", () => {
     expect(body).toContain(`${REPO}/actions/runs/3`);
     expect(body).toContain("**2 runs** on `main` in the last 7 days");
     expect(body).toContain("`phone`");
+    expect(body).toContain("`apps/e2e/tests/royalty.spec.ts`");
     expect(body).toContain(PHONE.title);
+  });
+});
+
+describe("specPath", () => {
+  test("is the spec's path from the repo root, for tests/ and web-tests/ alike", () => {
+    expect([
+      specPath({ ...PHONE, file: "rooms/lobby.spec.ts" }),
+      specPath({ ...PHONE, file: "../web-tests/chat.spec.ts" }),
+    ]).toEqual(["apps/e2e/tests/rooms/lobby.spec.ts", "apps/e2e/web-tests/chat.spec.ts"]);
   });
 });
 
@@ -119,6 +134,7 @@ describe("triagePlan", () => {
     number: 7,
     state: "OPEN",
     stateReason: null,
+    closedAt: null,
     body: issueBody(flakeOf(PHONE, [1]), REPO),
     ...overrides,
   });
@@ -143,22 +159,32 @@ describe("triagePlan", () => {
     expect(triagePlan([flake], [issue({ body: issueBody(flake, REPO) })], REPO)).toEqual([]);
   });
 
-  test("reopens an issue closed as fixed: the spec flakes again", () => {
-    const closed = issue({ state: "CLOSED", stateReason: "COMPLETED" });
+  const fixed = (closedAt: string): TriageIssue =>
+    issue({ state: "CLOSED", stateReason: "COMPLETED", closedAt });
 
-    expect(triagePlan([flake], [closed], REPO)).toEqual([
+  test("reopens an issue closed as fixed when the spec flaked after the close", () => {
+    expect(triagePlan([flake], [fixed("2026-12-02T12:00:00.000Z")], REPO)).toEqual([
       { kind: "update", number: 7, body: issueBody(flake, REPO), reopen: true },
     ]);
   });
 
-  test("respects an issue closed as not planned", () => {
-    const declined = issue({ state: "CLOSED", stateReason: "NOT_PLANNED" });
+  test("leaves an issue closed as fixed alone while its runs all predate the close", () => {
+    const closedAfterRuns = fixed("2026-12-03T12:00:00.000Z");
+
+    expect(triagePlan([flake], [closedAfterRuns], REPO)).toEqual([]);
+    expect(
+      triagePlan([flake], [{ ...closedAfterRuns, body: issueBody(flake, REPO) }], REPO),
+    ).toEqual([]);
+  });
+
+  test.each(["NOT_PLANNED", "DUPLICATE"])("respects an issue closed as %s", (stateReason) => {
+    const declined = issue({ state: "CLOSED", stateReason, closedAt: "2026-12-02T12:00:00.000Z" });
 
     expect(triagePlan([flake], [declined], REPO)).toEqual([]);
   });
 
   test("prefers the open issue when a spec has an open and a closed one", () => {
-    const closed = issue({ number: 5, state: "CLOSED", stateReason: "COMPLETED" });
+    const closed = { ...fixed("2026-12-02T12:00:00.000Z"), number: 5 };
 
     expect(triagePlan([flake], [closed, issue({})], REPO).map((a) => a.kind)).toEqual(["update"]);
     expect(triagePlan([flake], [closed, issue({})], REPO)[0]).toMatchObject({ number: 7 });

@@ -3,6 +3,7 @@
 // open, update or reopen for them. Each issue carries a hidden marker with
 // its spec's key, so a spec keeps one issue however often the job runs.
 import { createHash } from "node:crypto";
+import { posix } from "node:path";
 
 import type { FlakyLedger, FlakySpec } from "./flaky-ledger";
 
@@ -20,8 +21,10 @@ export type RepeatFlake = { key: string; spec: FlakySpec; runs: Array<FlakeRun> 
 export type TriageIssue = {
   number: number;
   state: "OPEN" | "CLOSED";
-  /** Why it was closed: `COMPLETED` (fixed) or `NOT_PLANNED`; null while open. */
+  /** Why it was closed (`COMPLETED`, `NOT_PLANNED`, `DUPLICATE`); null while open. */
   stateReason: string | null;
+  /** When it was closed, ISO 8601; null while open. */
+  closedAt: string | null;
   body: string;
 };
 
@@ -89,6 +92,15 @@ const inline = (text: string): string =>
     .replaceAll("|", String.raw`\|`)
     .replaceAll("\n", " ");
 
+/**
+ * The spec's path from the repo root. Playwright reports `file` relative to
+ * the config's top-level testDir (`apps/e2e/tests`), so the `web` project's
+ * specs come as `../web-tests/…`.
+ */
+export function specPath(spec: FlakySpec): string {
+  return posix.join("apps/e2e/tests", spec.file);
+}
+
 export function issueTitle(spec: FlakySpec): string {
   return `Flaky e2e: [${spec.project}] ${spec.title}`.slice(0, 250);
 }
@@ -102,7 +114,7 @@ export function issueBody(flake: RepeatFlake, repoUrl: string): string {
     `This e2e spec failed and then passed on a retry in **${runs.length} runs** on \`main\` in the last ${WINDOW_DAYS} days. A retry hides it, so CI stays green.`,
     "",
     `- Project: \`${inline(spec.project)}\``,
-    `- File: \`apps/e2e/${inline(spec.file)}\``,
+    `- File: \`${inline(specPath(spec))}\``,
     `- Spec: ${inline(spec.title)}`,
     "",
     "| Run | Commit | When |",
@@ -118,8 +130,9 @@ export function issueBody(flake: RepeatFlake, repoUrl: string): string {
   ].join("\n");
 }
 
-// The spec's issue to keep up to date: an open one first, else one closed as
-// fixed (it regressed). One closed as not planned is left closed.
+// The spec's issue to keep up to date: an open one first, else the latest
+// one closed as fixed. An issue closed for any other reason (not planned, a
+// duplicate) means someone decided against it, so the spec is left alone.
 function issueFor(
   key: string,
   issues: ReadonlyArray<TriageIssue>,
@@ -131,11 +144,19 @@ function issueFor(
     return open;
   }
 
-  if (mine.some((issue) => issue.stateReason === "NOT_PLANNED")) {
+  if (mine.some((issue) => issue.stateReason !== "COMPLETED")) {
     return "declined";
   }
 
   return mine.toSorted((a, b) => b.number - a.number)[0] ?? null;
+}
+
+// A spec whose issue was closed as fixed has regressed only if it flaked
+// after the close: the runs before it are what the fix was for.
+function flakedSince(flake: RepeatFlake, closedAt: string | null): boolean {
+  const closed = closedAt === null ? Number.NEGATIVE_INFINITY : Date.parse(closedAt);
+
+  return flake.runs.some((run) => Date.parse(run.date) > closed);
 }
 
 /** What to do on GitHub for each repeat-flaky spec. */
@@ -158,7 +179,7 @@ export function triagePlan(
 
     const reopen = existing.state === "CLOSED";
 
-    if (!reopen && existing.body === body) {
+    if (reopen ? !flakedSince(flake, existing.closedAt) : existing.body === body) {
       return [];
     }
 
