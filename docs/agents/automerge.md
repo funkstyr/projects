@@ -22,28 +22,37 @@ Whatever the tier, the agent adds `automerge` only when:
 
 ### High risk: never labelled by an agent
 
-A PR is high risk if it changes any of the following. The exact paths are `GATE_CONFIG` and `HIGH_RISK_PATHS` in [`scripts/risk-tier.ts`](../../scripts/risk-tier.ts), so change them there, not here. The PR quality report shows each PR's tier, and the **`risk` check** (`.github/workflows/risk.yml`) enforces it: a high-risk PR labelled `automerge` fails it until a person approves the PR or adds `automerge-override`. The check runs the base branch's copy of the rules, read through the GitHub API, so a PR can't lower its own tier.
+A PR is high risk if it changes any path below. The list comes from `GATE_CONFIG`, `GATE_SCRIPTS` and `HIGH_RISK_PATHS` in [`scripts/risk-tier.ts`](../../scripts/risk-tier.ts): change them there, then copy the list here (`scripts/risk-tier-repo.test.ts` fails until the two agree and prints the list to paste). `GATE_SCRIPTS` is every script the quality gate runs, and that test fails when a new one is missing from it. The PR quality report shows each PR's tier, and the **`risk` check** (`.github/workflows/risk.yml`) enforces it: a high-risk PR labelled `automerge` fails it until a person approves the PR or adds `automerge-override`. The check runs the base branch's copy of the rules, read through the GitHub API, so a PR can't lower its own tier.
 
-- **the gates themselves**: the coverage policy and baseline, the oxlint config and local plugins (`tools/oxlint/`), `knip.jsonc`, `lefthook.yml`, `turbo.json`, everything under `.claude/` (settings, hooks, skills, markdown included), the risk-tier and risk-gate scripts, `audit-ignore.json` and `.github/zizmor.yml`
+Test files under the areas below keep their own tier; under the gates and instructions (the first bullet), every file counts, markdown included.
 
-- authentication or sessions (`packages/auth`, the api's account and session routers, `apps/web`'s auth middleware)
-- the database schema or migrations (`packages/db`)
-- the Room protocol, its limits or feature flags (`packages/room-protocol`), or how a Room or Durable Object stores state (`room-server`, `rooms-worker` storage)
-- the shape of what players have saved or what is archived: browser saves and their schemas (`session-codec`, `local-store` rows), Game archives, analytics signals
-- deploy and hosting config (`wrangler.*`, `Dockerfile`s, `docker-compose.yml`, `.github/workflows/`), secrets or env schemas (`packages/env`)
-- security-sensitive code (CORS, origin checks, rate limits, input validation at a trust boundary)
-- dependency versions beyond a minor bump, or a new runtime dependency (the script can't tell a minor bump from a major one, so this rule stays a judgement call)
+<!-- risk-tier:begin (generated from scripts/risk-tier.ts) -->
 
-It is also high risk if it:
+- **the gates themselves, and the instructions and policy agents are judged by**: every script the quality gate runs (`GATE_SCRIPTS`), `{coverage-policy,coverage-baseline,mutation-baseline,audit-ignore,doctor.config}.json`, `oxlint.config.ts`, `.oxfmtrc.json`, `tools/oxlint/**`, `knip.jsonc`, `lefthook.yml`, `turbo.json`, `package.json`, `tsconfig.json`, `vitest.config.ts`, `packages/config/**`, `.github/zizmor.yml`, `.claude/**`, `.agents/**`, `skills-{lock,vendored}.json`, `**/CLAUDE.md`, `AGENTS.md`, `docs/agents/**`
+- **authentication or sessions**: `packages/auth/**`, `packages/api/src/routers/account.ts`, `packages/api/src/lib/**`, `apps/web/src/middleware/**`
+- **database schema or migrations**: `packages/db/**`
+- **Room protocol or Room state**: `packages/room-protocol/**`, `packages/room-server/**`, `apps/rooms-worker/src/{room-store,room-object,lobby-object,room-loader,event-log}.ts`
+- **saves, archives or analytics**: `**/session-codec.ts`, `packages/local-store/**`, `packages/*/src/{storage,legacy-storage}.ts`, `packages/idle-rpg/src/store/**`, `**/game-archive.ts`, `apps/server/src/royalty-archive-sink.ts`, `apps/rooms-worker/src/analytics-writer.ts`, `packages/royalty/src/room-signals.ts`
+- **deploy, hosting or env config**: `**/wrangler.*`, `**/Dockerfile`, `docker-compose.yml`, `.github/workflows/**`, `.github/actions/**`, `packages/env/**`, `apps/rooms-worker/src/worker-env.ts`
+- **security-sensitive code**: `apps/server/src/index.ts`, `apps/rooms-worker/src/{worker,routes}.ts`
+- **the app shell or routing**: `packages/game-shell/src/{app-shell,nav-header}.tsx`, `apps/*/src/router.tsx`, `apps/*/src/routes/__root.tsx`
 
-- is larger than about **800 changed lines**, not counting tests, e2e specs and docs
-- reworks the app shell or navigation shared by every page (`AppShell`, the site header, routing)
+<!-- risk-tier:end -->
+
+The script can't see these, so the agent judges them, and they are high risk too:
+
+- security-sensitive code outside the paths above: CORS, origin checks, rate limits, input validation at a trust boundary
+- secrets, or env schemas outside the paths above
+- dependency versions beyond a minor bump, or a new runtime dependency (the script can't tell a minor bump from a major one)
+- a rework of the app shell or navigation shared by every page
+
+It is also high risk if it is larger than about **800 changed lines**, not counting tests, e2e specs and docs.
 
 ### Low risk: labelled
 
 - tests, test helpers or e2e specs only
-- docs, `CLAUDE.md`, `CONTEXT.md`, ADRs or comments only (skills live under `.claude/`, so they're high)
-- tooling outside the shipped apps (`scripts/`, the format config, e2e and PR-media tooling) that `bun check` exercises, except the gates above
+- docs, `CONTEXT.md`, ADRs or comments only (agent instructions and policy are high: any `CLAUDE.md`, `AGENTS.md`, `docs/agents/` and skills)
+- tooling outside the shipped apps (`scripts/`, e2e and PR-media tooling) that `bun check` exercises, except the gate scripts and configs above
 - a refactor with no behaviour change, covered by existing tests
 
 ### Medium risk: labelled
