@@ -37,12 +37,20 @@ export function scriptPaths(text: string): Array<string> {
   );
 }
 
-/** The gate's entry scripts: each manifest step's package script, and every caller's. */
+/**
+ * The gate's entry scripts: each manifest step's package script (or the script path a CI-only
+ * step names directly, `scripts/check-pr-title.ts`), and every caller's.
+ */
 export function gateRoots(read: ReadFile): Array<string> {
   const pkg = read("package.json");
   const { scripts = {} } = pkg === undefined ? {} : packageSchema.parse(JSON.parse(pkg));
 
-  const fromSteps = GATE.flatMap((step) => scriptPaths(scripts[step.command.at(-1) ?? ""] ?? ""));
+  const fromSteps = GATE.flatMap((step) =>
+    scriptPaths(scripts[step.command.at(-1) ?? ""] ?? "").concat(
+      scriptPaths(step.command.join(" ")),
+    ),
+  );
+
   const fromCallers = GATE_CALLERS.flatMap((caller) => scriptPaths(read(caller) ?? ""));
 
   return [...new Set([...fromSteps, ...fromCallers])].toSorted();

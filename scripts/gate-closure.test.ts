@@ -29,7 +29,7 @@ describe("scriptPaths", () => {
 });
 
 describe("gateRoots", () => {
-  test("takes each manifest step's package script and every caller's scripts", () => {
+  test("takes each manifest step's package script or script path, and every caller's scripts", () => {
     const read = tree({
       "package.json": JSON.stringify({
         scripts: {
@@ -41,10 +41,16 @@ describe("gateRoots", () => {
       ".github/workflows/ci.yml": "run: bun scripts/coverage.ts",
     });
 
+    // The CI-only steps name their script directly (`scripts/check-pr-title.ts`).
     expect(gateRoots(read)).toEqual([
+      "scripts/ai-review-gate.ts",
+      "scripts/bundle-report.ts",
       "scripts/check-exports.ts",
+      "scripts/check-pr-title.ts",
       "scripts/coverage.ts",
+      "scripts/mutation.ts",
       "scripts/pre-commit-oxlint.sh",
+      "scripts/risk-gate.ts",
     ]);
   });
 });

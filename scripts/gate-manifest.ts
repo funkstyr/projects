@@ -2,8 +2,9 @@
 // (.claude/hooks/stop-fix-and-check.sh, every turn), `bun check` (the full
 // local gate) and CI (the workflow that must carry it). `bun scripts/gate.ts`
 // runs `bun check` and the hook's steps from this list, and
-// scripts/gate-manifest.test.ts fails when a step marked for CI is missing
-// from its workflow. Add a gate here, not to one of them by hand.
+// scripts/gate-manifest.test.ts fails both ways: when a step marked for CI is
+// missing from its workflow, and when a workflow runs a `bun` step that is
+// neither here nor in CI_NOT_GATES. Add a gate here, not to one of them by hand.
 //
 // No imports, so the Stop hook still reports in a tree whose `bun install`
 // hasn't run or failed.
@@ -175,7 +176,75 @@ export const GATE: ReadonlyArray<GateStep> = [
     ci: "ci.yml",
     why: "hook and check: the Playwright suite takes minutes; run it when UI or realtime behaviour changes",
   },
+  {
+    name: "coverage floor and ratchet",
+    command: ["scripts/coverage.ts"],
+    hook: false,
+    check: false,
+    ci: "ci.yml",
+    why: "hook and check: it reads every package's coverage run (minutes) and main's totals, a CI artifact; `bun run coverage` locally",
+  },
+  {
+    name: "bundle budget",
+    command: ["scripts/bundle-report.ts"],
+    hook: false,
+    check: false,
+    ci: "ci.yml",
+    why: "hook and check: it compares against main's sizes, a CI artifact; after a build, it prints the sizes locally",
+  },
+  {
+    name: "mutation ratchet",
+    command: ["scripts/mutation.ts"],
+    hook: false,
+    check: false,
+    ci: "mutation.yml",
+    why: "hook and check: minutes per module; nightly and on the `mutation` label; `bun run mutation` locally",
+  },
+  // CI only, on a pull request: they read its title, labels, reviews and check runs.
+  {
+    name: "risk gate",
+    command: ["scripts/risk-gate.ts"],
+    hook: false,
+    check: false,
+    ci: "risk.yml",
+    why: "hook and check: it reads the PR's labels and reviews",
+  },
+  {
+    name: "ai-review gate",
+    command: ["scripts/ai-review-gate.ts"],
+    hook: false,
+    check: false,
+    ci: "ai-review.yml",
+    why: "hook and check: it waits for Pullfrog's check run on the PR's head",
+  },
+  {
+    name: "conventional PR title",
+    command: ["scripts/check-pr-title.ts"],
+    hook: false,
+    check: false,
+    ci: "pr-title.yml",
+    why: "hook and check: it reads the PR's title",
+  },
 ];
+
+/**
+ * The `bun` steps workflows run that gate nothing, each with why. A workflow step that is in
+ * neither this nor GATE fails scripts/gate-manifest.test.ts: decide which it is.
+ */
+export const CI_NOT_GATES = {
+  install: "setup: installs dependencies",
+  "build:packages": "setup: builds the packages the steps after it read",
+  "scripts/risk-report.ts": "report: the risk section of the PR quality report; risk-gate.ts gates",
+  "scripts/e2e-report.ts": "report: summarizes e2e failures; the e2e step gates",
+  "scripts/quality-report.ts": "report: renders the PR quality report from the gates' sections",
+  deploy: "deploy: the rooms-worker Worker (`bun --filter rooms-worker deploy`), after CI passes",
+  "preview:deploy": "deploy: hosts a branch as a Preview",
+  "preview:delete": "deploy: removes a Preview",
+  "scripts/preview-name.ts": "deploy: names a branch's Preview",
+  "scripts/preview-comment.ts": "deploy: comments a Preview's URL on its PR",
+  "agent-evals": "eval: a paid run the owner starts by hand; its results are read, not gated on",
+  "scripts/flaky-triage-run.ts": "triage: files and updates flaky-test issues",
+} as const satisfies Record<string, string>;
 
 export function stepsFor(surface: "hook" | "check"): ReadonlyArray<GateStep> {
   return GATE.filter((step) => (surface === "hook" ? step.hook !== false : step.check));
@@ -216,6 +285,39 @@ export function ciDrift(
           `${step.name}: no \`bun ${script}\` (or \`bun run ${script}\`) in .github/workflows/${step.ci}`,
         ];
   });
+}
+
+// A `bun` command at the start of a shell command (a line, after `&&` / `;` / `|` / `(`, after
+// `if` / `then` / `while` / `!`…), past env assignments, and the script it runs: `bun run x`,
+// `bun x` and `bun --filter web x` all give `x`.
+const BUN_COMMAND =
+  /(?:^\s*|[;&|(]\s*|\b(?:if|then|elif|else|do|while|until)\s+|!\s+)(?:[A-Za-z_]\w*=(?:"[^"]*"|'[^']*'|\S*)\s+)*bun\s+(?:--?[\w-]+(?:[= ](?!run\b)[^\s-]\S*)?\s+)*(?:run\s+)?([^\s;&|)-][^\s;&|)]*)/gm;
+
+/** The scripts the `bun` commands in a step's `run:` text run, in order. */
+export function ciInvocations(run: string): Array<string> {
+  return [...run.matchAll(BUN_COMMAND)].flatMap((match) =>
+    match[1] === undefined ? [] : [match[1]],
+  );
+}
+
+/**
+ * Each `bun` step a workflow runs that is neither a gate step for that workflow nor in
+ * CI_NOT_GATES, as a sentence. `runs` maps a workflow's file name to its steps' `run:` texts.
+ */
+export function unlistedCiSteps(
+  steps: ReadonlyArray<GateStep>,
+  runs: Readonly<Record<string, ReadonlyArray<string>>>,
+): Array<string> {
+  return Object.entries(runs).flatMap(([workflow, texts]) =>
+    [...new Set(texts.flatMap(ciInvocations))].flatMap((script) =>
+      Object.hasOwn(CI_NOT_GATES, script) ||
+      steps.some((step) => step.ci === workflow && step.command.at(-1) === script)
+        ? []
+        : [
+            `${workflow} runs \`bun ${script}\`, which isn't in the gate manifest (GATE) or CI_NOT_GATES`,
+          ],
+    ),
+  );
 }
 
 export type StepResult = { step: GateStep; ok: boolean; output: string };
