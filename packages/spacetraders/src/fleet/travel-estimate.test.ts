@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 
-import { canAfford, navigateEstimate, travelDistance } from "./travel-estimate";
+import { canAfford, navigateEstimate, travelDistance, warpEstimate } from "./travel-estimate";
 
 // The recorded flight: X1-DG43-A1 (20, -18) to X1-DG43-BE5F (13, 25) at engine speed 36, in
 // CRUISE, used 44 fuel and took 46 s (fixtures/navigate.json).
@@ -38,4 +38,13 @@ it("a ship can afford a flight its tank covers; one with no tank always can", ()
   expect(canAfford({ current: 44, capacity: 400 }, 44)).toBe(true);
   expect(canAfford({ current: 30, capacity: 400 }, 44)).toBe(false);
   expect(canAfford({ current: 0, capacity: 0 }, 44)).toBe(true);
+});
+
+// X1-DG43 (-4210, 7310) to X1-KV7 (-4510, 7710), 500 apart (fixtures/systems.json).
+it("a warp takes twice a navigate's time over the same distance, for the same fuel", () => {
+  // 500 × 50 / 36 + 15 = 709.4; 500 × 25 / 36 + 15 = 362.2; 500 × 300 / 36 + 15 = 4181.7.
+  expect(warpEstimate(500, "CRUISE", SPEED)).toEqual({ fuel: 500, seconds: 709 });
+  expect(warpEstimate(500, "BURN", SPEED)).toEqual({ fuel: 1000, seconds: 362 });
+  expect(warpEstimate(500, "DRIFT", SPEED)).toEqual({ fuel: 1, seconds: 4182 });
+  expect(warpEstimate(500, "STEALTH", SPEED)).toEqual({ fuel: 500, seconds: 709 });
 });

@@ -28,6 +28,8 @@ import { atJumpGate } from "./jump-block";
 import { JumpSection } from "./jump-section";
 import { systemWaypointsQuery } from "./system-waypoints-query";
 import { useShipMutation } from "./use-ship-mutation";
+import { canWarp } from "./warp-items";
+import { WarpSection } from "./warp-section";
 
 type NavigateDialogProps = {
   ship: Ship;
@@ -40,7 +42,8 @@ type NavigateDialogProps = {
 
 // Pick a waypoint in the ship's current system and fly there, each with its estimated fuel and
 // time in the ship's flight mode (changeable here); one the tank can't cover is disabled. At a
-// jump gate, it also offers a jump to the systems the gate connects to.
+// jump gate, it also offers a jump to the systems the gate connects to; with a warp drive, a warp
+// to a known system.
 export function NavigateDialog({
   ship,
   disabled,
@@ -169,6 +172,8 @@ export function NavigateDialog({
         </DialogFooter>
 
         {atJumpGate(ship) ? <JumpSection ship={ship} open={open} onJumped={close} /> : null}
+
+        {canWarp(ship) ? <WarpSection ship={ship} open={open} onWarped={close} /> : null}
       </DialogContent>
     </Dialog>
   );

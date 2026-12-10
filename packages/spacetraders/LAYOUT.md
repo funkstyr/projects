@@ -167,14 +167,18 @@ src/
 ├── fleet/ship-capabilities.ts       # shipCapabilities (survey, extract, siphon, refine from mounts and modules, typed by the generated symbols), refineProducts, CAPABILITY_LABELS, actionBlock(ship, action, coolingDown): In transit, Not in orbit, Not at an asteroid / a gas giant (the nav's waypoint type), Cooling down, Hold full
 ├── fleet/ship-capabilities.test.ts  # Each mount and module, every tier; each reason in order
 ├── fleet/action-button.tsx          # A ship action button with its reason (aria-describedby) and its error inline
-├── fleet/navigate-dialog.tsx        # Dialog: the flight mode (FlightModeSelect) and a waypoint in the ship's system, each with its estimated fuel and time (destinationItems), navigate; `label` (trigger text) and `preset` (a waypoint chosen each time it opens); at a jump gate, also JumpSection
+├── fleet/navigate-dialog.tsx        # Dialog: the flight mode (FlightModeSelect) and a waypoint in the ship's system, each with its estimated fuel and time (destinationItems), navigate; `label` (trigger text) and `preset` (a waypoint chosen each time it opens); at a jump gate, also JumpSection; with a warp drive, WarpSection
 ├── fleet/jump-block.ts              # atJumpGate (the ship's waypoint is a JUMP_GATE); jumpBlock: why it can't jump now (In transit, Orbit first, Cooling down) or undefined
 ├── fleet/jump-block.test.ts         # Gate detection and each reason
 ├── fleet/jump-section.tsx           # JumpSection: the gate's connections (public, 1h stale; recorded as known systems, gate) as "<system> through <gate>", Jump through useShipMutation, disabled with jumpBlock's reason
 ├── fleet/jump.test.tsx              # Jump offered only at a gate, its connections listed, the jump posted and the ship in its new system (known), Cooling down
+├── fleet/warp-items.ts              # canWarp (a warp drive fitted); warpItems: each loaded known system but the ship's own, with warpEstimate fuel and time from it, or Not enough fuel (disabled)
+├── fleet/warp-items.test.ts         # Warp drive detection, estimates, out-of-range systems, nothing before the ship's system loads
+├── fleet/warp-section.tsx           # WarpSection: "Warp to" (known systems, each loaded with getSystem; warpItems) then "Arrive at" (that system's waypoints), Warp through useShipMutation
+├── fleet/warp.test.tsx              # Warp offered only with a warp drive, estimates, Not enough fuel, the warp posted and the ship's nav and fuel from the response
 ├── fleet/destination-items.ts       # destinationItems(waypoints, ship): every other waypoint with "~N fuel · ~time (est.)" from the ship's waypoint in its flight mode, or disabled "Not enough fuel (~N)"; "no fuel" for a ship with no tank
 ├── fleet/destination-items.test.ts  # Own waypoint left out, a probe, origin from the route when unlisted
-├── fleet/travel-estimate.ts         # FLIGHT_MODES (multiplier and fuel per mode, one block, source noted: CRUISE checked against fixtures/navigate.json, the others community constants), travelDistance, navigateEstimate (rounded distance, at least 1; round(distance × multiplier / speed + 15) s; throws when not finite), canAfford
+├── fleet/travel-estimate.ts         # FLIGHT_MODES (multiplier and fuel per mode, one block, source noted: CRUISE checked against fixtures/navigate.json, the others community constants), travelDistance, navigateEstimate (rounded distance, at least 1; round(distance × multiplier / speed + 15) s; throws when not finite), canAfford, warpEstimate (navigate's fuel, warp time multipliers: CRUISE 50, BURN 25, DRIFT 300, STEALTH 50, community constants, unverified)
 ├── fleet/travel-estimate.test.ts    # The recorded flight (44 fuel, 46 s), each mode worked by hand, zero distance, affordability
 ├── fleet/travel-estimate.properties.test.ts # fast-check: finite, at least 1 fuel and 15 s, never less for a longer trip; a zero engine speed throws
 ├── fleet/navigate-estimates.test.tsx # The dialog's estimate per waypoint, a flight-mode change in the dialog updating them, Not enough fuel disabled; a chosen waypoint turned unaffordable disables Go with the reason

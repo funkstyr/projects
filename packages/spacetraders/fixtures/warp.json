@@ -1,0 +1,43 @@
+[
+  {
+    "method": "POST",
+    "path": "/my/ships/PRJ-FX-XDKL258-1/warp",
+    "status": 200,
+    "body": {
+      "data": {
+        "fuel": {
+          "current": 100,
+          "capacity": 600,
+          "consumed": {
+            "amount": 500,
+            "timestamp": "2026-12-07T18:00:00.000Z"
+          }
+        },
+        "nav": {
+          "systemSymbol": "X1-KV7",
+          "waypointSymbol": "X1-KV7-A1",
+          "route": {
+            "destination": {
+              "symbol": "X1-KV7-A1",
+              "type": "PLANET",
+              "systemSymbol": "X1-KV7",
+              "x": 3,
+              "y": -9
+            },
+            "origin": {
+              "symbol": "X1-DG43-A1",
+              "type": "PLANET",
+              "systemSymbol": "X1-DG43",
+              "x": 20,
+              "y": -18
+            },
+            "departureTime": "2026-12-07T18:00:00.000Z",
+            "arrival": "2026-12-07T18:11:49.000Z"
+          },
+          "status": "IN_TRANSIT",
+          "flightMode": "CRUISE"
+        }
+      }
+    }
+  }
+]
