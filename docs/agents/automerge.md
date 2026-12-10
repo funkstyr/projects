@@ -19,6 +19,11 @@ Whatever the tier, the agent adds `automerge` only when:
 1. `bun check`, `bun e2e` and the merge-ready gate passed locally, with no must-fix review findings.
 2. It is not stacked (its base is `main`), and it is rebased onto the latest `origin/main`: a branch behind `main` doesn't get the label until it is rebased and its checks re-run.
 3. No issue, PRD or review comment left a decision open (`ready-for-human`, a HITL slice, an unanswered question in the PR).
+4. **Every AI-review finding is fixed or filed.** Pullfrog has finished its run on the head commit (its `pullfrog` check is green), and each finding it raised (blocking or not) is either fixed in the PR or filed as an issue linked in the PR body. A clean re-review of a fix push posts no new review, only "No new issues" in that check run, so a push means waiting for the run, not for a review. #515 merged with three real findings from a review that had already landed.
+
+### The `ai-review` check
+
+The **`ai-review` check** (`.github/workflows/ai-review.yml`, rules in [`scripts/ai-review-gate.ts`](../../scripts/ai-review-gate.ts)) holds a PR labelled `automerge` until Pullfrog has finished a run on its head commit (its `pullfrog` check run, from the Pullfrog app, ended `success`), so auto-merge can't land code no review has seen. It reads the check run rather than PR reviews: a clean re-review posts no review, and a check run's commit is fixed when it starts. A PR without the label passes at once. A run can be cancelled or never start, so the check gives up after 20 minutes and fails, asking for a person: they review the head and add `automerge-override` (which also lifts the `risk` check), or remove `automerge`. It only waits for the review; dealing with the findings is rule 4 above. Like `risk`, it runs the base branch's copy of its script and reads the PR through the GitHub API. It holds a merge only once it is one of `main`'s required checks, a branch-protection setting the maintainer makes.
 
 ### High risk: never labelled by an agent
 

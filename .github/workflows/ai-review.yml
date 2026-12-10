@@ -1,0 +1,49 @@
+# The `ai-review` check: a PR labelled `automerge` waits until the AI reviewer (Pullfrog) has
+# finished a run on its head commit (its `pullfrog` check run), so auto-merge can't land code
+# no review has seen. It gives up after 20 minutes, since a run can be cancelled; then a person
+# reviews and adds `automerge-override`. scripts/ai-review-gate.ts has the rules.
+#
+# Safe on any PR, forks included: it checks out the base commit, never the PR's head, runs no
+# install, and reads the PR's labels and check runs through the GitHub API with a read-only token.
+# scripts/ai-review-gate.test.ts holds this file to that.
+
+name: AI review
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, labeled, unlabeled]
+  pull_request_review:
+    types: [submitted, dismissed]
+
+permissions: {}
+
+# A newer event (a push, a label, the review itself) replaces a run still waiting.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  ai-review:
+    name: ai-review
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      pull-requests: read
+      checks: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: package.json
+
+      - name: Wait for the AI review of the head commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: bun scripts/ai-review-gate.ts

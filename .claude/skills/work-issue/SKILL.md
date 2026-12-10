@@ -95,7 +95,7 @@ bun scripts/next-issue.ts --stack-on <PR>   # override: plan every issue on top 
    - **Not yours?** Apply step 7's first check: a failure in a spec or test the branch didn't touch, red on `main` too (`gh run list --branch main --workflow CI --limit 5`), is left alone and said in the PR body with its issue. Green on `main` means the branch is involved even if the file isn't: find how (a shared package that sends every suite to run at once, a fixture the change reaches), and name it in the PR body.
    - **Yours:** reproduce it locally with the failing step's own command, fix the cause (step 7's checks still hold: siblings, no timeout-only fix), run `bun check`, push, and watch again.
 
-   Stop after three rounds that end red, and report the failing check, its log line and what you tried, rather than chasing it further. Add `automerge` (if the PR's risk allows it) only once the checks are green.
+   Stop after three rounds that end red, and report the failing check, its log line and what you tried, rather than chasing it further. Add `automerge` (if the PR's risk allows it) only once the checks are green and the AI review of the head commit has been dealt with: **each finding is fixed, or filed as an issue linked in the PR body**, blocking or not. A fix push needs its own Pullfrog run before the label (a clean one posts no review, only "No new issues" in its `pullfrog` check); the `ai-review` check holds an `automerge` PR until that run finishes ([docs/agents/automerge.md](../../../docs/agents/automerge.md)).
 
 10. **Report** the PR URL, each acceptance criterion → the test covering it, and any follow-ups noted.
 

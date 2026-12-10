@@ -18,6 +18,7 @@ const GATE_CALLERS: ReadonlyArray<string> = [
   ".claude/hooks/stop-fix-and-check.sh",
   ".github/workflows/ci.yml",
   ".github/workflows/risk.yml",
+  ".github/workflows/ai-review.yml",
   ".github/workflows/mutation.yml",
 ];
 
