@@ -98,6 +98,8 @@ function strykerConfig(m: MutationModule) {
   };
 }
 
+const modules = selectModules();
+
 // The Stryker run in progress, for the signal handlers below.
 let running: Subprocess | undefined;
 
@@ -126,7 +128,7 @@ async function interrupted(signal: "SIGINT" | "SIGTERM"): Promise<never> {
     await running.exited;
   }
 
-  reportSweep(sweepSandboxes(process.cwd(), MUTATION_MODULES));
+  reportSweep(sweepSandboxes(process.cwd(), modules));
   process.exit(signal === "SIGINT" ? 130 : 143);
 }
 
@@ -174,10 +176,10 @@ async function score(m: MutationModule): Promise<number> {
 
 await mkdir(`${WORK_DIR}/configs`, { recursive: true });
 
-// What a killed run (SIGKILL, a closed laptop) left behind.
-reportSweep(sweepSandboxes(process.cwd(), MUTATION_MODULES));
+// What a killed run (SIGKILL, a closed laptop) left behind, in this run's packages only: another
+// run on other modules may be using its own sandbox. Two runs on one package still collide.
+reportSweep(sweepSandboxes(process.cwd(), modules));
 
-const modules = selectModules();
 const current: Scores = {};
 
 const failed: Array<string> = [];
