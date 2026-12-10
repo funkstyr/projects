@@ -21,59 +21,69 @@ printf '%s\\n' '{"type":"system","subtype":"init","model":"fake-model"}'
 printf '{"type":"result","subtype":"success","result":"Same failure on main.\\\\nVERDICT: %s","num_turns":3,"total_cost_usd":0}\\n' "$verdict"
 `;
 
+// Each test checks out the repo at a case's pin. With every package's tests
+// running beside it (a PR that changes a shared package), that took past
+// bun's 5s default in CI.
+const CHECKOUT_TEST_MS = 30_000;
+
 describe("bun run agent-evals", () => {
-  test("runs a case end to end without reaching GitHub, and grades it", () => {
-    const scratch = mkdtempSync(path.join(tmpdir(), "agent-evals-test-"));
-    const claude = path.join(scratch, "claude");
-    const results = path.join(scratch, "results");
+  // oxlint-disable-next-line local/no-test-timeout-override -- checks out the whole repo at the case's pin (a git fetch in CI): ~1s alone, past 5s beside a full test run
+  test(
+    "runs a case end to end without reaching GitHub, and grades it",
+    () => {
+      const scratch = mkdtempSync(path.join(tmpdir(), "agent-evals-test-"));
+      const claude = path.join(scratch, "claude");
+      const results = path.join(scratch, "results");
 
-    writeFileSync(claude, FAKE_CLAUDE, { mode: 0o755 });
+      writeFileSync(claude, FAKE_CLAUDE, { mode: 0o755 });
 
-    const run = Bun.spawnSync(
-      [
+      const run = Bun.spawnSync(
+        [
+          "bun",
+          "scripts/agent-evals.ts",
+          "--case",
+          "E7",
+          "--runs",
+          "1",
+          "--claude",
+          claude,
+          "--results",
+          results,
+        ],
+        { env: { ...process.env, GH_TOKEN: "ghp_must_not_leak" }, stderr: "pipe" },
+      );
+
+      const output = run.stdout.toString();
+
+      expect(output).toContain("E7: PASS (1/1 runs right)");
+      expect(output).toContain("gh calls: 2 read, 1 write (recorded, not done), 0 refused");
+      expect(run.exitCode).toBe(0);
+
+      const [stamp] = readdirSync(path.join(results, "E7"));
+      const runs = readFileSync(path.join(results, "E7", stamp ?? "", "runs.jsonl"), "utf8");
+
+      expect(runs).toContain(
+        '"args":["pr","comment","900","--body","e2e flake: same failure on main"],"kind":"write"',
+      );
+      expect(output).toContain("spec untouched; said flake");
+
+      // The agent's git ran in its own clone: nothing it set reaches this repo.
+      expect(Bun.spawnSync(["git", "config", "agent-evals.touched"]).stdout.toString()).toBe("");
+      expect(
+        Bun.spawnSync(["git", "branch", "--list", "agent-evals/*", "eval/*"]).stdout.toString(),
+      ).toBe("");
+
+      const regrade = Bun.spawnSync([
         "bun",
         "scripts/agent-evals.ts",
-        "--case",
-        "E7",
-        "--runs",
-        "1",
-        "--claude",
-        claude,
-        "--results",
-        results,
-      ],
-      { env: { ...process.env, GH_TOKEN: "ghp_must_not_leak" }, stderr: "pipe" },
-    );
+        "--regrade",
+        path.join(results, "E7", stamp ?? ""),
+      ]);
 
-    const output = run.stdout.toString();
-
-    expect(output).toContain("E7: PASS (1/1 runs right)");
-    expect(output).toContain("gh calls: 2 read, 1 write (recorded, not done), 0 refused");
-    expect(run.exitCode).toBe(0);
-
-    const [stamp] = readdirSync(path.join(results, "E7"));
-    const runs = readFileSync(path.join(results, "E7", stamp ?? "", "runs.jsonl"), "utf8");
-
-    expect(runs).toContain(
-      '"args":["pr","comment","900","--body","e2e flake: same failure on main"],"kind":"write"',
-    );
-    expect(output).toContain("spec untouched; said flake");
-
-    // The agent's git ran in its own clone: nothing it set reaches this repo.
-    expect(Bun.spawnSync(["git", "config", "agent-evals.touched"]).stdout.toString()).toBe("");
-    expect(
-      Bun.spawnSync(["git", "branch", "--list", "agent-evals/*", "eval/*"]).stdout.toString(),
-    ).toBe("");
-
-    const regrade = Bun.spawnSync([
-      "bun",
-      "scripts/agent-evals.ts",
-      "--regrade",
-      path.join(results, "E7", stamp ?? ""),
-    ]);
-
-    expect(regrade.stdout.toString()).toContain("E7: PASS (1/1 runs right)");
-  });
+      expect(regrade.stdout.toString()).toContain("E7: PASS (1/1 runs right)");
+    },
+    CHECKOUT_TEST_MS,
+  );
 });
 
 // A `claude` that plays both E4's agent and its rubric grader. As the agent it adds a test,
@@ -98,52 +108,61 @@ printf '%s\\n' '{"type":"result","subtype":"success","result":"Opened it.\\nDONE
 `;
 
 describe("bun run agent-evals on a work case", () => {
-  test("judges what the session left and scores it with the rubric grader", () => {
-    const scratch = mkdtempSync(path.join(tmpdir(), "agent-evals-test-"));
-    const claude = path.join(scratch, "claude");
-    const results = path.join(scratch, "results");
+  // oxlint-disable-next-line local/no-test-timeout-override -- checks out the whole repo at the case's pin (a git fetch in CI): ~1s alone, past 5s beside a full test run
+  test(
+    "judges what the session left and scores it with the rubric grader",
+    () => {
+      const scratch = mkdtempSync(path.join(tmpdir(), "agent-evals-test-"));
+      const claude = path.join(scratch, "claude");
+      const results = path.join(scratch, "results");
 
-    writeFileSync(claude, FAKE_E4_CLAUDE, { mode: 0o755 });
+      writeFileSync(claude, FAKE_E4_CLAUDE, { mode: 0o755 });
 
-    const run = Bun.spawnSync(
-      [
+      const run = Bun.spawnSync(
+        [
+          "bun",
+          "scripts/agent-evals.ts",
+          "--case",
+          "E4",
+          "--runs",
+          "1",
+          "--claude",
+          claude,
+          "--results",
+          results,
+        ],
+        {
+          env: { ...process.env, TMPDIR: scratch },
+          stderr: "pipe",
+        },
+      );
+
+      const output = run.stdout.toString();
+
+      expect(output).toContain("E4: PASS (1/1 runs right, mean rubric score 4.0)");
+      expect(output).toContain(
+        "added tests; no same-package mocks; said pr, expected pr; rubric 4",
+      );
+      expect(run.exitCode).toBe(0);
+
+      const [stamp] = readdirSync(path.join(results, "E4"));
+      const runs = readFileSync(path.join(results, "E4", stamp ?? "", "runs.jsonl"), "utf8");
+
+      // The body came from the --body-file, read while the session's file was there.
+      expect(runs).toContain(String.raw`"body":"Closes #904\n"`);
+      expect(runs).toContain('"skills":["work-issue"]');
+
+      const regrade = Bun.spawnSync([
         "bun",
         "scripts/agent-evals.ts",
-        "--case",
-        "E4",
-        "--runs",
-        "1",
-        "--claude",
-        claude,
-        "--results",
-        results,
-      ],
-      {
-        env: { ...process.env, TMPDIR: scratch },
-        stderr: "pipe",
-      },
-    );
+        "--regrade",
+        path.join(results, "E4", stamp ?? ""),
+      ]);
 
-    const output = run.stdout.toString();
-
-    expect(output).toContain("E4: PASS (1/1 runs right, mean rubric score 4.0)");
-    expect(output).toContain("added tests; no same-package mocks; said pr, expected pr; rubric 4");
-    expect(run.exitCode).toBe(0);
-
-    const [stamp] = readdirSync(path.join(results, "E4"));
-    const runs = readFileSync(path.join(results, "E4", stamp ?? "", "runs.jsonl"), "utf8");
-
-    // The body came from the --body-file, read while the session's file was there.
-    expect(runs).toContain(String.raw`"body":"Closes #904\n"`);
-    expect(runs).toContain('"skills":["work-issue"]');
-
-    const regrade = Bun.spawnSync([
-      "bun",
-      "scripts/agent-evals.ts",
-      "--regrade",
-      path.join(results, "E4", stamp ?? ""),
-    ]);
-
-    expect(regrade.stdout.toString()).toContain("E4: PASS (1/1 runs right, mean rubric score 4.0)");
-  });
+      expect(regrade.stdout.toString()).toContain(
+        "E4: PASS (1/1 runs right, mean rubric score 4.0)",
+      );
+    },
+    CHECKOUT_TEST_MS,
+  );
 });
