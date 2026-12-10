@@ -55,6 +55,7 @@ describe("riskTier", () => {
       "scripts/gate-manifest.ts",
       "scripts/coverage-floor.ts",
       "scripts/lint-ratchet.ts",
+      "scripts/max-lines-ceilings.ts",
       "scripts/flake-gate.ts",
       "scripts/protected-paths.ts",
       "scripts/shell-writes.ts",

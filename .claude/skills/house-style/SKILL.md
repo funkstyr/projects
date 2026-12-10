@@ -51,9 +51,9 @@ royalty/src/
 
 **Enforced by oxlint.** `max-lines` (in `oxlint.config.ts`) warns on any file over 400 lines, not counting blank lines and comments. It's a warning, not an error: `bun lint` runs without `--deny-warnings`, so it flags a split candidate without failing `bun check`. Treat a new warning as "split it, or argue it's cohesive" — don't leave it standing.
 
-**Ratcheted on PRs.** CI's lint report (`scripts/lint-report.ts`, rules in `scripts/lint-ratchet.ts`) fails a PR when a changed file newly crosses `max-lines`, or a function newly crosses `complexity` (20), compared with the same file on the merge base, and when a file or function already over grows. Staying over at the same size, or shrinking, passes. Files the override below exempts aren't ratcheted.
+**Ratcheted in the gate.** `bun lint:ratchet` (`scripts/lint-report.ts`, rules in `scripts/lint-ratchet.ts`; in the Stop hook, `bun check` and CI) fails when a changed file (uncommitted edits included) newly crosses `max-lines`, or a function newly crosses `complexity` (20), compared with the same file on the merge base with `origin/main`, and when a file or function already over grows. Staying over at the same size, or shrinking, passes.
 
-Exemptions live in one explicit `max-lines: "off"` override in `oxlint.config.ts`: test files by glob, plus named cohesive modules (`packages/royalty/src/engine.ts`, `packages/room-server/src/room-actor.ts`). To exempt another file, add its path to that list with a one-line comment saying why it's one concern. Don't use inline `oxlint-disable` comments for this rule — the list is the single place a reviewer checks.
+Nothing is exempt: the files allowed past 400 lines each have a hard ceiling, an error at their size, in `scripts/max-lines-ceilings.ts` (test files by glob, plus named cohesive modules such as `packages/royalty/src/engine.ts` and `packages/room-server/src/room-actor.ts`). Its test holds each source file's ceiling at its current size, so a ceiling comes down as the file shrinks. To let another file past 400, add it there with a one-line comment saying why it's one concern, at its current size; the file rates high risk. Don't use inline `oxlint-disable` comments for this rule — the list is the single place a reviewer checks.
 
 ## Style: blank-line groups
 
