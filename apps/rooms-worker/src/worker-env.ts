@@ -1,5 +1,6 @@
 import { type } from "arktype";
 
+import { reportInvariantsTo, throwOnInvariants } from "@projects/room-protocol/invariant";
 import { parseAllowedOrigins } from "@projects/room-server/origin";
 
 import { logEvent } from "./log";
@@ -23,6 +24,8 @@ const workerEnv = type({
   // Seated guests' chat in Royalty Rooms: `room-kinds.ts` reads it. A typo ("true") would
   // otherwise read as off without a word.
   GUEST_ROOM_CHAT: "'on' | 'off'",
+  // What a broken runtime invariant does: `applyInvariantMode` reads it.
+  INVARIANTS: "'throw' | 'log'",
   ROOM: "object",
   LOBBY: "object",
   ROYALTY_ANALYTICS: "object",
@@ -38,6 +41,7 @@ export type WorkerEnvCheck =
 export type WorkerEnvInput = {
   ALLOWED_ORIGINS: string;
   GUEST_ROOM_CHAT: string;
+  INVARIANTS: string;
   ROOM?: object;
   LOBBY?: object;
   ROYALTY_ANALYTICS?: object;
@@ -77,4 +81,18 @@ export function envOnce(): (env: WorkerEnvInput) => WorkerEnvCheck {
 // being stopped, but a 500 that says what to fix.
 export function misconfigured(problem: string): Response {
   return new Response(`Rooms are misconfigured: ${problem}`, { status: 500 });
+}
+
+// Sets what a broken invariant does in this isolate: production's `INVARIANTS` "log" logs
+// `invariant_failed` at error level and carries on; anything else throws.
+export function applyInvariantMode(env: { INVARIANTS: string }): void {
+  if (env.INVARIANTS !== "log") {
+    throwOnInvariants();
+
+    return;
+  }
+
+  reportInvariantsTo(({ name, detail }) => {
+    logEvent("invariant_failed", { invariant: name, ...detail }, "error");
+  });
 }

@@ -31,7 +31,8 @@ const quickAnswer = type({ room: type({ slug: "string" }).or("null") });
 export function startWorker(vars: Record<string, string> = {}): TestHarness {
   return createTestHarness({
     root: new URL("..", import.meta.url).pathname,
-    workers: [{ configPath: "./wrangler.jsonc", vars }],
+    // Invariants throw in tests, as in dev and Previews (production's config logs them).
+    workers: [{ configPath: "./wrangler.jsonc", vars: { INVARIANTS: "throw", ...vars } }],
   });
 }
 

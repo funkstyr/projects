@@ -2,7 +2,7 @@ import { afterAll, beforeAll, expect, it } from "vitest";
 
 import { EVENT_LOG_CAP } from "@projects/room-server/room-step";
 
-import { connectGuest, listingOnceItIs, startWorker } from "./harness";
+import { connectGuest, listingOnceItIs, ORIGIN, startWorker } from "./harness";
 
 type StoredEvent = { position: number; kind: string };
 
@@ -156,4 +156,30 @@ it("logs replay_skipped_event for a stored event that no longer decodes", async 
   expect(errors).toMatch(new RegExp(`replay_skipped_event.*chat\\.message_sent.*${position}`, "s"));
 
   back.close();
+});
+
+// A number the Room reads back from its `meta` table that isn't one (`Number()` once made it
+// NaN): the store refuses it as a broken invariant, which throws here as in dev and Previews.
+it("refuses to load a Room whose stored listing count is corrupt", async () => {
+  const slug = "roymeta";
+  const guest = await connectGuest(server, slug, { kind: "royalty", visibility: "public" });
+
+  guest.send("royalty.claim_seat");
+  await listingOnceItIs(server, "royalty", slug, (r) => r?.humanSeats === 1);
+  guest.close();
+
+  const worker = server.getWorker();
+  const storage = await worker.getDurableObjectStorage("ROOM", { name: slug });
+
+  await storage.exec(
+    `INSERT OR REPLACE INTO meta (key, value)
+     VALUES ('listing', 'listed'), ('listing_seats', '1x'), ('listing_queued', '0')`,
+  );
+  await worker.evictDurableObject("ROOM", { name: slug, webSockets: "close" });
+
+  const reconnect = server.fetch(`/ws/room/${slug}?kind=royalty&guest=${crypto.randomUUID()}`, {
+    headers: { Upgrade: "websocket", Origin: ORIGIN },
+  });
+
+  await expect(reconnect).rejects.toThrow(/meta_number.*listing_seats.*1x/);
 });

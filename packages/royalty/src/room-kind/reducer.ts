@@ -9,6 +9,7 @@ import { applyPlay, classifyHand, dealGame, gameIsOver } from "../engine";
 import type { Seat } from "../engine";
 import { royaltySignals } from "../room-signals";
 import { allBotOccupancy } from "../seat-occupancy";
+import { checkRoyaltyStep } from "./invariants";
 import { botMove, humanMove } from "./moves";
 import { emptyPlayLog, foldPlayLog } from "./play-log";
 import { redactRoyaltyEvent } from "./redaction";
@@ -140,7 +141,8 @@ function dispatch(state: RoyaltyState, intent: ActorIntent, ctx: ReducerContext)
   }
 }
 
-// Folds a step's events into the play log, against the Game as it was before.
+// Folds a step's events into the play log, against the Game as it was before, after checking
+// the step kept what every Royalty state keeps (`invariants.ts`).
 function logged(
   before: RoyaltyState,
   after: RoyaltyState,
@@ -151,6 +153,8 @@ function logged(
   for (const event of events) {
     playLog = foldPlayLog(playLog, event, before.game);
   }
+
+  checkRoyaltyStep(after);
 
   return { ...after, playLog };
 }

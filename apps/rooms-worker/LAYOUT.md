@@ -5,12 +5,12 @@ One line per file and folder. `bun check:claude-md` fails when this and the file
 ```
 src/
 ├── worker.ts        # Entry: checks the env (500 if invalid), checks Origin, routes `WS /ws/room/:slug` to its RoomObject and `GET /lobby[/quick]` to the Lobby; `POST /client-errors` (the guest site's crash reports) to Workers Logs as `client_error`
-├── worker-env.ts    # checkWorkerEnv: arktype schema for `Env` (ALLOWED_ORIGINS a list of origins, the five bindings present); envOnce: checked once per isolate, `worker_env_invalid` logged once; misconfigured: the 500 (unit-tested)
+├── worker-env.ts    # checkWorkerEnv: arktype schema for `Env` (ALLOWED_ORIGINS a list of origins, GUEST_ROOM_CHAT and INVARIANTS, the five bindings present); envOnce: checked once per isolate, `worker_env_invalid` logged once; misconfigured: the 500; applyInvariantMode: INVARIANTS "log" logs `invariant_failed`, else throws (unit-tested)
 ├── _ids-test-utils.ts # uid / iid / slugOf / pos: branded ids for tests, so none casts
 ├── client-errors.ts # workerClientErrors: room-server's client error beacon, logging each report as a `client_error` line
 ├── routes.ts        # Pure: Room slug from a `/ws/room/:slug` path, the Lobby path
 ├── room-object.ts   # RoomObject Durable Object: sockets, reducer steps, the one alarm (driver ticks, vacates, Listing refresh)
-├── room-store.ts    # The object's SQLite tables: meta (founding facts, listing, refresh_at), event log (capped per kind against an in-memory index, as on the Bun server), vacate, seat_name (chat authors' Seat names); tallies rows read/written
+├── room-store.ts    # The object's SQLite tables: meta (founding facts, listing, refresh_at; numbers decoded by metaNumber, an invariant), event log (capped per kind against an in-memory index, as on the Bun server; appends checked to follow on), vacate, seat_name (chat authors' Seat names); tallies rows read/written + .test.ts (metaNumber)
 ├── room-alarm.ts    # RoomAlarm: the one alarm, set only when its time changes; the driver's next tick in memory (unit-tested)
 ├── event-log.ts     # Pure: which stored events to prune after a step (room-server's per-kind cap; unit-tested)
 ├── room-loader.ts   # Founds a Room, or rebuilds it from its stored events on wake (room-server's `replayLog`)

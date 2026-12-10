@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { checkWorkerEnv, envOnce, misconfigured } from "./worker-env";
+import { InvariantError, invariant, throwOnInvariants } from "@projects/room-protocol/invariant";
+
+import { applyInvariantMode, checkWorkerEnv, envOnce, misconfigured } from "./worker-env";
 
 // Bindings are objects workerd provides; their contents don't matter to the check.
 const BINDINGS = {
@@ -10,6 +12,7 @@ const BINDINGS = {
   INTENT_ANALYTICS: {},
   GAME_ARCHIVE: {},
   GUEST_ROOM_CHAT: "off",
+  INVARIANTS: "log",
 };
 
 describe("checkWorkerEnv", () => {
@@ -43,6 +46,18 @@ describe("checkWorkerEnv", () => {
     expect(typo.ok ? "" : typo.problem).toMatch(/^GUEST_ROOM_CHAT must be/);
   });
 
+  it("takes invariants throw or log, and refuses anything else, naming the var", () => {
+    const origins = "https://funkstyr.me";
+
+    expect(checkWorkerEnv({ ...BINDINGS, ALLOWED_ORIGINS: origins, INVARIANTS: "throw" }).ok).toBe(
+      true,
+    );
+
+    const typo = checkWorkerEnv({ ...BINDINGS, ALLOWED_ORIGINS: origins, INVARIANTS: "warn" });
+
+    expect(typo.ok ? "" : typo.problem).toMatch(/^INVARIANTS must be/);
+  });
+
   it("refuses an empty list, naming the var", () => {
     const check = checkWorkerEnv({ ...BINDINGS, ALLOWED_ORIGINS: "" });
 
@@ -70,6 +85,7 @@ describe("checkWorkerEnv", () => {
       ROYALTY_ANALYTICS: {},
       ALLOWED_ORIGINS: "https://funkstyr.me",
       GUEST_ROOM_CHAT: "off",
+      INVARIANTS: "log",
     });
 
     expect(check.ok ? "" : check.problem).toMatch(/GAME_ARCHIVE/);
@@ -116,5 +132,33 @@ describe("misconfigured", () => {
 
     expect(response.status).toBe(500);
     expect(await response.text()).toBe("Rooms are misconfigured: ALLOWED_ORIGINS must be a list");
+  });
+});
+
+describe("applyInvariantMode", () => {
+  afterEach(() => {
+    throwOnInvariants();
+  });
+
+  // Production: a Workers Logs line at error level, and the Room carries on.
+  it("logs invariant_failed at error level when INVARIANTS is log", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+
+    applyInvariantMode({ INVARIANTS: "log" });
+
+    expect(invariant(false, "meta_number", { key: "refresh_at", value: "soon" })).toBe(false);
+    expect(error).toHaveBeenCalledWith({
+      event: "invariant_failed",
+      invariant: "meta_number",
+      key: "refresh_at",
+      value: "soon",
+    });
+  });
+
+  it("throws otherwise", () => {
+    applyInvariantMode({ INVARIANTS: "log" });
+    applyInvariantMode({ INVARIANTS: "throw" });
+
+    expect(() => invariant(false, "x")).toThrow(InvariantError);
   });
 });

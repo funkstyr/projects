@@ -12,7 +12,7 @@ Actor tests are split by behaviour: `room-actor.<behaviour>.test.ts`. The game-k
 
 ## Subpath exports
 
-`./types`, `./slug`, `./member-presence`, `./next-room`, `./room-actor`, `./room-step`, `./intent-dedupe`, `./send-rate-limit`, `./debounce`, `./room-kinds`, `./room-registry`, `./ttl`, `./origin`, `./ws-upgrade`. `chat-reducer.ts`, `kind-dispatch.ts`, `next-room-lookup.ts`, `recent-events.ts` and `room-actor-persistence.ts` are internal (`unexported`): nothing outside the package imports them.
+`./types`, `./slug`, `./member-presence`, `./next-room`, `./room-actor`, `./room-step`, `./intent-dedupe`, `./send-rate-limit`, `./debounce`, `./room-kinds`, `./room-registry`, `./ttl`, `./invariant-mode`, `./origin`, `./ws-upgrade`. `chat-reducer.ts`, `kind-dispatch.ts`, `next-room-lookup.ts`, `recent-events.ts` and `room-actor-persistence.ts` are internal (`unexported`): nothing outside the package imports them.
 
 ## Commands
 

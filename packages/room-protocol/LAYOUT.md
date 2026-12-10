@@ -16,6 +16,7 @@ src/
 ├── system.ts          # room_snapshot, intent_rejected (reason: one of REJECTION_REASONS; optional detail), RoomMember
 ├── rejections.ts      # Every rejection reason: HOST_REJECTIONS, each kind's (KIND_REJECTIONS), RoomRejection<K>, RejectionReason
 ├── room-kind.ts       # ROOM_KINDS / RoomKind and the kind ↔ host contract: RoomReducer, RoomDriver, signals, RoomKindModule (types only)
+├── invariant.ts       # invariant(condition, name): throws by default (tests, dev, Previews); a production host reports it as invariant_failed
 ├── limits.ts          # MEMBERSHIP_CAP, send rate-limit constants (shared with UI copy)
 └── wire-fixtures.test.ts # Every frame in fixtures/ still decodes; every kind has one
 

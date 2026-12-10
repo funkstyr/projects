@@ -64,6 +64,7 @@ import { RoomStore } from "./room-store";
 import type { Founding, SqlUsage } from "./room-store";
 import { dueVacates, timerDue, VACATE_GRACE_MS } from "./room-timers";
 import { roomSlugOf } from "./routes";
+import { applyInvariantMode } from "./worker-env";
 
 const clock: EventClock = { now: () => Date.now(), nextEventId: () => crypto.randomUUID() };
 
@@ -90,6 +91,7 @@ export class RoomObject extends DurableObject<Env> {
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
+    applyInvariantMode(env);
     this.store = new RoomStore(ctx.storage);
     this.store.migrate();
     this.timers = new RoomAlarm(ctx.storage);

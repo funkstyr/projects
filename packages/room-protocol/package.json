@@ -12,6 +12,10 @@
       "types": "./dist/envelope.d.ts",
       "import": "./dist/envelope.js"
     },
+    "./invariant": {
+      "types": "./dist/invariant.d.ts",
+      "import": "./dist/invariant.js"
+    },
     "./ids": {
       "types": "./dist/ids.d.ts",
       "import": "./dist/ids.js"

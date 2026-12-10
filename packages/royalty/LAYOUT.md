@@ -47,7 +47,8 @@ src/
 ├── room-kind/                            # Server-side Room kind: reducer (intent dispatch, deal, replay), redaction (what
 │                                         #   clients see of each event kind; fails closed), types, play-log, moves, seating, tribute (ask/return/finish + replay), table (per-recipient
 │                                         #   snapshot), session-tally (titles per Player, for the summary),
-│                                         #   bot-driver, metrics (OTel),
+│                                         #   bot-driver, metrics (OTel), invariants (cards conserved and seating checked
+│                                         #   after every step, through @projects/room-protocol/invariant; the property test uses them too),
 │                                         #   plus test harnesses (_table-harness, _room-test-utils, _metrics-test-utils);
 │                                         #   reducer.properties.test.ts (fast-check Sessions: cards conserved through Tributes, no Table or event
 │                                         #   leaks a hand or a seed, hit asks land with the King/Queen, tally and seating hold, any log tail replays right)

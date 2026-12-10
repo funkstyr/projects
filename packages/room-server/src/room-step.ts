@@ -1,6 +1,7 @@
 import type { EventEnvelope } from "@projects/room-protocol/envelope";
 import { eventPosition, userId } from "@projects/room-protocol/ids";
 import type { EventPosition, UserId } from "@projects/room-protocol/ids";
+import { invariant } from "@projects/room-protocol/invariant";
 import { decodeEvent, durable } from "@projects/room-protocol/kinds";
 import type { KnownEvent } from "@projects/room-protocol/kinds";
 import type { RejectionReason } from "@projects/room-protocol/rejections";
@@ -218,6 +219,33 @@ export function replayLog<TState>(
 
 // How many events of each kind a Room's stored log keeps.
 export const EVENT_LOG_CAP = 500;
+
+// Before a host stores a step's durable events: each takes the position after the one before,
+// starting after the log's newest (`newest`, null for an empty log). A gap or a repeat means
+// two writers, or a position counted twice. Throws (or, in production, reports and answers
+// false: see `invariant`). The rooms-worker's store checks it: a Durable Object computes and
+// stores a step in one synchronous transaction, so its log never skips. The Bun RoomActor
+// doesn't: it moves its next position before an async write (a failed write leaves a hole on
+// purpose) and a member's join or leave can commit around a step's events; replay takes both.
+export function checkAppendOrder(
+  newest: number | null,
+  positions: ReadonlyArray<EventPosition>,
+): boolean {
+  const expected = (index: number): number | null =>
+    index === 0 ? (newest === null ? null : newest + 1) : (positions[index - 1] ?? 0) + 1;
+
+  const gap = positions.findIndex((position, index) => {
+    const want = expected(index);
+
+    return want !== null && position !== want;
+  });
+
+  return invariant(gap === -1, "event_positions_contiguous", {
+    newest,
+    expected: gap === -1 ? null : expected(gap),
+    appended: gap === -1 ? null : (positions[gap] ?? null),
+  });
+}
 
 // What pruning reads of one stored event.
 export type LogEntry = { position: EventPosition; kind: string };
