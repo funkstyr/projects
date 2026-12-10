@@ -1,10 +1,10 @@
 # The `ai-review` check: a PR labelled `automerge` waits until the AI reviewer (Pullfrog) has
-# reviewed its head commit, so auto-merge can't land code no review has seen. It gives up
-# after 20 minutes, since the reviewer skips some pushes; then a person reviews and adds
-# `automerge-override`. scripts/ai-review-gate.ts has the rules.
+# finished a run on its head commit (its `pullfrog` check run), so auto-merge can't land code
+# no review has seen. It gives up after 20 minutes, since a run can be cancelled; then a person
+# reviews and adds `automerge-override`. scripts/ai-review-gate.ts has the rules.
 #
 # Safe on any PR, forks included: it checks out the base commit, never the PR's head, runs no
-# install, and reads the PR's labels and reviews through the GitHub API with a read-only token.
+# install, and reads the PR's labels and check runs through the GitHub API with a read-only token.
 # scripts/ai-review-gate.test.ts holds this file to that.
 
 name: AI review
@@ -30,6 +30,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
+      checks: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:

@@ -6,14 +6,15 @@ import { aiReviewGate, awaitReview, REVIEW_WAIT_MS, REVIEWER } from "./ai-review
 import type { PullState } from "./ai-review-gate";
 
 const HEAD = "b4dbf374";
-const OLDER = "c5a03150";
 
 const pull = (overrides: Partial<PullState>): PullState => ({
   labels: ["automerge"],
   headSha: HEAD,
-  reviews: [],
+  runs: [],
   ...overrides,
 });
+
+const done = (conclusion: string) => ({ status: "completed", conclusion });
 
 describe("aiReviewGate", () => {
   test("passes a PR without automerge: nothing merges it on its own", () => {
@@ -21,40 +22,37 @@ describe("aiReviewGate", () => {
   });
 
   // #586's shape: reviewed at its first commit, then a fix pushed. A review of older code
-  // says nothing about the head, so automerge waits.
-  test("waits while the only review is of an older commit", () => {
-    const reviews = [{ login: REVIEWER, commitId: OLDER }];
-
-    expect(aiReviewGate(pull({ reviews }), 60_000)).toEqual({
+  // says nothing about the head, so automerge waits for a run on the head itself.
+  test("waits while the reviewer hasn't run on the head commit", () => {
+    expect(aiReviewGate(pull({}), 60_000)).toEqual({
       state: "wait",
-      message: `Waiting for ${REVIEWER} to review ${HEAD} (its latest review is of ${OLDER}).`,
+      message: `Waiting for ${REVIEWER} to review ${HEAD} (no run on it yet).`,
     });
   });
 
-  test("passes once the reviewer has reviewed the head commit", () => {
-    const reviews = [
-      { login: REVIEWER, commitId: OLDER },
-      { login: REVIEWER, commitId: HEAD },
-    ];
+  test("waits while its run on the head is still going", () => {
+    const runs = [{ status: "in_progress", conclusion: null }];
 
-    expect(aiReviewGate(pull({ reviews }), 60_000).state).toBe("pass");
+    expect(aiReviewGate(pull({ runs }), 60_000).message).toBe(
+      `Waiting for ${REVIEWER} to review ${HEAD} (its run on it is still going).`,
+    );
   });
 
-  test("counts only the reviewer's own review of the head, not anyone's", () => {
-    const reviews = [{ login: "someone", commitId: HEAD }];
-
-    expect(aiReviewGate(pull({ reviews }), 60_000).state).toBe("wait");
+  // A clean re-review ("No new issues") posts no PR review, only its check run: #586's and
+  // #583's last commits. The finished run is the signal, review or not.
+  test("passes once its run on the head commit has finished", () => {
+    expect(aiReviewGate(pull({ runs: [done("success")] }), 60_000).state).toBe("pass");
   });
 
-  // The reviewer skips some pushes (#582 got no review at all), so the wait has an end.
-  test("fails once the wait is over, saying how to go on", () => {
-    expect(aiReviewGate(pull({}), REVIEW_WAIT_MS)).toEqual({
+  // The reviewer doesn't always finish (#582's run was cancelled), so the wait has an end.
+  test("fails once the wait is over, saying what happened and how to go on", () => {
+    expect(aiReviewGate(pull({ runs: [done("cancelled")] }), REVIEW_WAIT_MS)).toEqual({
       state: "fail",
-      message: `No ${REVIEWER} review of ${HEAD} after 20 minutes (it skips some pushes). A person reviews the head and adds \`automerge-override\`, or removes \`automerge\`.`,
+      message: `No ${REVIEWER} review of ${HEAD} after 20 minutes (its run on it ended cancelled). A person reviews the head and adds \`automerge-override\`, or removes \`automerge\`.`,
     });
   });
 
-  test("passes with automerge-override, whatever the reviews", () => {
+  test("passes with automerge-override, whatever the runs", () => {
     expect(aiReviewGate(pull({ labels: ["automerge", "automerge-override"] }), 0).state).toBe(
       "pass",
     );
@@ -75,7 +73,12 @@ const clock = () => {
 
 describe("awaitReview", () => {
   test("polls until the head's review arrives, then passes", async () => {
-    const states = [pull({}), pull({}), pull({ reviews: [{ login: REVIEWER, commitId: HEAD }] })];
+    const states = [
+      pull({}),
+      pull({ runs: [{ status: "in_progress", conclusion: null }] }),
+      pull({ runs: [done("success")] }),
+    ];
+
     let polls = 0;
 
     const result = await awaitReview(() => states[Math.min(polls++, 2)]!, clock());
@@ -105,6 +108,35 @@ describe("the ai-review workflow", () => {
     expect(refs).toEqual(["${{ github.event.pull_request.base.sha }}"]);
     expect(workflow).not.toContain("head.sha");
     expect(workflow).not.toContain("head.ref");
+  });
+
+  // With no install, a package import would make Bun fetch it from npm at run time.
+  test("its script reaches no package: only relative modules and node: built-ins", () => {
+    const seen = new Set<string>();
+    const bare: Array<string> = [];
+
+    const walk = (file: string): void => {
+      if (seen.has(file)) {
+        return;
+      }
+
+      seen.add(file);
+
+      const source = readFileSync(file, "utf8");
+
+      for (const [, specifier = ""] of source.matchAll(/^import .*from "([^"]+)";$/gm)) {
+        if (specifier.startsWith(".")) {
+          walk(path.join(path.dirname(file), `${specifier}.ts`));
+        } else if (!specifier.startsWith("node:")) {
+          bare.push(`${path.basename(file)}: ${specifier}`);
+        }
+      }
+    };
+
+    walk(path.join(import.meta.dir, "ai-review-gate.ts"));
+
+    expect(bare).toEqual([]);
+    expect(seen.size).toBeGreaterThan(1);
   });
 
   test("runs only the gate script, with no install step", () => {

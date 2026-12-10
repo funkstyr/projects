@@ -1,10 +1,14 @@
 #!/usr/bin/env bun
 /**
  * The `ai-review` CI check (.github/workflows/ai-review.yml): a PR labelled `automerge` waits
- * until the AI reviewer has reviewed its head commit, so GitHub's auto-merge can't land code
- * no review has seen. The reviewer skips some pushes, so the wait ends: after REVIEW_WAIT_MS
- * it fails and asks for a person (`automerge-override`). Its findings are the agent's to fix
- * or file before `automerge` goes on (work-issue skill); this check only waits for them.
+ * until the AI reviewer (Pullfrog) has finished a run on its head commit, so GitHub's
+ * auto-merge can't land code no review has seen. The signal is the reviewer's `pullfrog` check
+ * run on that commit, not a PR review: a clean re-review ("No new issues") posts no review,
+ * and a check run's commit is fixed when it starts, where a review is stamped with whatever
+ * the head is when it posts. The reviewer doesn't always finish (a run gets cancelled), so the
+ * wait ends: after REVIEW_WAIT_MS it fails and asks for a person (`automerge-override`).
+ * Dealing with the findings is the agent's job before `automerge` goes on (work-issue skill);
+ * this check only waits for the review.
  *
  * Like the risk check, the workflow runs this file from the base commit and reads the PR only
  * through the GitHub API.
@@ -13,23 +17,37 @@
  */
 import { OVERRIDE_LABEL } from "./risk-gate";
 
-export const REVIEWER = "pullfrog[bot]";
+// The reviewer's GitHub App, and the name of the check run it posts on each commit it reviews.
+export const REVIEWER = "pullfrog";
 
 export const REVIEW_WAIT_MS = 20 * 60_000;
 
 const POLL_MS = 30_000;
 
-export type Review = { login: string; commitId: string };
+// One of the reviewer's check runs on the head commit.
+export type ReviewerRun = { status: string; conclusion: string | null };
 
 export type PullState = {
   labels: ReadonlyArray<string>;
   headSha: string;
-  reviews: ReadonlyArray<Review>;
+  runs: ReadonlyArray<ReviewerRun>;
 };
 
 export type ReviewGateResult = { state: "pass" | "wait" | "fail"; message: string };
 
 const short = (sha: string): string => sha.slice(0, 8);
+
+function runSoFar(runs: ReadonlyArray<ReviewerRun>): string {
+  const latest = runs.at(-1);
+
+  if (latest === undefined) {
+    return "no run on it yet";
+  }
+
+  return latest.status === "completed"
+    ? `its run on it ended ${latest.conclusion ?? "without a conclusion"}`
+    : "its run on it is still going";
+}
 
 export function aiReviewGate(pull: PullState, waitedMs: number): ReviewGateResult {
   const head = short(pull.headSha);
@@ -42,27 +60,21 @@ export function aiReviewGate(pull: PullState, waitedMs: number): ReviewGateResul
     return { state: "pass", message: `AI review: wait skipped by \`${OVERRIDE_LABEL}\`.` };
   }
 
-  const own = pull.reviews.filter((review) => review.login === REVIEWER);
-
-  if (own.some((review) => review.commitId === pull.headSha)) {
+  if (pull.runs.some((run) => run.status === "completed" && run.conclusion === "success")) {
     return { state: "pass", message: `AI review: ${REVIEWER} reviewed ${head}.` };
   }
 
   if (waitedMs >= REVIEW_WAIT_MS) {
     return {
       state: "fail",
-      message: `No ${REVIEWER} review of ${head} after ${REVIEW_WAIT_MS / 60_000} minutes (it skips some pushes). A person reviews the head and adds \`${OVERRIDE_LABEL}\`, or removes \`automerge\`.`,
+      message: `No ${REVIEWER} review of ${head} after ${REVIEW_WAIT_MS / 60_000} minutes (${runSoFar(pull.runs)}). A person reviews the head and adds \`${OVERRIDE_LABEL}\`, or removes \`automerge\`.`,
     };
   }
 
-  const latest = own.at(-1);
-
-  const seen =
-    latest === undefined
-      ? "it hasn't reviewed this PR yet"
-      : `its latest review is of ${short(latest.commitId)}`;
-
-  return { state: "wait", message: `Waiting for ${REVIEWER} to review ${head} (${seen}).` };
+  return {
+    state: "wait",
+    message: `Waiting for ${REVIEWER} to review ${head} (${runSoFar(pull.runs)}).`,
+  };
 }
 
 export type Clock = { now: () => number; sleep: (ms: number) => Promise<void> };
@@ -104,22 +116,29 @@ function gh(...args: Array<string>): Array<string> {
 }
 
 function readPull(repo: string, pr: string): PullState {
-  const [headSha = ""] = gh("pr", "view", pr, "--json", "headRefOid", "--jq", ".headRefOid");
-  const labels = gh("pr", "view", pr, "--json", "labels", "--jq", ".labels[].name");
-
-  const reviews = gh(
-    "api",
-    "--paginate",
-    `repos/${repo}/pulls/${pr}/reviews`,
+  const [headSha = "", ...labels] = gh(
+    "pr",
+    "view",
+    pr,
+    "--json",
+    "headRefOid,labels",
     "--jq",
-    String.raw`.[] | "\(.user.login)\t\(.commit_id)"`,
-  ).map((line) => {
-    const [login = "", commitId = ""] = line.split("\t");
+    ".headRefOid, .labels[].name",
+  );
 
-    return { login, commitId };
+  // Only the reviewer's own app counts: any workflow could name a job `pullfrog`.
+  const runs = gh(
+    "api",
+    `repos/${repo}/commits/${headSha}/check-runs?check_name=${REVIEWER}`,
+    "--jq",
+    String.raw`.check_runs[] | select(.app.slug == "${REVIEWER}") | "\(.status)\t\(.conclusion // "")"`,
+  ).map((line) => {
+    const [status = "", conclusion = ""] = line.split("\t");
+
+    return { status, conclusion: conclusion === "" ? null : conclusion };
   });
 
-  return { labels, headSha, reviews };
+  return { labels, headSha, runs };
 }
 
 const main = async (): Promise<void> => {
