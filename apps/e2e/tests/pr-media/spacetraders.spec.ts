@@ -10,7 +10,10 @@ import {
   shipAtGate,
   shipAtGasGiant,
   shipWithOreRefinery,
+  shipWithWarpDrive,
+  kv7Waypoint,
   SURVEY_TIME,
+  WARP_TIME,
 } from "../spacetraders/asteroid";
 import { AGENT_SYMBOL, loadFixture, replayFixtures, serveEntries } from "../spacetraders/replay";
 import { MARKET_TO_VISIT, OTHER_MARKET, otherMarkets } from "../spacetraders/two-markets";
@@ -286,6 +289,39 @@ screenFlow("jump through a gate", "jump", async ({ page, snap }) => {
   await expect(dialog).toBeHidden();
   await expect(page.getByRole("link", { name: "X1-KV7-I52" })).toBeVisible();
   await snap("jumped");
+});
+
+screenFlow("warp to a known system", "warp", async ({ page, snap }) => {
+  await page.clock.install({ time: WARP_TIME });
+  await serveEntries(page, [
+    ...shipWithWarpDrive(),
+    ...loadFixture("jump-gate"),
+    ...loadFixture("warp"),
+    kv7Waypoint("X1-KV7-A1"),
+  ]);
+
+  // The gate's page makes its two connections known systems: what Warp lists.
+  await page.goto(`spacetraders/systems/${SYSTEM}/X1-DG43-I58`);
+  await expect(page.getByRole("list", { name: "Connections" }).getByRole("link")).toHaveCount(2);
+
+  await page.goto(`spacetraders/fleet/${SHIP}`);
+  await page.getByRole("button", { name: "Navigate" }).click();
+
+  const dialog = page.getByRole("dialog");
+
+  await dialog.getByRole("combobox", { name: "Warp to" }).click();
+  await expect(page.getByRole("option", { name: /^X1-KV7 ·/ })).toBeVisible();
+  await snap("warp-systems");
+
+  await page.getByRole("option", { name: /^X1-KV7 ·/ }).click();
+  await dialog.getByRole("combobox", { name: "Arrive at" }).click();
+  await page.getByRole("option", { name: /^X1-KV7-A1/ }).click();
+  await snap("warp-ready");
+
+  await dialog.getByRole("button", { name: "Warp" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("link", { name: "X1-KV7-A1" })).toBeVisible();
+  await snap("warping");
 });
 
 screenFlow("chart an uncharted waypoint", "chart", async ({ page, snap }) => {

@@ -20,7 +20,7 @@ const shipBody = type({
 });
 
 // What a spec lays over the recorded ship besides its nav.
-type ShipPatch = { modules?: ReadonlyArray<object>; cargo?: object };
+type ShipPatch = { modules?: ReadonlyArray<object>; cargo?: object; fuel?: object };
 
 // The recorded command ship in orbit at `waypointSymbol`, the nav's destination naming its type,
 // and that waypoint as recorded. The rest of the ship as recorded, but for the fields in `patch`.
@@ -75,32 +75,67 @@ export function shipAtGate(): Array<FixtureEntry> {
 
 const systemWaypoints = type({ data: type({ symbol: "string" }).array() });
 
-// Where the jump lands, X1-KV7's gate, as the systems fixture lists it, and its one connection
-// (back to X1-DG43's gate): what the ship screen and the navigate dialog read after the jump.
-export function jumpArrival(): Array<FixtureEntry> {
+// GET /systems/X1-KV7/waypoints/<symbol>, as the systems fixture lists it: where a jump or a
+// warp to X1-KV7 lands, which the ship screen reads.
+export function kv7Waypoint(symbol: string): FixtureEntry {
   const entry = loadFixture("systems").find(
     ({ path: listed }) => listed === "/systems/X1-KV7/waypoints",
   );
 
-  const arrival = systemWaypoints
+  const waypoint = systemWaypoints
     .assert(entry?.body)
-    .data.find((waypoint) => waypoint.symbol === "X1-KV7-I52");
+    .data.find((listed) => listed.symbol === symbol);
 
-  if (arrival === undefined) {
-    throw new Error("X1-KV7-I52 is not in the systems fixture");
+  if (waypoint === undefined) {
+    throw new Error(`${symbol} is not in the systems fixture`);
   }
 
-  const path = "/systems/X1-KV7/waypoints/X1-KV7-I52";
+  return {
+    method: "GET",
+    path: `/systems/X1-KV7/waypoints/${symbol}`,
+    status: 200,
+    body: { data: waypoint },
+  };
+}
+
+// Where the jump lands, X1-KV7's gate, and its one connection (back to X1-DG43's gate): what the
+// ship screen and the navigate dialog read after the jump.
+export function jumpArrival(): Array<FixtureEntry> {
+  const arrival = kv7Waypoint("X1-KV7-I52");
 
   return [
-    { method: "GET", path, status: 200, body: { data: arrival } },
+    arrival,
     {
       method: "GET",
-      path: `${path}/jump-gate`,
+      path: `${arrival.path}/jump-gate`,
       status: 200,
       body: { data: { symbol: "X1-KV7-I52", connections: [GATE] } },
     },
   ];
+}
+
+// When the hand-built warp leaves (fixtures/warp.json): its arrival is 11m 49s later.
+export const WARP_TIME = new Date("2026-12-07T18:00:00Z");
+
+// The ship in orbit at HQ with a warp drive fitted and 600 fuel: what the hand-built warp flies.
+export function shipWithWarpDrive(): Array<FixtureEntry> {
+  const { modules } = fixtureBody("ship", shipBody).data;
+
+  const drive = {
+    symbol: "MODULE_WARP_DRIVE_I",
+    name: "Warp Drive",
+    description: "",
+    requirements: {},
+  };
+
+  return shipOrbiting("X1-DG43-A1", "PLANET", {
+    modules: [...modules, drive],
+    fuel: {
+      current: 600,
+      capacity: 600,
+      consumed: { amount: 0, timestamp: WARP_TIME.toISOString() },
+    },
+  });
 }
 
 // The ship at the system's gas giant: somewhere it can Siphon.

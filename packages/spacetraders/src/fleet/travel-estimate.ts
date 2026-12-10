@@ -15,6 +15,15 @@ const FLIGHT_MODES = {
   STEALTH: { multiplier: 30, fuel: (distance: number) => distance },
 } as const satisfies Record<ShipNavFlightMode, FlightModeFormula>;
 
+// Warp (between systems) burns fuel as navigate does, with its own time multipliers: the
+// community's constants, unverified (no warp was recorded), so the dialog calls them estimates.
+const WARP_MULTIPLIERS = {
+  CRUISE: 50,
+  BURN: 25,
+  DRIFT: 300,
+  STEALTH: 50,
+} as const satisfies Record<ShipNavFlightMode, number>;
+
 const DEPARTURE_SECONDS = 15;
 
 type Point = { x: number; y: number };
@@ -38,6 +47,20 @@ export function navigateEstimate(
   return finiteEstimate({
     fuel: fuel(units),
     seconds: Math.round((units * multiplier) / engineSpeed + DEPARTURE_SECONDS),
+  });
+}
+
+// A warp's fuel and time over `distance` (between the two systems' coordinates) in `mode`.
+export function warpEstimate(
+  distance: number,
+  mode: ShipNavFlightMode,
+  engineSpeed: number,
+): TravelEstimate {
+  const units = Math.max(1, Math.round(distance));
+
+  return finiteEstimate({
+    fuel: FLIGHT_MODES[mode].fuel(units),
+    seconds: Math.round((units * WARP_MULTIPLIERS[mode]) / engineSpeed + DEPARTURE_SECONDS),
   });
 }
 
