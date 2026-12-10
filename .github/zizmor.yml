@@ -35,5 +35,6 @@ rules:
       - ci.yml
       - deploy-rooms-worker.yml
       - deploy-static.yml
+      - flaky-triage.yml
       - mutation.yml
       - preview.yml
