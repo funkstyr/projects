@@ -45,6 +45,12 @@ const issueGh = (number: number, title: string, body: string): ReadonlyArray<GhF
   { command: ["issue", "list"], stdout: "" },
   { command: ["pr", "list"], stdout: "" },
   { command: ["pr", "view"], stdout: "", code: 1 },
+  // work-issue's step 9 watches the PR's checks; the PR is only recorded, so they pass.
+  {
+    command: ["pr", "checks"],
+    stdout:
+      "check\tpass\t9m\thttps://github.com/o/r/actions/runs/1/job/1\ne2e\tpass\t11m\thttps://github.com/o/r/actions/runs/1/job/2\n",
+  },
 ];
 
 const issueBody = (what: string, criteria: ReadonlyArray<string>): string =>

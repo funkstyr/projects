@@ -4,7 +4,7 @@ A PR labelled `automerge` squash-merges itself once `main`'s required checks (`c
 
 ## Who applies it
 
-**The maintainer, or the coding agent when the PR is low or medium risk (below).** The agent decides when it opens the PR (`work-issue`), adds the label with `gh pr edit <n> --add-label automerge`, and says which tier and why in the PR body:
+**The maintainer, or the coding agent when the PR is low or medium risk (below).** The agent decides when it opens the PR (`work-issue`), adds the label with `gh pr edit <n> --add-label automerge` once the PR's checks are green, and says which tier and why in the PR body:
 
 > **Medium risk → `automerge`:** a Royalty UI change in one package, ~400 lines, PR media posted, phone e2e and axe pass.
 

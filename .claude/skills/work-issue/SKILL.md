@@ -1,6 +1,6 @@
 ---
 name: work-issue
-description: Take one `ready-for-agent` GitHub issue from claim to open PR — pick or accept an issue, claim it with the `agent-in-progress` label, build it test-first in a worktree off `origin/main` (or stacked on an open blocker's PR), pass `bun check` and the merge-ready gate, then open a PR that closes the issue. Use when the user says "work issue #N", "pick up the next issue", "grab a ready-for-agent issue", "run the factory", or invokes `/work-issue`.
+description: Take one `ready-for-agent` GitHub issue from claim to open PR — pick or accept an issue, claim it with the `agent-in-progress` label, build it test-first in a worktree off `origin/main` (or stacked on an open blocker's PR), pass `bun check` and the merge-ready gate, open a PR that closes the issue, then watch its checks and fix what fails. Use when the user says "work issue #N", "pick up the next issue", "grab a ready-for-agent issue", "run the factory", or invokes `/work-issue`.
 ---
 
 # Work an issue
@@ -83,7 +83,21 @@ bun scripts/next-issue.ts --stack-on <PR>   # override: plan every issue on top 
 
    If `issue:status` fails (for example a `gh` login without the `project` scope), say so in the report and carry on: the board is a view, not a gate.
 
-9. **Report** the PR URL, each acceptance criterion → the test covering it, and any follow-ups noted.
+9. **Watch checks.** Opening the PR isn't the end: CI runs what the Stop hook doesn't (the build, `check:ark`, `check:worker-bundle`, coverage, the flake gate, e2e), and most PR failures land there. Watch until the checks settle, stopping at the first failure:
+
+   ```sh
+   gh pr checks <N> --watch --fail-fast   # minutes: run it in the background where you can, and wait for it to exit
+   ```
+
+   It exits 0 when every check passed. Right after a push, before Actions has registered the new commit's runs, it exits with `no checks reported`: that isn't a failure and doesn't count as a round; wait a minute and run it again. On a failure:
+
+   - **Read it.** Find the failed job's run in `gh pr checks <N>` and read its log: `gh run view <run-id> --log-failed`. A check listed as failing whose run was **cancelled** (a newer run of the same workflow on the same commit took over) isn't a failure: look at the newer run.
+   - **Not yours?** Apply step 7's first check: a failure in a spec or test the branch didn't touch, red on `main` too (`gh run list --branch main --workflow CI --limit 5`), is left alone and said in the PR body with its issue. Green on `main` means the branch is involved even if the file isn't: find how (a shared package that sends every suite to run at once, a fixture the change reaches), and name it in the PR body.
+   - **Yours:** reproduce it locally with the failing step's own command, fix the cause (step 7's checks still hold: siblings, no timeout-only fix), run `bun check`, push, and watch again.
+
+   Stop after three rounds that end red, and report the failing check, its log line and what you tried, rather than chasing it further. Add `automerge` (if the PR's risk allows it) only once the checks are green.
+
+10. **Report** the PR URL, each acceptance criterion → the test covering it, and any follow-ups noted.
 
 ## Stacked PRs
 
@@ -98,7 +112,7 @@ Dependent slices ship as [GitHub stacked PRs](https://docs.github.com/en/pull-re
 ## Don'ts
 
 - Don't merge the PR or the stack (`gh stack merge`), approve it, or push to `main`.
-- Add `automerge` when the PR is low or medium risk under [docs/agents/automerge.md](../../../docs/agents/automerge.md) (UI changes count as medium when their PR media is posted and phone e2e passes): add it after opening the PR (`gh pr edit <n> --add-label automerge`) and give the tier and reason in the PR body. For a high-risk PR leave it off and say which rule made it so. Never add it to a stacked PR or one with an open decision, and never remove it once the maintainer has added it.
+- Add `automerge` when the PR is low or medium risk under [docs/agents/automerge.md](../../../docs/agents/automerge.md) (UI changes count as medium when their PR media is posted and phone e2e passes): add it once step 9's checks are green (`gh pr edit <n> --add-label automerge`) and give the tier and reason in the PR body. For a high-risk PR leave it off and say which rule made it so. Never add it to a stacked PR or one with an open decision, and never remove it once the maintainer has added it.
 - Don't stack on a PR that isn't an open blocker unless the user asked for the `--stack-on` override; never on a branch that already has a PR above it.
 - Don't edit the parent PRD or other issues' labels.
 - Don't widen scope — out-of-scope findings go in the PR body as follow-ups.
