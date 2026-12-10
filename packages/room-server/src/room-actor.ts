@@ -1088,7 +1088,7 @@ export class RoomActor {
   }
 
   private async runRehydrate(): Promise<void> {
-    const { log, members } = await rehydrateRoom(this.db, this.room);
+    const { log, members } = await rehydrateRoom(this.db, this.room, this.metrics.replaySkipped);
     const replayed = replayLog(this.reducer, this.state, log);
     const { state, durableEvents, nextPosition } = replayed;
 

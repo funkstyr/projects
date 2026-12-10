@@ -5,6 +5,7 @@ import type { RoomFacts, RoomKindModule } from "@projects/room-protocol/room-kin
 import { FIRST_POSITION, replayLog } from "@projects/room-server/room-step";
 import type { LoggedEvent } from "@projects/room-server/room-step";
 
+import { logEvent } from "./log";
 import { moduleFor, roomKindOf } from "./room-kinds";
 import type { HostOptions, WorkerRoomKind } from "./room-kinds";
 import { visibilityOf } from "./room-session";
@@ -66,6 +67,20 @@ export function loadRoom(store: RoomStore, objectId: string, host: HostOptions):
 
   const log = store.events().map((row): LoggedEvent => {
     const parsed = decodeEvent(row.body);
+
+    if (!parsed.ok) {
+      // A lost event: replay goes on without it, but says which, at error level.
+      logEvent(
+        "replay_skipped_event",
+        {
+          slug: meta.get("slug") ?? null,
+          kind: row.kind,
+          position: row.position,
+          error: parsed.error,
+        },
+        "error",
+      );
+    }
 
     return { position: row.position, event: parsed.ok ? parsed.value : null };
   });

@@ -130,12 +130,17 @@ function seatProblems(
   return problems;
 }
 
+// Everything the actor stored must replay: a skipped row is a lost event.
+function lostEvent(kind: string): never {
+  throw new Error(`sim: a stored ${kind} event no longer decodes`);
+}
+
 // A cold start from the database rebuilds the Room the actor holds: each
 // viewer's view, the next position and the Members.
 async function rebuildProblems(ctx: InvariantContext): Promise<Array<Problem>> {
   const { actor, module, room } = ctx;
   const { state, members } = actor.inspectForTests();
-  const { log, members: stored } = await rehydrateRoom(ctx.db, room);
+  const { log, members: stored } = await rehydrateRoom(ctx.db, room, lostEvent);
   const replayed = replayLog(module.reducer, module.reducer.initialState(room), log);
   const differences: Array<string | null> = [];
 

@@ -84,8 +84,9 @@ export class RoomStore {
     );
   }
 
-  // The whole log, oldest first; it also fills the prune index.
-  events(): Array<{ position: EventPosition; body: string }> {
+  // The whole log, oldest first, with each row's kind (null when its body isn't JSON); it also
+  // fills the prune index.
+  events(): Array<{ position: EventPosition; kind: string | null; body: string }> {
     const rows = this.run<{ position: number; kind: string | null; body: string }>(
       `SELECT position, CASE WHEN json_valid(body) THEN json_extract(body, '$.kind') END AS kind, body
        FROM event ORDER BY position`,
@@ -100,7 +101,7 @@ export class RoomStore {
 
     this.index = read.map(({ position, kind }) => ({ position, kind }));
 
-    return read.map(({ position, body }) => ({ position, body }));
+    return read;
   }
 
   // The newest `limit` stored events of `kind`, oldest first, each with

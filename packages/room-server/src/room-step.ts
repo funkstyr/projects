@@ -1,6 +1,7 @@
 import type { EventEnvelope } from "@projects/room-protocol/envelope";
 import { eventPosition, userId } from "@projects/room-protocol/ids";
 import type { EventPosition, UserId } from "@projects/room-protocol/ids";
+import { decodeEvent, durable } from "@projects/room-protocol/kinds";
 import type { KnownEvent } from "@projects/room-protocol/kinds";
 import type { RejectionReason } from "@projects/room-protocol/rejections";
 import type { ActorIntent, RoomSignal, KindReducer } from "@projects/room-protocol/room-kind";
@@ -49,7 +50,8 @@ export type RoomStep<TState> =
 
 // Runs one intent through the reducer and stamps each durable event with the
 // Room's next position. Nothing is committed: the caller persists the
-// durable `events` before adopting `state`.
+// durable `events` before adopting `state`. Throws when a durable event
+// wouldn't decode at replay (`checkDurableEvents`), before anything is stored.
 export function stepRoom<TState>(
   reducer: KindReducer<TState>,
   state: TState,
@@ -75,6 +77,9 @@ export function stepRoom<TState>(
     }
   }
 
+  // Before the caller writes any of them: an event replay would drop throws the whole step.
+  checkDurableEvents(events);
+
   return {
     ok: true,
     state: result.state,
@@ -88,19 +93,17 @@ export function stepRoom<TState>(
 export type ServerEventBody = Pick<EventEnvelope, "kind" | "payload" | "durable">;
 
 // An event the host itself sends (snapshot, rejection, view, membership),
-// from nobody, at `position`.
+// from nobody, at `position`. A durable one is checked like a step's.
 export function serverEvent(
   body: ServerEventBody,
   position: EventPosition,
   clock: EventClock,
 ): EventEnvelope {
-  return {
-    ...body,
-    id: clock.nextEventId(),
-    ts: clock.now(),
-    position,
-    from: null,
-  };
+  const event = { ...body, id: clock.nextEventId(), ts: clock.now(), position, from: null };
+
+  checkDurableEvents([event]);
+
+  return event;
 }
 
 // Tells only the sender their intent was refused, and why.
@@ -162,6 +165,28 @@ export function closesRoom(events: ReadonlyArray<Pick<EventEnvelope, "kind">>): 
 // once the events are broadcast; clients stop reconnecting on `room.next`.
 export function finishesRoom(events: ReadonlyArray<Pick<EventEnvelope, "kind">>): boolean {
   return events.some((event) => event.kind === "room.next");
+}
+
+// What is stored must decode again: a durable event whose stored JSON the wire schema refuses
+// (a payload TypeScript accepts past a length or range limit) or whose kind isn't durable would
+// be dropped at the next replay. Both hosts write only events `stepRoom` or `serverEvent` made,
+// so checking here, before either host writes, means such an event throws with nothing stored.
+function checkDurableEvents(events: ReadonlyArray<EventEnvelope>): void {
+  for (const event of events) {
+    if (!event.durable) {
+      continue;
+    }
+
+    const decoded = decodeEvent(JSON.stringify(event));
+
+    if (!decoded.ok) {
+      throw new Error(`${event.kind} wouldn't decode at replay: ${decoded.error}`);
+    }
+
+    if (!durable[decoded.value.kind]) {
+      throw new Error(`${event.kind} isn't a durable kind, so replay would drop it`);
+    }
+  }
 }
 
 // Rebuilds a Room from its stored log, oldest first: the reducer's state
