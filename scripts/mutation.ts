@@ -1,4 +1,5 @@
 #!/usr/bin/env bun
+import type { Subprocess } from "bun";
 /**
  * Mutation testing (StrykerJS, vitest runner) on the pure cores listed in
  * scripts/mutation-modules.ts, with a ratchet: no module may score below its
@@ -34,6 +35,8 @@ import {
 } from "./mutation-ratchet";
 import type { MutationModule, Scores } from "./mutation-ratchet";
 import { writeQualityFile } from "./quality-section";
+import { sweepSandboxes } from "./stryker-sandbox";
+import type { Swept } from "./stryker-sandbox";
 
 const BASELINE_PATH = "mutation-baseline.json";
 const WORK_DIR = resolve(".stryker");
@@ -95,6 +98,46 @@ function strykerConfig(m: MutationModule) {
   };
 }
 
+const modules = selectModules();
+
+// The Stryker run in progress, for the signal handlers below.
+let running: Subprocess | undefined;
+
+// Set once a signal arrives: no further module starts, and the run ends in the handler.
+let stopping: Promise<never> | undefined;
+
+function reportSweep({ removed, kept }: Swept): void {
+  for (const pkg of removed) {
+    console.warn(`Removed a leftover Stryker sandbox in ${pkg}.`);
+  }
+
+  for (const pkg of kept) {
+    console.error(
+      `${pkg} has a leftover Stryker sandbox from an in-place run: it may hold the backups of ` +
+        `mutated sources. Check \`git status\` there and restore them before deleting it.`,
+    );
+  }
+}
+
+// Ctrl-C reaches Stryker too (one process group); a SIGTERM (a cancelled CI job) reaches only
+// this script, so it's passed on. Either way Stryker gets to finish disposing (an in-place
+// run restores the real sources then) before its sandboxes are swept.
+async function interrupted(signal: "SIGINT" | "SIGTERM"): Promise<never> {
+  if (running !== undefined) {
+    running.kill(signal);
+    await running.exited;
+  }
+
+  reportSweep(sweepSandboxes(process.cwd(), modules));
+  process.exit(signal === "SIGINT" ? 130 : 143);
+}
+
+for (const signal of ["SIGINT", "SIGTERM"] as const) {
+  process.on(signal, () => {
+    stopping ??= interrupted(signal);
+  });
+}
+
 async function score(m: MutationModule): Promise<number> {
   const configPath = `${WORK_DIR}/configs/${slug(m.name)}.json`;
 
@@ -107,7 +150,13 @@ async function score(m: MutationModule): Promise<number> {
     stderr: "inherit",
   });
 
-  if ((await run.exited) !== 0) {
+  running = run;
+
+  const code = await run.exited;
+
+  running = undefined;
+
+  if (code !== 0) {
     throw new Error(`Stryker failed on ${m.name}`);
   }
 
@@ -127,7 +176,10 @@ async function score(m: MutationModule): Promise<number> {
 
 await mkdir(`${WORK_DIR}/configs`, { recursive: true });
 
-const modules = selectModules();
+// What a killed run (SIGKILL, a closed laptop) left behind, in this run's packages only: another
+// run on other modules may be using its own sandbox. Two runs on one package still collide.
+reportSweep(sweepSandboxes(process.cwd(), modules));
+
 const current: Scores = {};
 
 const failed: Array<string> = [];
@@ -135,6 +187,11 @@ const failed: Array<string> = [];
 // One module failing to run (its tests fail unmutated, say) doesn't throw
 // away the others' scores.
 for (const m of modules) {
+  // Ctrl-C makes the running Stryker exit non-zero too; don't start the next module.
+  if (stopping !== undefined) {
+    break;
+  }
+
   try {
     // oxlint-disable-next-line no-await-in-loop -- one Stryker run at a time: each uses every core
     current[m.name] = await score(m);
@@ -142,6 +199,11 @@ for (const m of modules) {
     console.error(`\n${m.name}: ${error instanceof Error ? error.message : String(error)}`);
     failed.push(m.name);
   }
+}
+
+// An interrupted run ends in its handler (sweep, then exit 130 / 143), not with a score.
+if (stopping !== undefined) {
+  await stopping;
 }
 
 const baselineFile = Bun.file(BASELINE_PATH);

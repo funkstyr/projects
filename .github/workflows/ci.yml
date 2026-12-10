@@ -18,7 +18,7 @@ jobs:
   # in about 4.5 minutes, its test step alone 2.5 (every package's suite at
   # once on four cores). `check` below is the required check that sums them up.
   static:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -118,7 +118,7 @@ jobs:
       # react-doctor.yml workflow, which comments but never fails the PR.
 
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: read
@@ -206,7 +206,7 @@ jobs:
   # (coverage-bun/), which the coverage job merges into the server's summary.
   test:
     name: test (${{ matrix.shard }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
       fail-fast: false
@@ -256,7 +256,7 @@ jobs:
   # before the exit code, so it's uploaded (and posted) on failure too.
   coverage:
     needs: test
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: read
@@ -315,7 +315,7 @@ jobs:
   check:
     needs: [static, build, test, coverage, alert-rules]
     if: ${{ !cancelled() }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - env:
@@ -334,7 +334,7 @@ jobs:
   # `check rules`, then their unit tests. promtool runs from the Prometheus
   # image compose.yaml pins (Docker is on the runner), so nothing is installed.
   alert-rules:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -355,7 +355,7 @@ jobs:
   # the sums together (each release lists its sums; for zizmor, run
   # `sha256sum` on the downloaded tarball).
   workflow-lint:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     env:
       ACTIONLINT_VERSION: 1.7.12
@@ -403,7 +403,7 @@ jobs:
   # which no app or spec imports) skips the shards; `e2e` still reports.
   # Pushes to main always run them.
   changes:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
       e2e: ${{ steps.diff.outputs.e2e }}
@@ -457,7 +457,7 @@ jobs:
   flake-gate:
     needs: changes
     if: needs.changes.outputs.flake == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     container:
       image: mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5
@@ -495,7 +495,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.e2e == 'true'
     name: e2e (${{ matrix.group }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
       fail-fast: false
@@ -607,7 +607,7 @@ jobs:
   e2e:
     needs: [changes, e2e-shard, workflow-lint]
     if: ${{ !cancelled() }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - env:
@@ -639,7 +639,7 @@ jobs:
   quality-render:
     needs: [check, changes, e2e]
     if: ${{ !cancelled() && github.event_name == 'pull_request' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       contents: read
@@ -685,7 +685,7 @@ jobs:
   quality-report:
     needs: [quality-render]
     if: ${{ !cancelled() && needs.quality-render.result == 'success' && github.event.pull_request.head.repo.full_name == github.repository }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       pull-requests: write

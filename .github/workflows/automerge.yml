@@ -43,7 +43,7 @@ jobs:
           github.event.action == 'synchronize' &&
           github.event.pull_request.auto_merge == null &&
           contains(github.event.pull_request.labels.*.name, 'automerge')))
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Turn auto-merge on or off
         env:
@@ -86,7 +86,7 @@ jobs:
 
   update:
     if: github.event_name == 'push'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Rebase PRs with auto-merge on that are behind main
         env:

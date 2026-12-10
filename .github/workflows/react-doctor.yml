@@ -24,7 +24,7 @@ concurrency:
 
 jobs:
   react-doctor:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     # The sticky summary comment, inline review comments and commit status.
     permissions:
       contents: read

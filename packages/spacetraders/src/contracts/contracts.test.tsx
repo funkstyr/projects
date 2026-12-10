@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import {
   getContractQueryKey,
@@ -463,24 +463,15 @@ it("deliver then fulfil pays out", async () => {
   expect(client.getQueryData<GetMyAgentResponse>(getMyAgentQueryKey())?.data.credits).toBe(200_000);
 });
 
-describe("deadlines in the user's zone", () => {
-  const zone = process.env["TZ"];
-
-  // 02:00 UTC on the 14th: still the 13th in New York.
+// The screens format a deadline in the browser's zone: UTC here, pinned by the vitest preset.
+// Which zone a date lands in is formatDeadline's own test (it takes the zone as input).
+describe("deadlines", () => {
+  // 02:00 UTC on the 14th: the 13th in New York (format-deadline.test.ts).
   const lateNight = Object.assign({}, starting, {
     terms: Object.assign({}, starting.terms, { deadline: "2026-12-14T02:00:00.000Z" }),
   });
 
-  afterEach(() => {
-    if (zone === undefined) {
-      delete process.env["TZ"];
-    } else {
-      process.env["TZ"] = zone;
-    }
-  });
-
-  it("the contracts list shows the local date", async () => {
-    process.env["TZ"] = "America/New_York";
+  it("the contracts list shows the deadline's date", async () => {
     saveAgent(defaultSessionStore(), agent);
 
     renderSt(
@@ -495,15 +486,14 @@ describe("deadlines in the user's zone", () => {
       ]),
     );
 
-    await screen.findByText("Dec 13, 2026");
+    await screen.findByText("Dec 14, 2026");
   });
 
-  it("the contract shows the local date and time", async () => {
-    process.env["TZ"] = "America/New_York";
+  it("the contract shows the deadline's date and time", async () => {
     saveAgent(defaultSessionStore(), agent);
 
     renderSt(<ContractScreen contractId={CONTRACT_ID} />, fixtureFetch(contractFixture(lateNight)));
 
-    await screen.findByText(/Deadline Dec 13, 2026, 9:00 PM,/);
+    await screen.findByText(/Deadline Dec 14, 2026, 2:00 AM,/);
   });
 });
