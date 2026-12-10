@@ -166,8 +166,9 @@ it("refuses to load a Room whose stored listing count is corrupt", async () => {
 
   guest.send("royalty.claim_seat");
   await listingOnceItIs(server, "royalty", slug, (r) => r?.humanSeats === 1);
-  guest.close();
 
+  // The guest stays connected until the eviction closes its socket: a close handled first
+  // would sync the Listing and could rewrite the counts after they're corrupted below.
   const worker = server.getWorker();
   const storage = await worker.getDurableObjectStorage("ROOM", { name: slug });
 
@@ -176,6 +177,7 @@ it("refuses to load a Room whose stored listing count is corrupt", async () => {
      VALUES ('listing', 'listed'), ('listing_seats', '1x'), ('listing_queued', '0')`,
   );
   await worker.evictDurableObject("ROOM", { name: slug, webSockets: "close" });
+  guest.close();
 
   const reconnect = server.fetch(`/ws/room/${slug}?kind=royalty&guest=${crypto.randomUUID()}`, {
     headers: { Upgrade: "websocket", Origin: ORIGIN },
