@@ -5,7 +5,8 @@
 // scripts/gate-manifest.test.ts fails when a step marked for CI is missing
 // from its workflow. Add a gate here, not to one of them by hand.
 //
-// No imports: the Stop hook's test runs this file in a bare temporary repo.
+// No imports, so the Stop hook still reports in a tree whose `bun install`
+// hasn't run or failed.
 
 export type GateStep = {
   /** The heading the Stop hook reports a failure under. */

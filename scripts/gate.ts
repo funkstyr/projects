@@ -8,8 +8,8 @@
  *   bun scripts/gate.ts hook    # the Stop hook's steps: all of them, quietly;
  *                               # prints each failure's tail and exits 1
  *
- * No imports beyond the manifest: the Stop hook's test runs this in a bare
- * temporary repo.
+ * It imports nothing from node_modules, so the Stop hook still reports in a
+ * tree whose `bun install` hasn't run or failed.
  */
 import { hookReport, stepsFor } from "./gate-manifest";
 import type { StepResult } from "./gate-manifest";
