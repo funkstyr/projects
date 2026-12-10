@@ -76,7 +76,7 @@ All run from the repo root. They fan out via Turbo.
 - `bun knip`: Unused files, exports, and dependencies (`knip.jsonc`)
 - `bun run coverage`: Vitest v8 (and `apps/server`'s Bun) coverage; fails on a package under the 60% floor (or below its baseline if already under it), or a changed `src/` file under the floor or untested, unless types-only or its workspace is in `uncoveredWorkspaces`
 - `bun run coverage:update`: Rewrite the baseline of packages below the floor; commit it when one of them improves
-- `bun run mutation` / `mutation:update`: StrykerJS on the pure cores (`scripts/mutation-modules.ts`); fails on a module below `mutation-baseline.json`. Nightly and on a `mutation` label (`mutation.yml`), not in `check`. Ctrl-C or a SIGTERM stops Stryker and sweeps its `.stryker-tmp` sandboxes (`scripts/stryker-sandbox.ts`), as does the next run after a kill; a non-empty in-place sandbox (room-server, which may hold source backups) is kept and named
+- `bun run mutation` / `mutation:update`: StrykerJS on the pure cores (`scripts/mutation-modules.ts`); fails on a module below `mutation-baseline.json`. Nightly, and on every PR over the modules whose code or tests it changed (`scripts/mutation-plan.ts`; it skips when none), in `mutation.yml`; not in `check`, and not a required check yet. Ctrl-C or a SIGTERM stops Stryker and sweeps its `.stryker-tmp` sandboxes (`scripts/stryker-sandbox.ts`), as does the next run after a kill; a non-empty in-place sandbox (room-server, which may hold source backups) is kept and named
 - `bun sherif`: `package.json` hygiene: catalog drift, misplaced deps
 - `bun e2e`: Playwright suite (`apps/e2e`)
 - `bun db:push` / `db:studio` / `db:generate` / `db:migrate` / `db:local`: Drizzle / Turso, scoped to `@projects/db`

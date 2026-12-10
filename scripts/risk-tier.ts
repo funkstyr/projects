@@ -26,7 +26,7 @@ export const GATE_SCRIPTS: ReadonlyArray<string> = [
   "scripts/{gate,gate-closure,gate-manifest,guard-protected-files,import-closure}.ts",
   "scripts/{initial-load,lint-measure,lint-ratchet,lint-report,lint-suppression-budget}.ts",
   "scripts/{lint-warnings,suppression-budget,suppression-inventory}.ts",
-  "scripts/{lint-workflows,max-lines-ceilings,mutation,mutation-modules,mutation-ratchet,stryker-sandbox}.ts",
+  "scripts/{lint-workflows,max-lines-ceilings,mutation,mutation-modules,mutation-plan,mutation-ratchet,stryker-sandbox}.ts",
   "scripts/package-exports.ts",
   "scripts/{protected-paths,quality-report,quality-section,quality-summary}.ts",
   "scripts/{risk-gate,risk-report,risk-tier,route-parity,server-safe-modules,shell-writes}.ts",
