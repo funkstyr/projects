@@ -33,6 +33,13 @@ export const GATE: ReadonlyArray<GateStep> = [
     check: true,
     ci: "ci.yml",
   },
+  {
+    name: "bun lint:budget (disable directives per rule)",
+    command: ["lint:budget"],
+    hook: 30,
+    check: true,
+    ci: "ci.yml",
+  },
   { name: "bun format (oxfmt --check)", command: ["format"], hook: 30, check: true, ci: "ci.yml" },
   {
     name: "bun knip (unused code + deps)",

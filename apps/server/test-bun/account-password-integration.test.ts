@@ -8,27 +8,24 @@
 
 import { createClient } from "@libsql/client";
 import { ORPCError, safe } from "@orpc/client";
-import { afterAll, beforeAll, describe, expect, it } from "bun:test";
-import { mkdirSync, rmSync } from "node:fs";
-import { resolve as resolvePath } from "node:path";
+import { afterAll, describe, expect } from "bun:test";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 import { applyMigrations } from "@projects/db/test-migrate";
 
-import {
-  hashHeavyTimeoutMs,
-  password,
-  signIn as signInAt,
-  signUp as signUpAt,
-} from "./account-device";
+import { password, signIn as signInAt, signUp as signUpAt } from "./account-device";
 import type { Device } from "./account-device";
 import { freePort } from "./free-port";
+import { slowBeforeAll, slowIt } from "./slow-test";
 
 const TEST_PORT = await freePort();
 const BASE_URL = `http://localhost:${TEST_PORT}`;
 
-const here = import.meta.dirname;
-const tmpDir = resolvePath(here, "..", ".vitest-tmp-password");
-const dbFile = resolvePath(tmpDir, "test.db");
+// Its own directory per run: the flake gate runs copies of this file at once.
+const tmpDir = mkdtempSync(join(tmpdir(), "server-test-password-"));
+const dbFile = join(tmpDir, "test.db");
 
 // Env BEFORE importing ../src/index — see ws-integration.test.ts for context.
 process.env["DATABASE_URL"] = `file:${dbFile}`;
@@ -43,15 +40,7 @@ process.env["NODE_ENV"] = "test";
 
 let server: ReturnType<typeof Bun.serve> | null = null;
 
-// Setup migrates a fresh DB and cold-imports the whole server, which can
-// pass bun's 5 s hook default on a loaded CI runner (turbo runs every
-// package's tests at once).
-const SETUP_TIMEOUT_MS = 30_000;
-
-// oxlint-disable-next-line local/no-test-timeout-override -- migrations plus a cold import of the server can pass bun's 5s default on a loaded runner (apps/server/CLAUDE.md)
-beforeAll(async () => {
-  rmSync(tmpDir, { recursive: true, force: true });
-  mkdirSync(tmpDir, { recursive: true });
+slowBeforeAll("serverStartup", async () => {
   const client = createClient({ url: `file:${dbFile}` });
   await applyMigrations(client);
   client.close();
@@ -62,10 +51,11 @@ beforeAll(async () => {
     fetch: mod.default.fetch,
     websocket: mod.default.websocket,
   });
-}, SETUP_TIMEOUT_MS);
+});
 
 afterAll(async () => {
   await server?.stop(true);
+  rmSync(tmpDir, { recursive: true, force: true });
 });
 
 function signUp(name: string): Promise<{ email: string; device: Device }> {
@@ -77,8 +67,8 @@ function signIn(email: string, withPassword: string): Promise<Device> {
 }
 
 describe("account.changePassword", () => {
-  // oxlint-disable-next-line local/no-test-timeout-override -- signs devices up and in through the real server, hashing a password each time: past bun's 5s default on a loaded runner
-  it(
+  slowIt(
+    "passwordHashing",
     "keeps this device signed in and signs every other device out",
     async () => {
       const { email, device } = await signUp("pat-change");
@@ -108,11 +98,10 @@ describe("account.changePassword", () => {
       // Throws unless the new password signs in.
       await signIn(email, newPassword);
     },
-    hashHeavyTimeoutMs,
   );
 
-  // oxlint-disable-next-line local/no-test-timeout-override -- signs devices up and in through the real server, hashing a password each time: past bun's 5s default on a loaded runner
-  it(
+  slowIt(
+    "passwordHashing",
     "refuses a wrong current password with the currentPassword field error",
     async () => {
       const { device } = await signUp("pat-wrong");
@@ -135,6 +124,5 @@ describe("account.changePassword", () => {
 
       expect(sessions).toHaveLength(1);
     },
-    hashHeavyTimeoutMs,
   );
 });

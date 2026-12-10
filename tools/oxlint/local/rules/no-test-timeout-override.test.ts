@@ -47,3 +47,20 @@ test("leaves tests on the runner's timeout, and other timeouts, alone", () => {
 
   expect(reportedLines(RULE, valid)).toEqual([]);
 });
+
+test("reports a timeout after a callback passed by name", () => {
+  const invalid = [
+    'it("slow", run, 30_000);',
+    "beforeAll(setup, LIMITS.startup);",
+    'test("slow", { retry: 2 }, run, 20_000);',
+    'describe("suite", body, 10_000);',
+  ];
+
+  expect(reportedLines(RULE, invalid)).toEqual([1, 2, 3, 4]);
+});
+
+test("leaves a callback passed by name on the runner's timeout alone", () => {
+  const valid = ['it("fast", run);', "beforeAll(setup);", 'test("retried", { retry: 2 }, run);'];
+
+  expect(reportedLines(RULE, valid)).toEqual([]);
+});

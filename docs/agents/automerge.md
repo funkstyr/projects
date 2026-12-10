@@ -28,7 +28,7 @@ Test files under the areas below keep their own tier; under the gates and instru
 
 <!-- risk-tier:begin (generated from scripts/risk-tier.ts) -->
 
-- **the gates themselves, and the instructions and policy agents are judged by**: every script the quality gate runs (`GATE_SCRIPTS`), `{coverage-policy,coverage-baseline,mutation-baseline,audit-ignore,doctor.config}.json`, `oxlint.config.ts`, `.oxfmtrc.json`, `tools/oxlint/**`, `knip.jsonc`, `lefthook.yml`, `turbo.json`, `package.json`, `tsconfig.json`, `vitest.config.ts`, `packages/config/**`, `.github/zizmor.yml`, `.claude/**`, `.agents/**`, `skills-{lock,vendored}.json`, `**/CLAUDE.md`, `AGENTS.md`, `docs/agents/**`
+- **the gates themselves, and the instructions and policy agents are judged by**: every script the quality gate runs (`GATE_SCRIPTS`), `{coverage-policy,coverage-baseline,mutation-baseline,audit-ignore,doctor.config}.json`, `lint-suppression-budget.json`, `apps/server/test-bun/slow-test.ts`, `oxlint.config.ts`, `.oxfmtrc.json`, `tools/oxlint/**`, `knip.jsonc`, `lefthook.yml`, `turbo.json`, `package.json`, `tsconfig.json`, `vitest.config.ts`, `packages/config/**`, `.github/zizmor.yml`, `.claude/**`, `.agents/**`, `skills-{lock,vendored}.json`, `**/CLAUDE.md`, `AGENTS.md`, `docs/agents/**`
 - **authentication or sessions**: `packages/auth/**`, `packages/api/src/routers/account.ts`, `packages/api/src/lib/**`, `apps/web/src/middleware/**`
 - **database schema or migrations**: `packages/db/**`
 - **Room protocol or Room state**: `packages/room-protocol/**`, `packages/room-server/**`, `apps/rooms-worker/src/{room-store,room-object,lobby-object,room-loader,event-log}.ts`

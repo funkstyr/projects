@@ -11,23 +11,25 @@ import { createClient } from "@libsql/client";
 import { ORPCError, safe } from "@orpc/client";
 import { type } from "arktype";
 import { betterAuth } from "better-auth";
-import { afterAll, beforeAll, describe, expect, it } from "bun:test";
-import { mkdirSync, rmSync } from "node:fs";
-import { resolve as resolvePath } from "node:path";
+import { afterAll, beforeAll, describe, expect } from "bun:test";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 import { updateProfileKeepingSession } from "@projects/api/lib/update-profile";
 import { applyMigrations } from "@projects/db/test-migrate";
 
-import { cookieHeader, hashHeavyTimeoutMs, password, signUp, storeCookies } from "./account-device";
+import { cookieHeader, password, signUp, storeCookies } from "./account-device";
 import type { Device } from "./account-device";
 import { freePort } from "./free-port";
+import { slowBeforeAll, slowIt } from "./slow-test";
 
 const TEST_PORT = await freePort();
 const BASE_URL = `http://localhost:${TEST_PORT}`;
 
-const here = import.meta.dirname;
-const tmpDir = resolvePath(here, "..", ".vitest-tmp-profile");
-const dbFile = resolvePath(tmpDir, "test.db");
+// Its own directory per run: the flake gate runs copies of this file at once.
+const tmpDir = mkdtempSync(join(tmpdir(), "server-test-profile-"));
+const dbFile = join(tmpDir, "test.db");
 
 // Env BEFORE importing ../src/index — see ws-integration.test.ts for context.
 process.env["DATABASE_URL"] = `file:${dbFile}`;
@@ -42,15 +44,7 @@ process.env["NODE_ENV"] = "test";
 
 let server: ReturnType<typeof Bun.serve> | null = null;
 
-// Setup migrates a fresh DB and cold-imports the whole server, which can
-// pass bun's 5 s hook default on a loaded CI runner (turbo runs every
-// package's tests at once).
-const SETUP_TIMEOUT_MS = 30_000;
-
-// oxlint-disable-next-line local/no-test-timeout-override -- migrations plus a cold import of the server can pass bun's 5s default on a loaded runner (apps/server/CLAUDE.md)
-beforeAll(async () => {
-  rmSync(tmpDir, { recursive: true, force: true });
-  mkdirSync(tmpDir, { recursive: true });
+slowBeforeAll("serverStartup", async () => {
   const client = createClient({ url: `file:${dbFile}` });
   await applyMigrations(client);
   client.close();
@@ -61,10 +55,11 @@ beforeAll(async () => {
     fetch: mod.default.fetch,
     websocket: mod.default.websocket,
   });
-}, SETUP_TIMEOUT_MS);
+});
 
 afterAll(async () => {
   await server?.stop(true);
+  rmSync(tmpDir, { recursive: true, force: true });
 });
 
 const sessionBody = type({ user: { name: "string" } }).or("null");
@@ -84,8 +79,8 @@ function cookieNames(setCookies: Array<string>): Array<string> {
 }
 
 describe("account.updateProfile", () => {
-  // oxlint-disable-next-line local/no-test-timeout-override -- signs devices up and in through the real server, hashing a password each time: past bun's 5s default on a loaded runner
-  it(
+  slowIt(
+    "passwordHashing",
     "sends better-auth's refreshed session cookie, and later calls see the new name",
     async () => {
       const { device } = await signUp(BASE_URL, "pat-rename");
@@ -102,33 +97,27 @@ describe("account.updateProfile", () => {
       expect(cookieNames(device.lastSetCookies)).toContain("better-auth.session_token");
       expect(await sessionName(device)).toBe("Pat Renamed");
     },
-    hashHeavyTimeoutMs,
   );
 
-  // oxlint-disable-next-line local/no-test-timeout-override -- signs devices up and in through the real server, hashing a password each time: past bun's 5s default on a loaded runner
-  it(
-    "refuses a taken username with the username conflict",
-    async () => {
-      const { device: first } = await signUp(BASE_URL, "pat-first");
-      const { device: second } = await signUp(BASE_URL, "pat-second");
+  slowIt("passwordHashing", "refuses a taken username with the username conflict", async () => {
+    const { device: first } = await signUp(BASE_URL, "pat-first");
+    const { device: second } = await signUp(BASE_URL, "pat-second");
 
-      await first.rpc.account.updateProfile({ name: "Pat First", username: "pat_taken" });
+    await first.rpc.account.updateProfile({ name: "Pat First", username: "pat_taken" });
 
-      const { error } = await safe(
-        second.rpc.account.updateProfile({ name: "Pat Second", username: "pat_taken" }),
-      );
+    const { error } = await safe(
+      second.rpc.account.updateProfile({ name: "Pat Second", username: "pat_taken" }),
+    );
 
-      if (!(error instanceof ORPCError)) {
-        throw new Error("expected an ORPCError from updateProfile");
-      }
+    if (!(error instanceof ORPCError)) {
+      throw new Error("expected an ORPCError from updateProfile");
+    }
 
-      expect(error.code).toBe("CONFLICT");
-      expect(error.message).toBe("That username is already taken");
-      expect(error.data).toEqual({ field: "username", reason: "taken" });
-      expect(second.lastSetCookies).toEqual([]);
-    },
-    hashHeavyTimeoutMs,
-  );
+    expect(error.code).toBe("CONFLICT");
+    expect(error.message).toBe("That username is already taken");
+    expect(error.data).toEqual({ field: "username", reason: "taken" });
+    expect(second.lastSetCookies).toEqual([]);
+  });
 });
 
 // The app runs with the cookie cache off, so this builds the same better-auth
@@ -174,8 +163,8 @@ describe("account.updateProfile with session.cookieCache on", () => {
     return cookies;
   }
 
-  // oxlint-disable-next-line local/no-test-timeout-override -- signs devices up and in through the real server, hashing a password each time: past bun's 5s default on a loaded runner
-  it(
+  slowIt(
+    "passwordHashing",
     "refreshes the cached session, so later calls see the new name without a reload",
     async () => {
       const before = await signUpCached("pat-cached", "Pat Cached");
@@ -203,6 +192,5 @@ describe("account.updateProfile with session.cookieCache on", () => {
       // The profile form's refetch (disableCookieCache) reads past the cache either way.
       expect(await cachedSessionName(before, true)).toBe("Pat Recached");
     },
-    hashHeavyTimeoutMs,
   );
 });

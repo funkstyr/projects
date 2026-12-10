@@ -30,6 +30,7 @@ describe("the gate manifest", () => {
     expect(stepsFor("check").map((s) => `bun ${s.command.join(" ")}`)).toEqual([
       "bun check-types",
       "bun lint",
+      "bun lint:budget",
       "bun format",
       "bun run knip",
       "bun run sherif",
@@ -55,6 +56,7 @@ describe("the gate manifest", () => {
     ).toEqual(
       [
         "lint",
+        "lint:budget",
         "format",
         "check-types",
         "test",

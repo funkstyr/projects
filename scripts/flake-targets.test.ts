@@ -47,7 +47,9 @@ describe("unitRuns", () => {
     ]);
   });
 
-  test("runs bun:test files with bun test: scripts/, tools/, apps/e2e and apps/server's test-bun", () => {
+  // apps/server's test-bun files each import the server with their own env; sharing one
+  // module registry, the second file reused the first's server and its handshakes got 403s.
+  test("runs bun:test files with bun test, each file isolated: scripts/, tools/, apps/e2e and apps/server's test-bun", () => {
     expect(
       unitRuns(
         [
@@ -64,12 +66,13 @@ describe("unitRuns", () => {
         command: [
           "bun",
           "test",
+          "--isolate",
           "./scripts/gate-manifest.test.ts",
           "./tools/oxlint/local/rule.test.ts",
         ],
       },
-      { cwd: "apps/e2e", command: ["bun", "test", "./ports.test.ts"] },
-      { cwd: "apps/server", command: ["bun", "test", "./test-bun/room.test.ts"] },
+      { cwd: "apps/e2e", command: ["bun", "test", "--isolate", "./ports.test.ts"] },
+      { cwd: "apps/server", command: ["bun", "test", "--isolate", "./test-bun/room.test.ts"] },
     ]);
   });
 

@@ -17,23 +17,23 @@ import { createORPCClient } from "@orpc/client";
 import { RPCLink } from "@orpc/client/fetch";
 import type { RouterClient } from "@orpc/server";
 import { type } from "arktype";
-import { afterAll, beforeAll, describe, expect, it, spyOn } from "bun:test";
-import { mkdirSync, rmSync } from "node:fs";
-import { resolve as resolvePath } from "node:path";
+import { afterAll, describe, expect, it, spyOn } from "bun:test";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 import type { AppRouter } from "@projects/api/routers/index";
 import { applyMigrations } from "@projects/db/test-migrate";
 
 import { freePort } from "./free-port";
+import { slowBeforeAll } from "./slow-test";
 
 const TEST_PORT = await freePort();
 
-const here = import.meta.dirname;
-
-// Its own directory: vitest's global setup wipes `.vitest-tmp`, and turbo runs
-// `test` and `test:bun` at the same time.
-const tmpDir = resolvePath(here, "..", ".vitest-tmp-ws");
-const dbFile = resolvePath(tmpDir, "test.db");
+// Its own directory per run, outside `.vitest-tmp` (vitest's global setup wipes it while turbo
+// runs `test` beside `test:bun`), since the flake gate runs copies of this file at once.
+const tmpDir = mkdtempSync(join(tmpdir(), "server-test-ws-"));
+const dbFile = join(tmpDir, "test.db");
 
 // Set env BEFORE importing ../src/index — `@projects/env/server` reads
 // process.env at module init and `@projects/db` opens libsql in the same tick.
@@ -52,8 +52,6 @@ process.env["NODE_ENV"] = "test";
 let server: ReturnType<typeof Bun.serve> | null = null;
 
 async function resetDb(): Promise<void> {
-  rmSync(tmpDir, { recursive: true, force: true });
-  mkdirSync(tmpDir, { recursive: true });
   const client = createClient({ url: `file:${dbFile}` });
   await applyMigrations(client);
   client.close();
@@ -69,23 +67,18 @@ async function startServer(): Promise<void> {
   });
 }
 
-// Setup migrates a fresh DB and cold-imports the whole server, which can
-// pass bun's 5 s hook default on a loaded CI runner (turbo runs every
-// package's tests at once).
-const SETUP_TIMEOUT_MS = 30_000;
-
-// oxlint-disable-next-line local/no-test-timeout-override -- migrations plus a cold import of the server can pass bun's 5s default on a loaded runner (apps/server/CLAUDE.md)
-beforeAll(async () => {
+slowBeforeAll("serverStartup", async () => {
   // Fresh DB once per file. We can't reset between tests — the libsql client
   // inside `@projects/db` caches its connection at module load, so moving the
   // backing file mid-run yields SQLITE_READONLY_DBMOVED. Each test uses a
   // distinct test user to avoid email-uniqueness collisions.
   await resetDb();
   await startServer();
-}, SETUP_TIMEOUT_MS);
+});
 
 afterAll(async () => {
   await server?.stop(true);
+  rmSync(tmpDir, { recursive: true, force: true });
 });
 
 const signupResponse = type({ user: { id: "string" } });

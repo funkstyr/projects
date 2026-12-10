@@ -1,6 +1,7 @@
 import { eslintCompatPlugin } from "@oxlint/plugins";
 
 import { authMutationThroughWrapperRule } from "./rules/auth-mutation-through-wrapper.ts";
+import { disableDirectiveInventoryRule } from "./rules/disable-directive-inventory.ts";
 import { noGetByTruthinessRule } from "./rules/no-get-by-truthiness.ts";
 import { noTestSleepRule } from "./rules/no-test-sleep.ts";
 import { noTestTimeoutOverrideRule } from "./rules/no-test-timeout-override.ts";
@@ -11,6 +12,7 @@ const localPlugin = eslintCompatPlugin({
   meta: { name: "local" },
   rules: {
     "auth-mutation-through-wrapper": authMutationThroughWrapperRule,
+    "disable-directive-inventory": disableDirectiveInventoryRule,
     "no-get-by-truthiness": noGetByTruthinessRule,
     "no-test-sleep": noTestSleepRule,
     "no-test-timeout-override": noTestTimeoutOverrideRule,

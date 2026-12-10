@@ -9,9 +9,10 @@
 
 import { createClient } from "@libsql/client";
 import { betterAuth } from "better-auth";
-import { afterAll, beforeAll, describe, expect, it } from "bun:test";
-import { mkdirSync, rmSync } from "node:fs";
-import { resolve as resolvePath } from "node:path";
+import { afterAll, beforeAll, describe, expect } from "bun:test";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 import {
   revokeOtherSessionsKeepingCookies,
@@ -19,15 +20,16 @@ import {
 } from "@projects/api/lib/revoke-sessions";
 import { applyMigrations } from "@projects/db/test-migrate";
 
-import { cookieHeader, hashHeavyTimeoutMs, password, signUp, storeCookies } from "./account-device";
+import { cookieHeader, password, signUp, storeCookies } from "./account-device";
 import { freePort } from "./free-port";
+import { slowBeforeAll, slowIt } from "./slow-test";
 
 const TEST_PORT = await freePort();
 const BASE_URL = `http://localhost:${TEST_PORT}`;
 
-const testDir = import.meta.dirname;
-const tmpDir = resolvePath(testDir, "..", ".vitest-tmp-sessions");
-const dbFile = resolvePath(tmpDir, "test.db");
+// Its own directory per run: the flake gate runs copies of this file at once.
+const tmpDir = mkdtempSync(join(tmpdir(), "server-test-sessions-"));
+const dbFile = join(tmpDir, "test.db");
 
 // Env BEFORE importing ../src/index — see ws-integration.test.ts for context.
 process.env["DATABASE_URL"] = `file:${dbFile}`;
@@ -42,14 +44,7 @@ process.env["NODE_ENV"] = "test";
 
 let server: ReturnType<typeof Bun.serve> | null = null;
 
-// Setup migrates a fresh DB and cold-imports the whole server, which can
-// pass bun's 5 s hook default on a loaded CI runner.
-const SETUP_TIMEOUT_MS = 30_000;
-
-// oxlint-disable-next-line local/no-test-timeout-override -- migrations plus a cold import of the server can pass bun's 5s default on a loaded runner (apps/server/CLAUDE.md)
-beforeAll(async () => {
-  rmSync(tmpDir, { recursive: true, force: true });
-  mkdirSync(tmpDir, { recursive: true });
+slowBeforeAll("serverStartup", async () => {
   const client = createClient({ url: `file:${dbFile}` });
   await applyMigrations(client);
   client.close();
@@ -60,15 +55,16 @@ beforeAll(async () => {
     fetch: mod.default.fetch,
     websocket: mod.default.websocket,
   });
-}, SETUP_TIMEOUT_MS);
+});
 
 afterAll(async () => {
   await server?.stop(true);
+  rmSync(tmpDir, { recursive: true, force: true });
 });
 
 describe("account.deleteAccount", () => {
-  // oxlint-disable-next-line local/no-test-timeout-override -- signs devices up and in through the real server, hashing a password each time: past bun's 5s default on a loaded runner
-  it(
+  slowIt(
+    "passwordHashing",
     "clears the session cookie: the browser holds no session afterwards",
     async () => {
       const { device } = await signUp(BASE_URL, "pat-delete");
@@ -85,7 +81,6 @@ describe("account.deleteAccount", () => {
       );
       expect(device.cookies.has("better-auth.session_token")).toBe(false);
     },
-    hashHeavyTimeoutMs,
   );
 });
 
@@ -145,8 +140,8 @@ describe("revoking sessions with session.cookieCache on", () => {
     return session !== null;
   }
 
-  // oxlint-disable-next-line local/no-test-timeout-override -- signs devices up and in through the real server, hashing a password each time: past bun's 5s default on a loaded runner
-  it(
+  slowIt(
+    "passwordHashing",
     "revokeOtherSessions leaves this device signed in and the other refused",
     async () => {
       const thisDevice = await device("signUpEmail", "pat-others@test.local");
@@ -162,11 +157,10 @@ describe("revoking sessions with session.cookieCache on", () => {
       expect(await signedIn(after(thisDevice, resHeaders))).toBe(true);
       expect(await signedIn(phone)).toBe(false);
     },
-    hashHeavyTimeoutMs,
   );
 
-  // oxlint-disable-next-line local/no-test-timeout-override -- signs devices up and in through the real server, hashing a password each time: past bun's 5s default on a loaded runner
-  it(
+  slowIt(
+    "passwordHashing",
     "revokeSession leaves this device signed in and the revoked one refused",
     async () => {
       const thisDevice = await device("signUpEmail", "pat-one@test.local");
@@ -191,6 +185,5 @@ describe("revoking sessions with session.cookieCache on", () => {
       expect(await signedIn(after(thisDevice, resHeaders))).toBe(true);
       expect(await signedIn(phone)).toBe(false);
     },
-    hashHeavyTimeoutMs,
   );
 });

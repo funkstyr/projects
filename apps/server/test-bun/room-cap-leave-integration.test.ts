@@ -10,21 +10,23 @@ import { createORPCClient, isDefinedError, ORPCError, safe } from "@orpc/client"
 import { RPCLink } from "@orpc/client/fetch";
 import type { RouterClient } from "@orpc/server";
 import { type } from "arktype";
-import { afterAll, beforeAll, describe, expect, it } from "bun:test";
-import { mkdirSync, rmSync } from "node:fs";
-import { resolve as resolvePath } from "node:path";
+import { afterAll, describe, expect, it } from "bun:test";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 import type { AppRouter } from "@projects/api/routers/index";
 import { applyMigrations } from "@projects/db/test-migrate";
 import { MEMBERSHIP_CAP } from "@projects/room-protocol/limits";
 
 import { freePort } from "./free-port";
+import { slowBeforeAll } from "./slow-test";
 
 const TEST_PORT = await freePort();
 
-const here = import.meta.dirname;
-const tmpDir = resolvePath(here, "..", ".vitest-tmp-cap");
-const dbFile = resolvePath(tmpDir, "test.db");
+// Its own directory per run: the flake gate runs copies of this file at once.
+const tmpDir = mkdtempSync(join(tmpdir(), "server-test-cap-"));
+const dbFile = join(tmpDir, "test.db");
 
 // Env BEFORE importing ../src/index — see ws-integration.test.ts for context.
 process.env["DATABASE_URL"] = `file:${dbFile}`;
@@ -40,8 +42,6 @@ process.env["NODE_ENV"] = "test";
 let server: ReturnType<typeof Bun.serve> | null = null;
 
 async function resetDb(): Promise<void> {
-  rmSync(tmpDir, { recursive: true, force: true });
-  mkdirSync(tmpDir, { recursive: true });
   const client = createClient({ url: `file:${dbFile}` });
   await applyMigrations(client);
   client.close();
@@ -56,19 +56,14 @@ async function startServer(): Promise<void> {
   });
 }
 
-// Setup migrates a fresh DB and cold-imports the whole server, which can
-// pass bun's 5 s hook default on a loaded CI runner (turbo runs every
-// package's tests at once).
-const SETUP_TIMEOUT_MS = 30_000;
-
-// oxlint-disable-next-line local/no-test-timeout-override -- migrations plus a cold import of the server can pass bun's 5s default on a loaded runner (apps/server/CLAUDE.md)
-beforeAll(async () => {
+slowBeforeAll("serverStartup", async () => {
   await resetDb();
   await startServer();
-}, SETUP_TIMEOUT_MS);
+});
 
 afterAll(async () => {
   await server?.stop(true);
+  rmSync(tmpDir, { recursive: true, force: true });
 });
 
 // More creates at once than the cap allows, for the race on the Membership count.

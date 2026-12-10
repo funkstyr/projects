@@ -1,0 +1,16 @@
+{
+  "anti-slop/no-runtime-typeof": 1,
+  "import/no-unassigned-import": 1,
+  "jsx-a11y/no-noninteractive-tabindex": 3,
+  "local/no-test-sleep": 16,
+  "local/no-test-timeout-override": 15,
+  "no-await-in-loop": 98,
+  "no-console": 1,
+  "react/no-array-index-key": 1,
+  "react/set-state-in-effect": 1,
+  "typescript/consistent-type-definitions": 7,
+  "typescript/no-explicit-any": 1,
+  "typescript/no-unnecessary-condition": 3,
+  "typescript/no-unsafe-return": 1,
+  "typescript/no-unsafe-type-assertion": 8
+}

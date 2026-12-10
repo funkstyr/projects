@@ -11,6 +11,6 @@ src/
 ├── telemetry.ts        # OpenTelemetry SDK (OTLP/HTTP traces + metrics) when OTEL_EXPORTER_OTLP_ENDPOINT is set
 ├── royalty-archive-sink.ts # Writes finished Royalty Game archives to ROYALTY_ARCHIVE_DIR (set via setSignalSink)
 └── __tests__/          # vitest setup
-test-bun/               # bun:test WS/room and account integration (run via `test:bun`)
+test-bun/               # bun:test WS/room and account integration (run via `test:bun`); slow-test.ts: slowIt / slowBeforeAll, the named longer limits
 load-test/              # Load generator: simulated tic-tac-toe or Royalty players (`bun load` from the root)
 ```
