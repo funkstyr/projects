@@ -1,6 +1,6 @@
 // The Cloudflare account and API token the analytics scripts call with.
 // Token needs Account Analytics: Read (and R2: Read for Game archives).
-type CloudflareEnv = { accountId: string; token: string };
+export type CloudflareEnv = { accountId: string; token: string };
 
 export type CloudflareEnvResult = { ok: true; env: CloudflareEnv } | { ok: false; message: string };
 

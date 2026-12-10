@@ -1,6 +1,8 @@
 import type { EventEnvelope } from "@projects/room-protocol/envelope";
 import { intentId, userId as userIdSchema } from "@projects/room-protocol/ids";
 import type { IntentId, RoomSlug, UserId } from "@projects/room-protocol/ids";
+import { systemOnlyIntent } from "@projects/room-protocol/kinds";
+import type { DecodedIntent } from "@projects/room-protocol/kinds";
 import type { RejectionReason } from "@projects/room-protocol/rejections";
 import type { ActorIntent, RateLimit, SeatFill } from "@projects/room-protocol/room-kind";
 import { createSeenIntents, repeatedIntent } from "@projects/room-server/intent-dedupe";
@@ -120,6 +122,31 @@ export function lobbyCall(told: ListingState, next: ListingState): "list" | "del
     told.fill?.humanSeats === next.fill?.humanSeats && told.fill?.queued === next.fill?.queued;
 
   return told.status === "listed" && sameFill ? null : "list";
+}
+
+export type Admission = { refused: RejectionReason } | { intent: ActorIntent; viewerId: UserId };
+
+// The host's own refusals, before any Room's rules: a guest can't leave over
+// this socket (closing it is leaving), nobody sends a system-only intent,
+// and only a guest in a founded Room acts.
+export function hostAdmission(
+  intent: DecodedIntent,
+  viewerId: UserId | null,
+  founded: boolean,
+): Admission {
+  if (intent.kind === "room.leave") {
+    return { refused: "unsupported_intent" };
+  }
+
+  if (systemOnlyIntent[intent.kind]) {
+    return { refused: "system_only_intent" };
+  }
+
+  if (viewerId === null || !founded) {
+    return { refused: "spectator_cannot_act" };
+  }
+
+  return { intent, viewerId };
 }
 
 // What the intent check reads of a Room: whether it is closed, its kind's

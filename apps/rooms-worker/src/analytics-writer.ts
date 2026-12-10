@@ -4,6 +4,7 @@ import type { GameArchive } from "@projects/royalty/game-archive";
 import { isRoyaltySignal } from "@projects/royalty/room-signals";
 import type { RoyaltySignal } from "@projects/royalty/room-signals";
 
+import { logEvent } from "./log";
 import type { LogFields } from "./log";
 
 // Royalty play analytics, written after a step commits. Analytics Engine gets
@@ -36,6 +37,20 @@ export type AnalyticsSinks = {
   archive: { put: (key: string, body: string, options: R2PutOptions) => Promise<R2Object | null> };
   log: (event: string, fields: LogFields) => void;
 };
+
+// The Worker's own sinks: its bindings, and failures logged as errors.
+export function workerSinks(env: {
+  ROYALTY_ANALYTICS: AnalyticsSinks["analytics"];
+  GAME_ARCHIVE: AnalyticsSinks["archive"];
+}): AnalyticsSinks {
+  return {
+    analytics: env.ROYALTY_ANALYTICS,
+    archive: env.GAME_ARCHIVE,
+    log: (event, fields) => {
+      logEvent(event, fields, "error");
+    },
+  };
+}
 
 type Row = {
   type: string;

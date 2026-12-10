@@ -36,7 +36,12 @@
   },
   // Royalty play analytics: one data point per human move and per Seat per
   // Game (layout in src/analytics-writer.ts). Created on first write.
-  "analytics_engine_datasets": [{ "binding": "ROYALTY_ANALYTICS", "dataset": "royalty_play" }],
+  // Intent telemetry: one data point per intent a guest sends, with its
+  // outcome and latency (layout in src/intent-telemetry.ts).
+  "analytics_engine_datasets": [
+    { "binding": "ROYALTY_ANALYTICS", "dataset": "royalty_play" },
+    { "binding": "INTENT_ANALYTICS", "dataset": "room_intent" },
+  ],
   // One JSON archive per finished Royalty Game. Create before deploying:
   // `wrangler r2 bucket create royalty-games`.
   "r2_buckets": [{ "binding": "GAME_ARCHIVE", "bucket_name": "royalty-games" }],
@@ -58,6 +63,7 @@
     },
     "analytics_engine_datasets": [
       { "binding": "ROYALTY_ANALYTICS", "dataset": "royalty_play_preview" },
+      { "binding": "INTENT_ANALYTICS", "dataset": "room_intent_preview" },
     ],
     "r2_buckets": [{ "binding": "GAME_ARCHIVE", "bucket_name": "royalty-games-preview" }],
   },

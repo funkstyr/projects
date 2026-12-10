@@ -8,6 +8,7 @@ import {
   createIntentMemory,
   freshIntentId,
   guestIntentRejection,
+  hostAdmission,
   guestPlayerId,
   isGuestSecret,
   listingStatus,
@@ -128,6 +129,36 @@ describe("lobbyCall", () => {
     expect(
       lobbyCall({ status: "delisted", fill: null }, { status: "delisted", fill: null }),
     ).toBeNull();
+  });
+});
+
+describe("hostAdmission", () => {
+  const claim = { kind: "royalty.claim_seat", payload: {}, intentId: iid("i") } as const;
+
+  it("lets a guest's intent through to a founded Room", () => {
+    expect(hostAdmission(claim, uid("g-1"), true)).toEqual({ intent: claim, viewerId: "g-1" });
+  });
+
+  it("refuses leaving, system-only intents, Spectators and an unfounded Room", () => {
+    const leave = { kind: "room.leave", payload: {}, intentId: iid("l") } as const;
+
+    const vacate = {
+      kind: "royalty.vacate",
+      payload: { userId: uid("g-2") },
+      intentId: iid("v"),
+    } as const;
+
+    expect([
+      hostAdmission(leave, uid("g-1"), true),
+      hostAdmission(vacate, uid("g-1"), true),
+      hostAdmission(claim, null, true),
+      hostAdmission(claim, uid("g-1"), false),
+    ]).toEqual([
+      { refused: "unsupported_intent" },
+      { refused: "system_only_intent" },
+      { refused: "spectator_cannot_act" },
+      { refused: "spectator_cannot_act" },
+    ]);
   });
 });
 
