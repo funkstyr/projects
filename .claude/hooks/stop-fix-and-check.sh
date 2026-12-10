@@ -1,18 +1,13 @@
 #!/usr/bin/env bash
 # Stop hook: full monorepo quality gate at the end of every turn.
 #
-# 1. `bun fix`        — apply mechanical fixes (oxlint --fix + oxfmt --write), and
-#                       report every file it changed.
-# 2. `bun lint`       — oxlint, including the vendored anti-slop plugins.
-# 3. `bun format`     — oxfmt --check.
-# 4. `bun check-types`— tsc across all packages (turbo-cached).
-# 5. `bun run test`   — vitest + server bun integration tests (turbo-cached).
-# 6. `bun doctor`     — react-doctor; warnings block too.
-# 7. `bun knip`       — unused files, exports, and dependencies.
-# 8. `bun sherif`     — package.json hygiene (catalog drift, misplaced deps).
-# 9. Source-only checks: `check:exports`, `check:claude-md`, `check:route-parity`.
+# 1. `bun fix` — apply mechanical fixes (oxlint --fix + oxfmt --write), and
+#    report every file it changed.
+# 2. `bun scripts/gate.ts hook` — the steps scripts/gate-manifest.ts gives the
+#    hook (lint, format, types, tests, doctor, knip, sherif and the source-only
+#    `check:*` scripts; the manifest says why each other step is left out).
 #
-# Every check runs even if an earlier one fails, so one turn surfaces every
+# Every step runs even if an earlier one fails, so one turn surfaces every
 # problem. On any failure the output goes to stderr and the hook exits 2,
 # which blocks Stop and hands the errors back to Claude to fix.
 #
@@ -72,29 +67,13 @@ if [ -n "$fixed" ]; then
   fixed_note="bun fix changed these files (they are part of this turn's diff):"$'\n'"$(printf '%s\n' "$fixed" | sed 's/^/  /')"
 fi
 
+# The gated tree's own manifest, so a branch is checked by its own gate; a tree
+# without one (an older branch) falls back to the one beside this hook.
+gate="$root/scripts/gate.ts"
+[ -f "$gate" ] || gate="$(cd "$(dirname "$0")/../.." && pwd)/scripts/gate.ts"
+
 failed=0
-report=""
-
-run_check() {
-  local name=$1 lines=$2
-  shift 2
-  local out
-  if ! out=$("$@" 2>&1); then
-    failed=1
-    report+=$'\n'"=== ${name} failed ==="$'\n'"$(echo "$out" | tail -"$lines")"$'\n'
-  fi
-}
-
-run_check "bun lint (oxlint + anti-slop)" 60 bun lint
-run_check "bun format (oxfmt --check)" 30 bun format
-run_check "bun check-types" 60 bun check-types
-run_check "bun run test" 80 bun run test
-run_check "bun doctor (react-doctor)" 60 bun doctor
-run_check "bun knip (unused code + deps)" 60 bun run knip
-run_check "bun sherif (package.json hygiene)" 40 bun run sherif
-run_check "bun check:exports" 30 bun check:exports
-run_check "bun check:claude-md (layout listings, doc references)" 30 bun check:claude-md
-run_check "bun check:route-parity" 30 bun check:route-parity
+report=$(bun "$gate" hook 2>&1) || failed=1
 
 if [ $failed -ne 0 ]; then
   [ -n "$fixed_note" ] && echo "$fixed_note" >&2

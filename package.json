@@ -82,7 +82,7 @@
     "oxlint:fix": "oxlint --fix --report-unused-disable-directives-severity=error",
     "format": "oxfmt --check",
     "format:fix": "oxfmt --write",
-    "check": "bun check-types && bun lint && bun format && bun run knip && bun run sherif && bun check:exports && bun check:claude-md && bun check:wire-fixtures && bun check:route-parity && bun check:spacetraders-gen && bun run test && bun run build && bun check:worker-bundle && bun check:ark && bun run doctor && bun db:check",
+    "check": "bun scripts/gate.ts check",
     "fix": "bun lint:fix && bun format:fix",
     "db:push": "turbo -F @projects/db db:push",
     "db:studio": "turbo -F @projects/db db:studio",

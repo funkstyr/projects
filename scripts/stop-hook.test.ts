@@ -12,13 +12,17 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { z } from "zod";
 
+import { stepsFor } from "./gate-manifest";
+
 const HOOK = join(import.meta.dir, "../.claude/hooks/stop-fix-and-check.sh");
 
-// A `bun` on PATH that stands in for the gate: `check-types` fails when the tree it runs in has
-// a BROKEN file, `check:claude-md` when it has a STALE_LISTING file, and `fix` reformats
-// ugly.ts when there is one. Every other command passes. It logs each command's directory.
+// A \`bun\` on PATH that stands in for the gate's steps: \`check-types\` fails when the tree it runs
+// in has a BROKEN file, \`check:claude-md\` when it has a STALE_LISTING file, and \`fix\` reformats
+// ugly.ts when there is one. Every other command passes. It logs each command's directory. The
+// gate runner itself (scripts/gate.ts) runs on the real bun, and calls this one for each step.
 const STUB_BUN = `#!/usr/bin/env bash
 echo "$PWD $*" >> "$STUB_LOG"
+case "$1" in */scripts/gate.ts | scripts/gate.ts) exec "$REAL_BUN" "$@" ;; esac
 if [ "$1" = "check-types" ] && [ -f BROKEN ]; then
   echo "src/a.ts(1,7): error TS2322: Type 'string' is not assignable to type 'number'."
   exit 1
@@ -66,7 +70,14 @@ function repo(files: Record<string, string> = {}): string {
   return dir;
 }
 
-type HookRun = { code: number; stdout: string; stderr: string; ranIn: Array<string> };
+type HookRun = {
+  code: number;
+  stdout: string;
+  stderr: string;
+  ranIn: Array<string>;
+  /** Each \`bun\` command the hook ran, without its directory. */
+  ran: Array<string>;
+};
 
 function runHook(projectDir: string, input: string): HookRun {
   const bin = tempDir();
@@ -83,23 +94,20 @@ function runHook(projectDir: string, input: string): HookRun {
       PATH: `${bin}:${process.env.PATH ?? ""}`,
       CLAUDE_PROJECT_DIR: projectDir,
       STUB_LOG: log,
+      REAL_BUN: process.execPath,
     },
   });
 
-  const ranIn = [
-    ...new Set(
-      readFileSync(log, "utf8")
-        .split("\n")
-        .filter(Boolean)
-        .map((line) => line.slice(0, line.indexOf(" "))),
-    ),
-  ];
+  const lines = readFileSync(log, "utf8").split("\n").filter(Boolean);
+  const ranIn = [...new Set(lines.map((line) => line.slice(0, line.indexOf(" "))))];
+  const ran = lines.map((line) => line.slice(line.indexOf(" ") + 1));
 
   return {
     code: proc.exitCode,
     stdout: proc.stdout.toString(),
     stderr: proc.stderr.toString(),
     ranIn,
+    ran,
   };
 }
 
@@ -174,6 +182,16 @@ describe("Stop hook", () => {
 
     expect(run.code).toBe(0);
     expect(run.stdout).toBe("");
+  });
+
+  test("runs bun fix, then each step the gate manifest gives the hook", () => {
+    const run = runHook(repo(), JSON.stringify({ cwd: repo() }));
+
+    const steps = run.ran.filter((command) => command !== "fix" && !command.includes("gate.ts"));
+
+    expect(run.code).toBe(0);
+    expect(run.ran[0]).toBe("fix");
+    expect(steps).toEqual(stepsFor("hook").map((step) => step.command.join(" ")));
   });
 
   test("fails on a stale LAYOUT.md listing", () => {
