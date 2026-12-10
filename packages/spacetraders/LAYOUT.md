@@ -54,6 +54,7 @@ src/
 ├── galaxy/galaxy-filters.ts        # GALAXY_FACETS (type, My ships), galaxySearch, REASON_LABELS (gate: Via gate), systemHref
 ├── galaxy/galaxy-screen.tsx        # GalaxyScreen: SystemLookup, then the known systems of the active agent's reset on the GalaxyMap, then in a DataTable (URL key `galaxy`): symbol, type, sector, coordinates, waypoints, distance from HQ, My ships, known as; each system's details a silent public query (1h stale); never pages the galaxy
 ├── galaxy/system-lookup.tsx        # SystemLookup: "System symbol" + Look up (upper-cased); found, known as lookup and "Added …" (or "… is already listed.") in an <output>; a 404 is "No system …" (role=alert), not retried
+├── galaxy/use-systems.ts           # useSystems(symbols, enabled): each getSystem (public, 1h stale) as one LoadedSystems: the loaded ones by symbol, and whether any is pending; the Galaxy and Warp share it
 ├── galaxy/galaxy-screen.test.tsx   # HQ row and link, look-up adds with distance, already listed, not found, My ships chip and URL, another reset; the map's legend matches the table; a gate's system as Via gate
 ├── trade/trade-routes.ts            # rankRoutes(prices, freeCargo): every profitable buy-here / sell-there pair of markets per good; one trip's units (free cargo, at most each market's trade volume); best trip first, then per unit, then id
 ├── trade/trade-routes.test.ts       # Spread, units capped by cargo and both volumes, no profit or one market left out, ranking
@@ -174,7 +175,7 @@ src/
 ├── fleet/jump.test.tsx              # Jump offered only at a gate, its connections listed, the jump posted and the ship in its new system (known), Cooling down
 ├── fleet/warp-items.ts              # canWarp (a warp drive fitted); warpItems: each loaded known system but the ship's own, with warpEstimate fuel and time from it, or Not enough fuel (disabled)
 ├── fleet/warp-items.test.ts         # Warp drive detection, estimates, out-of-range systems, nothing before the ship's system loads
-├── fleet/warp-section.tsx           # WarpSection: "Warp to" (known systems, each loaded with getSystem; warpItems) then "Arrive at" (that system's waypoints), Warp through useShipMutation
+├── fleet/warp-section.tsx           # WarpSection: "Warp to" (known systems, each loaded with useSystems; warpItems; "No known systems" once none is loading) then "Arrive at" (that system's waypoints), Warp through useShipMutation, disabled with Not enough fuel when the chosen system goes out of range
 ├── fleet/warp.test.tsx              # Warp offered only with a warp drive, estimates, Not enough fuel, the warp posted and the ship's nav and fuel from the response
 ├── fleet/destination-items.ts       # destinationItems(waypoints, ship): every other waypoint with "~N fuel · ~time (est.)" from the ship's waypoint in its flight mode, or disabled "Not enough fuel (~N)"; "no fuel" for a ship with no tank
 ├── fleet/destination-items.test.ts  # Own waypoint left out, a probe, origin from the route when unlisted
