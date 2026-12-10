@@ -22,26 +22,19 @@ export function changedFiles(base: string, cwd?: string): Array<string> {
   return [...new Set([...tracked, ...added])];
 }
 
-// Where each file the branch renamed since its merge base with `base` came from: new path → old path.
-export function renamedFrom(base: string): Map<string, string> {
-  const diff = Bun.spawnSync([
-    "git",
-    "diff",
-    "--name-status",
-    "-M",
-    "--diff-filter=R",
-    `${base}...HEAD`,
-  ]);
+// Where each file the branch renamed since its merge base with `base` came from: new path → old
+// path. Like `changedFiles`, the working tree's: a rename staged (`git mv`) but not committed
+// counts. A plain `mv` git hasn't been told about reads as a new file until it is added.
+export function renamedFrom(base: string, cwd?: string): Map<string, string> {
+  const mergeBase = gitIn(cwd, ["merge-base", base, "HEAD"]).trim();
+  const diff = gitIn(cwd, ["diff", "--name-status", "-M", "--diff-filter=R", mergeBase]);
 
   return new Map(
-    diff.stdout
-      .toString()
-      .split("\n")
-      .flatMap((line) => {
-        const [, from, to] = line.split("\t");
+    lines(diff).flatMap((line) => {
+      const [, from, to] = line.split("\t");
 
-        return from && to ? [[to, from] as const] : [];
-      }),
+      return from && to ? [[to, from] as const] : [];
+    }),
   );
 }
 

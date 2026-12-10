@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { changedFiles } from "./changed-files";
+import { changedFiles, renamedFrom } from "./changed-files";
 
 const repo = mkdtempSync(join(tmpdir(), "changed-files-"));
 
@@ -17,7 +17,7 @@ const git = (...args: Array<string>): void => {
   }
 };
 
-// main has a.ts and b.ts; the branch commits a change to a.ts, then edits b.ts and adds c.ts
+// main has a.ts, b.ts and big.ts; the branch commits a change to a.ts, then edits b.ts and adds c.ts
 // without committing, and leaves an ignored file.
 beforeAll(() => {
   git("init", "-q", "-b", "main");
@@ -25,6 +25,7 @@ beforeAll(() => {
   writeFileSync(join(repo, "a.ts"), "a\n");
   writeFileSync(join(repo, "b.ts"), "b\n");
   writeFileSync(join(repo, ".gitignore"), "ignored.ts\n");
+  writeFileSync(join(repo, "big.ts"), "export const line = 1;\n".repeat(20));
 
   git("add", "-A");
   git("commit", "-q", "-m", "base");
@@ -46,6 +47,17 @@ describe("changedFiles", () => {
   // edits not yet committed, and new files.
   test("lists committed, uncommitted and new files since the merge base, not ignored ones", () => {
     expect(changedFiles("main", repo).toSorted()).toEqual(["a.ts", "b.ts", "c.ts"]);
+  });
+
+  // The ratchet measures a renamed file against its old path; a rename not yet committed must
+  // map too, or a file over a limit reads as newly over it.
+  test("maps a staged rename, not yet committed, to the file it came from", () => {
+    git("mv", "big.ts", "renamed.ts");
+
+    expect(renamedFrom("main", repo)).toEqual(new Map([["renamed.ts", "big.ts"]]));
+    expect(changedFiles("main", repo)).toContain("renamed.ts");
+
+    git("mv", "renamed.ts", "big.ts");
   });
 
   test("lists nothing on a clean branch at its base", () => {
