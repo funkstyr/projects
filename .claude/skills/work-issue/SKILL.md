@@ -89,7 +89,7 @@ bun scripts/next-issue.ts --stack-on <PR>   # override: plan every issue on top 
    gh pr checks <N> --watch --fail-fast   # minutes: run it in the background where you can, and wait for it to exit
    ```
 
-   It exits 0 when every check passed. On a failure:
+   It exits 0 when every check passed. Right after a push, before Actions has registered the new commit's runs, it exits with `no checks reported`: that isn't a failure and doesn't count as a round; wait a minute and run it again. On a failure:
 
    - **Read it.** Find the failed job's run in `gh pr checks <N>` and read its log: `gh run view <run-id> --log-failed`. A check listed as failing whose run was **cancelled** (a newer run of the same workflow on the same commit took over) isn't a failure: look at the newer run.
    - **Not yours?** Apply step 7's first check: a failure in a spec or test the branch didn't touch, red on `main` too (`gh run list --branch main --workflow CI --limit 5`), is left alone and said in the PR body with its issue. Green on `main` means the branch is involved even if the file isn't: find how (a shared package that sends every suite to run at once, a fixture the change reaches), and name it in the PR body.
