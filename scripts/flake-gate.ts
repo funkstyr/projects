@@ -44,7 +44,7 @@ async function run(command: Array<string>, cwd: string, env: Record<string, stri
     proc.exited,
   ]);
 
-  return { code, output: `${out}${err}` };
+  return { code, stdout: out, output: `${out}${err}` };
 }
 
 // Each unit run FLAKE_REPEAT times at once; prints the output of every failure.
@@ -91,7 +91,7 @@ async function repeatE2e(specs: ReadonlyArray<string>): Promise<boolean> {
     return false;
   }
 
-  const projects = listedProjects(parseList(list.output.slice(list.output.indexOf("{"))));
+  const projects = listedProjects(parseList(list.stdout));
 
   if (projects.length === 0) {
     console.log(`No Playwright project runs ${specs.join(", ")}: skipped.`);
