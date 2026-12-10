@@ -1,15 +1,17 @@
 name: Mutation
 
 # Mutation testing on the pure cores (`bun run mutation`, scripts/mutation.ts):
-# nightly over every module, and on a PR labelled `mutation` over the modules
-# it touched. Either fails when a module scores below mutation-baseline.json.
-# Not part of CI: a full run takes far longer than a PR should wait.
+# nightly over every module, and on every PR over the modules whose code or
+# tests it changed (scripts/mutation-plan.ts; none touched, the job skips).
+# Either fails when a module scores below mutation-baseline.json. Incremental
+# (.stryker/incremental, cached), so a PR rerun tests only what changed. Not a
+# required check until its PR runtime is known.
 on:
   schedule:
     - cron: "17 3 * * *"
   workflow_dispatch:
   pull_request:
-    types: [labeled, synchronize, reopened]
+    types: [opened, synchronize, reopened]
 
 permissions:
   contents: read
@@ -19,12 +21,38 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # The modules to test: on a PR, those it touched (empty skips the job below);
+  # otherwise every one.
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      modules: ${{ steps.plan.outputs.modules }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # The planner imports no packages: no install.
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: package.json
+
+      - id: plan
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            bun scripts/mutation-plan.ts "origin/$BASE_REF"
+          else
+            echo "modules=all" >> "$GITHUB_OUTPUT"
+          fi
+
   mutation:
-    # On a PR: only with the label, and not when some other label is added.
-    if: >-
-      ${{ github.event_name != 'pull_request' ||
-      (contains(github.event.pull_request.labels.*.name, 'mutation') &&
-      (github.event.action != 'labeled' || github.event.label.name == 'mutation')) }}
+    needs: plan
+    if: ${{ needs.plan.outputs.modules != '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     steps:
@@ -59,11 +87,11 @@ jobs:
       - name: Mutation (the PR's modules)
         if: ${{ github.event_name == 'pull_request' }}
         env:
-          BASE_REF: ${{ github.base_ref }}
+          MODULES: ${{ needs.plan.outputs.modules }}
           MUTATION_SUMMARY: mutation-comment/comment.md
         run: |
           mkdir -p mutation-comment
-          bun scripts/mutation.ts --changed "origin/$BASE_REF"
+          bun scripts/mutation.ts --only "$MODULES"
 
       - name: Mutation (every module)
         if: ${{ github.event_name != 'pull_request' }}
