@@ -1,12 +1,12 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
-import { e2ePorts } from "../../ports";
-import { chooseGameAction } from "../game-actions";
-import { newRoomSlug } from "../rooms/guests";
-import { finishSoloGame } from "../royalty/finish-game";
-import { askOnPhone, cardsTheTargetHolds } from "../royalty/solo-tribute";
-import { expectNoVerticalScroll, testInEachTheme } from "./layout";
+import { e2ePorts } from "../../../ports";
+import { chooseGameAction } from "../../game-actions";
+import { newRoomSlug } from "../../rooms/guests";
+import { finishSoloGame } from "../../royalty/finish-game";
+import { askOnPhone, cardsTheTargetHolds } from "../../royalty/solo-tribute";
+import { expectNoVerticalScroll, testInEachTheme } from "../layout";
 
 // Online play needs a Room backend, so these run against the static build pointed at the
 // rooms-worker (the `rooms` site), where the solo page offers Play with friends online.

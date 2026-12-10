@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
-import { expectNoSeriousA11yViolations } from "../a11y";
+import { expectNoSeriousA11yViolations } from "../../a11y";
 import {
   expectFanStrips,
   expectInBottom,
@@ -9,7 +9,7 @@ import {
   expectOnScreen,
   expectTapTargets,
   testInEachTheme,
-} from "./layout";
+} from "../layout";
 
 // The bottom of a phone's screen a thumb reaches without moving the grip.
 const THUMB_ZONE_PX = 160;

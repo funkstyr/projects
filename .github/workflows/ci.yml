@@ -441,8 +441,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # The static site's specs, as two jobs of about equal length: the
+          # phone Table specs alone were most of one `pages` job (#462).
           - group: pages
             projects: chromium,phone
+          - group: pages-table
+            projects: phone-table
           - group: rooms
             projects: rooms
           - group: web
@@ -478,15 +482,17 @@ jobs:
       - name: Check chromium
         run: bunx playwright install chromium
 
-      # This job's group of the four Playwright projects (E2E_PROJECTS):
-      # `pages` runs `chromium` and `phone` against the static site, `rooms`
-      # runs against a local rooms-worker and its site, and `web` against
+      # This job's group of the five Playwright projects (E2E_PROJECTS):
+      # `pages` runs `chromium` and `phone` against the static site,
+      # `pages-table` the phone Table specs (`phone-table`), `rooms` runs
+      # against a local rooms-worker and its site, and `web` against
       # apps/server + apps/web on a throwaway SQLite file the config creates
       # and migrates (no secrets or remote database needed). The runner hosts
       # only its group's servers: the static site always, the rooms stack for
-      # `pages` and `rooms`, the server and web dev server for `pages` and
+      # every group but `web`, the server and web dev server for `pages` and
       # `web` (some `chromium` and `phone` specs use those sites). Three
-      # workers on the 4-core runner.
+      # workers on the 4-core runner. apps/e2e/ci-groups.test.ts fails when a
+      # project is in no group or in two.
       - name: Run e2e tests
         env:
           E2E_PROJECTS: ${{ matrix.projects }}

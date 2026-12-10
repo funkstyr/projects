@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
-import { expectNoSeriousA11yViolations } from "../a11y";
-import { openGameActions } from "../game-actions";
-import { leadNow } from "../royalty/lead-now";
-import { expectNoHorizontalOverflow, expectTapTargets, testInEachTheme } from "./layout";
+import { expectNoSeriousA11yViolations } from "../../a11y";
+import { openGameActions } from "../../game-actions";
+import { leadNow } from "../../royalty/lead-now";
+import { expectNoHorizontalOverflow, expectTapTargets, testInEachTheme } from "../layout";
 
 const TURN_MS = 20_000;
 

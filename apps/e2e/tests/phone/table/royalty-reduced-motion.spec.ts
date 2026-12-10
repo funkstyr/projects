@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 
-import { recordViewTransitions, viewTransitions } from "../motion/view-transitions";
-import { takeTurn } from "../rooms/guests";
-import { logTicker } from "../royalty/log-sheet";
-import { askOnPhone, cardsTheTargetHolds, returnFromFan } from "../royalty/solo-tribute";
+import { recordViewTransitions, viewTransitions } from "../../motion/view-transitions";
+import { takeTurn } from "../../rooms/guests";
+import { logTicker } from "../../royalty/log-sheet";
+import { askOnPhone, cardsTheTargetHolds, returnFromFan } from "../../royalty/solo-tribute";
 
 const TURN_MS = 20_000;
 

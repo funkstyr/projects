@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
-import { recordViewTransitions, viewTransitions } from "../motion/view-transitions";
-import { finishSoloGame } from "../royalty/finish-game";
-import { askOnPhone, cardsTheTargetHolds } from "../royalty/solo-tribute";
+import { recordViewTransitions, viewTransitions } from "../../motion/view-transitions";
+import { finishSoloGame } from "../../royalty/finish-game";
+import { askOnPhone, cardsTheTargetHolds } from "../../royalty/solo-tribute";
 
 async function openTribute(page: Page): Promise<string> {
   await page.goto("royalty");

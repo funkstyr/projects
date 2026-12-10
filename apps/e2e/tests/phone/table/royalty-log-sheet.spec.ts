@@ -1,11 +1,11 @@
 import { expect } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 
-import { expectNoSeriousA11yViolations, settleAnimations } from "../a11y";
-import { takeTurn } from "../rooms/guests";
-import { logTicker } from "../royalty/log-sheet";
-import { dragTouch } from "../touch";
-import { expectNoHorizontalOverflow, expectTapTargets, testInEachTheme } from "./layout";
+import { expectNoSeriousA11yViolations, settleAnimations } from "../../a11y";
+import { takeTurn } from "../../rooms/guests";
+import { logTicker } from "../../royalty/log-sheet";
+import { dragTouch } from "../../touch";
+import { expectNoHorizontalOverflow, expectTapTargets, testInEachTheme } from "../layout";
 
 async function openLog(page: Page): Promise<Locator> {
   await logTicker(page).click();

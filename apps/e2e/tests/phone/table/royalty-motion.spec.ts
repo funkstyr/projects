@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
-import { recordViewTransitions, viewTransitions } from "../motion/view-transitions";
-import type { RecordedTransition } from "../motion/view-transitions";
-import { leadNow } from "../royalty/lead-now";
+import { recordViewTransitions, viewTransitions } from "../../motion/view-transitions";
+import type { RecordedTransition } from "../../motion/view-transitions";
+import { leadNow } from "../../royalty/lead-now";
 
 const TURN_MS = 20_000;
 

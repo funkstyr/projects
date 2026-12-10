@@ -1,15 +1,15 @@
 import { expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
-import { expectNoSeriousA11yViolations } from "../a11y";
-import { finishSoloGame } from "../royalty/finish-game";
-import { askOnPhone, cardsTheTargetHolds, returnFromFan } from "../royalty/solo-tribute";
+import { expectNoSeriousA11yViolations } from "../../a11y";
+import { finishSoloGame } from "../../royalty/finish-game";
+import { askOnPhone, cardsTheTargetHolds, returnFromFan } from "../../royalty/solo-tribute";
 import {
   expectFanStrips,
   expectNoHorizontalOverflow,
   expectTapTargets,
   testInEachTheme,
-} from "./layout";
+} from "../layout";
 
 const BOT_MS = 15_000;
 

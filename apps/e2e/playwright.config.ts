@@ -10,6 +10,15 @@ import { webStack, WEB_URL } from "./web-stack";
 // the run instead of testing another checkout's build.
 const STATIC_URL = `http://localhost:${e2ePorts.static}/projects/`;
 
+// A 375px-wide touch phone (coarse pointer, so core-ui's 44px targets apply) in Chromium.
+const phone = {
+  ...devices["Desktop Chrome"],
+  viewport: { width: 375, height: 740 },
+  deviceScaleFactor: 2,
+  isMobile: true,
+  hasTouch: true,
+};
+
 // A new project must also join a group in ci.yml's e2e-shard matrix
 // (E2E_PROJECTS), or CI never runs it.
 const projects = [
@@ -18,18 +27,10 @@ const projects = [
     testIgnore: ["rooms/**", "phone/**", "pr-media/**"],
     use: { ...devices["Desktop Chrome"] },
   },
-  // A 375px-wide touch phone (coarse pointer, so core-ui's 44px targets apply) in Chromium.
-  {
-    name: "phone",
-    testMatch: "phone/**/*.spec.ts",
-    use: {
-      ...devices["Desktop Chrome"],
-      viewport: { width: 375, height: 740 },
-      deviceScaleFactor: 2,
-      isMobile: true,
-      hasTouch: true,
-    },
-  },
+  { name: "phone", testMatch: "phone/**/*.spec.ts", testIgnore: "phone/table/**", use: phone },
+  // The Royalty Table mid-Game on a phone: its own project so CI runs it as a
+  // job of its own, the phone specs being most of the static site's e2e time.
+  { name: "phone-table", testMatch: "phone/table/**/*.spec.ts", use: phone },
   {
     name: "rooms",
     testMatch: "rooms/**/*.spec.ts",
@@ -87,14 +88,15 @@ export default defineConfig({
     reducedMotion: "reduce",
   },
   projects: projects.filter((project) => runs(project.name)),
-  // Some chromium and phone specs also use the rooms site or the signed-in app.
+  // Some chromium and phone specs also use the rooms site or the signed-in app;
+  // phone-table specs use the rooms site but never the signed-in app.
   webServer: [
     {
       command: `bun --cwd=../static run serve --port ${e2ePorts.static} --strictPort`,
       url: STATIC_URL,
       reuseExistingServer: false,
     },
-    ...(runs("chromium", "phone", "rooms") ? roomsStack : []),
+    ...(runs("chromium", "phone", "phone-table", "rooms") ? roomsStack : []),
     ...(startsWeb ? webStack : []),
   ],
 });
