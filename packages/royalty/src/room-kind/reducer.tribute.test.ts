@@ -353,8 +353,8 @@ describe("royaltyReducer — tribute and the rest of the Room", () => {
     const started = table.events.find((event) => event.kind === "royalty.tribute_started")!;
     const returned = table.events.find((event) => event.kind === "royalty.tribute_returned")!;
 
-    expect(royaltyReducer.redact?.(started).payload).toEqual({ gameNumber: 2 });
-    expect(royaltyReducer.redact?.(returned).payload).not.toHaveProperty("cards");
+    expect(royaltyReducer.redact?.(started)?.payload).toEqual({ gameNumber: 2 });
+    expect(royaltyReducer.redact?.(returned)?.payload).not.toHaveProperty("cards");
     expect(returned.payload).toHaveProperty("cards");
   });
 });

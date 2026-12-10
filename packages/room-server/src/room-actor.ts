@@ -1017,7 +1017,7 @@ export class RoomActor {
 
     const payload: RoomSnapshotPayload = {
       members,
-      recentEvents: this.recentDurableEvents.list().map((ev) => this.redact(ev)),
+      recentEvents: this.recentDurableEvents.list().flatMap((ev) => this.redact(ev) ?? []),
       spectatorCount: this.spectators.size,
       yourRole: isMember ? "member" : "spectator",
       yourSlot: own?.slot ?? null,
@@ -1118,6 +1118,10 @@ export class RoomActor {
     const allowSpectators = isEventKind(ev.kind) ? broadcastToSpectators[ev.kind] : true;
     const wire = this.redact(ev);
 
+    if (wire === null) {
+      return;
+    }
+
     for (const [connId, conn] of this.connections) {
       if (!allowSpectators && this.spectators.has(connId)) {
         continue;
@@ -1127,8 +1131,10 @@ export class RoomActor {
     }
   }
 
-  private redact(ev: EventEnvelope): EventEnvelope {
-    return this.reducer.redact?.(ev) ?? ev;
+  // What clients may see of `ev`, or null to send it nobody. Never falls back
+  // to the unredacted event when the kind's redaction says null.
+  private redact(ev: EventEnvelope): EventEnvelope | null {
+    return this.reducer.redact === undefined ? ev : this.reducer.redact(ev);
   }
 }
 

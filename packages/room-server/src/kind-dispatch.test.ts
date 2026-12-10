@@ -161,8 +161,22 @@ describe("dispatchByKind — a Royalty Room that also takes chat", () => {
 
     const message: EventEnvelope = { ...dealt, kind: "chat.message_sent", payload: { text: "x" } };
 
-    expect(royaltyWithChat.reducer.redact?.(dealt).payload).toEqual({ gameNumber: 1, opener: 0 });
+    expect(royaltyWithChat.reducer.redact?.(dealt)?.payload).toEqual({ gameNumber: 1, opener: 0 });
     expect(royaltyWithChat.reducer.redact?.(message)).toBe(message);
+  });
+
+  it("sends nothing of an event its kind redacts to nothing", () => {
+    const garbled: EventEnvelope = {
+      kind: "royalty.game_started",
+      payload: { seed: "not a number" },
+      id: "e-1",
+      ts: 1,
+      position: pos(0),
+      from: null,
+      durable: true,
+    };
+
+    expect(royaltyWithChat.reducer.redact?.(garbled)).toBeNull();
   });
 
   it("drives the bots from the Royalty state once the Room has started", () => {

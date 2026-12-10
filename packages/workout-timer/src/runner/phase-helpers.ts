@@ -20,18 +20,14 @@ const PHASE_LABELS = {
 
 export const phaseLabel = (kind: PhaseKind): string => PHASE_LABELS[kind];
 
-export const phaseColor = (kind: PhaseKind): string => {
-  switch (kind) {
-    case "prep":
-      return "var(--timer-prep)";
-    case "active":
-      return "var(--timer-active)";
-    case "rest":
-      return "var(--timer-rest)";
-    default:
-      return "var(--foreground)";
-  }
-};
+const PHASE_COLORS = {
+  prep: "var(--timer-prep)",
+  active: "var(--timer-active)",
+  rest: "var(--timer-rest)",
+  complete: "var(--foreground)",
+} as const satisfies Record<PhaseKind, string>;
+
+export const phaseColor = (kind: PhaseKind): string => PHASE_COLORS[kind];
 
 type CssVarStyle = React.CSSProperties & Record<`--${string}`, string>;
 

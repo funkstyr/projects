@@ -14,7 +14,8 @@ import {
   ROYALTY_RATE_LIMIT_WINDOW_MS,
   ROYALTY_TRIBUTE_RATE_LIMIT_COUNT,
 } from "@projects/room-protocol/limits";
-import type { RejectionReason } from "@projects/room-protocol/rejections";
+import { isKindRejection } from "@projects/room-protocol/rejections";
+import type { KindRejection, RejectionReason } from "@projects/room-protocol/rejections";
 import type { StateSnapshotPayload } from "@projects/room-protocol/royalty";
 
 import type { Card } from "./engine";
@@ -50,46 +51,52 @@ export type RoyaltySocketExtras = {
 
 const WINDOW_SECONDS = ROYALTY_RATE_LIMIT_WINDOW_MS / 1000;
 
-const REJECTION_COPY = new Map<RejectionReason, string>([
-  // The send budgets, worded like chat's.
-  [
-    "rate_limit_game_action",
-    `Slow down a bit — that's ${ROYALTY_GAME_ACTION_RATE_LIMIT_COUNT} moves in ${WINDOW_SECONDS}s.`,
-  ],
-  [
-    "rate_limit_tribute",
-    `Slow down a bit — that's ${ROYALTY_TRIBUTE_RATE_LIMIT_COUNT} tribute picks in ${WINDOW_SECONDS}s.`,
-  ],
-  ["not_host", "Only the host can do that."],
+// Keyed by every Royalty rejection, so a new one fails tsc here until it's
+// worded. The send budgets are worded like chat's.
+const ROYALTY_COPY = {
+  rate_limit_game_action: `Slow down a bit — that's ${ROYALTY_GAME_ACTION_RATE_LIMIT_COUNT} moves in ${WINDOW_SECONDS}s.`,
+  rate_limit_tribute: `Slow down a bit — that's ${ROYALTY_TRIBUTE_RATE_LIMIT_COUNT} tribute picks in ${WINDOW_SECONDS}s.`,
+  not_host: "Only the host can do that.",
+  next_room_set: "The next game is already set.",
+  room_not_closed: "Close the Room before you play again.",
+  not_your_turn: "It isn't your turn yet.",
+  not_seated: "Take a seat to play.",
+  illegal_hand: "Those cards don't make a Hand.",
+  illegal_move: "That Hand doesn't beat the one on the table.",
+  cannot_pass_lead: "You're leading: play any Hand.",
+  already_seated: "You already have a Seat.",
+  already_queued: "You're already in the queue.",
+  queue_full: "The queue is full. You can keep watching.",
+  already_started: "This Room has already started.",
+  no_game_in_progress: "No Game is being played right now.",
+  no_tribute_in_progress: "There's no tribute right now.",
+  not_your_ask: "It isn't your turn to ask.",
+  no_asks_left: "Your asks are used up.",
+  card_known: "You already know where that card is.",
+  not_your_return: "It isn't your turn to return cards.",
+  ask_not_done: "Finish asking before you return cards.",
+  wrong_return_count: "Return as many cards as you received.",
+  cards_not_held: "You can only return cards from your own hand.",
+  game_in_progress: "A Game is being played right now.",
+  tribute_in_progress: "Finish the tribute first.",
+  not_a_bot_seat: "That Seat isn't a bot's.",
+} as const satisfies Record<KindRejection<"royalty">, string>;
+
+// The host's reasons a player can hit; the rest fall back.
+const HOST_COPY = new Map<RejectionReason, string>([
   ["room_closed", "This Room is closed."],
   ["invalid_next_room", "That next Room isn't one of yours."],
-  ["next_room_set", "The next game is already set."],
-  ["room_not_closed", "Close the Room before you play again."],
   ["next_room_unavailable", "Couldn't open the next game. Try again."],
-  ["not_your_turn", "It isn't your turn yet."],
-  ["not_seated", "Take a seat to play."],
-  ["illegal_hand", "Those cards don't make a Hand."],
-  ["illegal_move", "That Hand doesn't beat the one on the table."],
-  ["cannot_pass_lead", "You're leading: play any Hand."],
   ["room_full", "Every Seat is taken."],
-  ["already_seated", "You already have a Seat."],
-  ["already_queued", "You're already in the queue."],
-  ["queue_full", "The queue is full. You can keep watching."],
-  ["already_started", "This Room has already started."],
   ["spectator_cannot_act", "Spectators can't play here."],
-  ["no_game_in_progress", "No Game is being played right now."],
-  ["no_tribute_in_progress", "There's no tribute right now."],
-  ["not_your_ask", "It isn't your turn to ask."],
-  ["no_asks_left", "Your asks are used up."],
-  ["card_known", "You already know where that card is."],
-  ["not_your_return", "It isn't your turn to return cards."],
-  ["ask_not_done", "Finish asking before you return cards."],
-  ["wrong_return_count", "Return as many cards as you received."],
-  ["cards_not_held", "You can only return cards from your own hand."],
 ]);
 
 function royaltyRejectionCopy(reason: RejectionReason): string {
-  return REJECTION_COPY.get(reason) ?? `Move rejected (${reason}).`;
+  if (isKindRejection("royalty", reason)) {
+    return ROYALTY_COPY[reason];
+  }
+
+  return HOST_COPY.get(reason) ?? `Move rejected (${reason}).`;
 }
 
 // Plays a Royalty Room over the shared Room WebSocket. The server sends this

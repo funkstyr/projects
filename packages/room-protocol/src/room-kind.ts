@@ -81,9 +81,10 @@ export type RoomReducer<TIntent extends IntentEnvelope, TEvent extends EventEnve
     ctx: ReducerContext,
   ) => ReducerResult<TState, TEvent>;
   readonly view?: (state: TState, viewerUserId: UserId | null) => RoomView | null;
-  // Strips server-only fields from an event before any client sees it. The
-  // persisted copy keeps them, so rehydration still has them.
-  readonly redact?: (event: EventEnvelope) => EventEnvelope;
+  // Strips server-only fields from an event before any client sees it, or
+  // returns null to send it nobody (an event it can't read: fail closed).
+  // The persisted copy keeps everything, so rehydration still has it.
+  readonly redact?: (event: EventEnvelope) => EventEnvelope | null;
 };
 
 export type DriverContext = { random: () => number; nextIntentId: () => IntentId };

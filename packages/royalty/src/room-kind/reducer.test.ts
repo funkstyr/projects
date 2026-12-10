@@ -353,4 +353,35 @@ describe("royaltyReducer — redaction", () => {
     expect(wire?.payload).toEqual({ gameNumber: 1, opener: expect.any(Number) });
     expect(events[0]!.payload).toHaveProperty("seed", SEED);
   });
+
+  // Fails closed: what it can't read or doesn't know never leaves the server.
+  it("drops an event of a kind it doesn't know", () => {
+    const [started] = dealt().events;
+
+    expect(royaltyReducer.redact?.({ ...started!, kind: "royalty.hand_revealed" })).toBeNull();
+  });
+
+  it("drops a tribute_returned whose payload doesn't decode, cards and all", () => {
+    const [started] = dealt().events;
+
+    const garbled = {
+      ...started!,
+      kind: "royalty.tribute_returned",
+      payload: { role: "king", seat: 9, cards: [{ rank: "A", suit: "S" }] },
+    };
+
+    expect(royaltyReducer.redact?.(garbled)).toBeNull();
+  });
+
+  it("passes another kind's event in the Room through as it is", () => {
+    const [started] = dealt().events;
+
+    const chat = {
+      ...started!,
+      kind: "chat.message_sent",
+      payload: { messageId: "m-1", text: "gg", sentAt: 0 },
+    };
+
+    expect(royaltyReducer.redact?.(chat)).toBe(chat);
+  });
 });

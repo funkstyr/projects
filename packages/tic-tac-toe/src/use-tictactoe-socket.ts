@@ -4,7 +4,8 @@ import type { RoomSocketOptions } from "@projects/room-client/room-endpoint";
 import { useRoomSocket } from "@projects/room-client/use-room-socket";
 import type { RoomConnection } from "@projects/room-client/use-room-socket";
 import type { RoomSlug } from "@projects/room-protocol/ids";
-import type { RejectionReason } from "@projects/room-protocol/rejections";
+import { isKindRejection } from "@projects/room-protocol/rejections";
+import type { KindRejection, RejectionReason } from "@projects/room-protocol/rejections";
 import type { StateSnapshotPayload } from "@projects/room-protocol/tictactoe";
 
 export type UseTicTacToeSocket = {
@@ -14,19 +15,28 @@ export type UseTicTacToeSocket = {
   rematch: () => void;
 };
 
+// Keyed by every tic-tac-toe rejection, so a new one fails tsc here until
+// it's worded.
+const TICTACTOE_COPY = {
+  not_your_turn: "It isn't your turn yet.",
+  not_a_player: "Both sides are taken — you're watching this one.",
+  game_over: "This game is over.",
+  game_in_progress: "Finish this game before a rematch.",
+  illegal_move: "That square is taken.",
+} as const satisfies Record<KindRejection<"tictactoe">, string>;
+
+// The host's reasons a player can hit; the rest fall back.
+const HOST_COPY = new Map<RejectionReason, string>([
+  ["spectator_cannot_act", "Sign in to play."],
+  ["unsupported_intent", "That isn't supported here."],
+]);
+
 function rejectionCopy(reason: RejectionReason): string {
-  switch (reason) {
-    case "not_your_turn":
-      return "It isn't your turn yet.";
-    case "not_a_player":
-      return "Both sides are taken — you're watching this one.";
-    case "spectator_cannot_act":
-      return "Sign in to play.";
-    case "unsupported_intent":
-      return "That isn't supported here.";
-    default:
-      return `Move rejected (${reason}).`;
+  if (isKindRejection("tictactoe", reason)) {
+    return TICTACTOE_COPY[reason];
   }
+
+  return HOST_COPY.get(reason) ?? `Move rejected (${reason}).`;
 }
 
 // Plays a tic-tac-toe Room over the shared Room WebSocket. The server sends

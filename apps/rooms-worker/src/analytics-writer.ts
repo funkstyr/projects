@@ -125,8 +125,14 @@ function rowFor(signal: RoyaltySignal): Row | null {
         passes: signal.passes,
         durationMs: signal.durationMs,
       };
-    default:
+    // The Game's archive goes to R2 (`putArchive`), not a data point.
+    case "royalty.game_archived":
       return null;
+    default: {
+      const unknownSignal: never = signal;
+
+      throw new Error(`unknown Royalty signal: ${JSON.stringify(unknownSignal)}`);
+    }
   }
 }
 

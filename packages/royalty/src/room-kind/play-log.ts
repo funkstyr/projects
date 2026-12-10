@@ -1,3 +1,4 @@
+import { inNamespace } from "@projects/room-protocol/kinds";
 import type { KnownEvent } from "@projects/room-protocol/kinds";
 
 import { ALL_SEATS, gameIsOver } from "../engine";
@@ -78,6 +79,11 @@ export function foldPlayLog(
   event: KnownEvent,
   gameBefore: GameState | null,
 ): PlayLog {
+  // The host's events and chat aren't play.
+  if (!inNamespace(event, "royalty")) {
+    return log;
+  }
+
   switch (event.kind) {
     case "royalty.seat_changed": {
       const [a, b, c, d] = event.payload.occupancy;
@@ -143,8 +149,18 @@ export function foldPlayLog(
       return moved(log, event.payload.seat, event.payload.hand.cards, event, gameBefore);
     case "royalty.passed":
       return moved(log, event.payload.seat, [], event, gameBefore);
-    default:
+
+    // Nothing to log: an ask is logged by the hit or miss that follows it.
+    case "royalty.started":
+    case "royalty.state_snapshot":
+    case "royalty.tribute_asked":
+    case "royalty.game_ended":
       return log;
+    default: {
+      const unknownEvent: never = event;
+
+      throw new Error(`unhandled Royalty event: ${JSON.stringify(unknownEvent)}`);
+    }
   }
 }
 
