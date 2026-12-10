@@ -1,9 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { GameArchive } from "@projects/royalty/game-archive";
 import type { RoyaltySignal } from "@projects/royalty/room-signals";
 
-import { archiveKeyFor, dataPointFor, writeSignals } from "./analytics-writer";
+import { archiveKeyFor, dataPointFor, workerSinks, writeSignals } from "./analytics-writer";
 import type { AnalyticsSinks } from "./analytics-writer";
 
 const PASS: RoyaltySignal = {
@@ -96,6 +96,28 @@ function fakeSinks(options: { throwPoint?: boolean; rejectPut?: boolean } = {}):
 
   return { sinks, points, puts, logs };
 }
+
+describe("workerSinks", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("writes to the Worker's bindings and logs failures as errors", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const env = {
+      ROYALTY_ANALYTICS: { writeDataPoint: vi.fn<(point?: AnalyticsEngineDataPoint) => void>() },
+      GAME_ARCHIVE: { put: vi.fn<AnalyticsSinks["archive"]["put"]>() },
+    };
+
+    const sinks = workerSinks(env);
+
+    sinks.log("analytics_write_failed", { slug: "abcd" });
+
+    expect(sinks.analytics).toBe(env.ROYALTY_ANALYTICS);
+    expect(error).toHaveBeenCalledWith({ event: "analytics_write_failed", slug: "abcd" });
+  });
+});
 
 describe("dataPointFor", () => {
   it("maps a human pass with an empty hand type and zero cards", () => {

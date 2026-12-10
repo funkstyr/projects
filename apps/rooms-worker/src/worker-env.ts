@@ -26,6 +26,7 @@ const workerEnv = type({
   ROOM: "object",
   LOBBY: "object",
   ROYALTY_ANALYTICS: "object",
+  INTENT_ANALYTICS: "object",
   GAME_ARCHIVE: "object",
 });
 
@@ -40,6 +41,7 @@ export type WorkerEnvInput = {
   ROOM?: object;
   LOBBY?: object;
   ROYALTY_ANALYTICS?: object;
+  INTENT_ANALYTICS?: object;
   GAME_ARCHIVE?: object;
 };
 

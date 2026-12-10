@@ -1,10 +1,10 @@
-import { type } from "arktype";
 import { DurableObject } from "cloudflare:workers";
 
 import type { EventEnvelope } from "@projects/room-protocol/envelope";
-import { eventPosition, userId as userIdSchema } from "@projects/room-protocol/ids";
+import { eventPosition } from "@projects/room-protocol/ids";
 import type { UserId } from "@projects/room-protocol/ids";
-import { decodeIntent, systemOnlyIntent } from "@projects/room-protocol/kinds";
+import { decodeIntent } from "@projects/room-protocol/kinds";
+import type { DecodedIntent } from "@projects/room-protocol/kinds";
 import type { RejectionReason } from "@projects/room-protocol/rejections";
 import type { ActorIntent, DriverContext, SeatHolder } from "@projects/room-protocol/room-kind";
 import { createDebounceState } from "@projects/room-server/debounce";
@@ -19,8 +19,7 @@ import {
 } from "@projects/room-server/room-step";
 import type { EventClock, RoomStep } from "@projects/room-server/room-step";
 
-import { writeSignals } from "./analytics-writer";
-import type { AnalyticsSinks } from "./analytics-writer";
+import { workerSinks, writeSignals } from "./analytics-writer";
 import {
   authorNamesToRemember,
   CHAT_HISTORY,
@@ -29,6 +28,8 @@ import {
   receivesEvent,
   seatNamesToAnnounce,
 } from "./guest-chat";
+import { IntentTelemetry } from "./intent-telemetry";
+import type { IntentOutcome, IntentTally } from "./intent-telemetry";
 import { logEvent } from "./log";
 import { RoomAlarm } from "./room-alarm";
 import { hostOptionsOf, roomKindOf } from "./room-kinds";
@@ -42,26 +43,27 @@ import {
   freshIntentId,
   guestIntentRejection,
   guestPlayerId,
+  hostAdmission,
   isGuestSecret,
   nextRoomFacts,
   nextRoomRefusal,
   slugFor,
   visibilityOf,
 } from "./room-session";
+import type { Admission } from "./room-session";
+import {
+  attachmentOf,
+  holdsSeat,
+  intentGate,
+  redactFor,
+  roleOf,
+  seatHolders,
+} from "./room-sockets";
+import type { Attachment } from "./room-sockets";
 import { RoomStore } from "./room-store";
 import type { Founding, SqlUsage } from "./room-store";
 import { dueVacates, timerDue, VACATE_GRACE_MS } from "./room-timers";
 import { roomSlugOf } from "./routes";
-
-function roleOf(viewerId: UserId | null): "guest" | "spectator" {
-  return viewerId === null ? "spectator" : "guest";
-}
-
-// What each hibernatable socket remembers about its viewer. Null is a
-// Spectator (no guest secret on the handshake).
-const attachment = type({ viewerId: userIdSchema.or("null") });
-
-type Attachment = typeof attachment.infer;
 
 const clock: EventClock = { now: () => Date.now(), nextEventId: () => crypto.randomUUID() };
 
@@ -84,6 +86,7 @@ export class RoomObject extends DurableObject<Env> {
   private readonly intentMemory = createIntentMemory();
   // When each guest's typing last went out (chat's debounce); in memory too.
   private readonly typingDebounce = createDebounceState();
+  private readonly intents: IntentTelemetry;
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -92,6 +95,7 @@ export class RoomObject extends DurableObject<Env> {
     this.timers = new RoomAlarm(ctx.storage);
     this.listing = new RoomListing(this.store, env.LOBBY, (p) => ctx.waitUntil(p));
     this.host = hostOptionsOf(env);
+    this.intents = new IntentTelemetry(env.INTENT_ANALYTICS, workerSinks(env).log);
 
     void ctx.blockConcurrencyWhile(async () => {
       this.room = loadRoom(this.store, ctx.id.toString(), this.host);
@@ -145,65 +149,81 @@ export class RoomObject extends DurableObject<Env> {
     return new Response(null, { status: 101, webSocket: client });
   }
 
+  // Every intent a guest's socket sends ends here once, applied or
+  // rejected, and becomes one intent telemetry data point.
   override async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer): Promise<void> {
     if (message instanceof ArrayBuffer) {
       return;
     }
 
-    const { viewerId } = attachmentOf(ws);
+    const startedAt = clock.now();
+    const { outcome, stepped } = await this.takeIntent(ws, message);
+
+    this.intents.record({
+      ...outcome,
+      slug: this.slug(),
+      roomKind: this.room?.kind ?? null,
+      latencyMs: clock.now() - startedAt,
+    });
+
+    if (stepped) {
+      await this.arm();
+    }
+  }
+
+  // Checks the intent, steps the reducer, and sends the broadcast or the
+  // rejection. `stepped` when it reached the reducer (timers may have moved).
+  private async takeIntent(
+    ws: WebSocket,
+    message: string,
+  ): Promise<{ outcome: IntentOutcome; stepped: boolean }> {
     const decoded = decodeIntent(message);
 
     if (!decoded.ok) {
       this.reject(ws, decoded.intentId, decoded.reason, decoded.detail);
 
-      return;
+      return { outcome: { intentKind: null, rejection: decoded.reason }, stepped: false };
     }
 
-    const intent = decoded.value;
+    const { intentId, kind: intentKind } = decoded.value;
+    const admitted = await this.admit(decoded.value, attachmentOf(ws).viewerId);
 
-    if (intent.kind === "room.leave") {
-      this.reject(ws, intent.intentId, "unsupported_intent");
+    if ("refused" in admitted) {
+      this.reject(ws, intentId, admitted.refused);
 
-      return;
+      return { outcome: { intentKind, rejection: admitted.refused }, stepped: false };
     }
 
-    if (systemOnlyIntent[intent.kind]) {
-      this.reject(ws, intent.intentId, "system_only_intent");
+    const step = this.apply(admitted.intent, admitted.viewerId);
+    const rejection = step !== null && !step.ok ? step.reason : null;
 
-      return;
+    if (rejection !== null) {
+      this.reject(ws, intentId, rejection);
     }
 
-    if (viewerId === null || this.room === null) {
-      this.reject(ws, intent.intentId, "spectator_cannot_act");
+    return { outcome: { intentKind, rejection }, stepped: true };
+  }
 
-      return;
+  // The intent and its guest if the reducer may see it, or why not.
+  private async admit(intent: DecodedIntent, viewerId: UserId | null): Promise<Admission> {
+    const admitted = hostAdmission(intent, viewerId, this.room !== null);
+
+    if ("refused" in admitted || this.room === null) {
+      return admitted;
     }
 
-    const rateLimits = this.room.kindModule.intentPolicy?.rateLimits ?? [];
-
-    const room = {
-      closed: this.room.closed,
-      rateLimits,
-      holdsSeat: holdsSeat(this.room, viewerId),
-    };
+    const room = intentGate(this.room, admitted.viewerId);
 
     const refused =
-      guestIntentRejection(room, this.intentMemory, intent, viewerId, clock.now()) ??
-      (await this.checkNextRoom(intent, viewerId));
+      guestIntentRejection(
+        room,
+        this.intentMemory,
+        admitted.intent,
+        admitted.viewerId,
+        clock.now(),
+      ) ?? (await this.checkNextRoom(admitted.intent, admitted.viewerId));
 
-    if (refused !== null) {
-      this.reject(ws, intent.intentId, refused);
-
-      return;
-    }
-
-    const step = this.apply(intent, viewerId);
-
-    if (step !== null && !step.ok) {
-      this.reject(ws, intent.intentId, step.reason);
-    }
-
-    await this.arm();
+    return refused === null ? admitted : { refused };
   }
 
   // Play again from the host must name a Royalty Room of theirs. Guests have
@@ -374,7 +394,7 @@ export class RoomObject extends DurableObject<Env> {
     }
 
     if (step.signals.length > 0) {
-      this.ctx.waitUntil(writeSignals(step.signals, this.slug(), this.analyticsSinks()));
+      this.ctx.waitUntil(writeSignals(step.signals, this.slug(), workerSinks(this.env)));
     }
 
     return step;
@@ -383,16 +403,6 @@ export class RoomObject extends DurableObject<Env> {
   // The Room's name in logs and analytics (its object id before it is founded).
   private slug(): string {
     return slugFor(this.room ?? { slug: null }, this.ctx.id.toString());
-  }
-
-  private analyticsSinks(): AnalyticsSinks {
-    return {
-      analytics: this.env.ROYALTY_ANALYTICS,
-      archive: this.env.GAME_ARCHIVE,
-      log: (event, fields) => {
-        logEvent(event, fields, "error");
-      },
-    };
   }
 
   // Feeds the driver's chosen intent in now. The state hasn't moved since the
@@ -451,6 +461,12 @@ export class RoomObject extends DurableObject<Env> {
   // debugging what a Room costs on the Free plan's daily limits.
   usage(): SqlUsage & { alarmWrites: number } {
     return { ...this.store.usage(), alarmWrites: this.timers.alarmWrites() };
+  }
+
+  // The intents recorded since this object woke, by outcome: the runtime
+  // tests' view of intent telemetry, which workerd doesn't store.
+  intentTally(): IntentTally {
+    return this.intents.tally();
   }
 
   // Each socket hears the step's events it may (typing only reaches those
@@ -535,31 +551,4 @@ export class RoomObject extends DurableObject<Env> {
 
 function driverContext(): DriverContext {
   return { random: Math.random, nextIntentId: freshIntentId };
-}
-
-// The Players holding Seats now; none before the Room is founded or in a
-// kind without Seats.
-function seatHolders(room: LoadedRoom | null): ReadonlyArray<SeatHolder> {
-  return room === null ? [] : (room.kindModule.seatHolders?.(room.state) ?? []);
-}
-
-// Whether `viewerId` holds a Seat; null in a kind without Seats.
-function holdsSeat(room: LoadedRoom, viewerId: UserId | null): boolean | null {
-  if (room.kindModule.seatHolders === undefined) {
-    return null;
-  }
-
-  return seatHolders(room).some((holder) => holder.userId === viewerId);
-}
-
-function redactFor(room: LoadedRoom | null, event: EventEnvelope): EventEnvelope {
-  return room?.kindModule.reducer.redact?.(event) ?? event;
-}
-
-// Attachments survive hibernation as structured clones; a socket accepted by
-// an older deploy may carry another shape, so it is parsed, not trusted.
-function attachmentOf(ws: WebSocket): Attachment {
-  const parsed = attachment(ws.deserializeAttachment());
-
-  return parsed instanceof type.errors ? { viewerId: null } : parsed;
 }

@@ -7,6 +7,7 @@ const BINDINGS = {
   ROOM: {},
   LOBBY: {},
   ROYALTY_ANALYTICS: {},
+  INTENT_ANALYTICS: {},
   GAME_ARCHIVE: {},
   GUEST_ROOM_CHAT: "off",
 };
@@ -72,6 +73,13 @@ describe("checkWorkerEnv", () => {
     });
 
     expect(check.ok ? "" : check.problem).toMatch(/GAME_ARCHIVE/);
+  });
+
+  it("refuses a config without the intent telemetry dataset", () => {
+    const { INTENT_ANALYTICS: _left, ...rest } = BINDINGS;
+    const check = checkWorkerEnv({ ...rest, ALLOWED_ORIGINS: "https://funkstyr.me" });
+
+    expect(check.ok ? "" : check.problem).toMatch(/INTENT_ANALYTICS/);
   });
 });
 

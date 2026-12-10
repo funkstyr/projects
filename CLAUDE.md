@@ -87,6 +87,7 @@ All run from the repo root. They fan out via Turbo.
 - `bun issue:status <N> <status>`: Move an issue's card on the `Issues` board: `backlog`, `ready`, `in-progress`, `in-review`, `done` (`work-issue` runs it at the claim and the PR)
 - `bun analytics:royalty`: Royalty play KPIs from Workers Analytics Engine; see `apps/rooms-worker/CLAUDE.md`
 - `bun analytics:royalty-games`: Summarize Royalty Game archives (every move, bots included) by who played
+- `bun analytics:intents`: Rooms-worker intent rejection ratio and p95 latency from Workers Analytics Engine; see `apps/rooms-worker/CLAUDE.md`
 
 **Use `bun --filter <name> <script>`** to run a script in a single workspace (e.g. `bun --filter web dev`, `bun --filter @projects/db build`).
 
