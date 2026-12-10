@@ -1,9 +1,9 @@
 import { expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
-import { expectNoSeriousA11yViolations, settleAnimations } from "../a11y";
-import { finishSoloGame } from "../royalty/finish-game";
-import { expectNoHorizontalOverflow, expectTapTargets, testInEachTheme } from "./layout";
+import { expectNoSeriousA11yViolations, settleAnimations } from "../../a11y";
+import { finishSoloGame } from "../../royalty/finish-game";
+import { expectNoHorizontalOverflow, expectTapTargets, testInEachTheme } from "../layout";
 
 function results(page: Page) {
   return page.getByRole("dialog", { name: "Game over" });

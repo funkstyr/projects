@@ -1,7 +1,7 @@
 import { expect } from "@playwright/test";
 
-import { expectNoSeriousA11yViolations } from "../a11y";
-import { expectNoHorizontalOverflow, expectOnScreen, testInEachTheme } from "./layout";
+import { expectNoSeriousA11yViolations } from "../../a11y";
+import { expectNoHorizontalOverflow, expectOnScreen, testInEachTheme } from "../layout";
 
 // A phone on its side only has to fit: the Table on the left, the dock on the right, no
 // sideways scrolling, and Pass/Play and every card on screen.
