@@ -34,6 +34,11 @@ export function travelDistance(from: Point, to: Point): number {
   return Math.hypot(to.x - from.x, to.y - from.y);
 }
 
+// The fuel a navigate or a warp burns over `distance` in `mode`.
+export function travelFuel(distance: number, mode: ShipNavFlightMode): number {
+  return FLIGHT_MODES[mode].fuel(Math.max(1, Math.round(distance)));
+}
+
 // A navigate's fuel and time over `distance` in `mode` at `engineSpeed`.
 export function navigateEstimate(
   distance: number,

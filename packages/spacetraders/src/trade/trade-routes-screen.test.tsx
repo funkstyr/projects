@@ -54,7 +54,7 @@ function routeRows(): Array<Array<string>> {
     .map((row) =>
       within(row)
         .getAllByRole("cell")
-        .slice(0, 7)
+        .slice(0, 8)
         .map((cell) => cell.textContent),
     );
 }
@@ -83,6 +83,7 @@ it("ranks routes from the saved prices for the ship with the most free cargo", a
       "FOOD",
       `${A}100 · 12 minutes ago`,
       `${B}250 · 3 minutes ago`,
+      "In system",
       "150",
       "40",
       "6,000",
@@ -92,6 +93,7 @@ it("ranks routes from the saved prices for the ship with the most free cargo", a
       "FUEL",
       `${B}70 · 3 minutes ago`,
       `${A}80 · 12 minutes ago`,
+      "In system",
       "10",
       "40",
       "400",
@@ -118,7 +120,7 @@ it("picking a ship with a full hold sizes every trip at nothing", async () => {
   fireEvent.click(await screen.findByRole("option", { name: "PRJ-FX-XDKL258-2 · 0 free" }));
 
   await waitFor(() => {
-    expect(routeRows().map((cells) => [cells[0], cells[4], cells[5]])).toEqual([
+    expect(routeRows().map((cells) => [cells[0], cells[5], cells[6]])).toEqual([
       ["FOOD", "0", "0"],
       ["FUEL", "0", "0"],
     ]);

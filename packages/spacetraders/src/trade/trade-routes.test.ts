@@ -2,6 +2,7 @@ import { expect, it } from "vitest";
 
 import type { PriceRow } from "../market/price-book";
 import { rankRoutes } from "./trade-routes";
+import type { RouteTravel } from "./trade-routes";
 
 function price(
   waypointSymbol: string,
@@ -105,5 +106,45 @@ it("each pair of markets trading a good is its own route", () => {
     `FOOD|${A}|${C}`,
     `FOOD|${A}|${B}`,
     `FOOD|${B}|${C}`,
+  ]);
+});
+
+const FAR = "X1-KV7-A1";
+
+// Profit per unit: A→KV7 250, A→B 150, B→KV7 50. What the caller measures: in-system trips at 44 fuel, X1-KV7 a 500-fuel warp, X1-QZ2 unknown.
+function travel(buy: PriceRow, sell: PriceRow): RouteTravel | null {
+  if (buy.systemSymbol === sell.systemSymbol) {
+    return { kind: "navigate", fuel: 44 };
+  }
+
+  return [buy, sell].some((row) => row.systemSymbol === "X1-QZ2")
+    ? null
+    : { kind: "warp", fuel: 500 };
+}
+
+it("routes across systems carry their travel kind and fuel, and an unknown system's are dropped", () => {
+  const routes = rankRoutes(
+    [
+      price(A, "FOOD", 100, 90),
+      price(B, "FOOD", 300, 250),
+      price(FAR, "FOOD", 400, 350),
+      price("X1-QZ2-A1", "FOOD", 900, 800),
+    ],
+    40,
+    travel,
+  );
+
+  expect(routes.map((route) => [route.id, route.travel])).toEqual([
+    [`FOOD|${A}|${FAR}`, { kind: "warp", fuel: 500 }],
+    [`FOOD|${A}|${B}`, { kind: "navigate", fuel: 44 }],
+    [`FOOD|${B}|${FAR}`, { kind: "warp", fuel: 500 }],
+  ]);
+});
+
+it("without a travel function every route stays, with no travel", () => {
+  const routes = rankRoutes([price(A, "FOOD", 100, 90), price(FAR, "FOOD", 300, 250)], 40);
+
+  expect(routes.map((route) => [route.id, route.travel])).toEqual([
+    [`FOOD|${A}|${FAR}`, undefined],
   ]);
 });

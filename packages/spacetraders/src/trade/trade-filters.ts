@@ -4,6 +4,13 @@ import type { TradeRoute } from "./trade-routes";
 const HOUR_MS = 60 * 60_000;
 const DAY_MS = 24 * HOUR_MS;
 
+// A route's trip as the Trip facet calls it: "This system only" keeps to short trips.
+const TRIP_LABELS = new Map([
+  ["navigate", "This system only"],
+  ["jump", "Needs a jump"],
+  ["warp", "Needs a warp"],
+]);
+
 const AGE_LABELS = new Map([
   ["hour", "Under an hour"],
   ["day", "Under a day"],
@@ -25,7 +32,7 @@ function ageBucket(seenAt: string, now: number): string {
   return ms < DAY_MS ? "day" : "older";
 }
 
-// System (either end), good, and how old the route's prices are, as of `now`.
+// System (either end), good, the trip (within the system, or by jump or warp), and how old the route's prices are, as of `now`.
 export function tradeFacets(now: number): ReadonlyArray<Facet<TradeRoute>> {
   return [
     {
@@ -34,6 +41,12 @@ export function tradeFacets(now: number): ReadonlyArray<Facet<TradeRoute>> {
       values: (route) => [...new Set([route.buy.systemSymbol, route.sell.systemSymbol])],
     },
     { id: "good", label: "Good", values: (route) => [route.good] },
+    {
+      id: "trip",
+      label: "Trip",
+      values: (route) => (route.travel === undefined ? [] : [route.travel.kind]),
+      valueLabel: (value) => TRIP_LABELS.get(value) ?? value,
+    },
     {
       id: "age",
       label: "Prices seen",

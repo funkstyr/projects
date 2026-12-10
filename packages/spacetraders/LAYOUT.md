@@ -56,11 +56,11 @@ src/
 ├── galaxy/system-lookup.tsx        # SystemLookup: "System symbol" + Look up (upper-cased); found, known as lookup and "Added …" (or "… is already listed.") in an <output>; a 404 is "No system …" (role=alert), not retried
 ├── galaxy/use-systems.ts           # useSystems(symbols, enabled): each getSystem (public, 1h stale) as one LoadedSystems: the loaded ones by symbol, and whether any is pending; the Galaxy and Warp share it
 ├── galaxy/galaxy-screen.test.tsx   # HQ row and link, look-up adds with distance, already listed, not found, My ships chip and URL, another reset; the map's legend matches the table; a gate's system as Via gate
-├── trade/trade-routes.ts            # rankRoutes(prices, freeCargo): every profitable buy-here / sell-there pair of markets per good; one trip's units (free cargo, at most each market's trade volume); best trip first, then per unit, then id
-├── trade/trade-routes.test.ts       # Spread, units capped by cargo and both volumes, no profit or one market left out, ranking
-├── trade/trade-routes-screen.tsx    # TradeRoutesScreen: routes from the price book under the active agent's reset, for the picked ship (default: most free cargo), in a DataTable (URL key `routes`), then Markets to visit; explains an empty price book
-├── trade/trade-columns.tsx          # routeColumns(now, ship): good, Buy at / Sell at (link, price, age), profit per unit, units, trip profit, the older price's age, Send ship
-├── trade/trade-filters.ts           # tradeFacets(now) (system at either end, good, price age: under an hour / a day / older), tradeSearch, routeSeenAt
+├── trade/trade-routes.ts            # rankRoutes(prices, freeCargo, measure?): every profitable buy-here / sell-there pair of markets per good; one trip's units (free cargo, at most each market's trade volume); best trip first, then per unit, then id; each with its RouteTravel (navigate / jump / warp, estimated fuel) from `measure`, which drops what it can't measure
+├── trade/trade-routes.test.ts       # Spread, units capped by cargo and both volumes, no profit or one market left out, ranking, travel carried and unmeasurable routes dropped
+├── trade/trade-routes-screen.tsx    # TradeRoutesScreen: routes from the price book under the active agent's reset, for the picked ship (default: most free cargo), in a DataTable (URL key `routes`), with each route's travel from useMeasureTravel in the ship's flight mode, then Markets to visit; explains an empty price book
+├── trade/trade-columns.tsx          # routeColumns(now, ship): good, Buy at / Sell at (link, price, age), Trip ("In system" / "Needs a warp", "· ~N fuel" once measured), profit per unit, units, trip profit, the older price's age, Send ship
+├── trade/trade-filters.ts           # tradeFacets(now) (system at either end, good, Trip: This system only / Needs a jump / Needs a warp, price age: under an hour / a day / older), tradeSearch, routeSeenAt
 ├── trade/send-ship.tsx              # SendShip: the ship's navigate dialog ("Send ship") with the route's buy market chosen, or disabled with sendBlock's reason (aria-describedby)
 ├── trade/send-block.ts              # sendBlock(ship, market): In transit, In another system, Already there, Docked: orbit first, or undefined
 ├── trade/send-block.test.ts         # Each reason, and a ship that can go
@@ -72,6 +72,10 @@ src/
 ├── trade/markets-to-visit-screen.test.tsx # The list, its links and goods, only the priced system asked; a market drops off once its prices are seen; a market with a ship there saved, not listed; a failed lookup said
 ├── trade/route-ship-picker.tsx      # RouteShipPicker ("Ship for the trip", each with its free cargo)
 ├── trade/trade-routes-screen.test.tsx # Ranked rows and links, the ship picker, a chip and the URL, another reset's prices, no profitable route
+├── trade/route-travel.ts            # measureTravel(places): in-system routes navigate, routes to another known system warp (gate connections aren't kept: no jump yet), an unknown system's unmeasured (null); fuel from travelFuel once both ends' coordinates loaded
+├── trade/route-travel.test.ts       # Navigate fuel per flight mode, warp between systems, coordinates not loaded yet, unknown systems
+├── trade/use-measure-travel.ts      # useMeasureTravel(prices, resetDate, mode): known systems this reset, useSystems for the known priced systems, each priced system's waypoints; measureTravel over them
+├── trade/cross-system-routes.test.tsx # Trip text with fuel, an unknown system's routes left out, This system only (chip writes routes.trip; the URL renders it)
 ├── overview/overview-screen.tsx     # OverviewScreen: agent, HQ link, credits, active contracts (or why they could not load), reset countdown; a failed agent shows its message and Retry
 ├── overview/credits-chart.tsx       # Credit samples in a ChartFrame with a text legend; the line (credits-plot) loads lazily
 ├── overview/credits-plot.tsx        # TanStack Charts line of the samples (lazy chunk: only *-plot modules import @tanstack/charts)
@@ -179,7 +183,7 @@ src/
 ├── fleet/warp.test.tsx              # Warp offered only with a warp drive, estimates, Not enough fuel, the warp posted and the ship's nav and fuel from the response
 ├── fleet/destination-items.ts       # destinationItems(waypoints, ship): every other waypoint with "~N fuel · ~time (est.)" from the ship's waypoint in its flight mode, or disabled "Not enough fuel (~N)"; "no fuel" for a ship with no tank
 ├── fleet/destination-items.test.ts  # Own waypoint left out, a probe, origin from the route when unlisted
-├── fleet/travel-estimate.ts         # FLIGHT_MODES (multiplier and fuel per mode, one block, source noted: CRUISE checked against fixtures/navigate.json, the others community constants), travelDistance, navigateEstimate (rounded distance, at least 1; round(distance × multiplier / speed + 15) s; throws when not finite), canAfford, warpEstimate (navigate's fuel, warp time multipliers: CRUISE 50, BURN 25, DRIFT 300, STEALTH 50, community constants, unverified)
+├── fleet/travel-estimate.ts         # FLIGHT_MODES (multiplier and fuel per mode, one block, source noted: CRUISE checked against fixtures/navigate.json, the others community constants), travelDistance, navigateEstimate (rounded distance, at least 1; round(distance × multiplier / speed + 15) s; throws when not finite), travelFuel (a navigate's or warp's fuel in a mode), canAfford, warpEstimate (navigate's fuel, warp time multipliers: CRUISE 50, BURN 25, DRIFT 300, STEALTH 50, community constants, unverified)
 ├── fleet/travel-estimate.test.ts    # The recorded flight (44 fuel, 46 s), each mode worked by hand, zero distance, affordability
 ├── fleet/travel-estimate.properties.test.ts # fast-check: finite, at least 1 fuel and 15 s, never less for a longer trip; a zero engine speed throws
 ├── fleet/navigate-estimates.test.tsx # The dialog's estimate per waypoint, a flight-mode change in the dialog updating them, Not enough fuel disabled; a chosen waypoint turned unaffordable disables Go with the reason
