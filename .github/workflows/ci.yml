@@ -494,13 +494,16 @@ jobs:
         run: bun e2e
 
       # Failed and flaky tests, from Playwright's JSON report. Flaky ones pass
-      # on a retry, so the job is green and only this report shows them.
+      # on a retry, so the job is green and only this report shows them. On a
+      # PR it feeds the quality report; on `main` it writes the group's flaky
+      # ledger, which the Flaky triage workflow reads (scripts/flaky-ledger.ts).
       - name: Report e2e failures
-        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        if: ${{ !cancelled() }}
         env:
           E2E_RESULTS: apps/e2e/playwright-results.json
           E2E_GROUP: ${{ matrix.group }}
-          E2E_REPORT: quality-report/e2e-${{ matrix.group }}.json
+          E2E_REPORT: ${{ github.event_name == 'pull_request' && format('quality-report/e2e-{0}.json', matrix.group) || '' }}
+          FLAKY_LEDGER: ${{ github.event_name == 'push' && format('flaky-ledger/{0}.json', matrix.group) || '' }}
         run: bun scripts/e2e-report.ts
 
       - if: ${{ !cancelled() && github.event_name == 'pull_request' }}
@@ -510,6 +513,17 @@ jobs:
           path: quality-report/
           retention-days: 7
           if-no-files-found: ignore
+
+      # Kept two weeks: the triage job reads the last seven days. A re-run's
+      # ledger replaces the earlier attempt's (same run id, counted once).
+      - if: ${{ !cancelled() && github.event_name == 'push' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: flaky-ledger-${{ matrix.group }}
+          path: flaky-ledger/
+          retention-days: 14
+          if-no-files-found: ignore
+          overwrite: true
 
       # Also when only a retry passed, so a flaky test's trace is there.
       - if: ${{ !cancelled() }}

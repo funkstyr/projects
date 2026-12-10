@@ -1,0 +1,43 @@
+name: Flaky triage
+
+# Daily: reads the `flaky-ledger-*` artifacts CI's e2e groups upload on each
+# push to `main` (specs that failed, then passed on a retry), and opens a
+# `needs-triage` + `flaky-e2e` issue for each spec that flaked in more than one
+# run in the last 7 days, or updates the one it opened before
+# (scripts/flaky-triage-run.ts). Uses only GITHUB_TOKEN: no paid service.
+on:
+  schedule:
+    - cron: "41 6 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      # Check the repo out (the script and its dependencies).
+      contents: read
+      # List CI runs on main and download their ledger artifacts.
+      actions: read
+      # Open, update and reopen the flaky-spec issues, and their label.
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # setup-bun and bun install (zod); no turbo task runs here.
+      - uses: ./.github/actions/setup
+        with:
+          turbo-cache: "false"
+
+      - name: Triage flaky specs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bun scripts/flaky-triage-run.ts
