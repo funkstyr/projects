@@ -62,6 +62,9 @@ export const royaltyReducer: RoomReducer<ActorIntent, RoyaltyEvent, RoyaltyState
       next = logged(next, replay(next, event), [event]);
     }
 
+    // Once, on the Room as loaded: each state on the way was checked when it was live.
+    checkRoyaltyStep(next);
+
     return next;
   },
 
@@ -73,6 +76,8 @@ export const royaltyReducer: RoomReducer<ActorIntent, RoyaltyEvent, RoyaltyState
     }
 
     const next = logged(state, result.state, result.emit);
+
+    checkRoyaltyStep(next);
 
     return { ...result, state: next, signals: royaltySignals(state, next) };
   },
@@ -141,8 +146,7 @@ function dispatch(state: RoyaltyState, intent: ActorIntent, ctx: ReducerContext)
   }
 }
 
-// Folds a step's events into the play log, against the Game as it was before, after checking
-// the step kept what every Royalty state keeps (`invariants.ts`).
+// Folds a step's events into the play log, against the Game as it was before.
 function logged(
   before: RoyaltyState,
   after: RoyaltyState,
@@ -153,8 +157,6 @@ function logged(
   for (const event of events) {
     playLog = foldPlayLog(playLog, event, before.game);
   }
-
-  checkRoyaltyStep(after);
 
   return { ...after, playLog };
 }

@@ -73,6 +73,13 @@ describe("the Royalty reducer's runtime invariants", () => {
     expect(() => royaltyReducer.handle(twice, claim, ctx("bob"))).toThrow(InvariantError);
   });
 
+  // Once per load, on the Room as replayed, not on every stored event.
+  it("throws when a replayed Room breaks one", () => {
+    expect(() => royaltyReducer.rehydrate(withDuplicateCard(dealt()), [])).toThrow(
+      /royalty_cards_conserved/,
+    );
+  });
+
   // Production: logged, counts only, and the step stands.
   it("reports instead of throwing once the host asks, with no cards in the detail", () => {
     const failures: Array<InvariantFailure> = [];
