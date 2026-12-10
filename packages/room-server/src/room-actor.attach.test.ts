@@ -11,6 +11,7 @@ import {
   eventsOfKind,
   makeConnection,
   makeIdCounter,
+  makeIntent,
   setupRoomTest,
   snapshotPayload,
   userIdOf,
@@ -399,5 +400,33 @@ describe("RoomActor.attach — reconnect", () => {
     const me = snapshotPayload(snap).members.find((m) => m.userId === "alice");
     expect(me?.online).toBe(true);
     expect(me?.lastSeenAt).toBeNull();
+  });
+});
+
+// The wire schema needs a name of at least one character; sign-up asks for two, but an
+// account made another way can have none. A join must still go out, under the user's id.
+describe("RoomActor — a user whose name is empty", () => {
+  it("joins under their id, as member_online already names them", async () => {
+    await testDb.update(user).set({ name: "" }).where(eq(user.id, "alice"));
+
+    const actor = new RoomActor(room, eraseState(chatRoomKind), {
+      db: testDb,
+      now: () => 100,
+      nextEventId: makeIdCounter(),
+    });
+
+    const alice = makeConnection("c-a", "alice");
+
+    await actor.attach(alice);
+    await actor.submit(alice, makeIntent("hi", "i-1"));
+
+    const stored = await testDb
+      .select({ payload: roomEvent.payload })
+      .from(roomEvent)
+      .where(eq(roomEvent.kind, "room.member_joined"));
+
+    expect(stored).toEqual([
+      { payload: JSON.stringify({ userId: "alice", slot: 0, displayName: "alice" }) },
+    ]);
   });
 });

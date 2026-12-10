@@ -871,7 +871,8 @@ export class RoomActor {
       return null;
     }
 
-    const displayName = (await loadDisplayName(this.db, userId)) ?? userId;
+    // `||`: an empty name too, as `nameIfComingOnline` does; the schema needs one.
+    const displayName = (await loadDisplayName(this.db, userId)) || userId;
     const joinedAt = this.now();
 
     await insertMemberRow(this.db, this.room.id, userId, slot, joinedAt);
