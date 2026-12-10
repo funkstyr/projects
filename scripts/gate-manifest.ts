@@ -244,6 +244,7 @@ export const CI_NOT_GATES = {
   "scripts/preview-comment.ts": "deploy: comments a Preview's URL on its PR",
   "agent-evals": "eval: a paid run the owner starts by hand; its results are read, not gated on",
   "scripts/flaky-triage-run.ts": "triage: files and updates flaky-test issues",
+  "scripts/mutation-plan.ts": "plan: picks the modules the mutation ratchet (a gate) runs on a PR",
 } as const satisfies Record<string, string>;
 
 export function stepsFor(surface: "hook" | "check"): ReadonlyArray<GateStep> {
