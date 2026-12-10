@@ -19,6 +19,7 @@ import { RouteShipPicker } from "./route-ship-picker";
 import { routeColumns } from "./trade-columns";
 import { tradeFacets, tradeSearch } from "./trade-filters";
 import { rankRoutes } from "./trade-routes";
+import { useMeasureTravel } from "./use-measure-travel";
 
 const FLEET: StPath = { to: "fleet" };
 
@@ -54,7 +55,9 @@ export function TradeRoutesScreen(): ReactElement {
   const ship = ships.find((candidate) => candidate.symbol === picked) ?? roomiest(ships);
   const cargo = ship === undefined ? 0 : freeCargo(ship);
 
-  const routes = useMemo(() => rankRoutes(prices, cargo), [prices, cargo]);
+  const measure = useMeasureTravel(prices, resetDate, ship?.nav.flightMode ?? "CRUISE");
+
+  const routes = useMemo(() => rankRoutes(prices, cargo, measure), [prices, cargo, measure]);
 
   const columns = useMemo(() => routeColumns(now, ship), [now, ship]);
 

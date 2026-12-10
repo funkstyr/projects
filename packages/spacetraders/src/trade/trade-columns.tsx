@@ -15,6 +15,20 @@ const helper = columnHelper<TradeRoute>();
 
 const credits = (value: number) => value.toLocaleString("en-US");
 
+const TRIP_KINDS = { navigate: "In system", jump: "Needs a jump", warp: "Needs a warp" } as const;
+
+// How the ship gets from the buy market to the sell market, and the fuel it'd burn (an estimate,
+// once the coordinates have loaded).
+function tripText(travel: TradeRoute["travel"]): string {
+  if (travel === undefined) {
+    return "";
+  }
+
+  const kind = TRIP_KINDS[travel.kind];
+
+  return travel.fuel === undefined ? kind : `${kind} · ~${credits(travel.fuel)} fuel`;
+}
+
 type MarketCellProps = { row: PriceRow; price: number; now: number };
 
 // A route's market: its link, then the price paid or got there and how old it is.
@@ -47,6 +61,11 @@ export function routeColumns(now: number, ship: Ship | undefined): Array<StColum
       cell: ({ row }) => (
         <MarketCell row={row.original.sell} price={row.original.sell.sellPrice} now={now} />
       ),
+    }),
+    helper.accessor((route) => tripText(route.travel), {
+      id: "trip",
+      header: "Trip",
+      enableSorting: false,
     }),
     helper.accessor("profitPerUnit", {
       header: "Profit / unit",
