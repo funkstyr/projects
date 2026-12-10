@@ -112,3 +112,48 @@ it("caps each kind's stored log on its own, as the Bun server does", async () =>
 
   back.close();
 });
+
+// A stored row that no longer decodes (written before the round-trip check, or by an older
+// schema) is skipped on replay, but loudly: one error line naming its kind and position.
+it("logs replay_skipped_event for a stored event that no longer decodes", async () => {
+  const slug = "roybadrow";
+  const guest = await connectGuest(server, slug, { kind: "royalty" });
+
+  guest.send("royalty.claim_seat");
+  await guest.latest("royalty.state_snapshot", (p) => p?.["mySeat"] !== null);
+
+  const worker = server.getWorker();
+  const storage = await worker.getDurableObjectStorage("ROOM", { name: slug });
+
+  const [last] = await storage.exec<{ position: number }>(
+    "SELECT max(position) AS position FROM event",
+  );
+
+  const position = (last?.position ?? -1) + 1;
+
+  // Past chat's 2000-character limit: valid JSON, refused by the wire schema.
+  await storage.exec(
+    `INSERT INTO event (position, body) VALUES (?, json_object('kind', 'chat.message_sent',
+       'payload', json_object('text', ?), 'id', 'seed-bad', 'ts', 0, 'position', ?,
+       'from', 'g-seed', 'durable', json('true')))`,
+    position,
+    "x".repeat(2001),
+    position,
+  );
+
+  await worker.evictDurableObject("ROOM", { name: slug, webSockets: "close" });
+
+  const back = await connectGuest(server, slug, { kind: "royalty", secret: guest.secret });
+
+  await back.latest("royalty.state_snapshot", (p) => p?.["mySeat"] !== null);
+
+  const errors = server
+    .getLogs()
+    .filter((log) => log.level === "error")
+    .map((log) => log.message)
+    .join("\n");
+
+  expect(errors).toMatch(new RegExp(`replay_skipped_event.*chat\\.message_sent.*${position}`, "s"));
+
+  back.close();
+});

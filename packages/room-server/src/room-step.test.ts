@@ -11,6 +11,7 @@ import {
   EVENT_LOG_CAP,
   prunedPositions,
   rejectionEnvelope,
+  serverEvent,
   replayLog,
   stepRoom,
   viewEnvelope,
@@ -323,5 +324,24 @@ describe("prunedPositions", () => {
     const log = entries("chat.message_sent", 0, 3).toReversed();
 
     expect(prunedPositions(log, "royalty", 2)).toEqual([0]);
+  });
+});
+
+// What a host stores for a durable event must decode again at replay: a payload TypeScript
+// accepts but the wire schema refuses (a length or range limit) would otherwise be stored and
+// silently dropped on the next load. Both hosts store only what these two make.
+describe("a durable event that wouldn't decode at replay", () => {
+  it("throws the step before anything is stored", () => {
+    const initial = counter.initialState(room);
+
+    expect(() =>
+      stepRoom(counter, initial, send("x".repeat(2001)), uid("alice"), pos(3), clock),
+    ).toThrow(/chat\.message_sent wouldn't decode at replay/);
+  });
+
+  it("throws for a host event of a kind that isn't durable", () => {
+    const typing = { kind: "chat.typing", payload: { userId: uid("alice") }, durable: true };
+
+    expect(() => serverEvent(typing, pos(3), clock)).toThrow(/chat\.typing isn't a durable kind/);
   });
 });

@@ -126,11 +126,16 @@ describe("redactFor", () => {
   });
 
   it("sends nothing of an event the Room's kind redacts to nothing", () => {
-    const garbled = serverEvent(
-      { kind: "royalty.tribute_returned", payload: { seat: 9 }, durable: true },
-      FIRST_POSITION,
-      clock,
-    );
+    // Built by hand: `serverEvent` refuses a durable event that wouldn't decode.
+    const garbled = {
+      kind: "royalty.tribute_returned",
+      payload: { seat: 9 },
+      durable: true,
+      id: "garbled",
+      ts: 0,
+      position: FIRST_POSITION,
+      from: null,
+    };
 
     expect(redactFor(freshRoom("royalty"), garbled)).toBeNull();
   });

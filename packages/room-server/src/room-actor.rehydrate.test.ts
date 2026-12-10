@@ -1,10 +1,11 @@
 import { eq } from "drizzle-orm";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { roomEvent } from "@projects/db/schema/room";
 import { eraseState } from "@projects/room-protocol/room-kind";
 import type { RoomRow } from "@projects/room-protocol/room-kind";
 
+import { makeTestMeter } from "./_metrics-test-utils";
 import {
   makeConnection,
   makeIdCounter,
@@ -92,5 +93,49 @@ describe("RoomActor — rehydration", () => {
     expect(chatMessages).toHaveLength(2);
     expect(messageText(chatMessages[0]!)).toBe("one");
     expect(messageText(chatMessages[1]!)).toBe("two");
+  });
+});
+
+// A stored row that parses but no longer fits its kind's schema (an older or wrongly written
+// payload) can't be replayed. It's skipped, but loudly: an error log and a metric.
+describe("RoomActor — a stored event that no longer decodes", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("is skipped on replay with a replay_skipped_event error log and a count", async () => {
+    await testDb.insert(roomEvent).values({
+      roomId: room.id,
+      position: 0,
+      id: "too-long",
+      kind: "chat.message_sent",
+      fromUserId: "alice",
+      payload: JSON.stringify({ text: "x".repeat(2001) }),
+      ts: 0,
+    });
+
+    const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const telemetry = makeTestMeter();
+
+    const actor = new RoomActor(room, eraseState(chatRoomKind), {
+      db: testDb,
+      now: () => 100,
+      nextEventId: makeIdCounter(),
+      meter: telemetry.meter,
+    });
+
+    await actor.attach(makeConnection("c-1", "alice"));
+
+    expect(errors).toHaveBeenCalledWith(
+      "replay_skipped_event",
+      expect.objectContaining({ slug: room.slug, kind: "chat.message_sent", position: 0 }),
+    );
+
+    expect(await telemetry.points("room.replay.skipped")).toEqual([
+      {
+        attributes: { "room.kind": "chat", "room.event.kind": "chat.message_sent" },
+        value: 1,
+      },
+    ]);
   });
 });

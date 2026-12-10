@@ -22,6 +22,7 @@ type Instruments = {
   intents: Counter;
   intentDuration: Histogram;
   events: Counter;
+  replaySkipped: Counter;
   gamesStarted: Counter;
   gamesFinished: Counter;
   gameDuration: Histogram;
@@ -58,6 +59,10 @@ function instrumentsFor(meter: Meter): Instruments {
       description: "Durable Room events recorded, by event kind",
       unit: "{event}",
     }),
+    replaySkipped: meter.createCounter("room.replay.skipped", {
+      description: "Stored Room events replay skipped because they no longer decode, by event kind",
+      unit: "{event}",
+    }),
     gamesStarted: meter.createCounter("room.games.started", {
       description: "Games begun (a game's first move or deal)",
       unit: "{game}",
@@ -88,6 +93,7 @@ export type RoomMetrics = {
   connectionClosed: () => void;
   intentHandled: (intentKind: string, result: IntentOutcome, durationMs: number) => void;
   eventRecorded: (eventKind: string) => void;
+  replaySkipped: (eventKind: string) => void;
   gameSignalled: (signal: RoomSignal) => void;
 };
 
@@ -126,6 +132,9 @@ export function roomMetrics(
     },
     eventRecorded: (eventKind) => {
       instruments.events.add(1, { ...base, "room.event.kind": eventKind });
+    },
+    replaySkipped: (eventKind) => {
+      instruments.replaySkipped.add(1, { ...base, "room.event.kind": eventKind });
     },
     gameSignalled: (signal) => {
       if (signal.kind === "game_started") {
