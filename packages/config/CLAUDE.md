@@ -23,5 +23,7 @@ Shared build/test/typecheck config. **No runtime code.** Every other workspace d
 - No `dist/` — this package ships sources directly (tsconfig is JSON, configs are `.js`/`.ts`).
 - The tsconfig presets write paths as `${configDir}/…` so they resolve against the extending workspace. A plain `./src` there would point at `packages/config/src`.
 - `tsc --build` doesn't notice a preset change that only flips an option; after editing a preset, delete the packages' `dist/` (or `tsc --build --force`) before trusting a green `check-types`.
+- The vitest presets pin `TZ=UTC` and `LANG`/`LC_ALL=en_US.UTF-8` (in the config process, so forked workers inherit it, and as `test.env`): a date or number renders the same on any machine. A test must not set `TZ` itself; code that needs another zone takes it as input (spacetraders' `formatDeadline`).
+- The presets exclude `**/.stryker-tmp/**` (a mutation sandbox) on top of Vitest's defaults. A workspace's own `exclude` and `env` add to the preset's rather than replace them; every other override key replaces.
 - Under GitHub Actions the vitest presets set `reporters` so each workspace's job summary is titled `Vitest: <package name>` (read from the cwd's `package.json`). Elsewhere they leave `reporters` out entirely: even `reporters: undefined` replaces Vitest's defaults and silences the run.
 - Don't add runtime helpers here. If you need shared runtime code, create a new package.

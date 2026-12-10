@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { defineConfig, mergeConfig } from "vitest/config";
+import { configDefaults, defineConfig, mergeConfig } from "vitest/config";
 
 /** @typedef {import("vitest/config").ViteUserConfig} ViteUserConfig */
 /** @typedef {NonNullable<ViteUserConfig["test"]>} TestConfig */
@@ -9,6 +9,42 @@ import { defineConfig, mergeConfig } from "vitest/config";
 const browserSetupFile = fileURLToPath(new URL("./vitest-setup-browser.ts", import.meta.url));
 
 const uiSdkSetupFile = fileURLToPath(new URL("./vitest-setup-ui-sdk.ts", import.meta.url));
+
+/**
+ * One zone and locale for every test run, whatever the machine (a laptop abroad, CI's UTC):
+ * a date or number renders the same everywhere, and no test file sets `TZ` for the others.
+ * Code that needs another zone takes it as input (e.g. spacetraders' `formatDeadline`).
+ * Set here, in the process that loads the config, so the worker processes Vitest forks
+ * inherit it before ICU reads it (Node reads the locale once, at startup), and again as
+ * `test.env` for each worker. `LC_ALL` because it outranks `LANG`.
+ */
+const pinnedEnv = { TZ: "UTC", LANG: "en_US.UTF-8", LC_ALL: "en_US.UTF-8" };
+
+Object.assign(process.env, pinnedEnv);
+
+/**
+ * Never collect tests from a StrykerJS sandbox (`bun run mutation` copies a package there; an
+ * interrupted run can leave one behind), on top of Vitest's own excludes.
+ */
+const baseExclude = [...configDefaults.exclude, "**/.stryker-tmp/**"];
+
+/**
+ * A preset's `test` block with a workspace's overrides on top. `exclude` and `env` add to the
+ * preset's rather than replace them, so a workspace that excludes its own files or sets its
+ * own env (apps/server) keeps the sandbox exclude and the pinned zone.
+ *
+ * @param {TestConfig} base
+ * @param {TestConfig} overrides
+ * @returns {TestConfig}
+ */
+function withOverrides(base, overrides) {
+  return {
+    ...base,
+    ...overrides,
+    exclude: [...baseExclude, ...(overrides.exclude ?? [])],
+    env: { ...pinnedEnv, ...overrides.env },
+  };
+}
 
 // CI's 2-core runner runs every package's tests at once under turbo, so
 // CPU-heavy tests (minimax search, agent-driven UI flows) can take several
@@ -73,13 +109,10 @@ const coverage = {
  */
 export function nodePreset(overrides = {}) {
   return defineConfig({
-    test: {
-      environment: "node",
-      coverage,
-      ...reporterConfig,
-      testTimeout,
-      ...overrides,
-    },
+    test: withOverrides(
+      { environment: "node", coverage, ...reporterConfig, testTimeout },
+      overrides,
+    ),
   });
 }
 
@@ -95,14 +128,16 @@ export function nodePreset(overrides = {}) {
  */
 export function browserPreset(overrides = {}) {
   return defineConfig({
-    test: {
-      environment: "jsdom",
-      setupFiles: [browserSetupFile],
-      coverage,
-      ...reporterConfig,
-      testTimeout,
-      ...overrides,
-    },
+    test: withOverrides(
+      {
+        environment: "jsdom",
+        setupFiles: [browserSetupFile],
+        coverage,
+        ...reporterConfig,
+        testTimeout,
+      },
+      overrides,
+    ),
   });
 }
 
