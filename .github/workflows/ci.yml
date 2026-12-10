@@ -85,6 +85,11 @@ jobs:
       - name: Route parity
         run: bun check:route-parity
 
+      # The SpaceTraders client regenerated from the bundled spec must match
+      # the committed src/gen (no network, no build).
+      - name: SpaceTraders client
+        run: bun check:spacetraders-gen
+
       - name: DB schema drift
         run: bun db:check
 

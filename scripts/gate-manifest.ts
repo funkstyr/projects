@@ -1,0 +1,216 @@
+// The quality gate's steps, and where each runs: the Stop hook
+// (.claude/hooks/stop-fix-and-check.sh, every turn), `bun check` (the full
+// local gate) and CI (the workflow that must carry it). `bun scripts/gate.ts`
+// runs `bun check` and the hook's steps from this list, and
+// scripts/gate-manifest.test.ts fails when a step marked for CI is missing
+// from its workflow. Add a gate here, not to one of them by hand.
+//
+// No imports: the Stop hook's test runs this file in a bare temporary repo.
+
+export type GateStep = {
+  /** The heading the Stop hook reports a failure under. */
+  name: string;
+  /** Arguments to `bun`, as `bun check` writes them (`["run", "knip"]`). */
+  command: ReadonlyArray<string>;
+  /** In the Stop hook, with how many of its last output lines to report; false if not. */
+  hook: number | false;
+  /** In `bun check`. */
+  check: boolean;
+  /** The workflow (in .github/workflows) that must run it; false if CI doesn't. */
+  ci: string | false;
+  /** Why a surface leaves it out. Required when any does. */
+  why?: string;
+};
+
+// In `bun check`'s order. The hook runs its steps in the same order.
+export const GATE: ReadonlyArray<GateStep> = [
+  { name: "bun check-types", command: ["check-types"], hook: 60, check: true, ci: "ci.yml" },
+  {
+    name: "bun lint (oxlint + anti-slop)",
+    command: ["lint"],
+    hook: 60,
+    check: true,
+    ci: "ci.yml",
+  },
+  { name: "bun format (oxfmt --check)", command: ["format"], hook: 30, check: true, ci: "ci.yml" },
+  {
+    name: "bun knip (unused code + deps)",
+    command: ["run", "knip"],
+    hook: 60,
+    check: true,
+    ci: "ci.yml",
+  },
+  {
+    name: "bun sherif (package.json hygiene)",
+    command: ["run", "sherif"],
+    hook: 40,
+    check: true,
+    ci: "ci.yml",
+  },
+  { name: "bun check:exports", command: ["check:exports"], hook: 30, check: true, ci: "ci.yml" },
+  {
+    name: "bun check:claude-md (layout listings, doc references)",
+    command: ["check:claude-md"],
+    hook: 30,
+    check: true,
+    ci: "ci.yml",
+  },
+  {
+    name: "bun check:wire-fixtures",
+    command: ["check:wire-fixtures"],
+    hook: false,
+    check: true,
+    ci: "ci.yml",
+    why: "hook: it diffs against the merge base, which a turn's edits rarely touch",
+  },
+  {
+    name: "bun check:route-parity",
+    command: ["check:route-parity"],
+    hook: 30,
+    check: true,
+    ci: "ci.yml",
+  },
+  {
+    name: "bun check:spacetraders-gen",
+    command: ["check:spacetraders-gen"],
+    hook: false,
+    check: true,
+    ci: "ci.yml",
+    why: "hook: it regenerates the whole SpaceTraders client, too slow for every turn",
+  },
+  { name: "bun run test", command: ["run", "test"], hook: 80, check: true, ci: "ci.yml" },
+  {
+    name: "bun run build",
+    command: ["run", "build"],
+    hook: false,
+    check: true,
+    ci: "ci.yml",
+    why: "hook: a full build is too slow for every turn; CI and `bun check` run it",
+  },
+  {
+    name: "bun check:worker-bundle",
+    command: ["check:worker-bundle"],
+    hook: false,
+    check: true,
+    ci: "ci.yml",
+    why: "hook: it reads the build's output, which the hook doesn't build",
+  },
+  {
+    name: "bun check:ark",
+    command: ["check:ark"],
+    hook: false,
+    check: true,
+    ci: "ci.yml",
+    why: "hook: it needs built packages, which the hook doesn't build",
+  },
+  {
+    name: "bun doctor (react-doctor)",
+    command: ["run", "doctor"],
+    hook: 60,
+    check: true,
+    ci: false,
+    why: "CI: the React Doctor workflow runs the react-doctor action, advisory, not this blocking script",
+  },
+  {
+    name: "bun db:check",
+    command: ["db:check"],
+    hook: false,
+    check: true,
+    ci: "ci.yml",
+    why: "hook: CI and `bun check` only, as before",
+  },
+  // CI only: too slow, or needing tools or the network a local gate lacks.
+  {
+    name: "bun run deps:audit",
+    command: ["run", "deps:audit"],
+    hook: false,
+    check: false,
+    ci: "ci.yml",
+    why: "hook and check: it asks the npm advisory API over the network",
+  },
+  {
+    name: "bun check:alerts",
+    command: ["check:alerts"],
+    hook: false,
+    check: false,
+    ci: "ci.yml",
+    why: "hook and check: it needs promtool or Docker",
+  },
+  {
+    name: "bun lint:workflows",
+    command: ["lint:workflows"],
+    hook: false,
+    check: false,
+    ci: "ci.yml",
+    why: "hook and check: actionlint and zizmor are installed in CI; locally it skips a missing tool",
+  },
+  {
+    name: "bun e2e",
+    command: ["e2e"],
+    hook: false,
+    check: false,
+    ci: "ci.yml",
+    why: "hook and check: the Playwright suite takes minutes; run it when UI or realtime behaviour changes",
+  },
+];
+
+export function stepsFor(surface: "hook" | "check"): ReadonlyArray<GateStep> {
+  return GATE.filter((step) => (surface === "hook" ? step.hook !== false : step.check));
+}
+
+const escape = (text: string): string => text.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
+
+// `bun x` or `bun run x`, not followed by more of a script name (`test:bun`).
+function invocation(step: GateStep): RegExp {
+  const script = step.command.at(-1) ?? "";
+
+  return new RegExp(String.raw`\bbun (?:run )?${escape(script)}(?![\w:-])`);
+}
+
+/**
+ * Each CI-required step whose workflow doesn't run it, as a sentence.
+ * `workflows` maps a workflow's file name to its text.
+ */
+export function ciDrift(
+  steps: ReadonlyArray<GateStep>,
+  workflows: Readonly<Record<string, string>>,
+): Array<string> {
+  return steps.flatMap((step) => {
+    if (step.ci === false) {
+      return [];
+    }
+
+    const text = workflows[step.ci];
+    const script = step.command.at(-1) ?? "";
+
+    if (text === undefined) {
+      return [`${step.name}: no workflow .github/workflows/${step.ci}`];
+    }
+
+    return invocation(step).test(text)
+      ? []
+      : [
+          `${step.name}: no \`bun ${script}\` (or \`bun run ${script}\`) in .github/workflows/${step.ci}`,
+        ];
+  });
+}
+
+export type StepResult = { step: GateStep; ok: boolean; output: string };
+
+/** The Stop hook's report: each failed step's heading and the tail of its output. */
+export function hookReport(results: ReadonlyArray<StepResult>): string {
+  return results
+    .flatMap(({ step, ok, output }) => {
+      if (ok) {
+        return [];
+      }
+
+      const tail = output
+        .trimEnd()
+        .split("\n")
+        .slice(-(step.hook === false ? 60 : step.hook));
+
+      return [`\n=== ${step.name} failed ===\n${tail.join("\n")}\n`];
+    })
+    .join("");
+}
