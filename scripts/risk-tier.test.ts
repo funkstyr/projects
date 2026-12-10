@@ -64,6 +64,7 @@ describe("riskTier", () => {
       "lint-suppression-budget.json",
       "scripts/lint-suppression-budget.ts",
       "scripts/suppression-budget.ts",
+      "scripts/suppression-inventory.ts",
       "apps/server/test-bun/slow-test.ts",
       "package.json",
       "packages/config/vitest.js",

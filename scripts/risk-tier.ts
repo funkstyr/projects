@@ -25,7 +25,7 @@ export const GATE_SCRIPTS: ReadonlyArray<string> = [
   "scripts/{e2e-report,e2e-results,flake-gate,flake-targets,flaky-ledger}.ts",
   "scripts/{gate,gate-closure,gate-manifest,guard-protected-files,import-closure}.ts",
   "scripts/{initial-load,lint-measure,lint-ratchet,lint-report,lint-suppression-budget}.ts",
-  "scripts/{lint-warnings,suppression-budget}.ts",
+  "scripts/{lint-warnings,suppression-budget,suppression-inventory}.ts",
   "scripts/{lint-workflows,mutation,mutation-modules,mutation-ratchet,package-exports}.ts",
   "scripts/{protected-paths,quality-report,quality-section,quality-summary}.ts",
   "scripts/{risk-gate,risk-report,risk-tier,route-parity,server-safe-modules,shell-writes}.ts",
