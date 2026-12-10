@@ -30,8 +30,7 @@ import { slowBeforeAll } from "./slow-test";
 
 const TEST_PORT = await freePort();
 
-// Its own directory per run, outside `.vitest-tmp` (vitest's global setup wipes it while turbo
-// runs `test` beside `test:bun`), since the flake gate runs copies of this file at once.
+// Its own directory per run, since the flake gate runs copies of this file at once.
 const tmpDir = mkdtempSync(join(tmpdir(), "server-test-ws-"));
 const dbFile = join(tmpDir, "test.db");
 
