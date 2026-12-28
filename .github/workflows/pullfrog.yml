@@ -27,7 +27,7 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
       - name: Run agent
-        uses: pullfrog/pullfrog@b6b3f853f77d5fd096f1afb7a17a01d878222c1e # v0.1.165
+        uses: pullfrog/pullfrog@4aeccc0c8870c753276f7abe6a646b3cec818780 # v0.1.193
         with:
           prompt: ${{ inputs.prompt }}
         # No provider secrets: Pullfrog runs on its own hosted model access,
